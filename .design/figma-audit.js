@@ -38,8 +38,9 @@ const SYS = {
   scale: { desk: [60, 52, 48, 40, 32, 22, 21, 19, 17, 15, 14, 13], phone: [34, 28, 24, 19, 18, 17, 16, 14, 13] },
   // C. V4 page rules
   words: { phone: 60, desk: 90 }, screen: { phone: 812, tab: 1024, desk: 900 },
-  // the v5 dark moments (--ink, --ink-text, --ink-muted, --ink-line), used by the dark sections since 26 Nov 2026
-  palette: ['f6f4ee', 'f5f2eb', 'ffffff', '14191f', '3a434e', '6e746c', '985830', 'f5ebd9', 'cfcbbf', 'e2dfd5', '12171d', 'b7c0ca', '8995a2', '2c3744'],
+  // the v5 dark moments (--ink, --ink-text, --ink-muted, --ink-line), used by the dark sections since 26 Nov 2026;
+  // plus --ink-2 (cards on ink) and --brand-on-ink-pin (amber on ink), both tokens, used by the dark steps (28 Nov 2026)
+  palette: ['f6f4ee', 'f5f2eb', 'ffffff', '14191f', '3a434e', '6e746c', '985830', 'f5ebd9', 'cfcbbf', 'e2dfd5', '12171d', 'b7c0ca', '8995a2', '2c3744', '1c242d', 'd9925e'],
   // status colours (tone/* dot and text): allowed only inside a "Tag" frame, the small dot-and-word status mark on a
   // report or profile row. Never as a wash behind a row or card: the record stays calm (Lewis, 25 Nov 2026: "the useful
   // colours"; memory feedback-calm-record-no-verdict-colours)
@@ -50,7 +51,8 @@ const SYS = {
 const kind = n => n && n.type === 'INSTANCE' && n.mainComponent ? (n.mainComponent.parent && n.mainComponent.parent.type === 'COMPONENT_SET' ? n.mainComponent.parent.name : n.mainComponent.name) : (n ? n.name : '');
 const KIND = n => n.type === 'INSTANCE' ? kind(n) : n.name;
 const isStrip = n => /^(For tradespeople|For homeowners|Claim strip|Section · Closing strip)$/.test(typeof n === 'string' ? n : KIND(n));
-const isPanel = n => /^(Panel · brand wash|Six steps|Quote block|Report block|Section · Panel)$/.test(typeof n === 'string' ? n : KIND(n));
+// "Section · Panel · Titled steps" (and any later "Section · Panel · ..." part) is a panel too (28 Nov 2026, first used on Marketing systems)
+const isPanel = n => /^(Panel · brand wash|Six steps|Quote block|Report block|Section · Panel( · .+)?)$/.test(typeof n === 'string' ? n : KIND(n));
 const isShared = n => /^(Header|Footer|Audience|V5 Header|V5 Footer|V5 Phone action bar)/.test(KIND(n));
 const VARNAME = {}; for (const v of await figma.variables.getLocalVariablesAsync()) VARNAME[v.id] = v.name;
 const num = v => typeof v === 'number' ? v : null;
@@ -61,8 +63,10 @@ const shown = n => { for (let p = n; p && p.type !== 'PAGE'; p = p.parent) if (p
 const inside = (n, root, re) => { for (let p = n.parent; p && p !== root; p = p.parent) if (re.test(p.name)) return true; return false; };
 // seals are marks, not pictures (Obsidian 147): only photos, screenshots, illustrations, diagrams and charts count
 const isSeal = n => n.type === 'INSTANCE' && n.mainComponent && n.mainComponent.parent && n.mainComponent.parent.name === 'V5 Seal';
+// a pull quote counts as a picture, as the code check counts its figure.vquote (28 Nov 2026: the two halves agree)
 const isPicture = n => ('fills' in n && Array.isArray(n.fills) && n.fills.some(p => p.type === 'IMAGE' && p.visible !== false) && !(n.parent && isSeal(n.parent)))
   || (n.type === 'FRAME' && /^(Picture|Screenshot|Illustration|Diagram|Chart) · /.test(n.name))
+  || ((n.type === 'FRAME' || n.type === 'INSTANCE') && /^Section · Quote\b/.test(KIND(n)))
   || (n.type === 'INSTANCE' && /^V5 (Record card|Report part|Payment diagram|Bar chart|View card|Contact card)$/.test(kind(n)));   // a report part, a customer View card or a claimed profile's Contact card is a drawn record, like a Record card (batch 6)
 const page = figma.currentPage; // run it on page 05 Templates (and any page of drafts)
 const result = {}; let checked = 0;
