@@ -86,7 +86,7 @@ async function chrome() {
 const AUDIT = async (SYS) => {
   // load every image first, lazy or not, so pictures are measured at their real size
   await Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 3000); }); }));
-  const W = innerWidth, size = W < 761 ? 'phone' : W <= 960 ? 'tab' : 'desk', out = [];
+  const W = SYS.width || innerWidth, size = W < 761 ? 'phone' : W <= 960 ? 'tab' : 'desk', out = [];
   const px = v => Math.round(parseFloat(v)), near = (a, b) => Math.abs(a - b) <= 1;
   // folded text (inside a closed <details>, outside its summary) is not on screen, whatever offsetParent says
   const vis = el => (el.offsetParent !== null || getComputedStyle(el).position === 'fixed') && !(el.closest('details:not([open])') && !el.closest('summary'));
@@ -258,7 +258,7 @@ const AUDIT = async (SYS) => {
         await c.send('Page.navigate', { url: (tpl ? base.replace(/\/$/, '') + tpl : base + p.replace(/index\.html$/, '').replace(/\.html$/, '')) + '?motion=off' });
         for (let i = 0; i < 100 && !c.events.includes('Page.loadEventFired'); i++) await new Promise(r => setTimeout(r, 50));
         await new Promise(r => setTimeout(r, 600));
-        const r = await c.send('Runtime.evaluate', { expression: `(${AUDIT.toString()})(${JSON.stringify(SYS)})`, awaitPromise: true, returnByValue: true });
+        const r = await c.send('Runtime.evaluate', { expression: `(${AUDIT.toString()})(${JSON.stringify({ ...SYS, width: w })})`, awaitPromise: true, returnByValue: true });
         const found = (r.result && r.result.result && r.result.result.value) || [`could not measure: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 200)}`];
         total += found.length;
         console.log(`${found.length ? 'FAIL' : 'ok  '} ${p} @${w}${found.length ? '\n  - ' + found.join('\n  - ') : ''}`);

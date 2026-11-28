@@ -13,6 +13,12 @@
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.join(__dirname, '..');
 
+// Long unbroken text (62+ characters: an address, an email, a reference) sits in the examples wherever written text shows,
+// so the design check sees any place where a long word would run past a phone's edge (28 Nov 2026).
+const LONG_EMAIL = 'accounts.payable.department@example-very-long-company-name-holdings.co.uk';
+const LONG_SITE = 'https://www.example-builders-and-property-maintenance-cambridgeshire.co.uk/';
+const LONG_REF = 'EXAMPLE-REFERENCE-0000-0000-0000-0000-0000-0000-0000-0000-0000-0000';
+const LONG_PATH = '/guides/example-very-long-guide-address-to-test-how-paths-wrap-on-phones/';
 const DAY = 864e5;
 const at = (days, h = 10, m = 0) => { const d = new Date(Date.now() + days * DAY); d.setHours(h, m, 0, 0); return d.toISOString(); };
 const day = days => at(days).slice(0, 10);
@@ -29,10 +35,10 @@ function adsWeeks(cost, conv, value, trend) {
 
 function fixtures() {
   const clients = [
-    { slug: 'example-builders', name: 'Example Builders Ltd', status: 'Active · Google Ads', website: 'https://example-builders.co.uk', businessType: 'Builder', industry: 'Construction', overall: '8/10',
+    { slug: 'example-builders', name: 'Example Builders Ltd', status: 'Active · Google Ads', website: LONG_SITE, businessType: 'Builder', industry: 'Construction', overall: '8/10',
       health: [{ area: 'Conversion tracking', score: '9/10', status: 'Tags firing on the order page' }, { area: 'Budget pacing', score: '8/10', status: 'November spend against the plan' }, { area: 'Search terms', score: '6/10', status: 'Monthly review of what people searched' }],
       sections: [{ name: 'Weekly report', count: 4, items: [{ title: 'Week of ' + day(-9).slice(8) + ' Nov', date: day(-2), doc: id16(0xa1) }] }, { name: 'Search term review', count: 2, items: [{ title: 'October searches', date: day(-23), doc: id16(0xa2) }] }, { name: 'Tracking audit', count: 1, items: [{ title: 'Every tag checked', date: day(-14), doc: id16(0xa3) }] }],
-      openTasks: ['Add negatives from the review', 'Check the Christmas budget'], openTaskCount: 2, profileDoc: id16(0xa4), brainDumpDoc: id16(0xa5), profileUpdated: day(-2),
+      openTasks: ['Add negatives from the review', 'Check the tag on ' + LONG_SITE + 'thank-you'], openTaskCount: 2, profileDoc: id16(0xa4), brainDumpDoc: id16(0xa5), profileUpdated: day(-2),
       metrics: { ads: { currency: 'GBP', weeks: adsWeeks(1200, 31, 0, 0.3) } } },
     { slug: 'example-bakery', name: 'Example Bakery Ltd', status: 'Active · Google Ads and website', website: 'https://example-bakery.co.uk', businessType: 'Bakery', overall: '9/10',
       health: [{ area: 'Conversion tracking', score: '9/10', status: 'Orders counted' }], sections: [{ name: 'Weekly report', count: 6, items: [{ title: 'Week of 17 Nov', date: day(-2), doc: id16(0xb1) }] }],
@@ -64,9 +70,9 @@ function fixtures() {
   };
   const deal = (n, name, stage, o) => ({ id: 'd_' + id16(0x1000 + n), name, stage, rank: n, saved: true, values: [], pricing: 'all', comments: [], files: [], history: [{ to: 'Lead', at: at(-20) }], updatedAt: at(-3), ...o });
   const deals = [
-    deal(1, 'Example Cafe Ltd', 'Lead', { contact: 'Sam Example', role: 'Owner', email: 'sam@example.com', nextStep: 'Call back', nextDate: day(2), values: [{ id: 'f1', label: 'Google Ads set-up', amount: 600, basis: 'one-off' }] }),
-    deal(2, 'Example Gym Ltd', 'Lead', { contact: 'Alex Example', nextStep: 'Reply to their enquiry', values: [{ id: 'f2', label: 'Website and local search', amount: 1100, basis: 'one-off' }], source: 'Website Check' }),
-    deal(3, 'Example Salon', 'Talking', { contact: 'Jo Example', nextStep: 'Meeting', nextDate: day(6), values: [{ id: 'f3', label: 'Local search', amount: 450, basis: 'monthly' }], comments: [{ id: 'c1', text: 'Wants to start in January.', at: at(-4) }] }),
+    deal(1, 'Example Cafe Ltd', 'Lead', { contact: 'Sam Example', role: 'Owner', email: LONG_EMAIL, nextStep: 'Call back', nextDate: day(2), values: [{ id: 'f1', label: 'Google Ads set-up', amount: 600, basis: 'one-off' }] }),
+    deal(2, 'Example Gym Ltd', 'Lead', { contact: 'Alex Example', nextStep: 'Reply to their enquiry about ' + LONG_SITE + 'contact-us/', website: LONG_SITE, values: [{ id: 'f2', label: 'Website and local search', amount: 1100, basis: 'one-off' }], source: 'Website Check' }),
+    deal(3, 'Example Salon', 'Talking', { contact: 'Jo Example', nextStep: 'Meeting', nextDate: day(6), values: [{ id: 'f3', label: 'Local search', amount: 450, basis: 'monthly' }], comments: [{ id: 'c1', text: 'Wants to start in January. Their order ref is ' + LONG_REF, at: at(-4) }] }),
     deal(4, 'Example Vets Ltd', 'Talking', { contact: 'Pat Example', nextStep: 'Send the rate card', nextDate: day(-1), values: [{ id: 'f4', label: 'Google Ads', amount: 800, basis: 'monthly' }], rateCard: { views: 0, createdAt: at(-6), link: 'http://127.0.0.1/rate-card?invite=example' } }),
     deal(5, 'Example Hotel Ltd', 'Proposal drafted', { contact: 'Chris Example', nextStep: 'Finish the draft', nextDate: day(4), values: [{ id: 'f5', label: 'Website rebuild', amount: 2400, basis: 'one-off' }], files: [{ id: 'fl1', kind: 'file', name: 'Brief.pdf', type: 'application/pdf', size: 240000, at: at(-5) }] }),
     deal(6, 'Example Brewery Ltd', 'Proposal sent', { contact: 'Robin Example', email: 'robin@example.com', nextStep: 'Follow up', nextDate: day(-2), values: [{ id: 'f6', label: 'Shopping feed', amount: 700, basis: 'one-off' }], history: [{ to: 'Lead', at: at(-20) }, { from: 'Talking', to: 'Proposal sent', at: at(-3, 15, 40) }], updatedAt: at(-3, 15, 40) }),
@@ -82,7 +88,7 @@ function fixtures() {
     return base;
   };
   const invites = [
-    inv(1, 'Example Dental Practice', ['rate-card'], { views: 6, browsers: 1, lastViewedAt: at(0, 10, 12), lastCountry: 'GB', note: 'From the Ely meetup' }),
+    inv(1, 'Example Dental Practice', ['rate-card'], { views: 6, browsers: 1, lastViewedAt: at(0, 10, 12), lastCountry: 'GB', note: 'From the Ely meetup, ' + LONG_REF }),
     inv(2, 'Example Brewery Ltd', ['rate-card', 'search-desk'], { views: 9, browsers: 2, lastViewedAt: at(-3, 15, 2), lastCountry: 'GB', pageViews: { 'rate-card': 5, 'search-desk': 4 } }),
     inv(3, 'Example Florist', ['rate-card'], { views: 2, browsers: 1, lastViewedAt: at(-5), lastCountry: 'GB', expiresAt: at(1, 23, 59) }),
     inv(4, 'Example Opticians', ['search-desk'], {}),
@@ -98,7 +104,7 @@ function fixtures() {
     subscribers: { confirmed: 41, pending: 3, others: 39, unsynced: 0 }, startedAt: at(-11, 7), list: { ok: true }, today: day(0),
   };
   const subscribers = { pendingDays: 7, unsubscribes: { ok: true }, rows: [
-    { email: 'reader.one@example.com', status: 'confirmed', createdAt: at(-1), confirmedAt: at(-1), location: 'home', page: '/', listSynced: true },
+    { email: 'a.very.long.example.reader.name.for.testing@example-subscriber-domain.co.uk', status: 'confirmed', createdAt: at(-1), confirmedAt: at(-1), location: 'home', page: '/', listSynced: true },
     { email: 'reader.two@example.com', status: 'pending', createdAt: at(-2), location: 'guide', page: '/guides/example/' },
     { email: 'reader.three@example.com', status: 'confirmed', createdAt: at(-12), confirmedAt: at(-12), location: 'google-ads-check', page: '/google-ads-audit', listSynced: true },
     { email: 'reader.four@example.com', status: 'unsubscribed', createdAt: at(-30), confirmedAt: at(-30), location: 'updates-hero', page: '/updates/' },
@@ -106,14 +112,14 @@ function fixtures() {
   ] };
   const weeks = Array.from({ length: 8 }, (_, i) => ({ week: monday(-i), cards: [3, 2, 4, 1, 2, 0, 1, 2][i], tools: { 'website-check': { completed: [12, 9, 14, 7, 8, 5, 6, 4][i], reused: i % 3, failed: 0, blocked: i === 0 ? { bot: 3, rate: 1 } : { bot: 2 } }, 'google-ads-check': { completed: [4, 3, 5, 2, 2, 1, 0, 1][i], blocked: {} } } }));
   const site = { audits: { total: 42, last7: 5, last30: 18 }, recent: [
-    { domain: 'example-garage.co.uk', score: 72, band: 'good', keyword: 'mot ely', auditedAt: at(-1), report: '/r/example1' },
+    { domain: 'example-very-long-business-name-for-the-website-check-test.co.uk', score: 72, band: 'good', keyword: 'mot ely', auditedAt: at(-1), report: '/r/example1' },
     { domain: 'example-florist.co.uk', score: 58, band: 'fair', keyword: 'florist cambridge', auditedAt: at(-3), report: '/r/example2' },
     { domain: 'example-cafe.co.uk', score: 81, band: 'good', keyword: '', auditedAt: at(-6), report: null },
   ] };
   const desk = { ready: true, companies: [{ id: 'ws_example01', name: 'Example Builders Ltd' }, { id: 'ws_example02', name: 'Example Bakery Ltd' }], health: { ws_example01: { id: 'ws_example01', currency: 'GBP', dataOk: true, dates: { from: day(-7), to: day(-1) }, link: 'https://www.phillips-uk.com/desk/', last30: { spend: 4800, conversions: 124, value: null },
     findings: [{ daily: true, head: 'Search terms to add as negatives', campaign: 'Search, Builders', money: 120, per: 'a month' }, { daily: true, head: 'Budget runs out before 3pm', campaign: 'Search, Extensions', money: 80, per: 'a week' }], summary: { count: 2, money: 200 } } } };
   const docs = {};
-  for (const c of clients) for (const s of c.sections) for (const it of s.items) if (it.doc) docs[it.doc] = { title: it.title, date: it.date, path: '03_Clients/' + c.name + '/' + s.name + '/' + it.title + '.md', obsidian: 'obsidian://open?vault=Example', markdown: '# ' + it.title + '\n\nAn example report. Every figure on this page is made up.\n\n## What changed\n\n- Spend held level on the week before.\n- Two new search terms added as negatives.\n\n| Campaign | Spend | Conversions |\n|---|---|---|\n| Search, Builders | £820 | 21 |\n| Search, Extensions | £380 | 10 |\n\n> **Next week**\n> Check the Christmas budget.\n' };
+  for (const c of clients) for (const s of c.sections) for (const it of s.items) if (it.doc) docs[it.doc] = { title: it.title, date: it.date, path: '03_Clients/' + c.name + '/' + s.name + '/' + it.title + '.md', obsidian: 'obsidian://open?vault=Example', markdown: '# ' + it.title + '\n\nAn example report. Every figure on this page is made up.\n\n' + LONG_SITE + 'services/extensions-and-loft-conversions/\n\n## What changed\n\n- Spend held level on the week before.\n- Two new search terms added as negatives.\n\n| Campaign | Spend | Conversions |\n|---|---|---|\n| Search, Builders | £820 | 21 |\n| Search, Extensions | £380 | 10 |\n\n> **Next week**\n> Check the Christmas budget.\n' };
   // the data shape check's last result, in the shape cloudflare/src/shape-check.js stores (made-up rows only)
   const fld = (field, label, expect, examples = []) => ({ field, label, expect, count: examples.length, examples });
   const shape = { ranAt: at(0, 5, 15), by: 'daily', ms: 1840, calls: 3, tables: [
@@ -144,7 +150,7 @@ function homeExample(range) {
     yesterday: today ? { checks: 6, revenue: 400 } : null,
     daily: { days: chartDays(range), enquiries: wave(n, 2, 2), prevEnquiries: wave(n, 1, 1, 2), revenue: wave(n, 120, 200).map(v => (v > 250 ? 400 : 0)), prevRevenue: wave(n, 100, 180, 3).map(v => (v > 220 ? 300 : 0)) },
     google: { days: today || range === 'yesterday' ? 1 : k, asOf: day(-3), from: day(-(2 + (today || range === 'yesterday' ? 1 : k))), clicks: 14 * k, prev: 11 * k, impressions: 610 * k, prevImpressions: 540 * k, position: 11.2, prevPosition: 13.6,
-      top: { from: day(-9), to: day(-3), queries: [{ key: 'example marketing consultant', clicks: 9, impressions: 140, position: 3.4 }, { key: 'example google ads help', clicks: 6, impressions: 88, position: 5.1 }, { key: 'example website check', clicks: 5, impressions: 410, position: 8.6 }, { key: 'example local seo', clicks: 4, impressions: 37, position: 2.2 }, { key: 'example web design price', clicks: 3, impressions: 620, position: 14.9 }], pages: [] },
+      top: { from: day(-9), to: day(-3), queries: [{ key: 'example marketing consultant', clicks: 9, impressions: 140, position: 3.4 }, { key: 'example google ads help', clicks: 6, impressions: 88, position: 5.1 }, { key: 'example website check', clicks: 5, impressions: 410, position: 8.6 }, { key: 'example local seo', clicks: 4, impressions: 37, position: 2.2 }, { key: 'examplewebdesignpricecambridgeshireandelyfreewebsitecheckexample', clicks: 3, impressions: 620, position: 14.9 }], pages: [] },
       takenAt: at(0, 5, 15), property: 'sc-domain:example.com' },
     seoRun: { at: at(0, 5, 15), by: 'daily', ok: true, asOf: day(-3), property: 'sc-domain:example.com' } };
 }
@@ -157,10 +163,10 @@ function ga4Example(range) {
       { name: 'AI assistants', now: x(5), prev: x(2), leads: leads(0.3, 0) }, { name: 'Organic Social', now: x(4), prev: x(5), leads: leads(0, 0) }, { name: 'Email', now: x(2), prev: x(1), leads: leads(0.2, 0) }],
     pages: [{ path: '/', now: x(31), prev: x(28), leads: leads(0.5, 0.5) }, { path: '/website-check/', now: x(17), prev: x(11), leads: leads(0, 2) }, { path: '/google-ads/', now: x(9), prev: x(8), leads: leads(0.5, 0) },
       { path: '/guides/example-guide/', now: x(7), prev: x(3), leads: leads(0, 0) }, { path: '/web-design/', now: x(6), prev: x(6), leads: leads(0.3, 0) }, { path: '/google-ads-audit', now: x(5), prev: x(6), leads: leads(0, 1) },
-      { path: '/about/', now: x(4), prev: x(5), leads: leads(0, 0) }, { path: '/local-seo/', now: x(3), prev: x(2), leads: leads(0.2, 0) }],
+      { path: '/about/', now: x(4), prev: x(5), leads: leads(0, 0) }, { path: LONG_PATH, now: x(3), prev: x(2), leads: leads(1, 1.5) }],
     leads: leads(2, 3.5), ...(range === 'today' && new Date().getHours() >= 3 ? { countedTo: new Date().getHours() - 2 } : {}), at: new Date().toISOString() };
 }
-const seoExample = () => ({ example: true, account: 'example-dashboard@example-project.iam.gserviceaccount.com', propertyId: '000000000',
+const seoExample = () => ({ example: true, account: 'example-admin-overview-dashboard@example-project-uk.iam.gserviceaccount.com', propertyId: '000000000',
   run: { at: at(0, 5, 15), by: 'daily', ok: true, asOf: day(-3), property: 'sc-domain:example.com' },
   snapshot: { takenAt: at(0, 5, 15), asOf: day(-3), property: 'sc-domain:example.com', days: 90, sitemaps: [{ path: 'https://www.example.com/sitemap.xml', lastDownloaded: at(-2), errors: 0, warnings: 0 }] } });
 

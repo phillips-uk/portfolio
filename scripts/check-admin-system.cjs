@@ -13,7 +13,13 @@
 //   F. less text: words a screen outside lists, tables, facts and the shell, 90 on desktop and tablet, 60 on phones;
 //   G. the admin shell: from 1024 the sidebar (14 places at most, in named groups) and the top bar, no tab bar; below
 //      1024 the top bar and the tab bar (four places and Menu), the sidebar only as the Menu sheet;
-//   H. no link inside a sentence; and no sideways scroll;
+//   H. no link inside a sentence; and no sideways scroll, measured against the width asked for: below 768 Chrome emulates a
+//      phone, and a phone window widens to fit a page that is too wide, so innerWidth would grow with the page (28 Nov
+//      2026, found by The Director's Office and Index Point: at 375 the old rule passed a 430px page);
+//   J. no text past the screen edge outside the kit's sideways scrollers (.adm-scroll, .dash-tabs, the Prospects board,
+//      a document's code and tables, the pricing quote): a drawer that scrolls hides its overflow from the page rule, so
+//      this looks at the text itself. Clipping by overflow hidden or clip counts (an ellipsis is meant), auto and scroll
+//      don't (a drawer with overflow-y auto computes overflow-x auto too), and nor does the page itself (html, body);
 //   I. wide windows: from 1024 the page fills the room beside the sidebar up to 1600 of content, then sits in the middle
 //      (Lewis, 27 Nov 2026: "wide windows make sense to do if the right isn't used"; the same rule as Before You Pay's).
 // Example data only, nothing sent, no cost. Run it before Lewis sees an admin change and before every deploy of one:
@@ -77,7 +83,7 @@ async function chrome() {
 
 // Runs inside the page. Returns a list of findings.
 const AUDIT = async (SYS) => {
-  const W = innerWidth, size = W < 620 ? 'phone' : W < 1024 ? 'tab' : 'desk', out = [];
+  const W = SYS.width || innerWidth, size = W < 620 ? 'phone' : W < 1024 ? 'tab' : 'desk', out = [];
   const px = v => Math.round(parseFloat(v));
   const vis = el => { if (!el || !el.isConnected) return false; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none') return false;
     if (el.closest('details:not([open])') && !el.closest('summary')) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (el.offsetParent !== null || cs.position === 'fixed' || cs.position === 'sticky'); };
@@ -130,6 +136,21 @@ const AUDIT = async (SYS) => {
     const page = document.querySelector('#adm-page'), h = page ? page.getBoundingClientRect().height : innerHeight, screens = Math.max(1, h / SYS.screen[size]);
     const per = Math.round(words / screens), budget = SYS.words[size === 'phone' ? 'phone' : 'desk'];
     if (per > budget) out.push(`word budget: ${per} words a screen, budget ${budget} (hide first: cut, or put it behind a tap)`); }
+  // J. text past the screen edge, outside the kit's sideways scrollers
+  { const SCROLLERS = '.adm-scroll, .dash-tabs, .adm-board, .doc pre, .doc .tbl, .pr-quote', hits = new Set();
+    for (const [n, el] of texts) {
+      if (el.closest(SCROLLERS)) continue;
+      let faded = false; for (let a = el; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).opacity === '0') { faded = true; break; }
+      if (faded) continue;   // a tooltip waiting for a hover
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const r0 of rg.getClientRects()) {
+        let l = r0.left, rr = r0.right;
+        for (let a = el; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+          const ox = getComputedStyle(a).overflowX; if (ox === 'hidden' || ox === 'clip') { const b = a.getBoundingClientRect(); l = Math.max(l, b.left); rr = Math.min(rr, b.right); } }
+        if (rr - l > 0.5 && (rr > W + 1 || l < -1)) { hits.add(`"${n.textContent.trim().slice(0, 24)}" in ${where(el)} ${rr > W + 1 ? 'runs to ' + Math.round(rr) : 'starts at ' + Math.round(l)}`); break; }
+      }
+    }
+    if (hits.size) out.push(`text past the screen edge at ${W} (let it wrap: overflow-wrap anywhere): ${[...hits].slice(0, 4).join('; ')}${hits.size > 4 ? ' and ' + (hits.size - 4) + ' more' : ''}`); }
   // G. the admin shell
   { const side = document.querySelector('#adm-side'), top = document.querySelector('#adm-top'), bar = document.querySelector('#tabbar'), sheet = document.body.classList.contains('adm-sheet');
     if (!vis(top) && !sheet) out.push('no top bar');
@@ -168,7 +189,7 @@ const AUDIT = async (SYS) => {
         for (let i = 0; i < 100 && !c.events.includes('Page.loadEventFired'); i++) await new Promise(r => setTimeout(r, 50));
         await new Promise(r => setTimeout(r, 1500));
         if (act) { await c.send('Runtime.evaluate', { expression: act }); await new Promise(r => setTimeout(r, 600)); }
-        const r = await c.send('Runtime.evaluate', { expression: `(${AUDIT.toString()})(${JSON.stringify(SYS)})`, awaitPromise: true, returnByValue: true });
+        const r = await c.send('Runtime.evaluate', { expression: `(${AUDIT.toString()})(${JSON.stringify({ ...SYS, width: w })})`, awaitPromise: true, returnByValue: true });
         const found = (r.result && r.result.result && r.result.result.value) || [`could not measure: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 300)}`];
         total += found.length;
         if (shots) { const img = await c.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }); if (img.result) fs.writeFileSync(path.join(shots, `${(hash + (label ? '-' + label : '')).replace(/[^a-z0-9]+/gi, '-').replace(/-+$/, '')}@${w}.png`), Buffer.from(img.result.data, 'base64')); }

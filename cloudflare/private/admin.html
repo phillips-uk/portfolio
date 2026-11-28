@@ -540,6 +540,9 @@ a.dash-stat:hover { border-color: var(--line-2); }
 .adm-bulk .dash-ib { color: var(--ink-text); }
 .adm-bulk .dash-ib:hover { background: var(--ink-2); }
 @media (max-width: 619.98px) { .adm-bulk > b, .adm-bulk > button:not(.dash-ib) { font-size: 14px; } .adm-bulk { padding-left: 16px; } .adm-bulk > b { margin-right: 4px; } }
+/* on phones the bar wraps: the count on its own line, the actions under it with the close at the end (at 375 the one line
+   was 347 wide in 293 of room and pushed the page sideways; found by the check's width fix, 28 Nov 2026) */
+@media (max-width: 619.98px) { .adm-bulk { flex-wrap: wrap; max-width: 100%; row-gap: 8px; border-radius: 24px; padding: 12px; } .adm-bulk > b { flex: 1 1 100%; margin: 0 0 0 4px; } .adm-bulk .dash-ib { margin-left: auto; } }
 
 /* V5 Admin queue item: who or what, one line, its kind (tag) and how long it has waited, then Look and an action (Tint) */
 .adm-q { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line-soft); }
