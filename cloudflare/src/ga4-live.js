@@ -4,7 +4,9 @@
 // You Pay's netlify/functions/admin-ga4-live.js).
 //   visitorsNow  people on the site in the last 30 minutes (GA4 realtime)
 //   visitors     people (activeUsers) in the period; prevVisitors the period before. Today is against yesterday up to the
-//                same hour (GA4 counts hours in the property's time zone, Europe/London)
+//                same hour (GA4 counts hours in the property's time zone, Europe/London). GA4 runs a few hours behind, so that
+//                hour is the latest one GA4 shows a visit today, not the clock's; countedTo says when that cut the day short
+//                (12 = today's figures run to 12:00). Before You Pay found the gap live on 28 Nov 2026.
 //   daily        visitors a day for the chart: 7 days (30 for the 30 day filter) and the same number before
 //   channels     visits (sessions, which add up) by GA4 channel, with AI assistants taken out as their own line, each with
 //                its leads
@@ -61,9 +63,9 @@ export function periods(range, now) {
   };
 }
 
-async function ga(propertyId, token, method, body) {
+async function ga(propertyId, token, method, body, { allCountries = false } = {}) {
   const res = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:${method}`, {
-    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(ukOnly(body)), signal: AbortSignal.timeout(8000),
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(allCountries ? body : ukOnly(body)), signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) {
     let why = ''; try { why = ((await res.json()).error || {}).message || ''; } catch { /* not JSON */ }
@@ -74,6 +76,17 @@ async function ga(propertyId, token, method, body) {
 const num = report => parseInt(((((report || {}).rows || [])[0] || {}).metricValues || [{}])[0].value || '0', 10) || 0;
 const dims = row => (row.dimensionValues || []).map(x => x.value);
 const count = row => parseInt(((row.metricValues || [])[0] || {}).value || '0', 10) || 0;
+
+// The latest hour of today GA4 shows a visit in, or null when it has none yet or the question fails (then the clock's hour).
+// Every country counts here: it asks how far Google has got, not who visited, and on a site this size the UK alone can go
+// quiet for hours. A quiet spell still cuts the comparison earlier than the clock, which the page says ("to 12:00").
+export async function lastHourCounted(propertyId, token, today) {
+  try {
+    const rep = await ga(propertyId, token, 'runReport', { dateRanges: [{ startDate: today, endDate: today }], dimensions: [{ name: 'hour' }], metrics: [{ name: 'sessions' }], limit: 24 }, { allCountries: true });
+    const hs = (rep.rows || []).map(r => parseInt(dims(r)[0], 10)).filter(Number.isFinite);
+    return hs.length ? Math.max(...hs) : null;
+  } catch (err) { console.error('admin ga4 (hour counted):', err.message); return null; }
+}
 
 // Which AI assistant a GA4 session source is (ChatGPT and Perplexity add utm_source to their links; the others arrive as a
 // referrer). The same list as Before You Pay's SEO page.
@@ -125,7 +138,10 @@ export async function fromGa(env, range, now = Date.now()) {
   if (!/^\d+$/.test(propertyId)) throw new Error('not connected: GA4_PROPERTY_ID is not set');
   const token = await googleToken(env, SCOPES.ga4, now);
   const P = periods(range, now), t = range === 'today';
-  const hours = Array.from({ length: P.hour + 1 }, (_, i) => String(i).padStart(2, '0'));
+  // GA4's hour values are "0" to "23", not zero-padded ("09" matches nothing, so today would count only from 10:00)
+  const counted = t ? await lastHourCounted(propertyId, token, P.today) : null;
+  const upTo = counted == null ? P.hour : Math.min(counted, P.hour);
+  const hours = Array.from({ length: upTo + 1 }, (_, i) => String(i));
   const upToNow = { dimensionFilter: { filter: { fieldName: 'hour', inListFilter: { values: hours } } } };
   const yday = daysAgo(1, now);
   const ranges = t ? [{ startDate: P.today, endDate: P.today, name: 'now' }, { startDate: yday, endDate: yday, name: 'prev' }]
@@ -150,6 +166,7 @@ export async function fromGa(env, range, now = Date.now()) {
     range, ukOnly: UK_ONLY, visitorsNow: rt ? num(rt) : null, visitors: num(cur), prevVisitors: num(prev),
     daily: { days: list.slice(P.chartN), visitors: list.slice(P.chartN).map(v), prevVisitors: list.slice(0, P.chartN).map(v) },
     ...sourcesAnswer(chan, pageVisits, leadRows),
+    ...(t && upTo < P.hour ? { countedTo: upTo + 1 } : {}),
     at: new Date(now).toISOString(),
   };
 }

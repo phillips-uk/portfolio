@@ -158,7 +158,7 @@ function ga4Example(range) {
     pages: [{ path: '/', now: x(31), prev: x(28), leads: leads(0.5, 0.5) }, { path: '/website-check/', now: x(17), prev: x(11), leads: leads(0, 2) }, { path: '/google-ads/', now: x(9), prev: x(8), leads: leads(0.5, 0) },
       { path: '/guides/example-guide/', now: x(7), prev: x(3), leads: leads(0, 0) }, { path: '/web-design/', now: x(6), prev: x(6), leads: leads(0.3, 0) }, { path: '/google-ads-audit', now: x(5), prev: x(6), leads: leads(0, 1) },
       { path: '/about/', now: x(4), prev: x(5), leads: leads(0, 0) }, { path: '/local-seo/', now: x(3), prev: x(2), leads: leads(0.2, 0) }],
-    leads: leads(2, 3.5), at: new Date().toISOString() };
+    leads: leads(2, 3.5), ...(range === 'today' && new Date().getHours() >= 3 ? { countedTo: new Date().getHours() - 2 } : {}), at: new Date().toISOString() };
 }
 const seoExample = () => ({ example: true, account: 'example-dashboard@example-project.iam.gserviceaccount.com', propertyId: '000000000',
   run: { at: at(0, 5, 15), by: 'daily', ok: true, asOf: day(-3), property: 'sc-domain:example.com' },

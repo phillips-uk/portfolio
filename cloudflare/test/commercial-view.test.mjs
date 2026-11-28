@@ -28,7 +28,7 @@ const KEY = JSON.stringify({ client_email: 'example-dashboard@example-project.ia
 
 // Google, made up. 28 Nov 2026, 14:xx in London (GMT).
 const NOW = Date.parse('2026-11-28T14:20:00Z');
-let gaFail = { src: false, core: false }, scMode = 'ok';
+let gaFail = { src: false, core: false, hour: false }, scMode = 'ok', lastHour = '14';
 const asked = [], tokenAsks = [];
 const rowsOf = list => ({ rows: list.map(r => ({ dimensionValues: r.slice(0, -1).map(value => ({ value })), metricValues: [{ value: String(r[r.length - 1]) }] })) });
 const own = f => (f && f.andGroup ? f.andGroup.expressions.filter(x => x.filter.fieldName !== 'country')[0] || null : f && f.filter.fieldName === 'country' ? null : f);
@@ -52,6 +52,8 @@ globalThis.fetch = async (url, opts = {}) => {
       return json(200, rowsOf([['/web-design/', 'Organic Search', 'google', 'generate_lead', 2], ['/', 'Referral', 'chatgpt.com', 'website_check_complete', 1], ['/', 'Direct', '(direct)', 'ads_check_complete', 1]]));
     }
     if (d0 === 'date') return json(200, rowsOf([['20261128', 40], ['20261127', 61], ['20261121', 33]]));
+    // how far GA4 has counted today: hours as GA4 gives them, "0" to "23", never zero-padded
+    if (d0 === 'hour') return gaFail.hour ? json(500, {}) : json(200, rowsOf([['3', 1], ['9', 4], [lastHour, 2]]));
     return json(200, rowsOf([[own(b.dimensionFilter) ? 30 : 55]]));
   }
   if (u.startsWith('https://www.googleapis.com/webmasters/v3/sites')) {
@@ -93,10 +95,14 @@ const env = (o = {}) => ({ GA4_SERVICE_ACCOUNT_JSON: KEY, GA4_PROPERTY_ID: '5369
   assert.deepEqual([r.visitors, r.prevVisitors, r.visitorsNow], [55, 30, 3]);
   const hourAsk = asked.find(a => !a.b.dimensions && own(a.b.dimensionFilter));
   assert.deepEqual(hourAsk.b.dateRanges, [{ startDate: '2026-11-27', endDate: '2026-11-27' }]);
-  assert.equal(own(hourAsk.b.dimensionFilter).filter.inListFilter.values.slice(-1)[0], '14', 'yesterday up to 14:xx');
+  assert.deepEqual(own(hourAsk.b.dimensionFilter).filter.inListFilter.values, Array.from({ length: 15 }, (_, i) => String(i)), 'yesterday from 0 to 14, GA4 hours never zero-padded');
+  assert.equal(r.countedTo, undefined, 'Google has counted to this hour: nothing to say');
+  const probe = asked.find(a => a.b.dimensions && a.b.dimensions[0].name === 'hour');
+  assert.deepEqual(probe.b.dateRanges, [{ startDate: '2026-11-28', endDate: '2026-11-28' }]);
+  assert.equal(probe.b.dimensionFilter, undefined, 'how far Google has counted: every country');
   assert.ok(asked.every(a => /\/properties\/536911816:run(Realtime)?Report$/.test(a.u)), 'only reads reports on the one property');
   assert.equal(UK_ONLY, true);
-  assert.ok(asked.every(a => JSON.stringify(a.b.dimensionFilter).includes('"United Kingdom"')), 'UK visitors only, on every question');
+  assert.ok(asked.filter(a => !(a.b.dimensions && a.b.dimensions[0].name === 'hour')).every(a => JSON.stringify(a.b.dimensionFilter || {}).includes('"United Kingdom"')), 'UK visitors only, on every question about visitors');
   assert.deepEqual(r.daily.days, ['2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28']);
   assert.deepEqual([r.daily.visitors[5], r.daily.visitors[6], r.daily.prevVisitors[6]], [61, 40, 33]);
   assert.deepEqual(r.channels, [
@@ -113,6 +119,23 @@ const env = (o = {}) => ({ GA4_SERVICE_ACCOUNT_JSON: KEY, GA4_PROPERTY_ID: '5369
   const leadAsk = asked.find(a => a.b.metrics[0].name === 'eventCount');
   assert.deepEqual(own(leadAsk.b.dimensionFilter).filter.inListFilter.values, ['generate_lead', 'website_check_complete', 'ads_check_complete']);
   assert.deepEqual(Object.keys(LEADS), ['generate_lead', 'website_check_complete', 'ads_check_complete'], 'contact_click and linkedin_click are not leads');
+}
+
+// 2b. Google runs behind: today stops at the latest hour it shows a visit, and yesterday stops there too
+{
+  lastHour = '11'; asked.length = 0;
+  const r = await fromGa(env(), 'today', NOW);
+  assert.equal(r.countedTo, 12, 'today runs to 12:00');
+  const ups = asked.filter(a => a.b.dimensionFilter && own(a.b.dimensionFilter) && own(a.b.dimensionFilter).filter.fieldName === 'hour');
+  assert.equal(ups.length, 3, 'yesterday\'s people, sources and pages all stop at the same hour');
+  assert.ok(ups.every(a => own(a.b.dimensionFilter).filter.inListFilter.values.join() === '0,1,2,3,4,5,6,7,8,9,10,11'));
+  gaFail.hour = true; asked.length = 0;
+  const f = await fromGa(env(), 'today', NOW);
+  assert.equal(f.countedTo, undefined, 'the question fails: the clock hour, as before');
+  assert.equal(own(asked.find(a => !a.b.dimensions && own(a.b.dimensionFilter)).b.dimensionFilter).filter.inListFilter.values.slice(-1)[0], '14');
+  gaFail.hour = false; lastHour = '14';
+  asked.length = 0; await fromGa(env(), '7d', NOW);
+  assert.ok(!asked.some(a => a.b.dimensions && a.b.dimensions[0].name === 'hour'), 'only Today asks how far Google has counted');
 }
 
 // 3. 7 days and yesterday: whole days against the same number before, no hour cut
@@ -135,7 +158,7 @@ const env = (o = {}) => ({ GA4_SERVICE_ACCOUNT_JSON: KEY, GA4_PROPERTY_ID: '5369
   gaFail.src = true;
   const r = await fromGa(env(), 'today', NOW);
   assert.deepEqual([r.channels, r.pages, r.leads, r.visitors], [null, null, null, 55]);
-  gaFail = { src: false, core: true };
+  gaFail = { src: false, core: true, hour: false };
   const e = env();
   const a = await ga4Answer(e, 'today');
   assert.equal(a.status, 503); assert.equal(a.body.visitors, undefined); assert.match(a.body.error, /not available/); assert.match(a.body.why, /sufficient permissions/);
@@ -252,4 +275,4 @@ assert.deepEqual(sourcesAnswer(null, null, null), { channels: null, pages: null,
   assert.deepEqual([none.revenue, none.google, none.enquiries.now, none.checks.now], [null, null, 0, 0]);
 }
 
-console.log('PASS commercial view: GA4 (people, today to the same hour, sources with AI assistants, landing pages, leads on named events, UK only, parts fail alone, once a minute, not connected), Search Console snapshot (Domain property, refusals explained, last good kept, the Overview part) and own records (enquiries, free checks, Xero payments)');
+console.log('PASS commercial view: GA4 (people, today to the same hour Google has counted, unpadded hours, sources with AI assistants, landing pages, leads on named events, UK only, parts fail alone, once a minute, not connected), Search Console snapshot (Domain property, refusals explained, last good kept, the Overview part) and own records (enquiries, free checks, Xero payments)');

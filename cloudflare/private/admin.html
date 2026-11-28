@@ -2238,6 +2238,10 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   // each answer: null while it loads; Google Analytics is 'off' until Lewis gives the service account access
   function homeOk() { return state.home && !state.home.error ? state.home : null; }
   function gaState() { var g = state.ga4; return !g ? 'loading' : g.ready === false ? 'off' : g.error ? 'down' : 'ok'; }
+  // Google Analytics runs a few hours behind: when its latest visit today is before this hour, its comparisons are with
+  // yesterday to that hour (ga4-live.js countedTo; Before You Pay found the gap live, 28 Nov 2026)
+  function gaTo() { var g = state.ga4; return range === 'today' && gaState() === 'ok' && g.countedTo != null ? String(g.countedTo).padStart(2, '0') + ':00' : null; }
+  function gaBefore() { return gaTo() ? 'yesterday to ' + gaTo() : PREV[range]; }
   function gaWords() { return { loading: 'Loading…', off: 'Google Analytics is not connected yet.', down: 'Google Analytics is not available right now.' }[gaState()]; }
   function emptyLine(box, text) { box.innerHTML = ''; box.appendChild(el('p', 'dash-rows-empty', text)); }
 
@@ -2254,7 +2258,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var x = state.billing && state.billing.xero, e = h && h.enquiries, r = h && h.revenue, c = h && h.checks;
     box.innerHTML = '';
     box.appendChild(oStat({ label: 'Visitors', value: gs === 'ok' ? num(g.visitors) : '–',
-      sub: gs === 'ok' ? shift(g.visitors, g.prevVisitors) : gs === 'loading' ? 'Loading…' : gs === 'off' ? 'Google Analytics not connected yet' : 'Google Analytics not available' }));
+      sub: gs === 'ok' ? shift(g.visitors, g.prevVisitors, false, gaBefore()) : gs === 'loading' ? 'Loading…' : gs === 'off' ? 'Google Analytics not connected yet' : 'Google Analytics not available' }));
     box.appendChild(oStat({ label: 'Enquiries', href: '#prospects', value: e ? num(e.now) : '–', sub: wait ? 'Loading…' : e ? shift(e.now, e.prev) || 'Through the contact form' : 'Not available' }));
     box.appendChild(oStat({ label: 'Invoices paid', href: '#clients', value: r ? pounds(r.now) : '–',
       sub: wait ? 'Loading…' : !r ? (x && x.connected ? 'Not available' : 'Needs Xero') : r.prev == null ? (yd && yd.revenue != null ? pounds(yd.revenue) + ' paid yesterday. Xero read at 05:15' : 'Xero read at 05:15') : shift(r.now, r.prev, true) }));
@@ -2361,7 +2365,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       var m = el('div', 'dash-meter'), head = el('div'), bar = el('i'), fill = el('em');
       head.appendChild(el('span', null, chName(c.name))); head.appendChild(el('b', null, num(c.now))); m.appendChild(head);
       fill.style.width = Math.round(100 * c.now / top) + '%'; bar.appendChild(fill); m.appendChild(bar);
-      var bits = [shift(c.now, c.prev), leadsText(c.leads)].filter(Boolean).join('. ');
+      var bits = [shift(c.now, c.prev, false, gaBefore()), leadsText(c.leads)].filter(Boolean).join('. ');
       if (bits) m.appendChild(el('small', null, bits));
       wrap.appendChild(m);
     });
@@ -2408,7 +2412,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     g.pages.forEach(function (p) {
       var tr = el('tr'), td = el('td', 'lead');
       td.appendChild(el('b', null, pageName(p.path)));
-      var sub = [shift(p.now, p.prev), leadsText(p.leads)].filter(Boolean).join('. ');
+      var sub = [shift(p.now, p.prev, false, gaBefore()), leadsText(p.leads)].filter(Boolean).join('. ');
       if (sub) td.appendChild(el('span', null, sub));
       tr.appendChild(td); tr.appendChild(el('td', 'num', num(p.now))); tb.appendChild(tr);
     });
@@ -2418,7 +2422,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function drawCommercial() {
     greet(); drawStats(); drawWorking(); drawHealth(); drawChart(); drawSources(); drawSearch(); drawLanding();
     $('o-example').hidden = !((state.home && state.home.example) || (state.ga4 && state.ga4.example));
-    $('o-foot').textContent = 'Visitors, sources and pages from Google Analytics, UK visitors only. Enquiries and free checks from our own records, paid invoices from Xero (read at 05:15). Refreshes every minute.';
+    $('o-foot').textContent = 'Visitors, sources and pages from Google Analytics, UK visitors only. Enquiries and free checks from our own records, paid invoices from Xero (read at 05:15). Refreshes every minute.'
+      + (gaTo() ? ' Google Analytics can lag by a few hours. Both days’ figures run to ' + gaTo() + ', the end of the latest hour with a recorded visit today.' : '');
   }
   // the answers, read even when they say "not available" (the page shows why)
   function softApi(path) {
