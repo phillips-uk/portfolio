@@ -22,6 +22,13 @@ const LONG_EMAIL = 'accountspayabledepartment@examplecompanynameholdingslimited.
 const LONG_SITE = 'https://www.examplebuildersandpropertymaintenancecambridgeshireandelylimited.co.uk/';
 const LONG_REF = 'EXAMPLEREFERENCE0000000000000000000000000000000000000000000000000000';
 const LONG_PATH = '/guides/exampleverylongguideaddresstotesthowpathswraponphonesandtablets/';
+const LONG_READER = 'averylongexamplereadernamefortesting@examplesubscriberdomain.co.uk';
+const LONG_DOMAIN = 'exampleverylongbusinessnameforthewebsitechecktestexample.co.uk';
+const LONG_SEARCH = 'examplewebdesignpricecambridgeshireandelyfreewebsitecheckexample';
+const LONG_ACCOUNT = 'exampleadminoverviewdashboardreadonly@exampleprojectuk.iam.gserviceaccount.com';
+// the design check (check-admin-system.cjs) confirms each screen it checks shows its seeds, and that each unbroken seed is
+// still 62+ characters with nowhere to break, so a seed that goes missing or gets shortened stops the check (28 Nov 2026)
+const SEEDS = { CHOICE: LONG_CHOICE, EMAIL: LONG_EMAIL, SITE: LONG_SITE, REF: LONG_REF, PATH: LONG_PATH, READER: LONG_READER, DOMAIN: LONG_DOMAIN, SEARCH: LONG_SEARCH, ACCOUNT: LONG_ACCOUNT };
 const DAY = 864e5;
 const at = (days, h = 10, m = 0) => { const d = new Date(Date.now() + days * DAY); d.setHours(h, m, 0, 0); return d.toISOString(); };
 const day = days => at(days).slice(0, 10);
@@ -108,7 +115,7 @@ function fixtures() {
     subscribers: { confirmed: 41, pending: 3, others: 39, unsynced: 0 }, startedAt: at(-11, 7), list: { ok: true }, today: day(0),
   };
   const subscribers = { pendingDays: 7, unsubscribes: { ok: true }, rows: [
-    { email: 'averylongexamplereadernamefortesting@examplesubscriberdomain.co.uk', status: 'confirmed', createdAt: at(-1), confirmedAt: at(-1), location: 'home', page: '/', listSynced: true },
+    { email: LONG_READER, status: 'confirmed', createdAt: at(-1), confirmedAt: at(-1), location: 'home', page: '/', listSynced: true },
     { email: 'reader.two@example.com', status: 'pending', createdAt: at(-2), location: 'guide', page: '/guides/example/' },
     { email: 'reader.three@example.com', status: 'confirmed', createdAt: at(-12), confirmedAt: at(-12), location: 'google-ads-check', page: '/google-ads-audit', listSynced: true },
     { email: 'reader.four@example.com', status: 'unsubscribed', createdAt: at(-30), confirmedAt: at(-30), location: 'updates-hero', page: '/updates/' },
@@ -116,7 +123,7 @@ function fixtures() {
   ] };
   const weeks = Array.from({ length: 8 }, (_, i) => ({ week: monday(-i), cards: [3, 2, 4, 1, 2, 0, 1, 2][i], tools: { 'website-check': { completed: [12, 9, 14, 7, 8, 5, 6, 4][i], reused: i % 3, failed: 0, blocked: i === 0 ? { bot: 3, rate: 1 } : { bot: 2 } }, 'google-ads-check': { completed: [4, 3, 5, 2, 2, 1, 0, 1][i], blocked: {} } } }));
   const site = { audits: { total: 42, last7: 5, last30: 18 }, recent: [
-    { domain: 'exampleverylongbusinessnameforthewebsitechecktestexample.co.uk', score: 72, band: 'good', keyword: 'mot ely', auditedAt: at(-1), report: '/r/example1' },
+    { domain: LONG_DOMAIN, score: 72, band: 'good', keyword: 'mot ely', auditedAt: at(-1), report: '/r/example1' },
     { domain: 'example-florist.co.uk', score: 58, band: 'fair', keyword: 'florist cambridge', auditedAt: at(-3), report: '/r/example2' },
     { domain: 'example-cafe.co.uk', score: 81, band: 'good', keyword: '', auditedAt: at(-6), report: null },
   ] };
@@ -154,7 +161,7 @@ function homeExample(range) {
     yesterday: today ? { checks: 6, revenue: 400 } : null,
     daily: { days: chartDays(range), enquiries: wave(n, 2, 2), prevEnquiries: wave(n, 1, 1, 2), revenue: wave(n, 120, 200).map(v => (v > 250 ? 400 : 0)), prevRevenue: wave(n, 100, 180, 3).map(v => (v > 220 ? 300 : 0)) },
     google: { days: today || range === 'yesterday' ? 1 : k, asOf: day(-3), from: day(-(2 + (today || range === 'yesterday' ? 1 : k))), clicks: 14 * k, prev: 11 * k, impressions: 610 * k, prevImpressions: 540 * k, position: 11.2, prevPosition: 13.6,
-      top: { from: day(-9), to: day(-3), queries: [{ key: 'example marketing consultant', clicks: 9, impressions: 140, position: 3.4 }, { key: 'example google ads help', clicks: 6, impressions: 88, position: 5.1 }, { key: 'example website check', clicks: 5, impressions: 410, position: 8.6 }, { key: 'example local seo', clicks: 4, impressions: 37, position: 2.2 }, { key: 'examplewebdesignpricecambridgeshireandelyfreewebsitecheckexample', clicks: 3, impressions: 620, position: 14.9 }], pages: [] },
+      top: { from: day(-9), to: day(-3), queries: [{ key: 'example marketing consultant', clicks: 9, impressions: 140, position: 3.4 }, { key: 'example google ads help', clicks: 6, impressions: 88, position: 5.1 }, { key: 'example website check', clicks: 5, impressions: 410, position: 8.6 }, { key: 'example local seo', clicks: 4, impressions: 37, position: 2.2 }, { key: LONG_SEARCH, clicks: 3, impressions: 620, position: 14.9 }], pages: [] },
       takenAt: at(0, 5, 15), property: 'sc-domain:example.com' },
     seoRun: { at: at(0, 5, 15), by: 'daily', ok: true, asOf: day(-3), property: 'sc-domain:example.com' } };
 }
@@ -170,7 +177,7 @@ function ga4Example(range) {
       { path: '/about/', now: x(4), prev: x(5), leads: leads(0, 0) }, { path: LONG_PATH, now: x(3), prev: x(2), leads: leads(1, 1.5) }],
     leads: leads(2, 3.5), ...(range === 'today' && new Date().getHours() >= 3 ? { countedTo: new Date().getHours() - 2 } : {}), at: new Date().toISOString() };
 }
-const seoExample = () => ({ example: true, account: 'exampleadminoverviewdashboardreadonly@exampleprojectuk.iam.gserviceaccount.com', propertyId: '000000000',
+const seoExample = () => ({ example: true, account: LONG_ACCOUNT, propertyId: '000000000',
   run: { at: at(0, 5, 15), by: 'daily', ok: true, asOf: day(-3), property: 'sc-domain:example.com' },
   snapshot: { takenAt: at(0, 5, 15), asOf: day(-3), property: 'sc-domain:example.com', days: 90, sitemaps: [{ path: 'https://www.example.com/sitemap.xml', lastDownloaded: at(-2), errors: 0, warnings: 0 }] } });
 
@@ -257,7 +264,7 @@ function server() {
   });
 }
 
-module.exports = { server };
+module.exports = { server, SEEDS };
 
 if (require.main === module) {
   const i = process.argv.indexOf('--port'), port = i !== -1 ? Number(process.argv[i + 1]) : 8791;

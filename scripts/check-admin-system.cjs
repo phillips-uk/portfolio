@@ -27,15 +27,21 @@
 //      choice, and Before You Pay found one pushing a reply box to 426 at 375;
 //   I. wide windows: from 1024 the page fills the room beside the sidebar up to 1600 of content, then sits in the middle
 //      (Lewis, 27 Nov 2026: "wide windows make sense to do if the right isn't used"; the same rule as Before You Pay's).
+//   0. every screen opened (28 Nov 2026, sent on from Search Desk, whose dashboard check checked an empty page and passed
+//      when its made-up company wouldn't open): before any rule runs, the screen it meant to test must be there, its place
+//      (an unknown address falls back to the Overview), its heading, the drawer, card, tab or fold its act opens, an
+//      example record from the preview, and the long seeds that screen shows; and each seed must still be long. If not,
+//      the check stops at once with exit code 2 and says what is missing, so a broken seed, a mistyped route or a sign-in
+//      bounce can't look like a pass.
 // Example data only, nothing sent, no cost. Run it before Lewis sees an admin change and before every deploy of one:
 //   node scripts/check-admin-system.cjs              every screen below
 //   node scripts/check-admin-system.cjs prospects    the screens whose name contains "prospects"
 //   node scripts/check-admin-system.cjs --shots <folder>   also saves a picture of each screen it checks
-// Exit code 1 on any finding.
+// Exit code 1 on any finding, 2 when a screen did not open (nothing on it was checked).
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const { spawn } = require('child_process');
-const { server } = require('./preview-admin.cjs');
+const { server, SEEDS } = require('./preview-admin.cjs');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 // ── the kit, in one place (keep in step with dash-audit.js, Before You Pay's check-dash-system.cjs and admin.html) ──
@@ -47,27 +53,60 @@ const SYS = {
   wide: 1600,   // the admin's content cap on wide windows (--adm-content-max in admin.html, section 2)
 };
 const WIDTHS = [2000, 1440, 768, 375];
-// every place in the admin; "act" opens a drawer, a card or a menu first
+const STOPPED = 'Stopped (rule 0): a screen this check meant to test did not open, so a pass would mean nothing. A broken seed in\n' +
+  'scripts/preview-admin.cjs, a mistyped address or act in SCREENS, a sign-in bounce, or an admin change that moved what the\n' +
+  'screen shows. Fix that, or update the screen\'s "want" if the change is meant, then run the check again.';
+// every place in the admin; "act" opens a drawer, a card or a menu first; "want" is what proves it opened (rule 0):
+//   h1     the place's heading (a pattern); its place is the address's first part, as the router reads it
+//   layer  the drawer or centred card the act opens (its id); its own text is then where "see" looks
+//   on     what the act switched on (a tab, a range, a fold, a menu button): it must show, and be pressed, selected or open
+//   see    text that must be on screen: an example record, and the long seeds (S.*) that screen shows
+//   wide   more of the same from 1024 only (narrower screens leave that column out)
+const S = SEEDS;
+const TAB = sel => `document.querySelector('${sel}')`;
 const SCREENS = [
-  ['overview'], ['overview', '30 days', "document.querySelector('#o-range [data-range=\"30d\"]').click()"],
-  ['overview', 'revenue chart', "document.querySelector('#o-series [data-s=revenue]').click()"],
-  ['clients'], ['clients', 'former tab', "document.querySelector('#cl-tabs [data-t=former]').click()"],
-  ['client/example-builders'], ['client/example-builders', 'billing tab', "document.querySelector('#c-tabs [data-t=billing]').click()"],
-  ['client/example-builders', 'reports tab', "document.querySelector('#c-tabs [data-t=reports]').click()"],
-  ['client/example-builders', 'edit billing drawer', "document.querySelector('#c-actions .btn.primary').click()"],
-  ['doc/a10123456789abcd/example-builders'],
-  ['prospects'], ['prospects', 'won tab', "document.querySelector('#p-tabs [data-t=won]').click()"],
-  ['prospects', 'card drawer', "document.querySelector('.adm-deal').click()"],
-  ['products'], ['links'], ['links', 'rows ticked', "document.querySelectorAll('#invites .adm-check')[0].click(); document.querySelectorAll('#invites .adm-check')[1].click()"],
-  ['links', 'link drawer', "document.querySelector('#invites tr.click td.lead').click()"],
-  ['links', 'new link drawer', "document.getElementById('lk-new').click()"],
-  ['brief'], ['brief', 'confirm card', "document.querySelector('#br-next-a .btn.primary').click()"],
-  ['list'], ['demos'], ['pricing'], ['site'], ['settings'], ['settings', 'Xero open', "document.querySelector('#st-conns button.adm-h').click()"],
-  ['settings', 'Google data open', "document.querySelectorAll('#st-conns button.adm-h')[4].click()"],
-  ['settings', 'data shape open', "document.querySelectorAll('#st-shape button.adm-h').forEach(b => b.click())"],
-  ['overview', 'switcher open', "document.querySelector((innerWidth < 1024 ? '#adm-sw-top' : '#adm-sw') + ' .adm-sw-btn').click()"],
-  ['overview', 'menu sheet', "innerWidth < 1024 ? document.getElementById('adm-menu-tab').click() : 0"],
+  ['overview', '', '', { h1: 'Overview', see: ['Example data', S.PATH, S.SEARCH] }],
+  ['overview', '30 days', "document.querySelector('#o-range [data-range=\"30d\"]').click()", { h1: 'Overview', on: TAB('#o-range [data-range="30d"]'), see: ['Example data', S.PATH, S.SEARCH] }],
+  ['overview', 'revenue chart', "document.querySelector('#o-series [data-s=revenue]').click()", { h1: 'Overview', on: TAB('#o-series [data-s=revenue]'), see: ['Example data'] }],
+  ['clients', '', '', { h1: 'Clients', see: ['Example Builders Ltd'], wide: [S.SITE] }],
+  ['clients', 'former tab', "document.querySelector('#cl-tabs [data-t=former]').click()", { h1: 'Clients', on: TAB('#cl-tabs [data-t=former]'), see: ['Example Joinery Ltd'] }],
+  ['client/example-builders', '', '', { h1: 'Example Builders Ltd', see: ['Check the tag on', S.SITE] }],
+  ['client/example-builders', 'billing tab', "document.querySelector('#c-tabs [data-t=billing]').click()", { h1: 'Example Builders Ltd', on: TAB('#c-tabs [data-t=billing]'), see: ['INV-0042'] }],
+  ['client/example-builders', 'reports tab', "document.querySelector('#c-tabs [data-t=reports]').click()", { h1: 'Example Builders Ltd', on: TAB('#c-tabs [data-t=reports]'), see: ['October searches'] }],
+  ['client/example-builders', 'edit billing drawer', "document.querySelector('#c-actions .btn.primary').click()", { h1: 'Example Builders Ltd', layer: 'bill-dw', see: ['Edit billing', S.CHOICE] }],
+  ['doc/a10123456789abcd/example-builders', '', '', { h1: 'Week of .+', see: ['Search, Builders', S.SITE] }],
+  ['prospects', '', '', { h1: 'Prospects', see: ['Example Cafe Ltd', S.SITE], wide: [S.EMAIL] }],
+  ['prospects', 'won tab', "document.querySelector('#p-tabs [data-t=won]').click()", { h1: 'Prospects', on: "document.getElementById('board').dataset.tab === 'won'", see: ['Example Kitchens Ltd'] }],   // phones show stage tabs instead, so the board says which tab is on
+  ['prospects', 'card drawer', "document.querySelector('.adm-deal').click()", { h1: 'Prospects', layer: 'dw', see: ['Example Cafe Ltd', S.EMAIL] }],
+  ['products', '', '', { h1: 'Products', see: ['Search Desk'] }],
+  ['links', '', '', { h1: 'Invite links', see: ['Example Dental Practice', S.CHOICE], wide: [S.REF] }],
+  ['links', 'rows ticked', "document.querySelectorAll('#invites .adm-check')[0].click(); document.querySelectorAll('#invites .adm-check')[1].click()", { h1: 'Invite links', on: "document.getElementById('lk-bulk')", see: ['Example Dental Practice'] }],
+  ['links', 'link drawer', "document.querySelector('#invites tr.click td.lead').click()", { h1: 'Invite links', layer: 'lk', see: ['Example Dental Practice', S.REF] }],
+  ['links', 'new link drawer', "document.getElementById('lk-new').click()", { h1: 'Invite links', layer: 'nl-dw', see: ['New link'] }],
+  ['brief', '', '', { h1: 'The Monday Brief', see: ['Google Ads changes for December'] }],
+  ['brief', 'confirm card', "document.querySelector('#br-next-a .btn.primary').click()", { h1: 'The Monday Brief', layer: 'cf', see: ['Approve'] }],
+  ['list', '', '', { h1: 'Email list', see: [S.READER] }],
+  ['demos', '', '', { h1: 'Demo clients', see: ['Example Trades Co'] }],
+  ['pricing', '', '', { h1: 'Pricing', see: [S.CHOICE] }],
+  ['site', '', '', { h1: 'Site', see: [S.DOMAIN] }],
+  ['settings', '', '', { h1: 'Settings', see: ['Xero'] }],
+  ['settings', 'Xero open', "document.querySelector('#st-conns button.adm-h').click()", { h1: 'Settings', on: TAB('#st-conns button.adm-h'), see: ['Example Group Ltd'] }],
+  ['settings', 'Google data open', "document.querySelectorAll('#st-conns button.adm-h')[4].click()", { h1: 'Settings', on: "document.querySelectorAll('#st-conns button.adm-h')[4]", see: [S.ACCOUNT] }],
+  ['settings', 'data shape open', "document.querySelectorAll('#st-shape button.adm-h').forEach(b => b.click())", { h1: 'Settings', on: "document.querySelectorAll('#st-shape button.adm-h')", see: ['Example Opticians'] }],
+  ['overview', 'switcher open', "document.querySelector((innerWidth < 1024 ? '#adm-sw-top' : '#adm-sw') + ' .adm-sw-btn').click()", { h1: 'Overview', on: "document.querySelector((innerWidth < 1024 ? '#adm-sw-top' : '#adm-sw') + ' .adm-sw-btn')", see: ['Phillips Group'] }],
+  ['overview', 'menu sheet', "innerWidth < 1024 ? document.getElementById('adm-menu-tab').click() : 0", { h1: 'Overview', on: "innerWidth < 1024 ? document.body.classList.contains('adm-sheet') : true" }],
 ];
+// the seeds' own test (rule 0): each unbroken seed keeps a run of 62+ characters with no space, hyphen or slash, and the
+// long dropdown choice stays 60+ characters; on the page each is looked for by its first 24 unbroken characters (a long
+// task is cut to 77 characters, a web address loses its https://), the choice by its whole text
+const RUN = v => v.split(/[\s/-]+/).reduce((a, b) => (b.length > a.length ? b : a), '');
+const MARK = v => (v === S.CHOICE ? v : RUN(v).slice(0, 24));
+const SEED_NAME = Object.fromEntries(Object.entries(S).map(([k, v]) => [v, k]));
+function seedsOk() {
+  const bad = [];
+  for (const [k, v] of Object.entries(S)) { if (k === 'CHOICE' ? v.length < 60 : RUN(v).length < 62) bad.push(`the ${k} seed is no longer long (${k === 'CHOICE' ? v.length + ' characters, 60 wanted' : 'longest unbroken run ' + RUN(v).length + ', 62 wanted'})`); }
+  return bad;
+}
 
 async function chrome() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'admcheck-'));
@@ -85,6 +124,34 @@ async function chrome() {
   await send('Page.enable');
   return { send, events, close: () => { try { ws.close(); } catch {} proc.kill(); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {} } };
 }
+
+// Rule 0, inside the page: is this the screen the check meant to test? Returns what is missing (empty when it opened).
+const LOADED = (want, on) => {
+  const miss = [];
+  const vis = el => { if (!el || !el.isConnected) return false; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+    const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const app = document.querySelector('#app');
+  if (!app) return ['the admin page is not there (no #app): /admin did not serve admin.html'];
+  if (app.hidden) return ['the signed-out screen is showing: the preview did not sign in (a sign-in bounce)'];
+  const panes = [...document.querySelectorAll('[data-pane]')].filter(p => !p.hidden), pane = panes[0];
+  if (panes.length !== 1 || pane.dataset.pane !== want.pane) return [`the router showed ${panes.map(p => '"' + p.dataset.pane + '"').join(' and ') || 'no place'}, not "${want.pane}" (an address it doesn't know falls back to the Overview)`];
+  const h1 = [...pane.querySelectorAll('h1')].find(vis), head = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
+  if (!new RegExp('^(?:' + want.h1 + ')$').test(head)) miss.push(head ? `its heading reads "${head.slice(0, 40)}", not "${want.h1}"` : 'it has no heading');
+  const open = [...document.querySelectorAll('#cf, .adm-dw-wrap')].filter(e => !e.hidden && vis(e)), layer = open[open.length - 1] || null;
+  if (want.layer && (!layer || layer.id !== want.layer)) miss.push(`the ${want.layer} drawer or card did not open${layer ? ' (#' + layer.id + ' is open instead)' : ''}`);
+  if (!want.layer && layer) miss.push(`#${layer.id} is open on a screen meant to have no drawer or card`);
+  if (want.on) { const got = on(), els = got === true || got === false ? null : got instanceof Element ? [got] : got ? [...got] : [];
+    if (els === null) { if (!got) miss.push('what its act should switch on is off'); }
+    else if (!els.length) miss.push('what its act should switch on is not on the page');
+    else for (const el of els) { const off = ['aria-pressed', 'aria-selected', 'aria-expanded', 'aria-checked'].find(a => el.hasAttribute(a) && el.getAttribute(a) !== 'true');
+      if (!vis(el) || off) { miss.push(`its act did not switch on ${el.id ? '#' + el.id : (el.getAttribute('data-t') || el.getAttribute('data-range') || el.getAttribute('data-s') || el.textContent.trim()).slice(0, 30)}${off ? ' (' + off + ' is ' + el.getAttribute(off) + ')' : ' (not showing)'}`); break; } } }
+  // the text on screen: what is rendered (closed folds and hidden places are not), plus dropdown choices and field values
+  const scope = layer && want.layer ? layer : document.body;
+  let text = scope.innerText;
+  for (const f of scope.querySelectorAll('select, input, textarea')) if (vis(f)) text += '\n' + (f.tagName === 'SELECT' ? [...f.options].map(o => o.text).join('\n') : f.value);
+  for (const [label, mark] of want.see) if (!text.includes(mark)) miss.push(`${label} is not on screen${want.layer ? ' in the ' + want.layer + ' drawer or card' : ''}`);
+  return miss;
+};
 
 // Runs inside the page. Returns a list of findings.
 const AUDIT = async (SYS) => {
@@ -203,17 +270,43 @@ const AUDIT = async (SYS) => {
   const list = SCREENS.filter(s => !want.length || want.some(w => (s[0] + ' ' + (s[1] || '')).includes(w)));
   const srv = server(); await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${srv.address().port}/admin`;
+  // rule 0: the seeds are still long before any screen is opened
+  const short = seedsOk();
+  if (short.length) { console.log(`STOP the preview's seeds\n  - ${short.join('\n  - ')}\n\n${STOPPED}`); srv.close(); process.exit(2); }
   const c = await chrome();
-  let total = 0;
+  let total = 0, stopped = null;
+  // waits up to 6 seconds for the screen to show what it should; returns what is still missing
+  const loaded = async (hash, want, w) => {
+    const spec = { pane: hash.split('/')[0], h1: want.h1, layer: want.layer || null, on: !!want.on,
+      see: [...(want.see || []), ...(w >= 1024 ? want.wide || [] : [])].map(v => [SEED_NAME[v] ? `the long ${SEED_NAME[v]} seed` : `"${v}"`, MARK(v)]) };
+    let miss = ['could not ask the page'];
+    for (let i = 0; i < 24; i++) {
+      const r = await c.send('Runtime.evaluate', { expression: `(${LOADED.toString()})(${JSON.stringify(spec)}, () => (${want.on || 'null'}))`, returnByValue: true });
+      miss = (r.result && r.result.result && r.result.result.value) || [`could not ask the page: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 200)}`];
+      if (!miss.length) return miss;
+      await new Promise(r => setTimeout(r, 250));
+    }
+    return miss;
+  };
   try {
-    for (const [hash, label, act] of list) {
+    screens: for (const [hash, label, act, want] of list) {
       for (const w of WIDTHS) {
+        const name = `${hash}${label ? ' (' + label + ')' : ''} @${w}`;
         await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: w < 620 ? 812 : w < 1024 ? 1024 : 900, deviceScaleFactor: 1, mobile: w < 768 });
         c.events.length = 0;
         await c.send('Page.navigate', { url: base + '?t=' + Date.now() + '#' + hash });
         for (let i = 0; i < 100 && !c.events.includes('Page.loadEventFired'); i++) await new Promise(r => setTimeout(r, 50));
         await new Promise(r => setTimeout(r, 1500));
-        if (act) { await c.send('Runtime.evaluate', { expression: act }); await new Promise(r => setTimeout(r, 600)); }
+        // rule 0: the place itself has opened before its act runs, the act runs without an error, and then the screen is all there
+        let miss = await loaded(hash, { h1: want.h1 }, w);
+        if (!miss.length && act) {
+          const a = await c.send('Runtime.evaluate', { expression: act });
+          const err = a.result && a.result.exceptionDetails;
+          if (err) miss = [`its act failed: ${((err.exception && err.exception.description) || err.text || '').split('\n')[0]}`];
+          else await new Promise(r => setTimeout(r, 600));
+        }
+        if (!miss.length) miss = await loaded(hash, want, w);
+        if (miss.length) { stopped = `STOP ${name}: the screen did not open, so nothing on it was checked\n  - ${miss.join('\n  - ')}`; break screens; }
         const r = await c.send('Runtime.evaluate', { expression: `(${AUDIT.toString()})(${JSON.stringify({ ...SYS, width: w })})`, awaitPromise: true, returnByValue: true });
         const found = (r.result && r.result.result && r.result.result.value) || [`could not measure: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 300)}`];
         total += found.length;
@@ -222,6 +315,8 @@ const AUDIT = async (SYS) => {
       }
     }
   } finally { c.close(); srv.close(); }
-  console.log(total ? `\n${total} finding(s): off the Admin Kit` : `\nall ${list.length} screen(s) on the Admin Kit at ${WIDTHS.join(', ')}`);
+  if (stopped) { console.log(`${stopped}\n\n${STOPPED}`); process.exit(2); }
+  if (!list.length) { console.log(`STOP: no screen's name contains "${want.join(' ')}", so nothing was checked\n\n${STOPPED}`); process.exit(2); }
+  console.log(total ? `\n${total} finding(s): off the Admin Kit` : `\nall ${list.length} screen(s) opened and on the Admin Kit at ${WIDTHS.join(', ')}`);
   process.exit(total ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

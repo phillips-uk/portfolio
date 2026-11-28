@@ -12,6 +12,11 @@
 //   node scripts/check-v5-system.cjs            every v5 page
 //   node scripts/check-v5-system.cjs index.html privacy/index.html
 // Uses this Mac's Google Chrome, headless, through its DevTools protocol: no packages, no cost. Exit code 1 on any finding.
+// Rule 0, every page opened (28 Nov 2026, sent on from Search Desk, whose dashboard check checked an empty page and passed):
+// before any rule runs, the page must answer 200 as HTML, be a v5 page (body.v5), show the heading its own file holds, have
+// a section, and for a tool template show its form (TEMPLATE_WANT). If not, the check stops at once with exit code 2 and
+// says what is missing, so a missing file, a moved template or a broken route can't look like a pass (a 404 used to be
+// measured as if it were a page).
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const { spawn, execSync } = require('child_process');
@@ -19,6 +24,10 @@ const ROOT = path.join(__dirname, '..');
 const WEB = ROOT;   // what the Worker serves (Workers Assets, the repo root)
 // The tool pages are Worker templates in cloudflare/private/: their address, and the file the check serves for it
 const TEMPLATES = { '/google-ads-audit': 'cloudflare/private/google-ads-check.html', '/website-check/': 'cloudflare/private/website-check.html', '/account/': 'cloudflare/private/account.html' };
+// what proves each tool template opened: its form, which is the hero's action
+const TEMPLATE_WANT = { '/google-ads-audit': '#id-form', '/website-check/': '#check-form', '/account/': '#acct-form' };
+const STOPPED = 'Stopped (rule 0): a page this check meant to test did not open, so a pass would mean nothing. A mistyped or moved\n' +
+  'file, a template whose address changed (TEMPLATES), or a page that is no longer v5. Fix that, then run the check again.';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 // ── the system, in one place (keep in step with note 146 and .design/system.md) ──
@@ -81,6 +90,20 @@ async function chrome() {
   await send('Page.enable');
   return { send, events, close: () => { try { ws.close(); } catch {} proc.kill(); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {} } };
 }
+
+// Rule 0, inside the page: is this the page the check meant to test? Returns what is missing (empty when it opened).
+const LOADED = (want) => {
+  const miss = [], vis = el => !!el && (el.offsetParent !== null || getComputedStyle(el).position === 'fixed');
+  if (!document.body || !document.body.classList.contains('v5')) miss.push('the page is not a v5 page (no body.v5)');
+  const main = document.querySelector('main');
+  if (!main) return miss.concat('it has no <main>');
+  const h1 = [...main.querySelectorAll('h1')].find(vis), t = document.createElement('template'); t.innerHTML = want.h1;
+  const norm = x => x.replace(/\s+/g, ' ').trim(), head = h1 ? norm(h1.textContent) : '', file = norm(t.content.textContent);
+  if (!h1) miss.push('it shows no heading'); else if (head !== file) miss.push(`its heading reads "${head.slice(0, 50)}", the file says "${file.slice(0, 50)}"`);
+  if (![...document.querySelectorAll('main > section, main > header')].some(vis)) miss.push('it shows no section');
+  if (want.sel && !vis(document.querySelector(want.sel))) miss.push(`its form ${want.sel} is not showing`);
+  return miss;
+};
 
 // Runs inside the page. Returns a list of findings.
 const AUDIT = async (SYS) => {
@@ -246,18 +269,38 @@ const AUDIT = async (SYS) => {
 
 (async () => {
   const list = pages();
+  if (!list.length) { console.log(`STOP: no v5 page found, so nothing was checked\n\n${STOPPED}`); process.exit(2); }
+  // a tool template that moved or lost body.v5 would drop out of the list unseen, so a full run needs all of them
+  const lost = process.argv.length > 2 ? [] : Object.entries(TEMPLATES).filter(([, f]) => !list.includes(f));
+  if (lost.length) { console.log(`STOP the tool templates: not found as v5 pages, so they would not be checked\n  - ${lost.map(([a, f]) => `${f} (served at ${a}) ${fs.existsSync(path.join(ROOT, f)) ? 'has no body.v5' : 'is not there'}`).join('\n  - ')}\n\n${STOPPED}`); process.exit(2); }
   const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}/`;
   const c = await chrome();
-  let total = 0;
+  let total = 0, stopped = null;
   try {
-    for (const p of list) {
+    pages: for (const p of list) {
+      const tpl = Object.keys(TEMPLATES).find(k => TEMPLATES[k] === p);
+      const url = (tpl ? base.replace(/\/$/, '') + tpl : base + p.replace(/index\.html$/, '').replace(/\.html$/, '')) + '?motion=off';
+      // rule 0: the file is there and holds one heading, and its address answers 200 with HTML
+      let file = null; try { file = fs.readFileSync(path.join(ROOT, p), 'utf8'); } catch {}
+      const h1s = file ? [...file.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)] : [];
+      let miss = !file ? ['the file is not there'] : h1s.length !== 1 ? [`the file holds ${h1s.length} headings (<h1>), one wanted`] : [];
+      if (!miss.length) { const res = await fetch(url).catch(e => ({ status: 'no answer (' + e.message + ')', headers: new Map() }));
+        if (res.status !== 200 || !/text\/html/.test(res.headers.get('content-type') || '')) miss.push(`its address ${url.replace(base, '/').replace('?motion=off', '')} answered ${res.status}${res.headers.get('content-type') ? ' ' + res.headers.get('content-type') : ''}, not 200 HTML`); }
+      if (miss.length) { stopped = `STOP ${p}: the page did not open, so nothing on it was checked\n  - ${miss.join('\n  - ')}`; break; }
       for (const w of WIDTHS) {
         await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 768 });
         c.events.length = 0;
-        const tpl = Object.keys(TEMPLATES).find(k => TEMPLATES[k] === p);
-        await c.send('Page.navigate', { url: (tpl ? base.replace(/\/$/, '') + tpl : base + p.replace(/index\.html$/, '').replace(/\.html$/, '')) + '?motion=off' });
+        await c.send('Page.navigate', { url });
         for (let i = 0; i < 100 && !c.events.includes('Page.loadEventFired'); i++) await new Promise(r => setTimeout(r, 50));
         await new Promise(r => setTimeout(r, 600));
+        // rule 0: the page shows what its file says, waiting up to 6 seconds
+        const want = { h1: h1s[0][1], sel: tpl ? TEMPLATE_WANT[tpl] || null : null };
+        for (let i = 0; i < 24; i++) {
+          const r = await c.send('Runtime.evaluate', { expression: `(${LOADED.toString()})(${JSON.stringify(want)})`, returnByValue: true });
+          miss = (r.result && r.result.result && r.result.result.value) || [`could not ask the page: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 200)}`];
+          if (!miss.length) break; await new Promise(r => setTimeout(r, 250));
+        }
+        if (miss.length) { stopped = `STOP ${p} @${w}: the page did not open, so nothing on it was checked\n  - ${miss.join('\n  - ')}`; break pages; }
         const r = await c.send('Runtime.evaluate', { expression: `(${AUDIT.toString()})(${JSON.stringify({ ...SYS, width: w })})`, awaitPromise: true, returnByValue: true });
         const found = (r.result && r.result.result && r.result.result.value) || [`could not measure: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 200)}`];
         total += found.length;
@@ -265,6 +308,7 @@ const AUDIT = async (SYS) => {
       }
     }
   } finally { c.close(); srv.close(); }
-  console.log(total ? `\n${total} finding(s): off the v5 system (note 146)` : `\nall ${list.length} page(s) on the v5 system at ${WIDTHS.join(', ')}`);
+  if (stopped) { console.log(`${stopped}\n\n${STOPPED}`); process.exit(2); }
+  console.log(total ? `\n${total} finding(s): off the v5 system (note 146)` : `\nall ${list.length} page(s) opened and on the v5 system at ${WIDTHS.join(', ')}`);
   process.exit(total ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
