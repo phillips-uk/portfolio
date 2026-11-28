@@ -753,8 +753,19 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .adm-tabrow .dash-search { margin-bottom: 8px; width: 260px; }
 @media (max-width: 899.98px) { .adm-tabrow { flex-wrap: wrap; border-bottom: 0; } .adm-tabrow .dash-tabs { flex: 1 1 100%; border-bottom: 1px solid var(--line); } .adm-tabrow .dash-search { order: -1; width: 100%; margin: 0; } }
 
-/* Overview: the queue folds after five, latest activity after six */
-.adm-ov-acts { display: flex; gap: 12px; }
+/* Overview, the commercial view (Lewis, 28 Nov 2026; vault note 160): kit parts only. The meter's label row is the V5 Dash
+   meter's own (as Before You Pay's dash.css has it); sources and search sit in two equal columns from 1200; the chart is
+   the Site page's column chart, with the days before in the brand wash. */
+.dash-meter > div { display: flex; align-items: center; gap: 8px; }
+.dash-meter > div span { flex: 1; min-width: 0; font: 400 15px/1.45 var(--body); color: var(--text-2); overflow-wrap: anywhere; }
+.dash-meter > div b { font: 600 15px/1 var(--body); color: var(--text); font-variant-numeric: tabular-nums; }
+.dash-meter small { font: 400 13px/1.5 var(--body); color: var(--muted); }
+@media (max-width: 619.98px) { .dash-meter > div span, .dash-meter > div b { font-size: 14px; } }
+.ov-meters, .ov-stack { display: flex; flex-direction: column; gap: 16px; }
+@media (min-width: 1200px) { .dash.adm .dash-cols.adm-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#o-range.loading { opacity: .55; }
+#o-example { width: fit-content; margin-top: 12px; }
+.sc-before { background: var(--brand-wash); }
 
 /* Clients: the table's spark column and the list's fee line */
 .cl-name { color: inherit; text-decoration: none; }
@@ -1193,18 +1204,39 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     </header>
 
     <main class="page" id="adm-page">
-      <!-- Overview -->
+      <!-- Overview: the commercial view (Lewis, 28 Nov 2026: "it shows us exactly what needs our attention today or in the
+           near future but tells us also what's working"; vault note 04_Projects/Before You Pay/160_Admin Home - Commercial
+           View.md). One time filter for the page, four figures, Needs you beside What's working and Health, Day by day,
+           where visits came from, Google search, the pages people land on, then this admin's own panels. -->
       <section data-pane="overview">
-        <div class="ph"><div><h1>Overview</h1><p class="lede" id="o-sum">What needs you, and what happened lately.</p></div><div class="acts"><button type="button" class="btn primary" id="o-new">New lead</button></div></div>
-        <div class="dash-stats">
-          <a class="dash-stat" href="#clients"><b id="k-clients">–</b><span>Active clients</span><small id="k-clients-s"></small></a>
-          <a class="dash-stat" href="#prospects"><b id="k-prospects">–</b><span>Open prospects</span><small id="k-prospects-s"></small></a>
-          <a class="dash-stat" href="#links"><b id="k-views">–</b><span>Invite link views</span><small id="k-views-s"></small></a>
-          <a class="dash-stat" href="#site"><b id="k-audits">–</b><span>Audits, last 7 days</span><small id="k-audits-s"></small></a>
+        <div class="ph"><div><h1>Overview</h1><p class="lede" id="o-sum">How today is going.</p><span class="dash-tag plain" id="o-example" hidden>Example data</span></div><div class="acts"><button type="button" class="btn primary" id="o-new">New lead</button></div></div>
+        <div class="adm-seg" id="o-range" role="group" aria-label="Time range for the whole page">
+          <button type="button" data-range="today" aria-pressed="true">Today</button><button type="button" data-range="yesterday" aria-pressed="false">Yesterday</button><button type="button" data-range="7d" aria-pressed="false">7 days</button><button type="button" data-range="30d" aria-pressed="false">30 days</button>
         </div>
+        <div class="dash-stats" id="o-stats"></div>
         <div class="dash-cols">
           <div class="dash-col">
-            <section class="dash-panel"><h2 class="dash-ph2">Needs attention <button type="button" id="att-more" hidden></button></h2><div class="adm-qs" id="attention"><p class="dash-rows-empty">Loading…</p></div></section>
+            <section class="dash-panel"><h2 class="dash-ph2"><span id="att-title">Needs you</span> <button type="button" id="att-more" hidden></button></h2><div class="adm-seg" id="att-seg" role="group" aria-label="Show" hidden></div><div class="adm-qs" id="attention"><p class="dash-rows-empty">Loading…</p></div></section>
+          </div>
+          <div class="dash-col">
+            <section class="dash-panel"><h2 class="dash-ph2">What’s working</h2><div id="o-working"><p class="dash-rows-empty">Loading…</p></div></section>
+            <section class="dash-panel"><h2 class="dash-ph2">Health <a href="#settings">Settings</a></h2><div class="adm-hs" id="o-health"></div></section>
+          </div>
+        </div>
+        <section class="dash-panel" aria-labelledby="o-chart-h">
+          <h2 class="dash-ph2" id="o-chart-h">Day by day</h2>
+          <div class="adm-seg" id="o-series" role="group" aria-label="Show"><button type="button" data-s="visitors" aria-pressed="true">Visitors</button><button type="button" data-s="enquiries" aria-pressed="false">Enquiries</button><button type="button" data-s="revenue" aria-pressed="false">Revenue</button></div>
+          <div class="sc-legend" aria-hidden="true"><span><i class="sc-web"></i>This period</span><span><i class="sc-before"></i>The period before</span></div>
+          <div class="sc-chart" id="o-chart" role="img" aria-label="Day by day"></div>
+          <p class="dash-fine" id="o-chart-note">&nbsp;</p>
+        </section>
+        <div class="dash-cols adm-two">
+          <section class="dash-panel"><h2 class="dash-ph2">Where visits came from</h2><div id="o-sources"><p class="dash-rows-empty">Loading…</p></div></section>
+          <section class="dash-panel"><h2 class="dash-ph2">Google search</h2><div class="ov-stack" id="o-search"><p class="dash-rows-empty">Loading…</p></div></section>
+        </div>
+        <section class="dash-panel"><h2 class="dash-ph2">Pages people land on</h2><div id="o-landing"><p class="dash-rows-empty">Loading…</p></div></section>
+        <div class="dash-cols">
+          <div class="dash-col">
             <section class="dash-panel"><h2 class="dash-ph2">Latest activity</h2><div class="adm-chs" id="activity"></div></section>
           </div>
           <div class="dash-col">
@@ -1215,11 +1247,13 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
                 <div><dt>Invoiced this month</dt><dd><span id="r-inv">–</span><small id="r-inv-s"></small></dd></div>
                 <div><dt id="r-paid-k">Paid this year</dt><dd><span id="r-paid">–</span><small id="r-paid-s"></small></dd></div>
                 <div><dt>Owed to you</dt><dd><span id="r-owed">–</span><small id="r-owed-s"></small></dd></div>
+                <div><dt>In the funnel</dt><dd><span id="r-funnel">–</span><small id="r-funnel-s"></small></dd></div>
               </dl>
               <p class="dash-fine" id="r-src"></p>
             </section>
           </div>
         </div>
+        <p class="dash-fine" id="o-foot">&nbsp;</p>
       </section>
 
       <!-- Clients -->
@@ -1772,7 +1806,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var r = el(o.toggle ? 'button' : 'div', 'adm-h'); if (o.toggle) { r.type = 'button'; r.setAttribute('aria-expanded', o.open ? 'true' : 'false'); }
     var t = el('span', 'adm-h-tile'); t.innerHTML = icon(o.icon || 'pulse'); r.appendChild(t);
     var b = el('span', 'adm-h-body'); b.appendChild(el('b', null, o.title)); if (o.line) b.appendChild(el('span', null, o.line)); r.appendChild(b);
-    var rt = el('span', 'adm-h-right'); rt.appendChild(tag(o.state, o.kind || '')); if (o.when) rt.appendChild(el('small', null, o.when)); r.appendChild(rt);
+    var rt = el('span', 'adm-h-right'); if (o.state) rt.appendChild(tag(o.state, o.kind || '')); if (o.when) rt.appendChild(el('small', null, o.when)); r.appendChild(rt);
     return r;
   }
   // V5 Admin spark: bars for a series, the last in the brand colour
@@ -1985,9 +2019,11 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       api('/admin/api/brief').catch(function () { return null; }),
       api('/admin/api/tool-usage').catch(function () { return null; }),
       api('/admin/api/billing').catch(function () { return null; }),
-      api('/admin/api/settings').catch(function () { return null; })
+      api('/admin/api/settings').catch(function () { return null; }),
+      api('/admin/api/seo').catch(function () { return null; })
     ]).then(function (r) {
       state.settings = r[7] || null;
+      state.seo = r[8] || null;
       state.billing = r[6] || null;
       state.brief = r[4] || null;
       state.toolUsage = r[5] && r[5].weeks ? r[5].weeks : null;
@@ -2001,6 +2037,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       loadDesk();
       loadShape();
     });
+    loadOverview();
   }
   // Search Desk's Account health for clients linked on their Billing card (read only, cached 10 minutes there)
   function loadDesk() {
@@ -2167,35 +2204,277 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   }
 
 
-  /* ---------- overview ---------- */
+  /* ---------- overview: the commercial view (Lewis, 28 Nov 2026: "it shows us exactly what needs our attention today or
+     in the near future but tells us also what's working"; vault note 04_Projects/Before You Pay/160_Admin Home - Commercial
+     View.md). Two answers for the one time filter, each drawn as soon as it arrives and failing on its own:
+       /admin/api/home  our own records: enquiries, free checks, Xero payments, the Search Console part (home.js)
+       /admin/api/ga4   Google Analytics: people, on the site now, day by day, sources, landing pages (ga4-live.js)
+     plus what the page already holds: the funnel, invite links, the Brief, clients, billing and the shape check. ---------- */
+  var RANGES = ['today', 'yesterday', '7d', '30d'], range = 'today';
+  try { var savedRange = localStorage.getItem('phOverviewRange'); if (RANGES.indexOf(savedRange) !== -1) range = savedRange; } catch (e) { /* private window */ }
+  var RANGE_IN = { today: 'today yet', yesterday: 'yesterday', '7d': 'in the last 7 days', '30d': 'in the last 30 days' };
+  var TITLE = { today: 'How today is going.', yesterday: 'How yesterday went.', '7d': 'How the week went.', '30d': 'How the month went.' };
+  var PREV = { today: 'yesterday at this time', yesterday: 'the day before', '7d': 'the week before', '30d': 'the 30 days before' };
+  var SC_BEFORE = { today: 'the day before', yesterday: 'the day before', '7d': 'the week before', '30d': 'the 30 days before' };
+  function num(n) { return n == null ? '–' : Number(n).toLocaleString('en-GB', { maximumFractionDigits: 0 }); }
+  function pounds(n) { return n == null ? '–' : GBP0.format(n); }
+  // "Up 12% on the week before", "4 more than yesterday at this time", "Same as the day before"
+  function shift(cur, prev, money, before) {
+    before = before || PREV[range];
+    if (cur == null || prev == null) return '';
+    var d = Math.round(cur - prev);
+    if (!d) return 'Same as ' + before;
+    var pc = prev >= 20 ? Math.round(Math.abs(d) / prev * 100) : null;
+    if (pc === 0) return 'About the same as ' + before;
+    if (pc) return (d > 0 ? 'Up ' : 'Down ') + pc + '% on ' + before;
+    return (money ? pounds(Math.abs(d)) : num(Math.abs(d))) + (d > 0 ? ' more than ' : money ? ' less than ' : ' fewer than ') + before;
+  }
+  // the short form for a tag: "Up 22%", "Up 4", "New"
+  function upBy(cur, prev, money) { return !prev ? 'New' : 'Up ' + (prev >= 20 ? Math.round(100 * (cur - prev) / prev) + '%' : money ? pounds(cur - prev) : num(cur - prev)); }
+  function leadsText(l) { if (!l) return ''; var b = []; if (l.enquiries) b.push(plural(l.enquiries, 'enquiry', 'enquiries')); if (l.checks) b.push(plural(l.checks, 'free check', 'free checks')); return b.join(', '); }
+  function chName(n) { return n === 'Unassigned' ? 'Not known' : n === 'AI assistants' ? n : String(n).charAt(0) + String(n).slice(1).toLowerCase(); }
+  function pageName(p) { return p === '/' ? 'Homepage' : p; }
+  function scDay(d) { return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; }
+  // each answer: null while it loads; Google Analytics is 'off' until Lewis gives the service account access
+  function homeOk() { return state.home && !state.home.error ? state.home : null; }
+  function gaState() { var g = state.ga4; return !g ? 'loading' : g.ready === false ? 'off' : g.error ? 'down' : 'ok'; }
+  function gaWords() { return { loading: 'Loading…', off: 'Google Analytics is not connected yet.', down: 'Google Analytics is not available right now.' }[gaState()]; }
+  function emptyLine(box, text) { box.innerHTML = ''; box.appendChild(el('p', 'dash-rows-empty', text)); }
+
+  function greet() { var h = new Date().getHours(); $('o-sum').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Lewis. ' + TITLE[range]; }
+
+  // the four figures (V5 Dash stat): people, the main lead, money, the second conversion
+  function oStat(o) {
+    var a = el(o.href ? 'a' : 'div', 'dash-stat'); if (o.href) a.href = o.href;
+    a.appendChild(el('b', null, o.value)); a.appendChild(el('span', null, o.label)); a.appendChild(el('small', null, o.sub || ''));
+    return a;
+  }
+  function drawStats() {
+    var box = $('o-stats'), h = homeOk(), wait = !state.home, g = state.ga4, gs = gaState(), yd = h && h.yesterday;
+    var x = state.billing && state.billing.xero, e = h && h.enquiries, r = h && h.revenue, c = h && h.checks;
+    box.innerHTML = '';
+    box.appendChild(oStat({ label: 'Visitors', value: gs === 'ok' ? num(g.visitors) : '–',
+      sub: gs === 'ok' ? shift(g.visitors, g.prevVisitors) : gs === 'loading' ? 'Loading…' : gs === 'off' ? 'Google Analytics not connected yet' : 'Google Analytics not available' }));
+    box.appendChild(oStat({ label: 'Enquiries', href: '#prospects', value: e ? num(e.now) : '–', sub: wait ? 'Loading…' : e ? shift(e.now, e.prev) || 'Through the contact form' : 'Not available' }));
+    box.appendChild(oStat({ label: 'Invoices paid', href: '#clients', value: r ? pounds(r.now) : '–',
+      sub: wait ? 'Loading…' : !r ? (x && x.connected ? 'Not available' : 'Needs Xero') : r.prev == null ? (yd && yd.revenue != null ? pounds(yd.revenue) + ' paid yesterday. Xero read at 05:15' : 'Xero read at 05:15') : shift(r.now, r.prev, true) }));
+    box.appendChild(oStat({ label: 'Free checks run', href: '#site', value: c ? num(c.now) : '–',
+      sub: wait ? 'Loading…' : !c ? 'Not available' : c.prev == null ? (yd && yd.checks != null ? plural(yd.checks, 'check', 'checks') + ' yesterday' : '') : shift(c.now, c.prev) }));
+  }
+
+  // What's working: up to four things that went up on the period before, money first, then the main lead, the source that
+  // grew most, the landing page that brought the most leads, Google search, then the free checks
+  function drawWorking() {
+    var box = $('o-working'), h = homeOk(), g = state.ga4, gaOk = gaState() === 'ok', out = [];
+    if (!state.home && !state.ga4) return emptyLine(box, 'Loading…');
+    var r = h && h.revenue, e = h && h.enquiries, s = h && h.google, c = h && h.checks;
+    if (r && r.prev != null && r.now > r.prev) out.push({ icon: 'tag', title: 'Invoices paid: ' + pounds(r.now), line: 'Paid in full, from Xero', state: upBy(r.now, r.prev, true) });
+    if (e && e.now > e.prev) out.push({ icon: 'mail', title: plural(e.now, 'enquiry', 'enquiries'), line: 'Through the contact form', state: upBy(e.now, e.prev) });
+    if (gaOk && g.channels) {
+      var best = g.channels.filter(function (x) { return x.now - x.prev >= 5; }).sort(function (a, b) { return (b.now - b.prev) - (a.now - a.prev); })[0];
+      if (best) out.push({ icon: 'globe', title: chName(best.name) + ': ' + plural(best.now, 'visit', 'visits'), line: leadsText(best.leads) || 'The biggest rise of any source', state: upBy(best.now, best.prev) });
+    }
+    if (gaOk && g.pages) {
+      var n = function (p) { return p.leads ? p.leads.enquiries + p.leads.checks : 0; };
+      var lp = g.pages.filter(n).sort(function (a, b) { return n(b) - n(a) || b.now - a.now; })[0];
+      if (lp) out.push({ icon: 'doc', title: pageName(lp.path), line: leadsText(lp.leads) + ' from ' + plural(lp.now, 'visit', 'visits'), state: lp.now > lp.prev ? upBy(lp.now, lp.prev) : '' });
+    }
+    if (s && s.prev != null && s.clicks > s.prev) out.push({ icon: 'search', title: 'Google search: ' + plural(s.clicks, 'click', 'clicks'), line: 'Shown ' + num(s.impressions) + ' times, up to ' + scDay(s.asOf), state: upBy(s.clicks, s.prev) });
+    else if (s && s.top && s.top.queries && s.top.queries[0]) { var q = s.top.queries[0]; out.push({ icon: 'search', title: '“' + q.key + '” is the top search', line: plural(q.clicks, 'click', 'clicks') + ', average position ' + q.position + ', ' + scDay(s.top.from) + ' to ' + scDay(s.top.to) }); }
+    if (c && c.prev != null && c.now > c.prev) out.push({ icon: 'tick', title: plural(c.now, 'free check', 'free checks') + ' run', line: plural(c.web, 'Website Check', 'Website Checks') + ', ' + plural(c.ads, 'Google Ads Check', 'Google Ads Checks'), state: upBy(c.now, c.prev) });
+    if (!out.length) return emptyLine(box, 'Nothing is up on ' + PREV[range] + ' yet. ' + (range === '30d' ? 'Gains show here as they come.' : 'Try 7 or 30 days for a longer view.'));
+    box.innerHTML = '';
+    var hs = el('div', 'adm-hs');
+    out.slice(0, 4).forEach(function (o) { o.kind = 'brand'; hs.appendChild(healthRow(o)); });
+    box.appendChild(hs);
+  }
+
+  // Health: the daily jobs, the data shape check, people on the site now (V5 Admin health rows)
+  function drawHealth() {
+    var box = $('o-health'), h = homeOk(), x = state.billing && state.billing.xero, sh = state.shape, run = h && h.seoRun, g = state.ga4;
+    var fresh = function (t) { return t && Date.now() - new Date(t).getTime() < 30 * 3600000; };
+    var cut = function (t) { t = String(t || ''); return t.length > 120 ? t.slice(0, 117) + '…' : t; };
+    box.innerHTML = '';
+    var probs = [], waiting = run && !run.ok && /^Not connected/.test(run.error || '');
+    if (x && x.ready && x.connected && x.lastError) probs.push('Xero: ' + x.lastError);
+    else if (x && x.ready && x.connected && x.syncedAt && !fresh(x.syncedAt)) probs.push('Xero not read since ' + fmt(x.syncedAt, true));
+    if (run && !run.ok && !waiting) probs.push('Search Console: ' + run.error);
+    else if (run && run.ok && !fresh(run.at)) probs.push('Search Console snapshot not taken since ' + fmt(run.at, true));
+    if (sh && sh.ranAt && !fresh(sh.ranAt)) probs.push('Data shape check not run since ' + fmt(sh.ranAt, true));
+    box.appendChild(healthRow({ icon: 'pulse', title: 'Daily jobs', state: probs.length ? 'Needs a look' : 'Working', kind: probs.length ? 'brand' : '',
+      line: probs.length ? cut(probs[0]) : !state.home ? 'Checking…' : waiting || !run ? 'Xero and the data shape check run at 05:15. Search Console needs Google access' : 'Xero, the data shape check and Search Console ran at 05:15' }));
+    var odd = 0, unchecked = 0;
+    if (sh) (sh.tables || []).forEach(function (t) { if (!t.checked) unchecked++; else odd += t.odd || 0; });
+    box.appendChild(healthRow({ icon: 'db', title: 'Data shape', state: sh === undefined ? '' : sh && (odd || unchecked) ? 'Needs a look' : sh ? 'Working' : '', kind: odd || unchecked ? 'brand' : '',
+      line: sh === undefined ? 'Checking…' : sh === false ? 'The last result did not load' : !sh ? 'Not run yet' : odd ? plural(odd, 'saved row', 'saved rows') + ' to fix' : unchecked ? plural(unchecked, 'table', 'tables') + ' only partly read' : 'Nothing out of shape' }));
+    var gs = gaState();
+    box.appendChild(healthRow({ icon: 'globe', title: 'On the site now', state: '',
+      line: gs === 'ok' ? (g.visitorsNow == null ? 'Not available' : plural(g.visitorsNow, 'person', 'people') + ' in the last 30 minutes') : gaWords().replace(/\.$/, '') }));
+  }
+
+  // Day by day: the Site page's column chart, this period against the days before
+  var series = 'visitors';
+  function drawChart() {
+    var box = $('o-chart'), note = $('o-chart-note'), h = homeOk(), g = state.ga4, gaOk = gaState() === 'ok', money = series === 'revenue';
+    var days = (gaOk && g.daily && g.daily.days) || (h && h.daily && h.daily.days) || [], cur = null, prev = null;
+    if (series === 'visitors') { if (gaOk && g.daily) { cur = g.daily.visitors; prev = g.daily.prevVisitors; } }
+    else if (h && h.daily) { cur = h.daily[series]; prev = h.daily[series === 'enquiries' ? 'prevEnquiries' : 'prevRevenue']; }
+    box.innerHTML = '';
+    var legend = box.previousElementSibling;
+    if (!cur || !days.length) {
+      box.hidden = true; legend.hidden = true;
+      note.textContent = series === 'visitors' ? gaWords() : !state.home ? 'Loading…' : series === 'revenue' && !(h && h.revenue) ? 'Connect Xero to see paid invoices.' : 'Not available right now.';
+      return;
+    }
+    box.hidden = false; legend.hidden = !prev;
+    box.style.gridTemplateColumns = 'repeat(' + days.length + ', minmax(0, 1fr))';
+    var max = Math.max.apply(null, cur.concat(prev || []).concat([1])), many = days.length > 10;
+    var today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+    var show = function (v) { return money ? pounds(v) : num(v); };
+    days.forEach(function (d, i) {
+      var dt = new Date(d + 'T12:00:00Z'), last = d === today || (range === 'yesterday' && i === days.length - 1);
+      var long = dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
+      var wk = el('div', 'sc-wk' + (last ? ' now' : '')); wk.tabIndex = 0;
+      wk.setAttribute('aria-label', long + ': ' + show(cur[i]) + (prev ? ', the days before ' + show(prev[i]) : ''));
+      var bars = el('div', 'sc-bars');
+      (prev ? [[prev[i], 'sc-before'], [cur[i], 'sc-web']] : [[cur[i], 'sc-web']]).forEach(function (v) { var b = el('i', v[1] + (v[0] ? '' : ' zero')); b.style.height = (v[0] ? Math.max(3, v[0] / max * 100) : 1.5) + '%'; bars.appendChild(b); });
+      wk.appendChild(bars);
+      wk.appendChild(el('small', null, many ? (i % 5 === 0 || i === days.length - 1 ? String(dt.getUTCDate()) : '') : dt.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })));
+      var tip = el('div', 'sc-tip'); tip.appendChild(el('b', null, long)); tip.appendChild(el('div', null, show(cur[i]) + (prev ? ' · before ' + show(prev[i]) : ''))); wk.appendChild(tip);
+      box.appendChild(wk);
+    });
+    note.textContent = { visitors: 'UK visitors from Google Analytics', enquiries: 'Enquiries through the contact form', revenue: 'Invoices paid in full, from Xero,' }[series] + ' each day, against the ' + days.length + ' days before' + (days.indexOf(today) !== -1 ? '. Today is so far' : '') + '.';
+  }
+
+  // Where visits came from: GA4 visits by channel, AI assistants as their own line, seven lines at most (V5 Dash meters)
+  function drawSources() {
+    var box = $('o-sources'), g = state.ga4;
+    if (gaState() !== 'ok') return emptyLine(box, gaWords());
+    if (!g.channels) return emptyLine(box, 'Google Analytics is not available right now.');
+    var many = g.channels.length > 7, list = g.channels.slice(0, many ? 6 : 7);
+    if (many) list.push(g.channels.slice(6).reduce(function (o, c) { o.now += c.now; o.prev += c.prev; if (o.leads && c.leads) { o.leads.enquiries += c.leads.enquiries; o.leads.checks += c.leads.checks; } else o.leads = null; return o; }, { name: 'Other', now: 0, prev: 0, leads: { enquiries: 0, checks: 0 } }));
+    if (!list.some(function (c) { return c.now; })) return emptyLine(box, 'No visits counted ' + RANGE_IN[range] + '.');
+    var top = Math.max.apply(null, list.map(function (c) { return c.now; }).concat([1]));
+    box.innerHTML = '';
+    var wrap = el('div', 'ov-meters');
+    list.forEach(function (c) {
+      var m = el('div', 'dash-meter'), head = el('div'), bar = el('i'), fill = el('em');
+      head.appendChild(el('span', null, chName(c.name))); head.appendChild(el('b', null, num(c.now))); m.appendChild(head);
+      fill.style.width = Math.round(100 * c.now / top) + '%'; bar.appendChild(fill); m.appendChild(bar);
+      var bits = [shift(c.now, c.prev), leadsText(c.leads)].filter(Boolean).join('. ');
+      if (bits) m.appendChild(el('small', null, bits));
+      wrap.appendChild(m);
+    });
+    box.appendChild(wrap);
+  }
+
+  // Google search, from the daily Search Console snapshot (never asked on a page load), dated because it runs behind
+  function oFact(dl, k, v, sub) { var d = el('div'), dd = el('dd', null, v); if (sub) dd.appendChild(el('small', null, sub)); d.appendChild(el('dt', null, k)); d.appendChild(dd); dl.appendChild(d); }
+  function drawSearch() {
+    var box = $('o-search'), h = homeOk();
+    if (!state.home) return emptyLine(box, 'Loading…');
+    if (!h) return emptyLine(box, 'Not available right now.');
+    var s = h.google, run = h.seoRun, before = SC_BEFORE[range];
+    if (!s) return emptyLine(box, run && !run.ok && /^Not connected/.test(run.error || '') ? 'Search Console is not connected yet.' : run && !run.ok ? 'Search Console is not available: the snapshot failed. Settings says why.' : 'No Search Console snapshot yet. It is taken each morning at 05:15.');
+    box.innerHTML = '';
+    var dl = el('dl', 'dash-facts');
+    oFact(dl, 'Clicks', num(s.clicks), shift(s.clicks, s.prev, false, before));
+    oFact(dl, 'Times shown', num(s.impressions), shift(s.impressions, s.prevImpressions, false, before));
+    var d = s.position != null && s.prevPosition != null ? Math.round((s.prevPosition - s.position) * 10) / 10 : null;
+    oFact(dl, 'Average position', s.position == null ? '–' : String(s.position), d == null ? '' : !d ? 'The same as ' + before : (d > 0 ? 'Better' : 'Worse') + ' than ' + s.prevPosition + ' ' + before);
+    oFact(dl, 'Click rate', s.impressions ? (Math.round(1000 * s.clicks / s.impressions) / 10) + '%' : '–');
+    box.appendChild(dl);
+    var qs = (s.top && s.top.queries) || [];
+    if (qs.length) {
+      var sc = el('div', 'adm-scroll'), t = el('table', 'adm-table');
+      t.innerHTML = '<thead><tr><th>Top searches</th><th class="r">Clicks</th></tr></thead>';
+      var tb = el('tbody');
+      qs.forEach(function (q) { var tr = el('tr'), td = el('td', 'lead'); td.appendChild(el('b', null, q.key)); td.appendChild(el('span', null, 'Average position ' + q.position)); tr.appendChild(td); tr.appendChild(el('td', 'num', num(q.clicks))); tb.appendChild(tr); });
+      t.appendChild(tb); sc.appendChild(t); box.appendChild(sc);
+    }
+    var span = s.days > 1 ? scDay(s.from) + ' to ' + scDay(s.asOf) : scDay(s.asOf), topSpan = qs.length ? scDay(s.top.from) + ' to ' + scDay(s.top.to) : '';
+    box.appendChild(el('p', 'dash-fine', 'Data covers ' + span + (topSpan && topSpan !== span ? ', top searches ' + topSpan : '') + '. Search Console runs 2 to 3 days behind.' + (run && !run.ok ? ' The last snapshot failed. Settings says why.' : '')));
+  }
+
+  // Pages people land on: the top eight, how each moved and what it brought in one two-line cell, visits on the right
+  function drawLanding() {
+    var box = $('o-landing'), g = state.ga4;
+    if (gaState() !== 'ok') return emptyLine(box, gaWords());
+    if (!g.pages) return emptyLine(box, 'Google Analytics is not available right now.');
+    if (!g.pages.length) return emptyLine(box, 'No visits counted ' + RANGE_IN[range] + '.');
+    box.innerHTML = '';
+    var sc = el('div', 'adm-scroll'), t = el('table', 'adm-table'), tb = el('tbody');
+    t.innerHTML = '<thead><tr><th>Page</th><th class="r">Visits</th></tr></thead>';
+    g.pages.forEach(function (p) {
+      var tr = el('tr'), td = el('td', 'lead');
+      td.appendChild(el('b', null, pageName(p.path)));
+      var sub = [shift(p.now, p.prev), leadsText(p.leads)].filter(Boolean).join('. ');
+      if (sub) td.appendChild(el('span', null, sub));
+      tr.appendChild(td); tr.appendChild(el('td', 'num', num(p.now))); tb.appendChild(tr);
+    });
+    t.appendChild(tb); sc.appendChild(t); box.appendChild(sc);
+  }
+
+  function drawCommercial() {
+    greet(); drawStats(); drawWorking(); drawHealth(); drawChart(); drawSources(); drawSearch(); drawLanding();
+    $('o-example').hidden = !((state.home && state.home.example) || (state.ga4 && state.ga4.example));
+    $('o-foot').textContent = 'Visitors, sources and pages from Google Analytics, UK visitors only. Enquiries and free checks from our own records, paid invoices from Xero (read at 05:15). Refreshes every minute.';
+  }
+  // the answers, read even when they say "not available" (the page shows why)
+  function softApi(path) {
+    return fetch(path, { credentials: 'same-origin', headers: { 'X-Admin': '1' } }).then(function (r) {
+      if (r.status === 401) { showSignin(); return null; }
+      return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok && !d.error) d.error = 'Did not load'; return d; });
+    }).catch(function () { return { error: 'Did not load' }; });
+  }
+  var oBusy = 0;
+  function busy(d) { oBusy += d; $('o-range').classList.toggle('loading', oBusy > 0); }
+  function loadOverview(quiet) {
+    var want = range;
+    if (!quiet) { state.home = null; state.ga4 = null; drawCommercial(); }
+    busy(2);
+    softApi('/admin/api/home?range=' + want).then(function (d) { busy(-1); if (d && want === range) { state.home = d; drawCommercial(); } });
+    softApi('/admin/api/ga4?range=' + want).then(function (d) { busy(-1); if (d && want === range) { state.ga4 = d; drawCommercial(); } });
+  }
+  function markRange() { $('o-range').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-range') === range)); }); }
+  $('o-range').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-range]'); if (!b || b.getAttribute('data-range') === range) return;
+    range = b.getAttribute('data-range'); try { localStorage.setItem('phOverviewRange', range); } catch (x) { /* private window */ }
+    markRange(); loadOverview();
+  });
+  $('o-series').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-s]'); if (!b) return;
+    series = b.getAttribute('data-s'); this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); drawChart();
+  });
+  markRange();
+  // a minute at a time while the Overview is open and in view (Google is asked at most once a minute however many tabs)
+  setInterval(function () { if (!document.hidden && !$('app').hidden && !document.querySelector('[data-pane="overview"]').hidden) loadOverview(true); }, 60000);
+
+  /* ---------- overview: Needs you, Latest activity ---------- */
+  // Overdue: its date has passed. Due soon: today or in the next 3 days.
+  function dueState(it) {
+    if (!it.due) return '';
+    var day = String(it.due).length === 10 ? String(it.due) : new Date(it.due).toLocaleDateString('en-CA');
+    var today = new Date().toLocaleDateString('en-CA'), soon = new Date(Date.now() + 3 * 86400000).toLocaleDateString('en-CA');
+    return day < today ? 'overdue' : day <= soon ? 'soon' : '';
+  }
+  var attFilter = 'all';
+  $('att-seg').addEventListener('click', function (e) { var b = e.target.closest('button[data-f]'); if (!b) return; attFilter = b.getAttribute('data-f'); renderOverview(); });
   function renderOverview() {
-    var active = state.clients.filter(function (c) { return /active/i.test(c.status); });
-    $('k-clients').textContent = active.length;
-    $('k-clients-s').textContent = plural(state.clients.length, 'client folder', 'client folders');
     var op = openProspects();
-    $('k-prospects').textContent = op.length;
-    var opv = valueLine(sumOf(op), false);
-    $('k-prospects-s').textContent = op.length ? (opv || op.map(function (p) { return p.stage; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ')) : 'None open';
-    var views = state.invites.reduce(function (n, i) { return n + (i.views || 0); }, 0);
-    $('k-views').textContent = views;
-    $('k-views-s').textContent = plural(state.invites.filter(function (i) { return i.state === 'active' && !i.archived; }).length, 'active link', 'active links');
-    if (state.site) { $('k-audits').textContent = state.site.audits.last7; $('k-audits-s').textContent = state.site.audits.last30 + ' in 30 days'; }
-
-    renderWeekLine();
-
-    // Needs attention: V5 Admin queue items, the most pressing first
     var items = [];
     var br = state.brief, waiting = br ? br.issues.filter(function (i) { return i.status === 'draft' && !i.problems.length && i.date >= br.today; }) : [];
-    waiting.forEach(function (i) { items.push({ who: 'Monday Brief', title: 'Monday Brief for ' + shortDay(i.date), line: 'Drafted and ready: preview, test, then approve', kind: 'Brief', when: longDay(i.date), look: '#brief', act: { label: 'Approve', fn: function () { approveIssue(i); } } }); });
-    var undated = [];
+    waiting.forEach(function (i) { items.push({ who: 'Monday Brief', title: 'Monday Brief for ' + shortDay(i.date), line: 'Drafted and ready: preview, test, then approve', kind: 'Brief', when: 'Sends ' + longDay(i.date) + ', 07:00', due: i.date, look: '#brief', act: { label: 'Approve', fn: function () { approveIssue(i); } } }); });
+    var undated = [], soonDay = new Date(Date.now() + 3 * 86400000).toLocaleDateString('en-CA');
     op.forEach(function (p) {
-      if (p.nextDate && daysSince(p.nextDate) >= 0) items.push({ title: p.name, line: p.nextStep || 'No next step written', kind: 'Prospect', when: 'Next step was due ' + fmt(p.nextDate), look: '#prospects/' + p.id, act: p.email ? { label: 'Follow up', href: 'mailto:' + p.email } : null });
+      if (p.nextDate && daysSince(p.nextDate) >= 0) items.push({ title: p.name, line: p.nextStep || 'No next step written', kind: 'Prospect', when: daysSince(p.nextDate) > 0 ? 'Next step was due ' + fmt(p.nextDate) : 'Next step due today', due: p.nextDate, look: '#prospects/' + p.id, act: p.email ? { label: 'Follow up', href: 'mailto:' + p.email } : null });
+      else if (p.nextDate && p.nextDate <= soonDay) items.push({ title: p.name, line: p.nextStep || 'No next step written', kind: 'Prospect', when: 'Next step due ' + until(p.nextDate), due: p.nextDate, look: '#prospects/' + p.id });
       else if (!p.nextDate) undated.push(p);
     });
     var soon = Date.now() + 3 * 86400000;
     state.invites.forEach(function (i) {
       if (i.archived || i.state !== 'active') return;
-      if (i.expiresAt && new Date(i.expiresAt).getTime() < soon) items.push({ title: i.name, line: 'Invite link to the ' + i.pages.map(function (k) { return PAGE_COPY[k]; }).join(' and ') + ' ends ' + until(i.expiresAt), kind: 'Invite link', when: 'Ends ' + fmt(i.expiresAt), look: function () { openLink(i.token); }, act: { label: 'Extend', fn: function () { openLink(i.token, true); } } });
+      if (i.expiresAt && new Date(i.expiresAt).getTime() < soon) items.push({ title: i.name, line: 'Invite link to the ' + i.pages.map(function (k) { return PAGE_COPY[k]; }).join(' and ') + ' ends ' + until(i.expiresAt), kind: 'Invite link', when: 'Ends ' + fmt(i.expiresAt), due: i.expiresAt, look: function () { openLink(i.token); }, act: { label: 'Extend', fn: function () { openLink(i.token, true); } } });
     });
     op.forEach(function (p) { if (p.rateCard && p.rateCard.views === 0) items.push({ title: p.name, line: 'Invite link not opened yet', kind: 'Invite link', when: 'Made ' + fmt(p.rateCard.createdAt), look: '#links', act: p.rateCard.link ? { label: 'Copy link', fn: function (e) { copy(p.rateCard.link, e && e.currentTarget ? e.currentTarget : this); } } : null }); });
     var dk = deskIssue();
@@ -2212,9 +2491,23 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     });
     if (undated.length > 3) items.push({ who: 'Prospects', title: plural(undated.length, 'open deal has', 'open deals have') + ' no date on the next step', line: undated.slice(0, 3).map(function (p) { return p.name; }).join(', ') + ' and more', kind: 'Prospects', look: '#prospects' });
     else undated.forEach(function (p) { items.push({ title: p.name, line: 'No date on the next step', kind: 'Prospect', when: p.nextStep || 'Add a next step and a date', look: '#prospects/' + p.id }); });
+    // the most pressing first: overdue (oldest first), then due soon (soonest first), then the rest as they came
+    items.forEach(function (it, i) { it.n = i; it.ds = dueState(it); });
+    var rank = { overdue: 0, soon: 1, '': 2 };
+    items.sort(function (a, b) { return rank[a.ds] - rank[b.ds] || (a.ds ? String(a.due).localeCompare(String(b.due)) : 0) || a.n - b.n; });
+    var late = items.filter(function (it) { return it.ds === 'overdue'; }).length, dueSoon = items.filter(function (it) { return it.ds === 'soon'; }).length;
+    $('att-title').textContent = items.length ? 'Needs you: ' + items.length + (late ? ', ' + late + ' overdue' : '') : 'Needs you';
+    // All, Overdue and Due soon (within 3 days), only when something has a date
+    var seg = $('att-seg'); seg.innerHTML = ''; seg.hidden = !(late || dueSoon);
+    if (attFilter === 'overdue' && !late || attFilter === 'soon' && !dueSoon) attFilter = 'all';
+    [['all', 'All', items.length], ['overdue', 'Overdue', late], ['soon', 'Due soon', dueSoon]].forEach(function (f) {
+      if (f[0] !== 'all' && !f[2]) return;
+      var b = el('button', null, f[1] + ' ' + f[2]); b.type = 'button'; b.setAttribute('data-f', f[0]); b.setAttribute('aria-pressed', String(attFilter === f[0])); seg.appendChild(b);
+    });
+    var shown = items.filter(function (it) { return attFilter === 'all' || it.ds === attFilter; });
     var att = $('attention');
-    if (!items.length) { att.innerHTML = ''; att.appendChild(el('p', 'dash-rows-empty', 'Nothing needs you right now.')); $('att-more').hidden = true; }
-    else fold(att, items.map(queueItem), 4, $('att-more'));
+    if (!shown.length) { att.innerHTML = ''; att.appendChild(el('p', 'dash-rows-empty', 'Nothing needs you right now.')); $('att-more').hidden = true; }
+    else fold(att, shown.map(queueItem), 4, $('att-more'));
     // the top bar's bell: the same list, short
     var bell = $('adm-bell-menu'); bell.textContent = ''; $('adm-bell-dot').hidden = !items.length;
     if (!items.length) bell.appendChild(el('p', 'dash-menu-none', 'Nothing needs you right now.'));
@@ -2241,28 +2534,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var act = $('activity'); act.innerHTML = '';
     events.slice(0, 6).forEach(function (e) { e.when = ago(e.at); act.appendChild(changeRow(e)); });
     if (!events.length) act.appendChild(el('p', 'dash-rows-empty', 'Nothing yet.'));
-  }
-
-  function renderWeekLine() {
-    var box = $('o-sum'), cur = null, mixed = false, n = 0, last = null;
-    var now = { cost: 0, conv: 0, value: 0 }, prev = { cost: 0, conv: 0, value: 0 };
-    state.clients.forEach(function (c) {
-      var a = c.metrics && c.metrics.ads; if (!a || a.weeks.length < 2) return;
-      var x = a.weeks[a.weeks.length - 1], y = a.weeks[a.weeks.length - 2];
-      if (cur && cur !== a.currency) mixed = true;
-      cur = cur || a.currency; last = last || x; n++;
-      now.cost += x.cost; now.conv += x.conversions; now.value += x.value;
-      prev.cost += y.cost; prev.conv += y.conversions; prev.value += y.value;
-    });
-    if (!n) { box.textContent = 'What needs you, and what happened lately.'; return; }
-    box.innerHTML = '';
-    var add = function (t, strong) { box.appendChild(strong ? el('b', null, t) : document.createTextNode(t)); };
-    add('Google Ads ' + (state.period && state.period.fullWeek ? 'last week' : 'this week so far') + ' (' + span(last) + '), ' + plural(n, 'account', 'accounts') + ': ');
-    if (!mixed) { add(money(now.cost, cur), true); add(' spent, '); }
-    add(Number(now.conv.toFixed(1)).toLocaleString('en-GB') + (now.conv === 1 ? ' conversion' : ' conversions'), true);
-    if (!mixed && now.value > 0) { add(' worth '); add(money(now.value, cur), true); }
-    var ch = change({ get: function (w) { return w.conv; } }, [prev, now]);
-    add(ch ? '. Conversions ' + (ch.dir === 0 ? 'level with ' : (ch.dir > 0 ? 'up ' : 'down ') + ch.text.replace(/^[+-]/, '') + ' on ') + vsText() + '.' : '.');
+    drawCommercial();
   }
 
 
@@ -2278,6 +2550,10 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   }
   function shortDay(d) { return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''; }
   function renderRevenue() {
+    // the open deals on the funnel and what their fees add up to
+    var op = openProspects(), opv = valueLine(sumOf(op), false);
+    $('r-funnel').textContent = plural(op.length, 'open deal', 'open deals');
+    $('r-funnel-s').textContent = op.length ? opv || 'No fees on the open deals' : 'No open deals';
     var b = state.billing; if (!b) { $('r-src').textContent = 'Billing did not load.'; return; }
     var r = b.revenue, x = b.xero;
     $('r-paid-k').textContent = 'Paid in ' + b.today.slice(0, 4);
@@ -2499,6 +2775,33 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       stRow(dl, 'Google Ads Check sign-in', 'Open to everyone, verified by Google 24 Nov');
       box.appendChild(dl);
     });
+    // Google data for the Overview (ga4-live.js, seo-snapshot.js): read with a service account Lewis gives access himself
+    var sd = state.seo, run = sd && sd.run;
+    stConn(list, 'gdata', {
+      icon: 'globe', title: 'Google Analytics and Search Console', line: 'Read only: visitors, sources and searches for Overview',
+      state: !sd ? 'Did not load' : !sd.account ? 'Not connected' : run && !run.ok ? 'Needs a look' : 'Working',
+      kind: !sd || !sd.account || (run && !run.ok) ? 'brand' : '',
+      when: sd && sd.snapshot ? 'Snapshot ' + fmt(sd.snapshot.takenAt, true) : 'No snapshot yet'
+    }, function (box) {
+      var dl = el('dl', 'dash-facts');
+      stRow(dl, 'Service account', sd && sd.account ? sd.account : 'Not set yet (the GA4_SERVICE_ACCOUNT_JSON secret)');
+      stRow(dl, 'GA4 property', sd && sd.propertyId ? sd.propertyId + ' (G-P8648KZWNP)' : 'Not set');
+      stRow(dl, 'Search Console', sd && sd.snapshot ? sd.snapshot.property : 'sc-domain:phillips-uk.com');
+      stRow(dl, 'Access it needs', 'Viewer on GA4, Restricted user on Search Console');
+      stRow(dl, 'Last snapshot', run ? fmt(run.at, true) + (run.by === 'now' ? ', by hand' : '') + ': ' + (run.ok ? 'data to ' + scDay(run.asOf) : run.error) : 'Not taken yet. Each morning at 05:15');
+      stRow(dl, 'Cost', 'Free: Google charges nothing for either API');
+      box.appendChild(dl);
+      if (sd && sd.account) {
+        var acts = el('div', 'dash-actions'), go = btn('Take snapshot now', '', function () {
+          go.disabled = true; go.textContent = 'Taking it…';
+          api('/admin/api/seo/snapshot', { method: 'POST', body: {} }).then(function (d) {
+            state.seo = d; renderSettings(); loadOverview(true);
+            toast(d.run && d.run.ok ? 'Snapshot taken.' : 'The snapshot failed. The reason is under Last snapshot.', !(d.run && d.run.ok));
+          }).catch(function (e) { toast(e.message, true); go.disabled = false; go.textContent = 'Take snapshot now'; });
+        });
+        acts.appendChild(go); box.appendChild(acts);
+      }
+    });
     var desk = deskIssue && deskIssue();
     stConn(list, 'group', {
       icon: 'globe', title: 'Group sites', line: 'The other Phillips Group businesses and what links them here',
@@ -2522,7 +2825,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
      tap: each field's count and up to 20 rows to fix, linked to where they are fixed. A table that was not read to the
      end says "Not checked" and why, never a pass. ---------- */
   function loadShape() {
-    return api('/admin/api/health/shape').then(function (d) { state.shape = d.result || null; }).catch(function () { state.shape = false; }).then(renderShape);
+    return api('/admin/api/health/shape').then(function (d) { state.shape = d.result || null; }).catch(function () { state.shape = false; }).then(function () { renderShape(); drawHealth(); });
   }
   function renderShape() {
     var box = $('st-shape'), sum = $('st-shape-sum'), s = state.shape; box.innerHTML = '';

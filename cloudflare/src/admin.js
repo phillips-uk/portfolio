@@ -13,6 +13,10 @@ import { briefAdmin } from './brief.js';
 import { getPricing, getVersion, listVersions, savePricing, validate, quote, hourlyRate, SAMPLES } from './pricing.js';
 import { usageByWeek } from './tool-leads.js';
 import { runShapeCheck, getShapeCheck } from './shape-check.js';
+import { homeAnswer } from './home.js';
+import { ga4Answer } from './ga4-live.js';
+import { getSeo, runSeoSnapshot } from './seo-snapshot.js';
+import { serviceAccount } from './google-auth.js';
 
 const COOKIE = 'ph_admin';
 const SESSION_SECONDS = 12 * 3600;
@@ -257,6 +261,12 @@ export async function admin(request, url, env) {
     try { const r = env.ACCOUNTS_DB && await env.ACCOUNTS_DB.prepare('SELECT n FROM email_months WHERE month = ?').bind(month).first(); sent = r ? r.n : 0; } catch { /* table missing */ }
     return json({ email: { month, sent, cap: EMAIL_CAP } });
   }
+  // The Overview's commercial view (Lewis, 28 Nov 2026): our own records for the time filter (home.js), Google Analytics
+  // (ga4-live.js, asked at most once a minute) and the Search Console snapshot (seo-snapshot.js, taken daily, never here)
+  if (path === '/admin/api/home' && method === 'GET') return json(await homeAnswer(env, url.searchParams.get('range')));
+  if (path === '/admin/api/ga4' && method === 'GET') { const r = await ga4Answer(env, url.searchParams.get('range')); return json(r.body, r.status); }
+  if (path === '/admin/api/seo' && method === 'GET') return json(await googleStatus(env));
+  if (path === '/admin/api/seo/snapshot' && method === 'POST') { await runSeoSnapshot(env, { by: 'now' }); return json(await googleStatus(env)); }
   // The data shape check (shape-check.js): the latest result, or run it now from Settings ("Check now")
   if (path === '/admin/api/health/shape' && method === 'GET') return json({ result: await getShapeCheck(env) });
   if (path === '/admin/api/health/shape' && method === 'POST') return json({ result: await runShapeCheck(env, { by: 'now', budgetMs: 25000 }) });
@@ -305,6 +315,16 @@ export async function admin(request, url, env) {
   }
 
   return json({ error: 'Not found' }, 404);
+}
+
+// Settings, Google data: which service account reads Google, the GA4 property, and how the last Search Console snapshot went
+async function googleStatus(env) {
+  const { snapshot, run } = await getSeo(env);
+  const sa = serviceAccount(env);
+  return {
+    account: sa ? sa.email : null, propertyId: String(env.GA4_PROPERTY_ID || '').trim() || null,
+    run, snapshot: snapshot ? { takenAt: snapshot.takenAt, asOf: snapshot.asOf, property: snapshot.property, days: (snapshot.daily || []).length, sitemaps: snapshot.sitemaps } : null,
+  };
 }
 
 // /admin#pricing: every rate and limit the free tools use. Each save is a new version; reports keep the version they used.

@@ -50,6 +50,9 @@
     "consumers": [{ "queue": "phillips-jobs", "max_batch_size": 1, "max_batch_timeout": 1, "max_retries": 0 }]
   },
   "limits": { "cpu_ms": 300000 },
+  // The admin Overview's Google Analytics (cloudflare/src/ga4-live.js): the phillips-uk.com GA4 property (G-P8648KZWNP),
+  // read with the service account in the GA4_SERVICE_ACCOUNT_JSON secret. Not a secret: the property's number.
+  "vars": { "GA4_PROPERTY_ID": "536911816" },
   // The Monday Brief (cloudflare/src/brief.js). Cron times are UTC, and days are named because Cloudflare numbers days
   // differently from standard cron. Monday 06:00 and 07:00 both fire and only the one that is 07:00 in London sends
   // (BST and GMT). Friday 16:00: tell Lewis if the draft is ready. Sunday 18:00: remind him if it isn't approved.

@@ -130,6 +130,40 @@ function fixtures() {
   return { clients, billing, deals, invites, brief, subscribers, weeks, site, desk, docs, shape };
 }
 
+// The Overview's commercial view (cloudflare/src/home.js, ga4-live.js, seo-snapshot.js), in their shapes, marked
+// example: true so the page says "Example data". Every figure, page and search is made up.
+const RANGE_N = { today: 1, yesterday: 1, '7d': 7, '30d': 30 };
+function wave(n, base, swing, phase = 0) { return Array.from({ length: n }, (_, i) => Math.max(0, Math.round(base + swing * Math.sin((i + phase) * 1.3)))); }
+function chartDays(range) { const n = range === '30d' ? 30 : 7, back = range === 'yesterday' ? 1 : 0; return Array.from({ length: n }, (_, i) => day(-(n - 1 + back - i))); }
+function homeExample(range) {
+  const k = RANGE_N[range] || 1, n = range === '30d' ? 30 : 7, today = range === 'today';
+  return { example: true, range, days: chartDays(range), asOf: new Date().toISOString(),
+    enquiries: { now: Math.round(2 * k), prev: Math.round(1.4 * k) },
+    checks: { now: Math.round(5 * k), web: Math.round(3.5 * k), ads: Math.round(1.5 * k), prev: today ? null : Math.round(4 * k), byDay: true },
+    revenue: { now: today ? 0 : 400 * Math.ceil(k / 3), prev: today ? null : 300 * Math.ceil(k / 3), syncedAt: at(0, 5, 15) },
+    yesterday: today ? { checks: 6, revenue: 400 } : null,
+    daily: { days: chartDays(range), enquiries: wave(n, 2, 2), prevEnquiries: wave(n, 1, 1, 2), revenue: wave(n, 120, 200).map(v => (v > 250 ? 400 : 0)), prevRevenue: wave(n, 100, 180, 3).map(v => (v > 220 ? 300 : 0)) },
+    google: { days: today || range === 'yesterday' ? 1 : k, asOf: day(-3), from: day(-(2 + (today || range === 'yesterday' ? 1 : k))), clicks: 14 * k, prev: 11 * k, impressions: 610 * k, prevImpressions: 540 * k, position: 11.2, prevPosition: 13.6,
+      top: { from: day(-9), to: day(-3), queries: [{ key: 'example marketing consultant', clicks: 9, impressions: 140, position: 3.4 }, { key: 'example google ads help', clicks: 6, impressions: 88, position: 5.1 }, { key: 'example website check', clicks: 5, impressions: 410, position: 8.6 }, { key: 'example local seo', clicks: 4, impressions: 37, position: 2.2 }, { key: 'example web design price', clicks: 3, impressions: 620, position: 14.9 }], pages: [] },
+      takenAt: at(0, 5, 15), property: 'sc-domain:example.com' },
+    seoRun: { at: at(0, 5, 15), by: 'daily', ok: true, asOf: day(-3), property: 'sc-domain:example.com' } };
+}
+function ga4Example(range) {
+  const k = RANGE_N[range] || 1, n = range === '30d' ? 30 : 7, x = v => Math.round(v * k);
+  const leads = (e, c) => ({ enquiries: Math.round(e * k), checks: Math.round(c * k) });
+  return { example: true, ready: true, range, ukOnly: true, visitorsNow: 4, visitors: x(84), prevVisitors: x(71),
+    daily: { days: chartDays(range), visitors: wave(n, 80, 25), prevVisitors: wave(n, 70, 20, 2) },
+    channels: [{ name: 'Organic Search', now: x(46), prev: x(37), leads: leads(1, 2) }, { name: 'Direct', now: x(21), prev: x(22), leads: leads(0.5, 1) }, { name: 'Referral', now: x(8), prev: x(7), leads: leads(0, 0.5) },
+      { name: 'AI assistants', now: x(5), prev: x(2), leads: leads(0.3, 0) }, { name: 'Organic Social', now: x(4), prev: x(5), leads: leads(0, 0) }, { name: 'Email', now: x(2), prev: x(1), leads: leads(0.2, 0) }],
+    pages: [{ path: '/', now: x(31), prev: x(28), leads: leads(0.5, 0.5) }, { path: '/website-check/', now: x(17), prev: x(11), leads: leads(0, 2) }, { path: '/google-ads/', now: x(9), prev: x(8), leads: leads(0.5, 0) },
+      { path: '/guides/example-guide/', now: x(7), prev: x(3), leads: leads(0, 0) }, { path: '/web-design/', now: x(6), prev: x(6), leads: leads(0.3, 0) }, { path: '/google-ads-audit', now: x(5), prev: x(6), leads: leads(0, 1) },
+      { path: '/about/', now: x(4), prev: x(5), leads: leads(0, 0) }, { path: '/local-seo/', now: x(3), prev: x(2), leads: leads(0.2, 0) }],
+    leads: leads(2, 3.5), at: new Date().toISOString() };
+}
+const seoExample = () => ({ example: true, account: 'example-dashboard@example-project.iam.gserviceaccount.com', propertyId: '000000000',
+  run: { at: at(0, 5, 15), by: 'daily', ok: true, asOf: day(-3), property: 'sc-domain:example.com' },
+  snapshot: { takenAt: at(0, 5, 15), asOf: day(-3), property: 'sc-domain:example.com', days: 90, sitemaps: [{ path: 'https://www.example.com/sitemap.xml', lastDownloaded: at(-2), errors: 0, warnings: 0 }] } });
+
 async function pricingData() {
   const P = await import(path.join(ROOT, 'cloudflare/src/pricing.js'));
   const current = { version: 3, savedAt: at(-5), savedBy: 'you@example.com', settings: JSON.parse(JSON.stringify(P.DEFAULTS)) };
@@ -190,6 +224,11 @@ function server() {
     // the data shape check (cloudflare/src/shape-check.js): one table to fix, one as expected, one not checked
     if (p === '/admin/api/health/shape') { if (post) F.shape.ranAt = new Date().toISOString(), F.shape.by = 'now'; return json(res, { result: F.shape }); }
     if (p === '/admin/api/desk') return json(res, F.desk);
+    // PREVIEW_GOOGLE=off: the Overview as it is before Lewis gives the service account access (not connected yet)
+    const off = process.env.PREVIEW_GOOGLE === 'off', notYet = { at: at(0, 5, 15), by: 'daily', ok: false, error: 'Not connected yet: the GA4_SERVICE_ACCOUNT_JSON secret is not set' };
+    if (p === '/admin/api/home') return json(res, off ? { ...homeExample(u.searchParams.get('range') || 'today'), google: null, seoRun: notYet } : homeExample(u.searchParams.get('range') || 'today'));
+    if (p === '/admin/api/ga4') return json(res, off ? { range: u.searchParams.get('range') || 'today', ready: false, error: 'Google Analytics is not connected yet', account: null } : ga4Example(u.searchParams.get('range') || 'today'));
+    if (p === '/admin/api/seo' || p === '/admin/api/seo/snapshot') return json(res, off ? { account: null, propertyId: '536911816', run: notYet, snapshot: null } : seoExample());
     m = p.match(/^\/admin\/api\/doc\/([a-f0-9]{16})$/);
     if (m) return F.docs[m[1]] ? json(res, { id: m[1], ...F.docs[m[1]], syncedAt: at(0, 6) }) : json(res, { error: 'That document is no longer in the latest sync. Open it in Obsidian instead.' }, 404);
     if (p.startsWith('/admin/api/pricing')) {

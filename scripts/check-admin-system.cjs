@@ -38,7 +38,9 @@ const SYS = {
 const WIDTHS = [2000, 1440, 768, 375];
 // every place in the admin; "act" opens a drawer, a card or a menu first
 const SCREENS = [
-  ['overview'], ['clients'], ['clients', 'former tab', "document.querySelector('#cl-tabs [data-t=former]').click()"],
+  ['overview'], ['overview', '30 days', "document.querySelector('#o-range [data-range=\"30d\"]').click()"],
+  ['overview', 'revenue chart', "document.querySelector('#o-series [data-s=revenue]').click()"],
+  ['clients'], ['clients', 'former tab', "document.querySelector('#cl-tabs [data-t=former]').click()"],
   ['client/example-builders'], ['client/example-builders', 'billing tab', "document.querySelector('#c-tabs [data-t=billing]').click()"],
   ['client/example-builders', 'reports tab', "document.querySelector('#c-tabs [data-t=reports]').click()"],
   ['client/example-builders', 'edit billing drawer', "document.querySelector('#c-actions .btn.primary').click()"],
@@ -50,6 +52,7 @@ const SCREENS = [
   ['links', 'new link drawer', "document.getElementById('lk-new').click()"],
   ['brief'], ['brief', 'confirm card', "document.querySelector('#br-next-a .btn.primary').click()"],
   ['list'], ['demos'], ['pricing'], ['site'], ['settings'], ['settings', 'Xero open', "document.querySelector('#st-conns button.adm-h').click()"],
+  ['settings', 'Google data open', "document.querySelectorAll('#st-conns button.adm-h')[4].click()"],
   ['settings', 'data shape open', "document.querySelectorAll('#st-shape button.adm-h').forEach(b => b.click())"],
   ['overview', 'switcher open', "document.querySelector((innerWidth < 1024 ? '#adm-sw-top' : '#adm-sw') + ' .adm-sw-btn').click()"],
   ['overview', 'menu sheet', "innerWidth < 1024 ? document.getElementById('adm-menu-tab').click() : 0"],
@@ -122,7 +125,7 @@ const AUDIT = async (SYS) => {
     const scope = layer || app, mains = [...scope.querySelectorAll('a, button')].filter(b => vis(b) && b.textContent.trim() && getComputedStyle(b).backgroundColor === brand && !b.disabled);
     if (mains.length > 1) out.push(`${mains.length} main buttons on one screen (${mains.slice(0, 3).map(b => '"' + b.textContent.trim().slice(0, 20) + '"').join(', ')}): keep one, make the rest White or Tint`); }
   // F. less text (lists, tables, facts, menus, forms and the shell don't count; a document's own text is the page)
-  if (!layer) { const DATA = '.dash-rows, .dash-facts, .adm-qs, .adm-chs, .adm-hs, .adm-h-more, .adm-board, .adm-table, .dash-stats, .dash-tabs, .adm-steps, .side, .top, .tabbar, label, select, button, .btn, .dash-menu, .dash-tag, .pr-fields, .sc-chart, .sc-legend, .dm-pick, .doc, .adm-perf, .lk-list, .dash-notice, .pr-savebar';
+  if (!layer) { const DATA = '.dash-rows, .dash-facts, .dash-meter, .adm-qs, .adm-chs, .adm-hs, .adm-h-more, .adm-board, .adm-table, .dash-stats, .dash-tabs, .adm-steps, .side, .top, .tabbar, label, select, button, .btn, .dash-menu, .dash-tag, .pr-fields, .sc-chart, .sc-legend, .dm-pick, .doc, .adm-perf, .lk-list, .dash-notice, .pr-savebar';
     let words = 0; for (const [n, el] of texts) { if (el.closest(DATA) || el.closest('.adm-dw-wrap, #cf')) continue; words += n.textContent.split(/\s+/).filter(Boolean).length; }
     const page = document.querySelector('#adm-page'), h = page ? page.getBoundingClientRect().height : innerHeight, screens = Math.max(1, h / SYS.screen[size]);
     const per = Math.round(words / screens), budget = SYS.words[size === 'phone' ? 'phone' : 'desk'];
