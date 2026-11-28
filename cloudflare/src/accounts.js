@@ -238,7 +238,9 @@ export async function accounts(request, url, env, { keepWebsiteReport } = {}) {
   const post = request.method === 'POST';
   if (path === '/account' || path === '/account/login') {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
-    const html = accountHtml.replace('<body>', `<body data-google="${FLAGS.google || access.admin ? '1' : ''}" data-preview="${access.admin ? '1' : ''}">`);
+    // Adds to the template's own <body class="v5" data-page="form">, keeping what is there.
+    const attrs = ` data-google="${FLAGS.google || access.admin ? '1' : ''}" data-preview="${access.admin ? '1' : ''}"`;
+    const html = accountHtml.replace(/<body([^>]*)>/, (m, own) => '<body' + own + attrs + '>');
     return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store', ...NO_INDEX } });
   }
   if (path === '/account/login/email' && post) return sendLink(request, env, access);

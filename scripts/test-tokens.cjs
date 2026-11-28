@@ -36,7 +36,7 @@ assert.ok(/:root\s*,\s*\[data-theme="light"\]/.test(modes), 'modes.css has the l
 // the files in scope: the website's stylesheets and every live page (the retired tool pages and the prospect prototypes,
 // which carry other businesses' brands, are not part of the Phillips. design)
 const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
-const SHEETS = ['agency.css', 'tools.css', 'brief.css', 'motion.css', 'guides.css', 'v5.css'];
+const SHEETS = ['agency.css', 'tools.css', 'brief.css', 'motion.css', 'v5.css'];
 const PAGES = ['index.html',
   ...fs.readdirSync(ROOT, { withFileTypes: true }).filter(e => e.isDirectory() && fs.existsSync(path.join(ROOT, e.name, 'index.html')) && e.name !== 'guides').map(e => `${e.name}/index.html`),
   ...walk('guides').filter(f => f.endsWith('index.html')),
@@ -58,7 +58,7 @@ const sources = [...SHEETS.map(f => [f, cutTokens(R(f))]), ...PAGES.map(f => [f,
 
 // 3. light only
 for (const [f, css] of sources) assert.ok(!/prefers-color-scheme|data-theme="(dark|glass)"/.test(strip(css)), `${f}: light only (no dark mode, no glass mode)`);
-for (const f of ['motion.js', 'showcase.js', 'contact-form.js', 'brief-form.js']) assert.ok(!/prefers-color-scheme|dataset\.theme|data-theme/.test(R(f)), `${f}: light only`);
+for (const f of ['motion.js', 'contact-form.js', 'brief-form.js']) assert.ok(!/prefers-color-scheme|dataset\.theme|data-theme/.test(R(f)), `${f}: light only`);
 
 // 4a. no hex colours outside the tokens
 const colourProp = /^(color|fill|stroke|caret-color|stop-color)$/;
@@ -82,10 +82,10 @@ const declared = s => new Set([...s.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]))
 const names = new Set([...['system', 'modes', 'brand'].flatMap(n => [...declared(R(`tokens/${n}.css`))]), ...sources.flatMap(([, s]) => [...declared(s)]), ...declared(gm)]);   // any names the switcher block declares count as defined
 for (const [f, src] of sources) for (const m of src.matchAll(/var\((--[\w-]+)\s*([,)])/g)) assert.ok(names.has(m[1]) || m[2] === ',', `${f}: var(${m[1]}) is not defined`);
 
-// every live page gets the tokens: from agency.css, guides.css or its own copy
+// every live page gets the tokens: from agency.css, v5.css or its own copy
 for (const f of PAGES) {
   const h = R(f);
-  assert.ok(/\/agency\.css\?v=\d+/.test(h) || /\/guides\.css\?v=\d+/.test(h) || /\/v5\.css\?v=\d+/.test(h) || h.includes(T.START), `${f} loads no token layer`);
+  assert.ok(/\/agency\.css\?v=\d+/.test(h) || /\/v5\.css\?v=\d+/.test(h) || h.includes(T.START), `${f} loads no token layer`);
 }
 
 execFile();

@@ -11,7 +11,7 @@
 // "tokens:end" markers. Edit the token files, never the copied block, then run:
 //   node scripts/build-tokens.js           write the block into every target
 //   node scripts/build-tokens.js --check   exit 1 if any target is out of date (scripts/test-tokens.cjs runs this)
-// After a change, bump the target's ?v= on every page that loads it (agency.css, guides.css).
+// After a change, bump the target's ?v= on every page that loads it (agency.css, v5.css).
 
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +20,6 @@ const ROOT = path.join(__dirname, '..');
 const LIGHT = ['system', 'modes', 'brand'].map(n => `tokens/${n}.css`);
 const TARGETS = [
   { file: 'agency.css', sources: LIGHT },                      // the website: home, services, work, about, privacy, Brief, free tools
-  { file: 'guides.css', sources: LIGHT },                      // Insights hub and the guides (each keeps its own <style> too)
   { file: 'cloudflare/private/admin.html', sources: LIGHT },   // the admin (light only)
   { file: 'cloudflare/private/rate-card.html', sources: LIGHT }, // the rate card invite page
   { file: 'v5.css', sources: [...LIGHT, 'tokens/v5-core.css'] },   // the pages on v5 (26 Nov 2026): tokens, then the group's v5 core

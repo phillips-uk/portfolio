@@ -6,7 +6,7 @@
 // Phillips Group copy (25 Nov 2026), from Before You Pay main 6f444df041; this is the phillips-uk.com copy (26 Nov 2026).
 // Changed only where the playbook says: the page finder and the server (this site's pages are *.html and */index.html at
 // the repo root, served from the root; the Worker-served tool templates map to their addresses, TEMPLATES below, and are
-// found by the script that adds v5 to their bare <body>, which the Worker writes attributes onto), and the
+// found by their <body class="v5">, which the Worker adds its attributes to), and the
 // header button selector (the group header .vhd .vb as well as BYP's nav#site-nav .btn). SYS is unchanged.
 // Run it before showing Lewis a design built in code and before every deploy of v5 pages:
 //   node scripts/check-v5-system.cjs            every v5 page

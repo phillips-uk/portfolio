@@ -84,8 +84,8 @@ Each page family to its v5 template (Figma frames at 1440, 768 and 375):
 
 - `agency.css`, `motion.css`, `footer.css` and `guides.css`'s v3 layer on v5 pages; `motion.js` (and `?motion=off`) where `v5.js`'s fade replaces it. The contract's class hooks that only `motion.js` reads (`.hero`, `.card`, `.feature`, `.step` and the like) go with it; rerun the contract in the same commit.
 - DM Mono (`body.v5{--mono:var(--body)}`), the mono tags with a dot, eyebrows, the second headline colour, the hamburger drawer.
-- `fold.js` and `showcase.js` where V5 Show more, the fold and the case cards replace them.
-- `report.css` and `report-pdf.js` belong only to the retired landing page audit; the live tools' reports are styled in `tools.css`.
+- `fold.js` and `showcase.js` where V5 Show more, the fold and the case cards replace them (both files removed 28 Nov 2026, with `guides.css`).
+- `report.css` and `report-pdf.js` belonged only to the retired landing page audit (which 301s to the Website Check); the live tools' reports are styled in `tools.css`. Removed 28 Nov 2026.
 
 ## Checks before any redesign commit
 

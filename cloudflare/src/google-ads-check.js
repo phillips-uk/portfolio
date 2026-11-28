@@ -313,7 +313,8 @@ export async function adsCheck(request, url, env) {
     if (path === '/google-ads-audit') { const entry = await reviewEntry(new URL(request.url), env); if (entry) return entry; }
     const signIn = FLAGS.googleSignIn ? access.allowed : !!((access.admin && FLAGS.googleSignInPreview) || await isReviewer(request, env));
     const attrs = (access.admin ? ' data-preview="1"' : '') + (signIn ? ' data-signin="1"' : '');
-    const html = attrs ? pageHtml.replace('<body>', '<body' + attrs + '>') : pageHtml;
+    // Adds to the template's own <body class="v5" data-page="form">, keeping what is there.
+    const html = attrs ? pageHtml.replace(/<body([^>]*)>/, (m, own) => '<body' + own + attrs + '>') : pageHtml;
     return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store', ...((path !== '/google-ads-audit' || access.admin) ? NO_INDEX : {}) } });
   }
   return jsonResponse({ error: 'Not found' }, 404);

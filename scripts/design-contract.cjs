@@ -57,7 +57,7 @@ const CONTACT = ['index.html', 'about/index.html', 'work/index.html', 'free-chec
   'cloudflare/private/google-ads-check.html', 'cloudflare/private/website-check.html'];
 // Pages with the Monday Brief sign-up.
 const BRIEF = PAGES.filter(p => p[1].startsWith('guides/')).map(p => p[1]);
-// Templates whose Worker module adds attributes with a literal pageHtml.replace('<body>', ...): google-ads-check.js
+// Templates whose Worker module adds attributes to the template's own <body ...> (keeping what is there): google-ads-check.js
 // (data-preview, data-signin), website-check.js (data-preview), accounts.js (data-google, data-preview).
 const BODY_REPLACED = ['cloudflare/private/google-ads-check.html', 'cloudflare/private/website-check.html', 'cloudflare/private/account.html'];
 
@@ -91,7 +91,7 @@ keep('brief-form.js',
   ['The trap and the timer', 'company_url: form.company_url.value', 'elapsed: Date.now() - started'],
   ['newsletter_signup with form_location only', "event: 'newsletter_signup', form_location: data.location"]);
 
-for (const f of BODY_REPLACED) keep(f, ['A bare <body> tag: the Worker module adds its attributes by replacing this exact text (see "For the backend session")', '<body>']);
+for (const f of BODY_REPLACED) keep(f, ['The v5 Form template body: the Worker module adds its attributes to it and keeps these', '<body class="v5" data-page="form">']);
 keep('cloudflare/private/google-ads-check.html',
   ['The Google Ads Check script', '/tool-google-ads-check.js'],
   ['Sign in with Google (open to everyone since 24 Nov 2026): its step and the link the Worker handles', 'id="step-google"', 'href="/tools/google-ads-check/oauth/start"'],
@@ -251,7 +251,7 @@ for (const [file, list] of Object.entries(KEEP)) {
 }
 md += '## Structure\n\nEvery page: one `<h1>`, one `<main>`, a canonical on `https://www.phillips-uk.com/`, `og:url`, `og:title`, `og:description`, and the JSON-LD `@id`s it carries today (`#business` and `/about/#lewis` are the two entities; new pages point at them). Known gaps, which the v5 build closes and then removes from `EXCEPT`:\n\n';
 for (const [file, ex] of Object.entries(EXCEPT)) md += `- \`${file}\`: ${Object.entries(ex).map(([k, v]) => `${k}: ${v}`).join('; ')}\n`;
-md += '\n## Contract that lives in code\n\nNot covered page by page: the Worker (`cloudflare/src/worker.js`: redirects, `MOVED`, `withGtm`, the consent defaults), the form and tool servers (`enquiry.js`, `google-ads-check.js`, `google-signin.js`, `website-check.js`, `accounts.js`, `brief.js`), and the markup `brief.js` writes into the Brief shell (classes `brief-*` and `bi-*`; restyle them in `brief.css`, never rename them from the front end). The three tool templates get attributes on `<body>` from their module (`data-preview`, `data-signin`, `data-google`) by replacing the literal `<body>`.\n\n';
+md += '\n## Contract that lives in code\n\nNot covered page by page: the Worker (`cloudflare/src/worker.js`: redirects, `MOVED`, `withGtm`, the consent defaults), the form and tool servers (`enquiry.js`, `google-ads-check.js`, `google-signin.js`, `website-check.js`, `accounts.js`, `brief.js`), and the markup `brief.js` writes into the Brief shell (classes `brief-*` and `bi-*`; restyle them in `brief.css`, never rename them from the front end). The three tool templates get attributes on `<body>` from their module (`data-preview`, `data-signin`, `data-google`), added after the `class="v5" data-page="form"` already on it.\n\n';
 md += '## Page by page\n\nThe scripts each page loads (the Worker adds `/consent.js` to every page it tags), the element ids, classes and `data-` attributes those scripts reach for, each form with where it sends and its field names, the GA4 events its scripts push, and its structure.\n\n';
 for (const fam of [...new Set(rows.map(r => r.family))]) {
   md += `## ${fam}\n\n`;

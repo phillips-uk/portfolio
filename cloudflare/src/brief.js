@@ -255,13 +255,18 @@ const platformsOf = c => [...new Set((c.items || []).map(i => i.platform).filter
 
 /* ---------------- web pages ---------------- */
 
-function signupForm(location, idSuffix, opts = {}) {
+// v5 markup (28 Nov 2026), the same as the static Brief sign-up part (scripts/build-v5-parts.cjs): the v5 field and the
+// primary button, the consent words as they are (each sign-up stores the version it agreed to), and the privacy notice as
+// an arrow link after them, never inside the sentence.
+const go = (href, label) => `<a class="v-go" href="${href}">${label} <span aria-hidden="true">&rarr;</span></a>`;
+
+function signupForm(location, idSuffix) {
   const id = 'brief-email-' + idSuffix;
-  return `<form class="brief-signup${opts.dark ? ' brief-dark' : ''}" action="/subscribe" method="post" data-location="${esc(location)}" novalidate>
-  <label class="brief-label" for="${id}">Your email address</label>
-  <div class="brief-row"><input id="${id}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required placeholder="you@yourbusiness.co.uk"><button type="submit" class="brief-btn">Get the Brief</button></div>
+  return `<form class="brief-signup" action="/subscribe" method="post" data-location="${esc(location)}" novalidate>
+  <div class="brief-row"><div class="vfield field"><label for="${id}">Email</label><input id="${id}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required></div><button type="submit" class="vb vb-p brief-btn">Get the Brief</button></div>
   <label class="brief-trap" aria-hidden="true">Leave this empty <input name="company_url" tabindex="-1" autocomplete="off"></label>
-  <p class="brief-note">${esc(CONSENT[CONSENT_NOW])} <a href="/privacy/">Privacy notice</a>.</p>
+  <p class="v-fine">${esc(CONSENT[CONSENT_NOW])}</p>
+  <p class="v-fine">${go('/privacy/', 'Privacy notice')}</p>
   <p class="brief-status" role="status" aria-live="polite"></p>
 </form>`;
 }
@@ -355,8 +360,8 @@ function itemHtml(it, i) {
   return `<article class="brief-item bi bi-${ps.key}" id="item-${i + 1}" style="--pc:${ps.colour}">
   <div class="bi-head">
     <div class="bi-headtext">
-      <p class="bi-meta"><span class="bi-num">${String(i + 1).padStart(2, '0')}</span><span class="bi-plat">${esc(it.platform)}</span></p>
       <h2>${esc(it.title)}</h2>
+      <p class="bi-meta"><span class="bi-num">${String(i + 1).padStart(2, '0')}</span><span class="bi-plat">${esc(it.platform)}</span></p>
       <div class="bi-chips">${chips}</div>
     </div>
     <div class="bi-art">${svg(ART[artFor(it, ps.key)], '0 0 170 120', 'bi-art-svg')}</div>
@@ -374,9 +379,9 @@ export function issueMain(c, { preview = false } = {}) {
   return `${preview ? '<div class="brief-preview">Preview. Not published' + (c.webOnly ? ' (web only: this issue is not emailed)' : '') + '.</div>' : ''}
 <section class="brief-hero" data-hero>
   <div class="brief-w">
-    <p class="brief-crumb"><a href="/updates/">${esc(NAME)}</a> <span aria-hidden="true">/</span> ${esc(dayMonthYear(c.date))}</p>
+    <nav class="vd-crumb" aria-label="Breadcrumb"><a href="/updates/">${esc(NAME)}</a><span aria-hidden="true">/</span><span class="here">${esc(dayMonthYear(c.date))}</span></nav>
     <h1 class="brief-h1">${esc(c.title)}</h1>
-    <p class="brief-meta">${esc(longDate(c.date))}${covers ? ' &middot; Covers ' + esc(covers) : ''} &middot; By <a href="/about/">Lewis Phillips</a></p>
+    <p class="brief-meta">${esc(longDate(c.date))}${covers ? ' &middot; Covers ' + esc(covers) : ''} &middot; By Lewis Phillips</p>
     <div class="brief-summary">${blocksHtml(c.summary)}</div>
     ${c.oneThing ? `<div class="brief-one"><h2>If you only do one thing this week</h2>${blocksHtml(c.oneThing)}</div>` : ''}
     <nav class="brief-toc" aria-label="In this issue"><h2>In this issue</h2><ol>${c.items.map((it, i) => `<li><a href="#item-${i + 1}"><span class="brief-toc-p">${esc(it.platform)}</span><span class="brief-toc-t">${esc(it.title)}${it.impact === 'action' ? ' <em class="brief-toc-act">Action needed</em>' : ''}</span></a></li>`).join('')}</ol></nav>
@@ -395,7 +400,7 @@ export function issueMain(c, { preview = false } = {}) {
       <p>One email at 7am. What changed last week and what it means for your account.</p>
       ${signupForm('issue-end', 'end')}
     </div>
-    <p class="brief-ask">Want to know what one of these means for your account? <a href="/#contact">Ask me a question</a>.</p>
+    <div class="brief-ask"><p>Want to know what one of these means for your account?</p>${go('/#contact', 'Ask me a question')}</div>
   </div>
 </section>`;
 }
@@ -437,8 +442,7 @@ function archivePage(index) {
   const list = issues.map(i => `<li><a href="/updates/${esc(i.date)}/"><span class="brief-date">${esc(dayMonthYear(i.date))}</span><b>${esc(i.title)}</b><span class="brief-plat">${esc((i.platforms || []).join(' · '))}</span></a></li>`).join('');
   const main = `<section class="brief-hero brief-hero-top" data-hero>
   <div class="brief-w">
-    <span class="eyebrow">${esc(NAME)}</span>
-    <h1 class="brief-h1">What changed in marketing this week, <span>and what it means for your account.</span></h1>
+    <h1 class="brief-h1">What changed in marketing this week, and what it means for your account.</h1>
     <p class="brief-lede">Every Monday at 7am, one short email on last week's changes to ${esc(PLATFORMS)}. For each change: what's new, what it means, what it could affect in your account and what to be aware of. Every item links to the platform's own announcement.</p>
     ${signupForm('updates-hero', 'top')}
   </div>
@@ -446,10 +450,10 @@ function archivePage(index) {
 <section class="brief-body">
   <div class="brief-w">
     ${latest ? `<h2 class="brief-sec">Latest issue</h2>
-    <a class="brief-latest" href="/updates/${esc(latest.date)}/"><span class="brief-date">${esc(longDate(latest.date))}</span><b>${esc(latest.title)}</b><span class="brief-sum">${esc(latest.summary)}</span><span class="brief-more">Read the issue &rarr;</span></a>
+    <a class="brief-latest" href="/updates/${esc(latest.date)}/"><b>${esc(latest.title)}</b><span class="brief-date">${esc(longDate(latest.date))}</span><span class="brief-sum">${esc(latest.summary)}</span><span class="brief-more">Read the issue &rarr;</span></a>
     <h2 class="brief-sec">All issues</h2>
     <ol class="brief-list">${list}</ol>` : '<p class="brief-empty">The first issue is on its way. Sign up above and it will reach you on a Monday morning.</p>'}
-    <p class="brief-feed">Prefer a feed reader? <a href="/updates/feed.xml">RSS feed</a>.</p>
+    <div class="brief-feed"><p>Prefer a feed reader?</p>${go('/updates/feed.xml', 'RSS feed')}</div>
   </div>
 </section>`;
   return shell({
@@ -491,7 +495,7 @@ export async function withLatestIssue(res, env) {
   if (res.status !== 200 || !(res.headers.get('Content-Type') || '').includes('text/html')) return res;
   const latest = ((await getIndex(env).catch(() => ({ issues: [] }))).issues || [])[0];
   if (!latest) return res;
-  const card = `<a class="brief-latest" href="/updates/${esc(latest.date)}/"><span class="brief-date">Latest issue &middot; ${esc(longDate(latest.date))}</span><b>${esc(latest.title)}</b><span class="brief-sum">${esc(latest.summary)}</span><span class="brief-more">Read this week's Brief &rarr;</span></a>`;
+  const card = `<a class="brief-latest" href="/updates/${esc(latest.date)}/"><b>${esc(latest.title)}</b><span class="brief-date">Latest issue &middot; ${esc(longDate(latest.date))}</span><span class="brief-sum">${esc(latest.summary)}</span><span class="brief-more">Read this week's Brief &rarr;</span></a>`;
   return new HTMLRewriter().on('[data-brief-latest]', { element(el) { el.setInnerContent(card, { html: true }); } }).transform(res);
 }
 
@@ -606,7 +610,7 @@ async function confirm(request, url, env) {
   const bad = () => html(messagePage({
     title: 'Link expired',
     heading: 'That link has expired or was already used',
-    body: `<p>Confirmation links work for ${TOKEN_DAYS} days and only once. If you're not getting the Brief yet, sign up again and use the newest email.</p><p><a class="btn-filled" href="/updates/">Sign up again</a></p>`,
+    body: `<p>Confirmation links work for ${TOKEN_DAYS} days and only once. If you're not getting the Brief yet, sign up again and use the newest email.</p><p><a class="vb vb-p" href="/updates/">Sign up again</a></p>`,
   }), 400, NOINDEX);
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return bad();
   const tKey = await tokenKey(token);
@@ -618,7 +622,7 @@ async function confirm(request, url, env) {
     return html(messagePage({
       title: 'Confirm your subscription',
       heading: 'One click to confirm',
-      body: `<p>Press the button to start getting ${esc(NAME)}: one email every Monday at 7am.</p><form method="post" action="/updates/confirm/"><input type="hidden" name="t" value="${esc(token)}"><button class="btn-filled brief-confirm-btn" type="submit">Confirm my subscription</button></form>`,
+      body: `<p>Press the button to start getting ${esc(NAME)}: one email every Monday at 7am.</p><form method="post" action="/updates/confirm/"><input type="hidden" name="t" value="${esc(token)}"><button class="vb vb-p" type="submit">Confirm my subscription</button></form>`,
     }), 200, NOINDEX);
   }
 
@@ -639,7 +643,7 @@ async function confirm(request, url, env) {
   return html(messagePage({
     title: 'Subscribed',
     heading: "You're in",
-    body: `<p>${esc(NAME)} will reach you on Monday mornings at 7am. Every email has a one-click unsubscribe link.</p><p><a class="btn-outline" href="/updates/">See past issues</a></p>`,
+    body: `<p>${esc(NAME)} will reach you on Monday mornings at 7am. Every email has a one-click unsubscribe link.</p><p><a class="vb vb-t" href="/updates/">See past issues</a></p>`,
     extra: `<script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'newsletter_confirm'});</script>`,
   }), 200, NOINDEX);
 }

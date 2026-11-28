@@ -475,7 +475,8 @@ export async function websiteCheck(request, url, env) {
     if (!access.allowed) return null; // the caller sends the PAUSED redirect
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
     const isReport = path !== '/website-check';
-    const html = access.admin ? websiteCheckHtml.replace('<body>', '<body data-preview="1">') : websiteCheckHtml;
+    // Adds to the template's own <body class="v5" data-page="form">, keeping what is there.
+    const html = access.admin ? websiteCheckHtml.replace(/<body([^>]*)>/, (m, own) => '<body' + own + ' data-preview="1">') : websiteCheckHtml;
     return new Response(html, {
       headers: {
         'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store',
