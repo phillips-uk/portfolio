@@ -2284,7 +2284,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       if (lp) out.push({ icon: 'doc', title: pageName(lp.path), line: leadsText(lp.leads) + ' from ' + plural(lp.now, 'visit', 'visits'), state: lp.now > lp.prev ? upBy(lp.now, lp.prev) : '' });
     }
     if (s && s.prev != null && s.clicks > s.prev) out.push({ icon: 'search', title: 'Google search: ' + plural(s.clicks, 'click', 'clicks'), line: 'Shown ' + num(s.impressions) + ' times, up to ' + scDay(s.asOf), state: upBy(s.clicks, s.prev) });
-    else if (s && s.top && s.top.queries && s.top.queries[0]) { var q = s.top.queries[0]; out.push({ icon: 'search', title: '“' + q.key + '” is the top search', line: plural(q.clicks, 'click', 'clicks') + ', average position ' + q.position + ', ' + scDay(s.top.from) + ' to ' + scDay(s.top.to) }); }
+    // the top search only when it brought a click (a search shown but never clicked isn't working yet); its own quotes dropped
+    else if (s && s.top && s.top.queries && s.top.queries[0] && s.top.queries[0].clicks > 0) { var q = s.top.queries[0]; out.push({ icon: 'search', title: '“' + String(q.key).replace(/^["“”']+|["“”']+$/g, '') + '” is the top search', line: plural(q.clicks, 'click', 'clicks') + ', average position ' + q.position + ', ' + scDay(s.top.from) + ' to ' + scDay(s.top.to) }); }
     if (c && c.prev != null && c.now > c.prev) out.push({ icon: 'tick', title: plural(c.now, 'free check', 'free checks') + ' run', line: plural(c.web, 'Website Check', 'Website Checks') + ', ' + plural(c.ads, 'Google Ads Check', 'Google Ads Checks'), state: upBy(c.now, c.prev) });
     if (!out.length) return emptyLine(box, 'Nothing is up on ' + PREV[range] + ' yet. ' + (range === '30d' ? 'Gains show here as they come.' : 'Try 7 or 30 days for a longer view.'));
     box.innerHTML = '';
