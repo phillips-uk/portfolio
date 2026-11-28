@@ -13,11 +13,13 @@
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.join(__dirname, '..');
 
-// Long unbroken text (62+ characters with no space or hyphen, so a browser has nowhere to break it: an address, an email,
-// a reference) sits in the examples wherever written text shows, so the design check sees any place where a long word
-// would run past a phone's edge or be cut off by its box (28 Nov 2026).
+// Long unbroken text (a run of 62+ characters with no space, hyphen or slash, so a browser has nowhere to break it: an
+// address, an email, a reference) sits in the examples wherever written text shows, so the design check sees any place
+// where a long word would run past a phone's edge or be cut off by its box (28 Nov 2026). Dropdowns get a long choice
+// too, since a select is as wide as its longest choice.
+const LONG_CHOICE = 'Example Holdings and Property Maintenance Group Limited (Cambridgeshire and Ely)';
 const LONG_EMAIL = 'accountspayabledepartment@examplecompanynameholdingslimited.co.uk';
-const LONG_SITE = 'https://www.examplebuildersandpropertymaintenancecambridgeshire.co.uk/';
+const LONG_SITE = 'https://www.examplebuildersandpropertymaintenancecambridgeshireandelylimited.co.uk/';
 const LONG_REF = 'EXAMPLEREFERENCE0000000000000000000000000000000000000000000000000000';
 const LONG_PATH = '/guides/exampleverylongguideaddresstotesthowpathswraponphonesandtablets/';
 const DAY = 864e5;
@@ -67,7 +69,7 @@ function fixtures() {
       'example-joinery': { fee: 300, cadence: 'monthly', former: true, formerAt: at(-40) },
     },
     revenue: { monthly: 1900, payers: 5, upcoming: 250, nextStart: day(9), invoicedMonth: 2150, paidYear: 19400, owed: 400, overdue: 0, openCount: 1 },
-    xero: { ready: true, connected: true, tenantName: 'Example Group Ltd', connectedAt: at(-30), syncedAt: at(0, 5, 15), lastError: null, untagged: 0, contacts: [{ id: 'x1', name: 'Example Builders Ltd' }, { id: 'x2', name: 'Example Bakery Ltd' }, { id: 'x3', name: 'Example Dental Practice' }] },
+    xero: { ready: true, connected: true, tenantName: 'Example Group Ltd', connectedAt: at(-30), syncedAt: at(0, 5, 15), lastError: null, untagged: 0, contacts: [{ id: 'x1', name: 'Example Builders Ltd' }, { id: 'x2', name: 'Example Bakery Ltd' }, { id: 'x3', name: 'Example Dental Practice' }, { id: 'x4', name: LONG_CHOICE }] },
   };
   const deal = (n, name, stage, o) => ({ id: 'd_' + id16(0x1000 + n), name, stage, rank: n, saved: true, values: [], pricing: 'all', comments: [], files: [], history: [{ to: 'Lead', at: at(-20) }], updatedAt: at(-3), ...o });
   const deals = [
@@ -93,6 +95,7 @@ function fixtures() {
     inv(2, 'Example Brewery Ltd', ['rate-card', 'search-desk'], { views: 9, browsers: 2, lastViewedAt: at(-3, 15, 2), lastCountry: 'GB', pageViews: { 'rate-card': 5, 'search-desk': 4 } }),
     inv(3, 'Example Florist', ['rate-card'], { views: 2, browsers: 1, lastViewedAt: at(-5), lastCountry: 'GB', expiresAt: at(1, 23, 59) }),
     inv(4, 'Example Opticians', ['search-desk'], {}),
+    inv(7, LONG_CHOICE, ['rate-card'], {}),
     inv(5, 'Example Hotel Ltd', ['monument'], { state: 'scheduled', startsAt: at(3), expiresAt: at(40) }),
     inv(6, 'Example Old Lead', ['rate-card'], { archived: true, archivedAt: at(-30), state: 'expired', views: 3, browsers: 1 }),
   ];
@@ -117,7 +120,7 @@ function fixtures() {
     { domain: 'example-florist.co.uk', score: 58, band: 'fair', keyword: 'florist cambridge', auditedAt: at(-3), report: '/r/example2' },
     { domain: 'example-cafe.co.uk', score: 81, band: 'good', keyword: '', auditedAt: at(-6), report: null },
   ] };
-  const desk = { ready: true, companies: [{ id: 'ws_example01', name: 'Example Builders Ltd' }, { id: 'ws_example02', name: 'Example Bakery Ltd' }], health: { ws_example01: { id: 'ws_example01', currency: 'GBP', dataOk: true, dates: { from: day(-7), to: day(-1) }, link: 'https://www.phillips-uk.com/desk/', last30: { spend: 4800, conversions: 124, value: null },
+  const desk = { ready: true, companies: [{ id: 'ws_example01', name: 'Example Builders Ltd' }, { id: 'ws_example02', name: 'Example Bakery Ltd' }, { id: 'ws_example03', name: LONG_CHOICE }], health: { ws_example01: { id: 'ws_example01', currency: 'GBP', dataOk: true, dates: { from: day(-7), to: day(-1) }, link: 'https://www.phillips-uk.com/desk/', last30: { spend: 4800, conversions: 124, value: null },
     findings: [{ daily: true, head: 'Search terms to add as negatives', campaign: 'Search, Builders', money: 120, per: 'a month' }, { daily: true, head: 'Budget runs out before 3pm', campaign: 'Search, Extensions', money: 80, per: 'a week' }], summary: { count: 2, money: 200 } } } };
   const docs = {};
   for (const c of clients) for (const s of c.sections) for (const it of s.items) if (it.doc) docs[it.doc] = { title: it.title, date: it.date, path: '03_Clients/' + c.name + '/' + s.name + '/' + it.title + '.md', obsidian: 'obsidian://open?vault=Example', markdown: '# ' + it.title + '\n\nAn example report. Every figure on this page is made up.\n\n' + LONG_SITE + 'services/extensions-and-loft-conversions/\n\n## What changed\n\n- Spend held level on the week before.\n- Two new search terms added as negatives.\n\n| Campaign | Spend | Conversions |\n|---|---|---|\n| Search, Builders | £820 | 21 |\n| Search, Extensions | £380 | 10 |\n\n> **Next week**\n> Check the Christmas budget.\n' };
@@ -175,7 +178,7 @@ async function pricingData() {
   const P = await import(path.join(ROOT, 'cloudflare/src/pricing.js'));
   const current = { version: 3, savedAt: at(-5), savedBy: 'you@example.com', settings: JSON.parse(JSON.stringify(P.DEFAULTS)) };
   return { P, data: { current, versions: [{ version: 3, savedAt: at(-5), savedBy: 'you@example.com', note: 'Monthly minimum to £500' }, { version: 2, savedAt: at(-9), savedBy: 'you@example.com', note: 'AI times' }],
-    hourlyRate: Math.round(P.hourlyRate(current.settings) * 100) / 100, samples: Object.fromEntries(Object.entries(P.SAMPLES).map(([k, v]) => [k, v.label])), reports: [] } };
+    hourlyRate: Math.round(P.hourlyRate(current.settings) * 100) / 100, samples: Object.fromEntries(Object.entries(P.SAMPLES).map(([k, v]) => [k, v.label])), reports: [{ id: 'a'.repeat(32), name: 'Report for ' + LONG_CHOICE, at: at(-2) }] } };
 }
 
 function server() {

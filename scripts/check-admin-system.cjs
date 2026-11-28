@@ -20,8 +20,11 @@
 //      Prospects board, a document's code and tables, the pricing quote), since a drawer that scrolls hides its overflow
 //      from the page rule; and (2) none cut off sideways by a box that hides overflow or clamps lines (overflow hidden or
 //      clip, -webkit-line-clamp), even inside a scroller and without widening the page (The Director's Office found a
-//      clamped box cutting a long link mid-line). Only a deliberate text-overflow ellipsis is left out. A scroller is
-//      named, never found by computed overflow (a drawer with overflow-y auto computes overflow-x auto too);
+//      clamped box cutting a long link mid-line), or pushed past the side of a box that scrolls but isn't one of the
+//      named sideways scrollers (a drawer, a box capped by max-height: Before You Pay's check). Only a deliberate
+//      text-overflow ellipsis is left out. A scroller is named, never found by computed overflow (a drawer with
+//      overflow-y auto computes overflow-x auto too). Form fields count as well: a select is as wide as its longest
+//      choice, and Before You Pay found one pushing a reply box to 426 at 375;
 //   I. wide windows: from 1024 the page fills the room beside the sidebar up to 1600 of content, then sits in the middle
 //      (Lewis, 27 Nov 2026: "wide windows make sense to do if the right isn't used"; the same rule as Before You Pay's).
 // Example data only, nothing sent, no cost. Run it before Lewis sees an admin change and before every deploy of one:
@@ -148,13 +151,26 @@ const AUDIT = async (SYS) => {
       for (const r0 of rg.getClientRects()) {
         let l = r0.left, rr = r0.right, by = null;
         for (let a = el; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
-          const cs = getComputedStyle(a); if (cs.overflowX !== 'hidden' && cs.overflowX !== 'clip') continue;
-          const b = a.getBoundingClientRect();
-          if (!by && cs.textOverflow !== 'ellipsis' && (rr > b.right + 1 || l < b.left - 1)) by = a;   // an ellipsis is meant; anything else is cut
+          const cs = getComputedStyle(a); if (cs.overflowX === 'visible') continue;
+          const b = a.getBoundingClientRect(), named = a.matches(SCROLLERS), clipping = cs.overflowX === 'hidden' || cs.overflowX === 'clip';
+          // an ellipsis is meant, and so is the sideways scroll of a named scroller; anything else past a box's side is cut
+          if (!by && !named && !(clipping && cs.textOverflow === 'ellipsis') && (rr > b.right + 1 || l < b.left - 1)) by = a;
           l = Math.max(l, b.left); rr = Math.min(rr, b.right);
         }
         if (by) { cut.add(say(n, el, by === el ? '' : ' by ' + where(by))); break; }
         if (!inScroller && rr - l > 0.5 && (rr > W + 1 || l < -1)) { edge.add(say(n, el, rr > W + 1 ? ' runs to ' + Math.round(rr) : ' starts at ' + Math.round(l))); break; }
+      }
+    }
+    // form fields: past the screen edge, or past the side of the box around them that isn't a named scroller
+    for (const f of [...document.querySelectorAll('select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=hidden])')].filter(vis)) {
+      if (f.closest('#signin')) continue;
+      const r = f.getBoundingClientRect(), name = (f.getAttribute('aria-label') || f.name || f.id || f.tagName.toLowerCase()).slice(0, 24);
+      if (!f.closest(SCROLLERS) && (r.right > W + 1 || r.left < -1)) { edge.add(`the ${f.tagName.toLowerCase()} "${name}" ${r.right > W + 1 ? 'runs to ' + Math.round(r.right) : 'starts at ' + Math.round(r.left)}`); continue; }
+      for (let a = f.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+        const cs = getComputedStyle(a); if (cs.overflowX === 'visible') continue;
+        if (a.matches(SCROLLERS)) break;
+        const b = a.getBoundingClientRect(); if (r.right > b.right + 1 || r.left < b.left - 1) cut.add(`the ${f.tagName.toLowerCase()} "${name}" by ${where(a)}`);
+        break;
       }
     }
     const list = s => [...s].slice(0, 4).join('; ') + (s.size > 4 ? ' and ' + (s.size - 4) + ' more' : '');
