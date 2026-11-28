@@ -13,12 +13,13 @@
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.join(__dirname, '..');
 
-// Long unbroken text (62+ characters: an address, an email, a reference) sits in the examples wherever written text shows,
-// so the design check sees any place where a long word would run past a phone's edge (28 Nov 2026).
-const LONG_EMAIL = 'accounts.payable.department@example-very-long-company-name-holdings.co.uk';
-const LONG_SITE = 'https://www.example-builders-and-property-maintenance-cambridgeshire.co.uk/';
-const LONG_REF = 'EXAMPLE-REFERENCE-0000-0000-0000-0000-0000-0000-0000-0000-0000-0000';
-const LONG_PATH = '/guides/example-very-long-guide-address-to-test-how-paths-wrap-on-phones/';
+// Long unbroken text (62+ characters with no space or hyphen, so a browser has nowhere to break it: an address, an email,
+// a reference) sits in the examples wherever written text shows, so the design check sees any place where a long word
+// would run past a phone's edge or be cut off by its box (28 Nov 2026).
+const LONG_EMAIL = 'accountspayabledepartment@examplecompanynameholdingslimited.co.uk';
+const LONG_SITE = 'https://www.examplebuildersandpropertymaintenancecambridgeshire.co.uk/';
+const LONG_REF = 'EXAMPLEREFERENCE0000000000000000000000000000000000000000000000000000';
+const LONG_PATH = '/guides/exampleverylongguideaddresstotesthowpathswraponphonesandtablets/';
 const DAY = 864e5;
 const at = (days, h = 10, m = 0) => { const d = new Date(Date.now() + days * DAY); d.setHours(h, m, 0, 0); return d.toISOString(); };
 const day = days => at(days).slice(0, 10);
@@ -76,7 +77,7 @@ function fixtures() {
     deal(4, 'Example Vets Ltd', 'Talking', { contact: 'Pat Example', nextStep: 'Send the rate card', nextDate: day(-1), values: [{ id: 'f4', label: 'Google Ads', amount: 800, basis: 'monthly' }], rateCard: { views: 0, createdAt: at(-6), link: 'http://127.0.0.1/rate-card?invite=example' } }),
     deal(5, 'Example Hotel Ltd', 'Proposal drafted', { contact: 'Chris Example', nextStep: 'Finish the draft', nextDate: day(4), values: [{ id: 'f5', label: 'Website rebuild', amount: 2400, basis: 'one-off' }], files: [{ id: 'fl1', kind: 'file', name: 'Brief.pdf', type: 'application/pdf', size: 240000, at: at(-5) }] }),
     deal(6, 'Example Brewery Ltd', 'Proposal sent', { contact: 'Robin Example', email: 'robin@example.com', nextStep: 'Follow up', nextDate: day(-2), values: [{ id: 'f6', label: 'Shopping feed', amount: 700, basis: 'one-off' }], history: [{ to: 'Lead', at: at(-20) }, { from: 'Talking', to: 'Proposal sent', at: at(-3, 15, 40) }], updatedAt: at(-3, 15, 40) }),
-    deal(7, 'Example Opticians', 'Proposal sent', { contact: 'Lee Example', nextStep: 'Waiting on their reply', values: [{ id: 'f7', label: 'Google Ads', amount: 900, basis: 'one-off' }] }),
+    deal(7, 'Example Opticians', 'Proposal sent', { contact: '', email: LONG_EMAIL, nextStep: 'Waiting on their reply', values: [{ id: 'f7', label: 'Google Ads', amount: 900, basis: 'one-off' }] }),
     deal(8, 'Example Estate Agents', 'Refining proposal', { contact: 'Kim Example', nextStep: 'Revised proposal with the second option priced on its own, plus the tracking audit as a one-off; they want it before their board meets on Thursday so the figures can go in the pack', nextDate: day(7), values: [{ id: 'f8', label: 'Ads and tracking', amount: 1300, basis: 'one-off' }] }),
     deal(9, 'Example Kitchens Ltd', 'Won', { contact: 'Dee Example', values: [{ id: 'f9', label: 'Google Ads', amount: 500, basis: 'monthly' }] }),
     deal(10, 'Example Tutors', 'Lost', { contact: 'Mo Example', nextStep: 'Went with someone else' }),
@@ -104,7 +105,7 @@ function fixtures() {
     subscribers: { confirmed: 41, pending: 3, others: 39, unsynced: 0 }, startedAt: at(-11, 7), list: { ok: true }, today: day(0),
   };
   const subscribers = { pendingDays: 7, unsubscribes: { ok: true }, rows: [
-    { email: 'a.very.long.example.reader.name.for.testing@example-subscriber-domain.co.uk', status: 'confirmed', createdAt: at(-1), confirmedAt: at(-1), location: 'home', page: '/', listSynced: true },
+    { email: 'averylongexamplereadernamefortesting@examplesubscriberdomain.co.uk', status: 'confirmed', createdAt: at(-1), confirmedAt: at(-1), location: 'home', page: '/', listSynced: true },
     { email: 'reader.two@example.com', status: 'pending', createdAt: at(-2), location: 'guide', page: '/guides/example/' },
     { email: 'reader.three@example.com', status: 'confirmed', createdAt: at(-12), confirmedAt: at(-12), location: 'google-ads-check', page: '/google-ads-audit', listSynced: true },
     { email: 'reader.four@example.com', status: 'unsubscribed', createdAt: at(-30), confirmedAt: at(-30), location: 'updates-hero', page: '/updates/' },
@@ -112,7 +113,7 @@ function fixtures() {
   ] };
   const weeks = Array.from({ length: 8 }, (_, i) => ({ week: monday(-i), cards: [3, 2, 4, 1, 2, 0, 1, 2][i], tools: { 'website-check': { completed: [12, 9, 14, 7, 8, 5, 6, 4][i], reused: i % 3, failed: 0, blocked: i === 0 ? { bot: 3, rate: 1 } : { bot: 2 } }, 'google-ads-check': { completed: [4, 3, 5, 2, 2, 1, 0, 1][i], blocked: {} } } }));
   const site = { audits: { total: 42, last7: 5, last30: 18 }, recent: [
-    { domain: 'example-very-long-business-name-for-the-website-check-test.co.uk', score: 72, band: 'good', keyword: 'mot ely', auditedAt: at(-1), report: '/r/example1' },
+    { domain: 'exampleverylongbusinessnameforthewebsitechecktestexample.co.uk', score: 72, band: 'good', keyword: 'mot ely', auditedAt: at(-1), report: '/r/example1' },
     { domain: 'example-florist.co.uk', score: 58, band: 'fair', keyword: 'florist cambridge', auditedAt: at(-3), report: '/r/example2' },
     { domain: 'example-cafe.co.uk', score: 81, band: 'good', keyword: '', auditedAt: at(-6), report: null },
   ] };
@@ -166,7 +167,7 @@ function ga4Example(range) {
       { path: '/about/', now: x(4), prev: x(5), leads: leads(0, 0) }, { path: LONG_PATH, now: x(3), prev: x(2), leads: leads(1, 1.5) }],
     leads: leads(2, 3.5), ...(range === 'today' && new Date().getHours() >= 3 ? { countedTo: new Date().getHours() - 2 } : {}), at: new Date().toISOString() };
 }
-const seoExample = () => ({ example: true, account: 'example-admin-overview-dashboard@example-project-uk.iam.gserviceaccount.com', propertyId: '000000000',
+const seoExample = () => ({ example: true, account: 'exampleadminoverviewdashboardreadonly@exampleprojectuk.iam.gserviceaccount.com', propertyId: '000000000',
   run: { at: at(0, 5, 15), by: 'daily', ok: true, asOf: day(-3), property: 'sc-domain:example.com' },
   snapshot: { takenAt: at(0, 5, 15), asOf: day(-3), property: 'sc-domain:example.com', days: 90, sitemaps: [{ path: 'https://www.example.com/sitemap.xml', lastDownloaded: at(-2), errors: 0, warnings: 0 }] } });
 

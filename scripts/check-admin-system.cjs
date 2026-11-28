@@ -16,10 +16,12 @@
 //   H. no link inside a sentence; and no sideways scroll, measured against the width asked for: below 768 Chrome emulates a
 //      phone, and a phone window widens to fit a page that is too wide, so innerWidth would grow with the page (28 Nov
 //      2026, found by The Director's Office and Index Point: at 375 the old rule passed a 430px page);
-//   J. no text past the screen edge outside the kit's sideways scrollers (.adm-scroll, .dash-tabs, the Prospects board,
-//      a document's code and tables, the pricing quote): a drawer that scrolls hides its overflow from the page rule, so
-//      this looks at the text itself. Clipping by overflow hidden or clip counts (an ellipsis is meant), auto and scroll
-//      don't (a drawer with overflow-y auto computes overflow-x auto too), and nor does the page itself (html, body);
+//   J. no text cut off: (1) none past the screen edge outside the kit's sideways scrollers (.adm-scroll, .dash-tabs, the
+//      Prospects board, a document's code and tables, the pricing quote), since a drawer that scrolls hides its overflow
+//      from the page rule; and (2) none cut off sideways by a box that hides overflow or clamps lines (overflow hidden or
+//      clip, -webkit-line-clamp), even inside a scroller and without widening the page (The Director's Office found a
+//      clamped box cutting a long link mid-line). Only a deliberate text-overflow ellipsis is left out. A scroller is
+//      named, never found by computed overflow (a drawer with overflow-y auto computes overflow-x auto too);
 //   I. wide windows: from 1024 the page fills the room beside the sidebar up to 1600 of content, then sits in the middle
 //      (Lewis, 27 Nov 2026: "wide windows make sense to do if the right isn't used"; the same rule as Before You Pay's).
 // Example data only, nothing sent, no cost. Run it before Lewis sees an admin change and before every deploy of one:
@@ -136,21 +138,28 @@ const AUDIT = async (SYS) => {
     const page = document.querySelector('#adm-page'), h = page ? page.getBoundingClientRect().height : innerHeight, screens = Math.max(1, h / SYS.screen[size]);
     const per = Math.round(words / screens), budget = SYS.words[size === 'phone' ? 'phone' : 'desk'];
     if (per > budget) out.push(`word budget: ${per} words a screen, budget ${budget} (hide first: cut, or put it behind a tap)`); }
-  // J. text past the screen edge, outside the kit's sideways scrollers
-  { const SCROLLERS = '.adm-scroll, .dash-tabs, .adm-board, .doc pre, .doc .tbl, .pr-quote', hits = new Set();
+  // J. text cut off: past the screen edge outside the kit's sideways scrollers, or sideways by a box that hides overflow
+  { const SCROLLERS = '.adm-scroll, .dash-tabs, .adm-board, .doc pre, .doc .tbl, .pr-quote', edge = new Set(), cut = new Set();
+    const say = (n, el, x) => `"${n.textContent.trim().slice(0, 24)}" in ${where(el)}${x}`;
     for (const [n, el] of texts) {
-      if (el.closest(SCROLLERS)) continue;
       let faded = false; for (let a = el; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).opacity === '0') { faded = true; break; }
       if (faded) continue;   // a tooltip waiting for a hover
-      const rg = document.createRange(); rg.selectNodeContents(n);
+      const inScroller = !!el.closest(SCROLLERS), rg = document.createRange(); rg.selectNodeContents(n);
       for (const r0 of rg.getClientRects()) {
-        let l = r0.left, rr = r0.right;
+        let l = r0.left, rr = r0.right, by = null;
         for (let a = el; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
-          const ox = getComputedStyle(a).overflowX; if (ox === 'hidden' || ox === 'clip') { const b = a.getBoundingClientRect(); l = Math.max(l, b.left); rr = Math.min(rr, b.right); } }
-        if (rr - l > 0.5 && (rr > W + 1 || l < -1)) { hits.add(`"${n.textContent.trim().slice(0, 24)}" in ${where(el)} ${rr > W + 1 ? 'runs to ' + Math.round(rr) : 'starts at ' + Math.round(l)}`); break; }
+          const cs = getComputedStyle(a); if (cs.overflowX !== 'hidden' && cs.overflowX !== 'clip') continue;
+          const b = a.getBoundingClientRect();
+          if (!by && cs.textOverflow !== 'ellipsis' && (rr > b.right + 1 || l < b.left - 1)) by = a;   // an ellipsis is meant; anything else is cut
+          l = Math.max(l, b.left); rr = Math.min(rr, b.right);
+        }
+        if (by) { cut.add(say(n, el, by === el ? '' : ' by ' + where(by))); break; }
+        if (!inScroller && rr - l > 0.5 && (rr > W + 1 || l < -1)) { edge.add(say(n, el, rr > W + 1 ? ' runs to ' + Math.round(rr) : ' starts at ' + Math.round(l))); break; }
       }
     }
-    if (hits.size) out.push(`text past the screen edge at ${W} (let it wrap: overflow-wrap anywhere): ${[...hits].slice(0, 4).join('; ')}${hits.size > 4 ? ' and ' + (hits.size - 4) + ' more' : ''}`); }
+    const list = s => [...s].slice(0, 4).join('; ') + (s.size > 4 ? ' and ' + (s.size - 4) + ' more' : '');
+    if (edge.size) out.push(`text past the screen edge at ${W} (let it wrap: overflow-wrap anywhere): ${list(edge)}`);
+    if (cut.size) out.push(`text cut off by its box (let it wrap: overflow-wrap anywhere; only an ellipsis may hide it): ${list(cut)}`); }
   // G. the admin shell
   { const side = document.querySelector('#adm-side'), top = document.querySelector('#adm-top'), bar = document.querySelector('#tabbar'), sheet = document.body.classList.contains('adm-sheet');
     if (!vis(top) && !sheet) out.push('no top bar');
