@@ -1,7 +1,7 @@
 // Private pages that open with an invite link made in /admin: the rate card, the Search Desk demo and prospect prototypes.
-//   /rate-card?invite=<token>   /search-desk?invite=<token>   /the-loft?invite=<token>   /monument?invite=<token>
+//   /rate-card?invite=<token>   /search-desk?invite=<token>   /the-loft?invite=<token>
 // A page can ride on another page's invite (`access`) and share its cookie path (`cookiePath`), so one link opens a
-// small multi-page proposal: /monument, /monument/calculators and /monument/thank-you all open with a "monument" invite.
+// small multi-page proposal. (Monument's draft did this until it moved to the site platform, 29 Nov 2026.)
 // The link itself is meant to be forwarded, so the token stays in the address bar. A cookie also remembers it, so the
 // plain address keeps working in the same browser. Invites live in R2 under rate-card-invites/<token>.json and list the
 // pages they open in `pages` (invites made before the demo existed have none and open the rate card only).
@@ -11,45 +11,6 @@
 // /search-desk has no page of its own since 2026-11-09: it opens the real Search Desk demo at /desk (desk-demo.js).
 import rateCardHtml from '../private/rate-card.html';
 import theLoftHtml from '../private/the-loft.html';
-import monumentHtml from '../private/monument.html';
-import monumentToolsHtml from '../private/monument-tools.html';
-import monumentToolDebtorHtml from '../private/monument-tool-debtor-days-calculator.html';
-import monumentToolCycleHtml from '../private/monument-tool-cash-conversion-cycle-calculator.html';
-import monumentToolAblHtml from '../private/monument-tool-asset-based-lending-calculator.html';
-import monumentToolGapHtml from '../private/monument-tool-funding-gap-calculator.html';
-import monumentThankYouHtml from '../private/monument-thank-you.html';
-import monumentAblHtml from '../private/monument-asset-based-lending.html';
-import monumentAdvisersHtml from '../private/monument-for-advisers.html';
-import monumentAboutHtml from '../private/monument-about.html';
-import monumentTradeHtml from '../private/monument-trade-finance.html';
-import monumentAcqHtml from '../private/monument-acquisitions-and-refinancing.html';
-import monumentRequestHtml from '../private/monument-request-terms.html';
-import monumentIntroduceHtml from '../private/monument-introduce.html';
-import monumentInvoiceHtml from '../private/monument-invoice-discounting.html';
-import monumentLettersHtml from '../private/monument-letters-of-credit.html';
-import monumentRefiHtml from '../private/monument-refinancing.html';
-import monumentLondonHtml from '../private/monument-london.html';
-import monumentCambsHtml from '../private/monument-cambridgeshire.html';
-import monumentDealsHtml from '../private/monument-deals.html';
-import monumentStockFinHtml from '../private/monument-stock-finance.html';
-import monumentPlantHtml from '../private/monument-plant-and-machinery.html';
-import monumentSupplyHtml from '../private/monument-supply-chain-finance.html';
-import monumentImportFinHtml from '../private/monument-import-finance.html';
-import monumentSecRecruitmentHtml from '../private/monument-sectors-recruitment.html';
-import monumentSecManufacturingAndEngineeringHtml from '../private/monument-sectors-manufacturing-and-engineering.html';
-import monumentSecDistributionHtml from '../private/monument-sectors-distribution.html';
-import monumentSecImportersHtml from '../private/monument-sectors-importers.html';
-import monumentSecCommodityTradeHtml from '../private/monument-sectors-commodity-trade.html';
-import monumentSecFoodAndDrinkHtml from '../private/monument-sectors-food-and-drink.html';
-import monumentGuidesHtml from '../private/monument-guides.html';
-import monumentGuideCashFlowForecastHtml from '../private/monument-guide-cash-flow-forecast.html';
-import monumentGuideRevolvingCreditFacilityHtml from '../private/monument-guide-revolving-credit-facility.html';
-import monumentGuideCashConversionCycleHtml from '../private/monument-guide-cash-conversion-cycle.html';
-import monumentGuideDebtorDaysHtml from '../private/monument-guide-debtor-days.html';
-import monumentGuideOvertradingHtml from '../private/monument-guide-overtrading.html';
-import monumentGuideWhatIsAssetBasedLendingHtml from '../private/monument-guide-what-is-asset-based-lending.html';
-import monumentGuideLettersOfCreditHtml from '../private/monument-guide-letters-of-credit.html';
-import monumentGuideIncotermsForImportersHtml from '../private/monument-guide-incoterms-for-importers.html';
 import { adminEmail } from './admin.js';
 import { openDeskDemo } from './desk-demo.js';
 import { CONSENT_HEAD, CONSENT_TAG } from './consent.js';
@@ -60,49 +21,9 @@ export const PAGES = {
   'search-desk': { path: '/search-desk', desk: true, cookie: 'ph_sd', title: 'The Search Desk demo' },
   // The Loft (Nick, Ely): the booking app prototype. Phone frame on desktop, full screen on a phone.
   'the-loft': { path: '/the-loft', html: theLoftHtml, cookie: 'ph_tl', title: 'The Loft prototype' },
-  // Monument Corporate Finance (Ben Boateng): the website draft (homepage, tools, asset-based lending, for advisers, about, thank you). One invite opens all of them.
-  'monument': { path: '/monument', html: monumentHtml, cookie: 'ph_mcf', cookiePath: '/monument', title: 'The Monument website draft' },
-  'monument-calculators': { path: '/monument/calculators', html: monumentToolsHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  // Where every enquiry on the draft lands (no details are sent; the page only shows the flow)
-  'monument-thank-you': { path: '/monument/thank-you', html: monumentThankYouHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  // v20 (25 Nov 2026): the design system pages. Same invite, same cookie.
-  'monument-abl': { path: '/monument/asset-based-lending', html: monumentAblHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-advisers': { path: '/monument/for-advisers', html: monumentAdvisersHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-about': { path: '/monument/about', html: monumentAboutHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-trade': { path: '/monument/trade-finance', html: monumentTradeHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-acq': { path: '/monument/acquisitions-and-refinancing', html: monumentAcqHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-request': { path: '/monument/request-terms', html: monumentRequestHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-introduce': { path: '/monument/introduce', html: monumentIntroduceHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-invoice': { path: '/monument/invoice-discounting', html: monumentInvoiceHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-letters': { path: '/monument/letters-of-credit', html: monumentLettersHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-refinancing': { path: '/monument/refinancing', html: monumentRefiHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-london': { path: '/monument/london', html: monumentLondonHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-cambridgeshire': { path: '/monument/cambridgeshire', html: monumentCambsHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-deals': { path: '/monument/deals', html: monumentDealsHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-tools': { path: '/monument/tools', html: monumentToolsHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-tool-debtor-days-calculator': { path: '/monument/tools/debtor-days-calculator', html: monumentToolDebtorHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-tool-cash-conversion-cycle-calculator': { path: '/monument/tools/cash-conversion-cycle-calculator', html: monumentToolCycleHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-tool-asset-based-lending-calculator': { path: '/monument/tools/asset-based-lending-calculator', html: monumentToolAblHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-tool-funding-gap-calculator': { path: '/monument/tools/funding-gap-calculator', html: monumentToolGapHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-stock-finance': { path: '/monument/stock-finance', html: monumentStockFinHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-plant-and-machinery': { path: '/monument/plant-and-machinery', html: monumentPlantHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-supply-chain-finance': { path: '/monument/supply-chain-finance', html: monumentSupplyHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-import-finance': { path: '/monument/import-finance', html: monumentImportFinHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-sectors-recruitment': { path: '/monument/sectors/recruitment', html: monumentSecRecruitmentHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-sectors-manufacturing-and-engineering': { path: '/monument/sectors/manufacturing-and-engineering', html: monumentSecManufacturingAndEngineeringHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-sectors-distribution': { path: '/monument/sectors/distribution', html: monumentSecDistributionHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-sectors-importers': { path: '/monument/sectors/importers', html: monumentSecImportersHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-sectors-commodity-trade': { path: '/monument/sectors/commodity-trade', html: monumentSecCommodityTradeHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-sectors-food-and-drink': { path: '/monument/sectors/food-and-drink', html: monumentSecFoodAndDrinkHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-guides': { path: '/monument/guides', html: monumentGuidesHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-guide-cash-flow-forecast': { path: '/monument/guides/cash-flow-forecast', html: monumentGuideCashFlowForecastHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-guide-revolving-credit-facility': { path: '/monument/guides/revolving-credit-facility', html: monumentGuideRevolvingCreditFacilityHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-guide-cash-conversion-cycle': { path: '/monument/guides/cash-conversion-cycle', html: monumentGuideCashConversionCycleHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-guide-debtor-days': { path: '/monument/guides/debtor-days', html: monumentGuideDebtorDaysHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-guide-overtrading': { path: '/monument/guides/overtrading', html: monumentGuideOvertradingHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-guide-what-is-asset-based-lending': { path: '/monument/guides/what-is-asset-based-lending', html: monumentGuideWhatIsAssetBasedLendingHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-guide-letters-of-credit': { path: '/monument/guides/letters-of-credit', html: monumentGuideLettersOfCreditHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
-  'monument-guide-incoterms-for-importers': { path: '/monument/guides/incoterms-for-importers', html: monumentGuideIncotermsForImportersHtml, cookie: 'ph_mcf', cookiePath: '/monument', access: 'monument', title: 'The Monument website draft' },
+  // Monument's draft moved to the site platform on 29 Nov 2026 (~/Projects/site-platform, sites/monument): /monument and
+  // everything under it redirect there (worker.js). The key stays so Ben's existing invite still lists as Monument in the admin.
+  'monument': { path: '/monument', moved: 'https://monument-site.lewisdp87-9cd.workers.dev', title: 'Monument website draft (moved)' },
 };
 const BY_PATH = Object.fromEntries(Object.entries(PAGES).map(([key, p]) => [p.path, key]));
 const VISITOR = 'ph_vid'; // retired 22 Nov 2026: only ever cleared now

@@ -2,8 +2,7 @@
 // netlify/functions/*.js handlers unchanged through the adapter (same approach as Before You Pay).
 import { syncXero } from './client-billing.js';
 import { toEvent, fromResult } from './netlify-adapter.js';
-import { isRateCardPath, rateCard, invitePing } from './rate-card.js';
-import { isMonumentDataPath, monumentData } from './monument-data.js';
+import { isRateCardPath, rateCard, invitePing, PAGES } from './rate-card.js';
 import { isSupplierCheckPath, supplierCheck } from './supplier-check.js';
 import { isAdminPath, admin } from './admin.js';
 import { enquiry } from './enquiry.js';
@@ -212,7 +211,12 @@ async function route(request, env, ctx) {
     const res = await supplierCheck(request, url, env, ctx);
     return (res.headers.get('Content-Type') || '').startsWith('text/html') ? withGtm(res) : res;
   }
-  if (isMonumentDataPath(path)) return monumentData(request, url, env, ctx);
+  // Monument's draft moved to the site platform (29 Nov 2026): the same page there, without the old invite token.
+  if (path === '/monument' || path.startsWith('/monument/')) {
+    const to = new URL(PAGES.monument.moved + url.pathname);
+    for (const [k, v] of url.searchParams) if (k !== 'invite') to.searchParams.append(k, v);
+    return new Response(null, { status: 302, headers: { Location: to.toString(), 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+  }
   if (isRateCardPath(path)) return rateCard(request, url, env, ctx);
   if (path === '/invite-ping' && request.method === 'POST') return invitePing(request, env);
   if (isAdminPath(path)) return admin(request, url, env);
