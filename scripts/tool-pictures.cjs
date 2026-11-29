@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The industry pages' product pictures, drawn on the Figma "V5 Tool picture" template (group file, 03 Components, 528:503;
+// The product pictures of the industry pages and the rest of the site, drawn on the Figma "V5 Tool picture" template (group file, 03 Components, 528:503;
 // Search Desk's free tools use it: src/site/toolpics.js there). Lewis, 29 Nov 2026: "for the product based sections, we have
 // a figma template for these now, used on search desk already". Each is a result card (title, the Example tag, one figure,
 // one visual, two rows at most) with a floating note, on the brand wash, as inline SVG on the site's tokens (pictures.css).
@@ -199,18 +199,51 @@ P['guides-qs'] = () => frame('Quality Score', big('4') + T(PAD + 48, 82, 19, 'tp
   'Spent on them', '£124 in 30 days', 'tp-badt',
   'Example: 4 of a made-up plumber’s keywords have a Quality Score of 3 or below out of 10, such as emergency plumber and leaking tap, and spent £124 in 30 days');
 
+// ── The other pages (home, About, Consultancy, Google Ads, Local SEO, Marketing systems, Web design, the Website Check form):
+//    Google Ads demo "national", Website Check demos "clinic" and "trades" ──
+P['ads-campaigns'] = () => { const X = PAD, W = RIGHT - PAD, y = 178, seg = [[70.3, 'tp-bar'], [16.2, 'tp-bar2']];
+  let x = X; const bars = seg.map(([p, c]) => { const w = r1(W * p / 100), s = `<rect class="${c}" x="${r1(x)}" y="${y}" width="${r1(w - 3)}" height="22" rx="6"/>`; x += w; return s; }).join('');
+  const leg = (yy, cls, n, v, op = '') => `<circle class="${cls}" cx="${X + 7}" cy="${yy + 11}" r="7"${op}/>` + T(X + 24, yy, 19, 'tp-w', n) + T(RIGHT, yy, 19, 'tp-w', v, 'end');
+  const body = big('£45,100') + sub('spent in 30 days across 21 campaigns')
+    + `<rect class="tp-track" x="${X}" y="${y}" width="${W}" height="22" rx="6"/>` + bars
+    + leg(222, 'tp-dot', 'Search · Non-brand', '70%') + leg(256, 'tp-dot', 'Performance Max', '16%', ' opacity=".35"');
+  return frame('Spend by campaign type', body, 'Cost per conversion', '£52, target £45', 'tp-badt',
+    'Example: a made-up home improvements firm spent £45,100 in 30 days across 21 campaigns, 70% on non-brand Search and 16% on Performance Max, at £52 a conversion against a £45 target'); };
+P['ads-searches'] = () => frame('Off-target searches', big('£114') + T(PAD + 164, 82, 19, 'tp-s', 'on searches that share no') + T(PAD + 164, 106, 19, 'tp-s', 'words with your keywords')
+  + row(172, 'window fitter jobs', 'No conversions', 'bad') + row(222, 'diy window repair', 'No conversions', 'bad'),
+  'Add them as', 'Negative keywords', '',
+  'Example: a made-up home improvements firm spent £114 in 30 days on two searches that share no words with its keywords, window fitter jobs and diy window repair; neither led to a conversion');
+const DENTAL = { title: 'Demo Dental | Private dentist in Ely, Cambridgeshire', desc: 'Private dentist in Ely: implants, Invisalign, emergency appointments. New patients welcome. Book online or call.' };
+P['web-google'] = () => { const body = `<rect class="tp-box" x="${PAD}" y="72" width="${RIGHT - PAD}" height="150" rx="16"/>`
+    + `<circle class="tp-radio" cx="${PAD + 34}" cy="104" r="16"/>` + T(PAD + 34, 95, 16, 'tp-w', 'D', 'middle')
+    + T(PAD + 62, 86, 17, 'tp-w', 'Demo Dental') + T(PAD + 62, 108, 16, 'tp-m', 'dental-demo.example')
+    + T(PAD + 18, 140, 19, 'tp-link', 'Demo Dental | Private dentist in') + T(PAD + 18, 164, 19, 'tp-link', 'Ely, Cambridgeshire')
+    + (t => pill(PAD + Math.round(wOf(t, 17, 0.56) + 28), 238, t, 'ok'))(`Title, ${DENTAL.title.length} characters`);
+  return frame('How you look in Google', body, 'Google and AI can find and read it', '12 of 12 checks pass', 'tp-okt',
+    `Example search preview for a made-up dental practice in Ely: the title is ${DENTAL.title.length} characters and the description ${DENTAL.desc.length}; all 12 checks on whether Google and AI assistants can find and read the page pass`); };
+P['web-path'] = () => { const stages = [['Found', '1 of 13', 'warn'], ['First look', '2 of 8', 'bad'], ['Trust', '0 of 1', 'warn'], ['Get in touch', '2 of 4', 'warn'], ['Counted', '0 of 1', 'bad']];
+  const body = T(PAD, 62, 17, 'tp-m', 'A visitor’s path, checks that pass') + stages.map(([n, v, t], i) => { const y = 92 + 40 * i;
+    return (i ? `<rect class="tp-rule" x="${PAD}" y="${y - 6}" width="${RIGHT - PAD}" height="1.5"/>` : '')
+      + `<circle class="tp-dot" cx="${PAD + 14}" cy="${y + 15}" r="14"/>` + T(PAD + 14, y + 7, 16, 'tp-numt', String(i + 1), 'middle')
+      + T(PAD + 42, y + 5, 19, 'tp-w', n) + T(RIGHT, y + 5, 19, t === 'bad' ? 'tp-badt' : 'tp-a', v, 'end'); }).join('');
+  return frame('From visit to enquiry', body, 'Enquiry tracking', 'No analytics found', 'tp-badt',
+    'Example: a made-up Ely plumber’s Website Check along a visitor’s path: found 1 of 13 checks passing, first look 2 of 8, trust 0 of 1, get in touch 2 of 4, counted 0 of 1, with no Google Analytics or Tag Manager found'); };
+
 module.exports = { P };
 if (require.main !== module) return;
 
 // ── write them into the pages ──
-const PAGES = ['cloudflare/private/google-ads-check.html', 'guides/index.html', 'free-checks/index.html', 'free-checks/trades/index.html', 'free-checks/clinics/index.html', 'free-checks/shopify/index.html', 'free-checks/home-improvements/index.html'];
+const PAGES = ['cloudflare/private/google-ads-check.html', 'guides/index.html', 'free-checks/index.html', 'free-checks/trades/index.html', 'free-checks/clinics/index.html', 'free-checks/shopify/index.html', 'free-checks/home-improvements/index.html',
+  'index.html', 'about/index.html', 'consultancy/index.html', 'google-ads/index.html', 'local-seo/index.html', 'marketing-systems/index.html', 'web-design/index.html', 'cloudflare/private/website-check.html'];
 const check = process.argv.includes('--check');
 let stale = 0; const used = new Set();
 for (const rel of PAGES) {
   const file = path.join(ROOT, rel), src = fs.readFileSync(file, 'utf8');
-  const out = src.replace(/<!-- tp:([a-z0-9-]+) -->[\s\S]*?<!-- \/tp:\1 -->/g, (m, id) => {
+  // a figure marked vtp-fit (a box that isn't 3:2, such as the homepage's wide card) shows the whole drawing on the wash instead of cropping it
+  const out = src.replace(/(<figure class="([^"]*)">)?<!-- tp:([a-z0-9-]+) -->[\s\S]*?<!-- \/tp:\3 -->/g, (m, fig, cls, id) => {
     if (!P[id]) { console.error(`${rel}: no picture called ${id}`); stale++; return m; }
-    used.add(id); return `<!-- tp:${id} -->${P[id]()}<!-- /tp:${id} -->`; });
+    used.add(id); let svg = P[id](); if (/\bvtp-fit\b/.test(cls || '')) svg = svg.replace('xMidYMid slice', 'xMidYMid meet');
+    return `${fig || ''}<!-- tp:${id} -->${svg}<!-- /tp:${id} -->`; });
   if (out !== src) { if (check) { console.error(`${rel}: pictures out of date (run node scripts/tool-pictures.cjs)`); stale++; } else { fs.writeFileSync(file, out); console.log(`${rel}: pictures written`); } }
 }
 for (const id of Object.keys(P)) if (!used.has(id)) { console.error(`picture ${id} has no <!-- tp:${id} --> marker in a page`); stale++; }

@@ -54,5 +54,8 @@
 /* a landscape hero photo whose subject sits right of centre (the Free checks hub: the craftsman and the laptop) */
 .v5 .vh-photo img.focus-right { object-position: 62% 50%; }
 .v5 .vh-photo img.focus-far-right { object-position: 85% 50%; }   /* Insights: the florist sits near the right edge */
+.v5 .vh-photo img.focus-left { object-position: 35% 50%; }        /* Google Ads, the Performance Max guide */
+.v5 .vh-photo img.focus-far-left { object-position: 20% 50%; }    /* Local SEO: the shopkeeper sits left of centre */
+.v5 .vh-photo img.focus-low { object-position: 50% 70%; }         /* a tall photo whose hands and desk sit low (the bidding guide) */
 /* a photo in a picture card shows its middle, not its top corner (the hub's cards) */
 .v5 .vbento-pic img.photo { object-position: center; }
