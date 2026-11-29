@@ -56,3 +56,6 @@
 .v5 .vh-photo img.focus-far-right { object-position: 85% 50%; }   /* Insights: the florist sits near the right edge */
 /* a photo in a picture card shows its middle, not its top corner (the hub's cards) */
 .v5 .vbento-pic img.photo { object-position: center; }
+/* the homepage's wide service card (Get found): its Tool picture is drawn whole on the wash (meet), and on a phone the
+   picture keeps the drawing's own 3:2 so its text stays as large as the other cards' */
+@media (max-width: 760px) { .v5 .vbento > li.wide .vbento-pic.vtp-fig { aspect-ratio: 3 / 2; } }

@@ -199,11 +199,46 @@ P['guides-qs'] = () => frame('Quality Score', big('4') + T(PAD + 48, 82, 19, 'tp
   'Spent on them', '£124 in 30 days', 'tp-badt',
   'Example: 4 of a made-up plumber’s keywords have a Quality Score of 3 or below out of 10, such as emergency plumber and leaking tap, and spent £124 in 30 days');
 
+// ── The homepage's five service cards (index.html, "From getting found to growing the team"). Lewis, 29 Nov 2026: "these
+// images are outdated" (the cards showed old report crops, the old Search Desk site and a stock builder). Get found is the
+// Website Check demo "clinic" (Demo Dental); Win customers and Know what works are the Google Ads demo "clinic" (six
+// campaigns, £5,850 in 30 days, 157 conversions); Run on systems and Grow the team draw the service itself, with no figures.
+// Get found sits in the wide card, so it is drawn whole (meet) on the brand wash rather than cropped. ──
+P['homepage-found'] = () => frame('How you look in Google', `<rect class="tp-box" x="${PAD}" y="72" width="${RIGHT - PAD}" height="174" rx="16"/>`
+  + `<circle class="tp-radio" cx="${PAD + 34}" cy="104" r="16"/>` + T(PAD + 34, 95, 16, 'tp-w', 'D', 'middle')
+  + T(PAD + 62, 86, 17, 'tp-w', 'Demo Dental') + T(PAD + 62, 108, 16, 'tp-m', 'dental-demo.example')
+  + T(PAD + 18, 140, 19, 'tp-link', 'Demo Dental | Private dentist in') + T(PAD + 18, 164, 19, 'tp-link', 'Ely, Cambridgeshire')
+  + T(PAD + 18, 196, 16, 'tp-s', 'Private dentist in Ely: implants,') + T(PAD + 18, 218, 16, 'tp-s', 'Invisalign, emergency appointments…'),
+  'AI assistants', 'Can read the site', 'tp-okt',
+  'Example: how a made-up dental practice in Ely appears in Google, with a page title and description of a good length; AI assistants can read the site')
+  .replace('xMidYMid slice', 'xMidYMid meet');
+P['homepage-win'] = () => frame('What the ads brought in', big('157') + T(PAD + 120, 82, 19, 'tp-s', 'bookings and calls,') + T(PAD + 120, 106, 19, 'tp-s', '£37 each')
+  + fact(172, 'Spent', '£5,850') + fact(222, 'Clicks', '3,078'),
+  'Cost per booking or call', 'Down 8%', 'tp-okt',
+  'Example: a made-up dental clinic’s Google Ads in the last 30 days: £5,850 spent on 3,078 clicks brought 157 booking requests and calls, £37 each, with the cost of each down 8% against the 60 days before');
+P['homepage-know'] = () => { const X = PAD, W = RIGHT - PAD, top = 80, s = v => r1(v / top * W), rows = [['Brand', 8], ['Emergency', 25], ['Implants', 79]];
+  const body = big('£37') + T(PAD + 120, 82, 19, 'tp-s', 'on average, across') + T(PAD + 120, 106, 19, 'tp-s', '6 campaigns')
+    + rows.map(([n, v], i) => { const y = 156 + 46 * i; return T(X, y, 17, 'tp-w', n) + T(RIGHT, y, 17, 'tp-w', `£${v}`, 'end')
+      + `<rect class="tp-track" x="${X}" y="${y + 26}" width="${W}" height="9" rx="4.5"/><rect class="tp-bar" x="${X}" y="${y + 26}" width="${s(v)}" height="9" rx="4.5"/>`; }).join('');
+  return frame('Cost per booking or call', body, 'Main goals', 'Real enquiries', 'tp-okt',
+    'Example: a made-up dental clinic’s cost per booking or call is £37 on average across its 6 campaigns, from £8 on brand searches and £25 on emergency appointments to £79 on implants; its main goals are real enquiries'); };
+P['homepage-systems'] = () => { const rows = [['Boiler service', 'Website form', 'Replied', 'ok'], ['Leaking tap', 'Call from an ad', 'Called back', 'ok'], ['New bathroom', 'Google Business Profile', 'Reminder sent', 'info']];
+  const body = rows.map(([n, src, p, tone], i) => { const y = 76 + 62 * i;
+    return (i ? `<rect class="tp-rule" x="${PAD}" y="${y - 12}" width="${RIGHT - PAD}" height="1.5"/>` : '')
+      + T(PAD, y, 19, 'tp-w', n) + T(PAD, y + 26, 16, 'tp-m', src) + pill(RIGHT, y + 6, p, tone); }).join('');
+  return frame('New enquiries', body, 'Every enquiry', 'In one place', '',
+    'Example: a list of new enquiries for a made-up plumber, each with where it came from: a website form, a call from an ad and Google Business Profile, marked replied, called back and reminder sent'); };
+P['homepage-team'] = () => frame('When you hire', step(84, 1, 'Shape the role') + `<rect class="tp-rule" x="${PAD}" y="130" width="${RIGHT - PAD}" height="1.5"/>`
+  + step(146, 2, 'Recruit') + `<rect class="tp-rule" x="${PAD}" y="192" width="${RIGHT - PAD}" height="1.5"/>`
+  + step(208, 3, 'Set up how the team works'),
+  'Then I work', 'With your team', '',
+  'Example: hiring in three steps: shape the role, recruit, then set up how the team works, and then I work with your team');
+
 module.exports = { P };
 if (require.main !== module) return;
 
 // ── write them into the pages ──
-const PAGES = ['cloudflare/private/google-ads-check.html', 'guides/index.html', 'free-checks/index.html', 'free-checks/trades/index.html', 'free-checks/clinics/index.html', 'free-checks/shopify/index.html', 'free-checks/home-improvements/index.html'];
+const PAGES = ['index.html', 'cloudflare/private/google-ads-check.html', 'guides/index.html', 'free-checks/index.html', 'free-checks/trades/index.html', 'free-checks/clinics/index.html', 'free-checks/shopify/index.html', 'free-checks/home-improvements/index.html'];
 const check = process.argv.includes('--check');
 let stale = 0; const used = new Set();
 for (const rel of PAGES) {
