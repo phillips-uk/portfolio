@@ -45,6 +45,7 @@ Lewis gives these away with nothing asked in return, and builds the same kind of
 - [Target CPA With Few Conversions: How to Tell If It's Working](https://www.phillips-uk.com/guides/target-cpa-few-conversions/)
 - [Google Ads Audit Checklist: 9 Areas to Check, in Order](https://www.phillips-uk.com/guides/google-ads-audit-checklist/)
 - [How to Fix Performance Max Asset Issues in Google Ads (2026)](https://www.phillips-uk.com/guides/fix-performance-max-assets/)
+- [Google Ads Landing Pages: What Makes One Work](https://www.phillips-uk.com/guides/google-ads-landing-pages/): the five things to check on a Google Ads landing page (it matches the search and the ad, loads fast on a phone, makes the next step obvious, gives a reason to trust you, lets you track the enquiry), where landing page experience fits in Quality Score and Ad Rank, and how to check your own, citing Google's help pages.
 
 ## The Monday Brief
 
