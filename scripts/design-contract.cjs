@@ -31,6 +31,8 @@ const PAGES = [
   ['/free-checks/', 'free-checks/index.html', 'Main pages', 'page'],
   ['/free-checks/trades/', 'free-checks/trades/index.html', 'Main pages', 'page'],
   ['/free-checks/clinics/', 'free-checks/clinics/index.html', 'Main pages', 'page'],
+  ['/free-checks/shopify/', 'free-checks/shopify/index.html', 'Main pages', 'page'],
+  ['/free-checks/home-improvements/', 'free-checks/home-improvements/index.html', 'Main pages', 'page'],
   ['/consultancy/', 'consultancy/index.html', 'Main pages', 'page'],
   ['/google-ads/', 'google-ads/index.html', 'Main pages', 'page'],
   ['/local-seo/', 'local-seo/index.html', 'Main pages', 'page'],
