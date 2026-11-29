@@ -37,8 +37,12 @@ const heroPhoto = ({ src, srcset, sizes = '(max-width:960px) 92vw, 420px', width
 
 // A picture in a section (Figma "V5 Split picture", "V5 Panel screenshot", "V5 Card screenshot"): .vsplit-pic .vf-pic,
 // .vp-shot, .vd-card-shot. ratio sets an aspect-ratio style when the shape must be held before the image loads.
-const picture = ({ cls, src, srcset, sizes, width, height, ratio, alt, lazy = true }) =>
-  `<figure class="${cls}"><img src="${src}"${srcset ? ` srcset="${srcset}"` : ''}${sizes ? ` sizes="${sizes}"` : ''} width="${width}" height="${height}"${ratio ? ` style="${ratio}"` : ''} alt="${alt}"${lazy ? ' loading="lazy"' : ''}></figure>`;
+// phone: { src, width, height } shows another picture at 760px and under (a product screenshot taken at phone size, so its
+// words stay readable; 28 Nov 2026). Each source's width and height give the box its shape, so the inline ratio is left out.
+const picture = ({ cls, src, srcset, sizes, width, height, ratio, alt, lazy = true, phone }) => {
+  const img = `<img src="${src}"${srcset ? ` srcset="${srcset}"` : ''}${sizes ? ` sizes="${sizes}"` : ''} width="${width}" height="${height}"${ratio && !phone ? ` style="${ratio}"` : ''} alt="${alt}"${lazy ? ' loading="lazy"' : ''}>`;
+  return `<figure class="${cls}">${phone ? `<picture><source media="(max-width:760px)" srcset="${phone.src}" width="${phone.width}" height="${phone.height}">${img}</picture>` : img}</figure>`;
+};
 
 // Trio item (Figma "V5 Trio item"; .vm li): a seal, a title and a line (phone: a shorter line, when given)
 const trioItem = ({ mark, title, line, phone, link = '' }) => `<li data-v5>${seal(mark)}<div><h3 class="v-h3">${title}</h3>${phone ? `<p class="v-body dt">${line}</p><p class="v-body ph">${phone}</p>` : `<p class="v-body">${line}</p>`}${link}</div></li>`;
@@ -50,9 +54,10 @@ const checkList = (id, items, cap = 3) => `<ul class="vchk cap" id="${id}">${ite
 
 // Question row (Figma "V5 Question row"; .vq details, .vfold): the FAQ, and every fold
 const question = ({ q, a, h3 = false, after = '' }) => `<details><summary>${h3 ? `<h3>${q}</h3>` : q}</summary><p>${a}</p>${after}</details>`;
-// FAQ section (Figma "Section · FAQ"; .vq): heading left, plain questions right
-const faq = ({ heading, rows, id = 'faq', bg = '', attrs = '', after = '' }) => `<section class="v-sec${bg}" id="${id}"${attrs}>
-  <div class="v-wrap vq">
+// FAQ section (Figma "Section · FAQ"; .vq): heading left, plain questions right. cls ' stack' is the stacked FAQ (.vq.stack:
+// the heading centred above one column of questions), for a page whose section before it is also heading left (28 Nov 2026)
+const faq = ({ heading, rows, id = 'faq', bg = '', attrs = '', after = '', cls = '' }) => `<section class="v-sec${bg}" id="${id}"${attrs}>
+  <div class="v-wrap vq${cls}">
     <h2 class="v-h2" data-v5>${heading}</h2>
     <div data-v5>
 ${rows.map(r => '      ' + question(r)).join('\n')}${after ? '\n      ' + after : ''}
