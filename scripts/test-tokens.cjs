@@ -36,7 +36,7 @@ assert.ok(/:root\s*,\s*\[data-theme="light"\]/.test(modes), 'modes.css has the l
 // the files in scope: the website's stylesheets and every live page (the retired tool pages and the prospect prototypes,
 // which carry other businesses' brands, are not part of the Phillips. design)
 const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
-const SHEETS = ['agency.css', 'tools.css', 'brief.css', 'motion.css', 'v5.css'];
+const SHEETS = ['agency.css', 'tools.css', 'brief.css', 'motion.css', 'v5.css', 'pictures.css'];
 const PAGES = ['index.html',
   ...fs.readdirSync(ROOT, { withFileTypes: true }).filter(e => e.isDirectory() && fs.existsSync(path.join(ROOT, e.name, 'index.html')) && e.name !== 'guides').map(e => `${e.name}/index.html`),
   ...walk('guides').filter(f => f.endsWith('index.html')),
