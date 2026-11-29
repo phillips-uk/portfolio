@@ -53,5 +53,6 @@
 .v5 .vco-shot.vtp-fig { background: var(--brand-wash); }
 /* a landscape hero photo whose subject sits right of centre (the Free checks hub: the craftsman and the laptop) */
 .v5 .vh-photo img.focus-right { object-position: 62% 50%; }
+.v5 .vh-photo img.focus-far-right { object-position: 85% 50%; }   /* Insights: the florist sits near the right edge */
 /* a photo in a picture card shows its middle, not its top corner (the hub's cards) */
 .v5 .vbento-pic img.photo { object-position: center; }
