@@ -1153,7 +1153,9 @@ html:has(body.v5){scroll-padding-top:92px}
 .v5 .vgf-group b{font-weight:600;color:var(--text)}
 .v5 .vgf-base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;padding-top:24px;font-size:13px;color:var(--muted)}
 .v5 .vgf-base .l{display:inline}
-.v5 .vgf-base .l a::before{content:"·";display:inline-block;margin:0 8px;color:var(--muted)}
+/* each dot ends the item before it (the first leads the links, the rest follow every link but the last), so a wrapped row
+   starts with a link, never a dot: "· Cookie settings" at 375 on The Director's Office (29 Nov 2026). Same dot, same spacing */
+.v5 .vgf-base .l::before,.v5 .vgf-base .l a:not(:last-child)::after{content:"·";display:inline-block;margin:0 8px;color:var(--muted)}
 /* each bottom-line link stays whole: "Cookie settings" split at 375 on The Director's Office (27 Nov 2026) */
 .v5 .vgf-base .l a{white-space:nowrap}
 .v5 .vgf-pb{white-space:nowrap}
