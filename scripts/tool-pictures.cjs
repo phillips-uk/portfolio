@@ -172,11 +172,21 @@ P['home-report'] = () => frame('What to fix', big('13') + T(PAD + 74, 82, 19, 't
   'Also', 'Two phone numbers', '',
   'Example: a made-up builder’s Website Check after a relaunch: 13 things to fix, the first two a page that asks Google not to list it and a canonical tag on the test site');
 
+// ── The Free checks hub's two tool sections: Google Ads demo "trades" and Website Check demo "trades" (the made-up plumber) ──
+P['hub-ads'] = () => frame('What to fix first', big('19') + T(PAD + 74, 82, 19, 'tp-s', 'things to fix,') + T(PAD + 74, 106, 19, 'tp-s', '5 to fix first')
+  + row(172, 'No calls recorded', 'Fix first', 'bad') + row(222, 'Broad match, manual bids', 'Fix first', 'bad'),
+  'Most money at stake', 'Search Partners', '',
+  'Example: a made-up plumber’s Google Ads Check report: 19 things to fix, 5 to fix first, such as no calls recorded from its ads in 30 days and broad match keywords on manual bids; the most money at stake is in Search Partners');
+P['hub-web'] = () => frame('How I read your site', T(PAD, 74, 24, 'tp-n', 'A business in Ely,') + T(PAD, 106, 24, 'tp-n', 'reached by phone and email.')
+  + fact(172, 'Business', 'Not clear from the page') + fact(222, 'Where', 'Ely'),
+  'Things to fix', '30, 4 to fix first', 'tp-badt',
+  'Example: how the Website Check reads a made-up Ely plumber’s home page: a business in Ely, reached by phone and email, the kind of business not clear from the page, and 30 things to fix, 4 of them first');
+
 module.exports = { P };
 if (require.main !== module) return;
 
 // ── write them into the pages ──
-const PAGES = ['free-checks/trades/index.html', 'free-checks/clinics/index.html', 'free-checks/shopify/index.html', 'free-checks/home-improvements/index.html'];
+const PAGES = ['free-checks/index.html', 'free-checks/trades/index.html', 'free-checks/clinics/index.html', 'free-checks/shopify/index.html', 'free-checks/home-improvements/index.html'];
 const check = process.argv.includes('--check');
 let stale = 0; const used = new Set();
 for (const rel of PAGES) {
