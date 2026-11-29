@@ -49,5 +49,7 @@
 .v5 .vtp .tp-radio { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
 .v5 .vtp .tp-radio-on { fill: var(--surface); stroke: var(--brand); stroke-width: 6; }
 .v5 .vtp .tp-link { font-weight: 500; fill: var(--info); }
+/* a landscape hero photo whose subject sits right of centre (the Free checks hub: the craftsman and the laptop) */
+.v5 .vh-photo img.focus-right { object-position: 62% 50%; }
 /* a photo in a picture card shows its middle, not its top corner (the hub's cards) */
 .v5 .vbento-pic img.photo { object-position: center; }
