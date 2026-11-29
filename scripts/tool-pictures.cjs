@@ -182,11 +182,28 @@ P['hub-web'] = () => frame('How I read your site', T(PAD, 74, 24, 'tp-n', 'A bus
   'Things to fix', '30, 4 to fix first', 'tp-badt',
   'Example: how the Website Check reads a made-up Ely plumber’s home page: a business in Ely, reached by phone and email, the kind of business not clear from the page, and 30 things to fix, 4 of them first');
 
+// ── The Google Ads Check page and the Insights page (the guide cards): Google Ads demos "trades" and "national" ──
+const step = (y, n, label) => `<circle class="tp-dot" cx="${PAD + 16}" cy="${y + 16}" r="16"/>` + T(PAD + 16, y + 7, 17, 'tp-numt', String(n), 'middle')
+  + T(PAD + 46, y + 5, 19, 'tp-w', label);
+P['guides-order'] = () => frame('In priority order', step(84, 1, 'No calls from ads recorded') + `<rect class="tp-rule" x="${PAD}" y="130" width="${RIGHT - PAD}" height="1.5"/>`
+  + step(146, 2, 'Low Quality Score keywords') + `<rect class="tp-rule" x="${PAD}" y="192" width="${RIGHT - PAD}" height="1.5"/>`
+  + step(208, 3, 'Broad match on manual bids'),
+  'Then', '16 more to fix', '',
+  'Example: a made-up plumber’s Google Ads Check report in priority order: no calls from ads recorded, keywords with a Quality Score of 3 or below, broad match on manual bids, then 16 more');
+P['guides-pmax'] = () => frame('PMax asset groups', big('4 of 8') + sub('rated below Good')
+  + row(172, 'Doors', 'Below Good', 'bad') + row(222, 'Bi-folds', 'Below Good', 'bad'),
+  'Rated Poor', '2 of them', 'tp-badt',
+  'Example: 4 of a made-up home improvements firm’s 8 Performance Max asset groups are rated below Good, 2 of them Poor, such as Doors and Bi-folds');
+P['guides-qs'] = () => frame('Quality Score', big('4') + T(PAD + 48, 82, 19, 'tp-s', 'keywords scored') + T(PAD + 48, 106, 19, 'tp-s', '3 or lower out of 10')
+  + row(172, 'emergency plumber', '3 or lower', 'bad') + row(222, 'leaking tap', '3 or lower', 'bad'),
+  'Spent on them', '£124 in 30 days', 'tp-badt',
+  'Example: 4 of a made-up plumber’s keywords have a Quality Score of 3 or below out of 10, such as emergency plumber and leaking tap, and spent £124 in 30 days');
+
 module.exports = { P };
 if (require.main !== module) return;
 
 // ── write them into the pages ──
-const PAGES = ['free-checks/index.html', 'free-checks/trades/index.html', 'free-checks/clinics/index.html', 'free-checks/shopify/index.html', 'free-checks/home-improvements/index.html'];
+const PAGES = ['cloudflare/private/google-ads-check.html', 'guides/index.html', 'free-checks/index.html', 'free-checks/trades/index.html', 'free-checks/clinics/index.html', 'free-checks/shopify/index.html', 'free-checks/home-improvements/index.html'];
 const check = process.argv.includes('--check');
 let stale = 0; const used = new Set();
 for (const rel of PAGES) {
