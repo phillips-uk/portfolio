@@ -19,3 +19,4 @@ The hero photos of the four industry pages for the free checks (`/free-checks/tr
 | guide-tracking.jpg, guide-tracking-800.jpg | https://www.pexels.com/photo/black-man-working-remotely-on-laptop-in-workspace-5749153/ | Zen Chung | Pexels licence |
 | guide-tcpa.jpg, guide-tcpa-800.jpg | https://www.pexels.com/photo/photo-of-woman-putting-wooden-signage-on-doorknob-4473093/ | Ketut Subiyanto | Pexels licence |
 | brief.jpg, brief-800.jpg | https://www.pexels.com/photo/man-in-white-shirt-using-silver-ipad-7552324/ | Hanna Pad | Pexels licence |
+| marketing-systems.jpg, marketing-systems-800.jpg | https://www.pexels.com/photo/woman-working-in-fashion-retail-boutique-36730468/ | Vitaly Gariev | Pexels licence (downloaded 30 Nov 2026 at 1600px wide on Lewis's yes, kept landscape, graded as the others; the hero of `/marketing-systems/`) |
