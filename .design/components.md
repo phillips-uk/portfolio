@@ -43,7 +43,7 @@ Each page family to its v5 template (Figma frames at 1440, 768 and 375):
 | PX Form · Message sent | the contact section after Send, on every page with the form | The V5 Done card replaces the form (`contact-form.js` writes `.enquiry-done`). |
 | PX Legal · Privacy notice | `/privacy/`, `/terms/` | Hero without a photo, Reading sections on the tight spacing, the approved wording unchanged. |
 | PX 404 | `/404` (`404.html`) | Hero (photo), Trio (where to next: free checks, work, insights), Closing strip. |
-| (no new template) | `/updates/` and every Brief page (`cloudflare/private/brief-page.html` + `brief.js`) | The Brief shell takes the v5 header, footer and reading column; the issue markup `brief.js` writes (`brief-*`, `bi-*`) is restyled in `brief.css`. See the hand-over's "For the backend session" for markup changes. |
+| (no new template) | `/updates/` and every Brief page (`cloudflare/private/brief-page.html` + `brief.js`) | The Brief shell takes the v5 header, footer and reading column; the issue markup `brief.js` writes (`brief-*`, `bi-*`) is restyled in `brief.css`. See the hand-over's "For the backend session" for markup changes. The sign-up hero on `/updates/` is the v5 hero (`section.vh`, 30 Nov 2026) with a real photo as `figure.vh-photo` (`images/industry/brief.jpg`, a woman reading a tablet at a sunlit counter, framed at 62% across; Lewis, 29 Nov 2026: a real image in the hero, always); the issue list is `data-list`, and on phones the latest issue card drops its summary (word budget). No page frame in Figma yet: the photo is in the assets section. |
 | (no new template) | `/account/` (`account.html`) | The Form template: a deeper hero and the sign-in card (V5 Field, V5 Button, Google's own button). |
 
 ## Components

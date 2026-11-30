@@ -440,11 +440,12 @@ function archivePage(index) {
   const issues = index.issues || [];
   const latest = issues[0];
   const list = issues.map(i => `<li><a href="/updates/${esc(i.date)}/"><span class="brief-date">${esc(dayMonthYear(i.date))}</span><b>${esc(i.title)}</b><span class="brief-plat">${esc((i.platforms || []).join(' · '))}</span></a></li>`).join('');
-  const main = `<section class="brief-hero brief-hero-top" data-hero>
+  const main = `<section class="brief-hero brief-hero-top vh" data-hero>
   <div class="brief-w">
     <h1 class="brief-h1">What changed in marketing this week, and what it means for your account.</h1>
     <p class="brief-lede">Every Monday at 7am, one short email on last week's changes to ${esc(PLATFORMS)}. For each change: what's new, what it means, what it could affect in your account and what to be aware of. Every item links to the platform's own announcement.</p>
     ${signupForm('updates-hero', 'top')}
+    <figure class="vh-photo"><img src="/images/industry/brief.jpg?v=1" srcset="/images/industry/brief-800.jpg?v=1 800w, /images/industry/brief.jpg?v=1 1600w" sizes="(max-width:960px) min(560px, 92vw), 420px" width="1600" height="900" alt="A woman reads a tablet at a sunlit counter beside a cheesecake, tarts and cake boxes" fetchpriority="high"></figure>
   </div>
 </section>
 <section class="brief-body">
@@ -452,7 +453,7 @@ function archivePage(index) {
     ${latest ? `<h2 class="brief-sec">Latest issue</h2>
     <a class="brief-latest" href="/updates/${esc(latest.date)}/"><b>${esc(latest.title)}</b><span class="brief-date">${esc(longDate(latest.date))}</span><span class="brief-sum">${esc(latest.summary)}</span><span class="brief-more">Read the issue &rarr;</span></a>
     <h2 class="brief-sec">All issues</h2>
-    <ol class="brief-list">${list}</ol>` : '<p class="brief-empty">The first issue is on its way. Sign up above and it will reach you on a Monday morning.</p>'}
+    <ol class="brief-list" data-list>${list}</ol>` : '<p class="brief-empty">The first issue is on its way. Sign up above and it will reach you on a Monday morning.</p>'}
     <div class="brief-feed"><p>Prefer a feed reader?</p>${go('/updates/feed.xml', 'RSS feed')}</div>
   </div>
 </section>`;
