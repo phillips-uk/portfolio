@@ -657,8 +657,6 @@
     (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { b.textContent = 'Link copied'; }, function () { b.textContent = link; });
     setTimeout(function () { b.textContent = 'Copy the link'; }, 2500);
   });
-  // "Print or save as PDF" is being removed (Lewis, 1 Dec 2026): tolerate a page without it while the change rolls out.
-  if ($('rep-print')) $('rep-print').addEventListener('click', function () { window.print(); });
   $('rep-ask').addEventListener('click', function () {
     var f = document.querySelector('#contact form.enquiry');
     if (!f || !current) return;
