@@ -53,7 +53,8 @@ const KIND = n => n.type === 'INSTANCE' ? kind(n) : n.name;
 const isStrip = n => /^(For tradespeople|For homeowners|Claim strip|Section · Closing strip)$/.test(typeof n === 'string' ? n : KIND(n));
 // "Section · Panel · Titled steps" (and any later "Section · Panel · ..." part) is a panel too (28 Nov 2026, first used on Marketing systems)
 const isPanel = n => /^(Panel · brand wash|Six steps|Quote block|Report block|Section · Panel( · .+)?)$/.test(typeof n === 'string' ? n : KIND(n));
-const isShared = n => /^(Header|Footer|Audience|V5 Header|V5 Footer|V5 Phone action bar)/.test(KIND(n));
+// V5 Back to top floats over the page like the phone action bar (1 Dec 2026), so it is not a section
+const isShared = n => /^(Header|Footer|Audience|V5 Header|V5 Footer|V5 Phone action bar|V5 Back to top)/.test(KIND(n));
 const VARNAME = {}; for (const v of await figma.variables.getLocalVariablesAsync()) VARNAME[v.id] = v.name;
 const num = v => typeof v === 'number' ? v : null;
 const hex = c => [c.r, c.g, c.b].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
