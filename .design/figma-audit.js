@@ -16,8 +16,8 @@
 // "For homeowners" or "Claim strip"; tinted panels "Panel · brand wash", "Six steps", "Quote block" or "Report block";
 // FAQ rows "Q · ..."; buttons are instances of "V5 Button". A deeper page has a breadcrumb in its hero. A section whose
 // name ends "(reading)" is an SEO reading section and is left out of the word budget (Lewis, 24 Nov: SEO pages keep
-// real text). Pictures are image fills, "V5 Seal" marks and frames named "Picture ·", "Screenshot ·", "Illustration ·",
-// "Diagram ·" or "Chart ·". A frame whose name contains "Legal" is exempt from the word and picture rules. Text inside a
+// real text). Pictures are image fills, "V5 Seal" marks and frames or instances named "Picture ·", "Screenshot ·", "Illustration ·",
+// "Diagram ·" or "Chart ·" (instances since 1 Dec 2026: the Device showcase's "Picture · Device"). A frame whose name contains "Legal" is exempt from the word and picture rules. Text inside a
 // "List · ..." frame (business names, link lists: data, not prose; data-list or nav in code) or a "Folded · ..." frame (hidden
 // behind a tap, a closed <details> in code) is left out of the word budget.
 // D. one pattern library (Obsidian 147, 24 Nov 2026): a hero photo with its brand outline (option A, 24 Nov 2026), no seal beside a heading, "Trio" sections
@@ -66,7 +66,7 @@ const inside = (n, root, re) => { for (let p = n.parent; p && p !== root; p = p.
 const isSeal = n => n.type === 'INSTANCE' && n.mainComponent && n.mainComponent.parent && n.mainComponent.parent.name === 'V5 Seal';
 // a pull quote counts as a picture, as the code check counts its figure.vquote (28 Nov 2026: the two halves agree)
 const isPicture = n => ('fills' in n && Array.isArray(n.fills) && n.fills.some(p => p.type === 'IMAGE' && p.visible !== false) && !(n.parent && isSeal(n.parent)))
-  || (n.type === 'FRAME' && /^(Picture|Screenshot|Illustration|Diagram|Chart) · /.test(n.name))
+  || ((n.type === 'FRAME' || n.type === 'INSTANCE') && /^(Picture|Screenshot|Illustration|Diagram|Chart) · /.test(n.name))   // an instance too: "Picture · Device" (Device showcase, 1 Dec 2026)
   || ((n.type === 'FRAME' || n.type === 'INSTANCE') && /^Section · Quote\b/.test(KIND(n)))
   || (n.type === 'INSTANCE' && /^V5 (Record card|Report part|Payment diagram|Bar chart|View card|Contact card)$/.test(kind(n)));   // a report part, a customer View card or a claimed profile's Contact card is a drawn record, like a Record card (batch 6)
 const page = figma.currentPage; // run it on page 05 Templates (and any page of drafts)

@@ -311,10 +311,10 @@ The scripts each page loads (the Worker adds `/consent.js` to every page it tags
 
 File: `index.html` (page)
 
-- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/contact-form.js`
+- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
 - Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
-- Data attributes: `data-v5`, `data-location`, `data-cookie-settings`
+- Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `home`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
 - Structure: 1 h1, 1 main, canonical `/`, OG 3/3
@@ -324,10 +324,10 @@ File: `index.html` (page)
 
 File: `about/index.html` (page)
 
-- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/contact-form.js`
+- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
-- Data attributes: `data-v5`, `data-location`, `data-cookie-settings`
+- Classes: `.v5`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `about`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
 - Structure: 1 h1, 1 main, canonical `/about/`, OG 3/3
@@ -337,10 +337,10 @@ File: `about/index.html` (page)
 
 File: `work/index.html` (page)
 
-- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/contact-form.js`
+- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
-- Data attributes: `data-v5`, `data-location`, `data-cookie-settings`
+- Classes: `.v5`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `work`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
 - Structure: 1 h1, 1 main, canonical `/work/`, OG 3/3
@@ -350,10 +350,10 @@ File: `work/index.html` (page)
 
 File: `free-checks/index.html` (page)
 
-- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/contact-form.js`
+- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
-- Data attributes: `data-v5`, `data-location`, `data-cookie-settings`
+- Classes: `.v5`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `free-checks`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
 - Structure: 1 h1, 1 main, canonical `/free-checks/`, OG 3/3
@@ -415,10 +415,10 @@ File: `free-checks/home-improvements/index.html` (page)
 
 File: `consultancy/index.html` (page)
 
-- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/contact-form.js`
+- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
-- Data attributes: `data-v5`, `data-location`, `data-cookie-settings`
+- Classes: `.v5`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `consultancy`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
 - Structure: 1 h1, 1 main, canonical `/consultancy/`, OG 3/3
@@ -428,10 +428,10 @@ File: `consultancy/index.html` (page)
 
 File: `google-ads/index.html` (page)
 
-- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/contact-form.js`
+- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
 - Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
-- Data attributes: `data-v5`, `data-location`, `data-cookie-settings`
+- Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `google-ads`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
 - Structure: 1 h1, 1 main, canonical `/google-ads/`, OG 3/3
@@ -441,10 +441,10 @@ File: `google-ads/index.html` (page)
 
 File: `local-seo/index.html` (page)
 
-- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/contact-form.js`
+- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
-- Data attributes: `data-v5`, `data-location`, `data-cookie-settings`
+- Classes: `.v5`, `.lv-rise`, `.on`, `.ok`, `.at`, `.in`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `local-seo`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
 - Structure: 1 h1, 1 main, canonical `/local-seo/`, OG 3/3
@@ -454,10 +454,10 @@ File: `local-seo/index.html` (page)
 
 File: `marketing-systems/index.html` (page)
 
-- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/contact-form.js`
+- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#dc-size`, `#dc-surface`, `#dc-seal-row`, `#dc-seal`, `#dc-price`, `#dc-note`, `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
-- Data attributes: `data-v5`, `data-location`, `data-cookie-settings`
+- Classes: `.v5`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Data attributes: `data-v5`, `data-picture`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `#drive-calc` `.vd-card` GET `(script)` (fields: none); `.enquiry` POST `/enquiry` (form_location `marketing-systems`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
 - Structure: 1 h1, 1 main, canonical `/marketing-systems/`, OG 3/3
@@ -467,10 +467,10 @@ File: `marketing-systems/index.html` (page)
 
 File: `web-design/index.html` (page)
 
-- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/contact-form.js`
+- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
 - Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
-- Data attributes: `data-v5`, `data-location`, `data-cookie-settings`
+- Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `web-design`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
 - Structure: 1 h1, 1 main, canonical `/web-design/`, OG 3/3
@@ -644,7 +644,7 @@ File: `cloudflare/private/google-ads-check.html` (template)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/tool-google-ads-check.js`, `/to-top.js`, `/contact-form.js`
 - Ids: `#main`, `#preview-flag`, `#tool-choice`, `#step-google`, `#step-pick`, `#pick-list`, `#pick-other`, `#pick-cancel`, `#step-id`, `#id-form`, `#cid`, `#t-type`, `#t-value`, `#t-brand`, `#step-invite`, `#sent`, `#back`, `#check-ts`, `#check-status`, `#progress`, `#report`, `#rep-top`, `#rep-name`, `#rep-meta`, `#rep-save`, `#rep-copy`, `#rep-tiles`, `#sec-summary`, `#sum-lede`, `#sum-meta`, `#sum-plan-box`, `#sum-plan`, `#sum-more`, `#sum-plan-rest`, `#sec-profile`, `#pf-summary`, `#pf-facts`, `#pf-split`, `#pf-tree`, `#sec-trend`, `#tr-lede`, `#tr-funnel`, `#tr-chart-card`, `#tr-chart`, `#tr-key`, `#tr-seg`, `#tr-seg-k`, `#tr-seg-rows`, `#tr-chg`, `#tr-chg-text`, `#sec-ngrams`, `#ng-lede`, `#ng-kind`, `#ng-len`, `#ng-rows`, `#ng-note`, `#sec-heat`, `#hm-lede`, `#hm-grid`, `#sec-strong`, `#strong-count`, `#rep-strong`, `#sec-weak`, `#weak-count`, `#rep-weak`, `#sec-fix`, `#fix-all`, `#fix-none`, `#fix-rows`, `#options`, `#fix-fine`, `#checkout-preview`, `#rep-ask`, `#contact`, `#to-top`, `#site-footer`
-- Classes: `.v5`, `.vtool`, `.report`, `.rp`, `.rp-paper`, `.rep-head`, `.rp-white`, `.plan`, `.rp-ink`, `.funnel`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`, `.to-top`
+- Classes: `.v5`, `.vhd`, `.vtool`, `.report`, `.rp`, `.rp-paper`, `.rep-head`, `.rp-white`, `.plan`, `.rp-ink`, `.funnel`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`, `.to-top`
 - Data attributes: `data-page`, `data-choice`, `data-kind`, `data-n`, `data-v5`, `data-location`, `data-cookie-settings`
 - Forms: `#id-form` `.check-form` GET `(script)` (fields: none); `.enquiry` POST `/enquiry` (form_location `google-ads-check`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `ads_check_start`, `ads_check_error`, `ads_check_complete`, `ads_check_fix_select`, `ads_check_signin_to_save`, `ads_check_saved`, `generate_lead`
@@ -657,7 +657,7 @@ File: `cloudflare/private/website-check.html` (template)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/tool-website-check.js`, `/to-top.js`, `/contact-form.js`
 - Ids: `#main`, `#preview-flag`, `#check-form`, `#check-url`, `#check-go`, `#check-ts`, `#wc-kind`, `#fresh-opt`, `#check-fresh`, `#check-status`, `#acct-bar`, `#progress`, `#report`, `#rep-top`, `#rep-domain`, `#rep-meta`, `#rep-save`, `#rep-copy`, `#rep-fresh`, `#rep-again`, `#rep-areas`, `#rep-compare`, `#sec-summary`, `#sum-lede`, `#sum-meta`, `#sum-plan-box`, `#sum-plan`, `#sum-more`, `#sum-plan-rest`, `#sec-profile`, `#pf-summary`, `#pf-facts`, `#pf-kind`, `#wr-serp`, `#wr-serp-chips`, `#wr-screen`, `#wr-phone-chips`, `#wr-journey`, `#sec-strong`, `#strong-count`, `#strong-lede`, `#rep-strong`, `#sec-weak`, `#weak-count`, `#weak-lede`, `#rep-weak`, `#rep-rest`, `#sec-speed`, `#sp-lede`, `#wr-gauges`, `#wr-field`, `#sec-notes`, `#rep-notes`, `#sec-pages`, `#pages-count`, `#pages-lede`, `#pages-rows`, `#sec-fix`, `#fix-all`, `#fix-none`, `#fix-rows`, `#options`, `#fix-fine`, `#checkout-preview`, `#rep-ask-2`, `#sec-keep`, `#keep-h`, `#keep-p`, `#keep-save`, `#keep-copy`, `#sec-ask`, `#rep-ask`, `#contact`, `#to-top`, `#site-footer`
-- Classes: `.v5`, `.g-fg`, `.ok`, `.no`, `.report`, `.rp`, `.rp-paper`, `.rep-head`, `.areas`, `.rp-white`, `.plan`, `.rp-ink`, `.wr-view`, `.fix`, `.fixes`, `.ask-card`, `.enquiry`, `.field`, `.enquiry-foot`, `.enquiry-status`, `.to-top`
+- Classes: `.v5`, `.vhd`, `.g-fg`, `.ok`, `.no`, `.report`, `.rp`, `.rp-paper`, `.rep-head`, `.areas`, `.rp-white`, `.plan`, `.rp-ink`, `.wr-view`, `.fix`, `.fixes`, `.ask-card`, `.enquiry`, `.field`, `.enquiry-foot`, `.enquiry-status`, `.to-top`
 - Data attributes: `data-page`, `data-step`, `data-v5`, `data-location`, `data-cookie-settings`
 - Forms: `#check-form` `.check-form` GET `(script)` (fields: `url`); `.enquiry` POST `/enquiry` (form_location `website-check`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `website_check_start`, `website_check_error`, `website_check_complete`, `website_check_fix_select`, `website_check_fix_ask`, `website_check_switch_kind`, `website_check_area`, `website_check_signin_to_save`, `website_check_saved`, `website_check_again`, `website_check_again_dashboard`, `generate_lead`

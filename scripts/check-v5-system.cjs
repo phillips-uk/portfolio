@@ -162,9 +162,11 @@ const AUDIT = async (SYS) => {
   for (const d of [...document.querySelectorAll('.vq details')].filter(vis)) { const p = px(getComputedStyle(d).paddingTop), f = px(getComputedStyle(d.querySelector('summary')).fontSize), want = size === 'phone' ? SYS.faq.phone : SYS.faq.desk; if (p !== SYS.faq.pad || (size !== 'tab' && !near(f, want))) { out.push(`FAQ row padding ${p}, question ${f}px; system says ${SYS.faq.pad} and ${want}`); break; } }
   // cards
   if (size !== 'tab') for (const c of [...document.querySelectorAll('.vd-card')].filter(vis)) { const p = px(getComputedStyle(c).paddingTop); if (p !== SYS.card[size]) { out.push(`card padding ${p}, system says ${SYS.card[size]}`); break; } }
-  // smallest text
+  // smallest text. A drawn picture's own words (a device's drawn screen: aria-hidden or data-drawing) are part of the drawing,
+  // not page text, as the Figma audit leaves out text inside a "Picture · ..." frame (Device showcase, 1 Dec 2026; the same
+  // change as Phillips Group's copy, 29f6ace)
   const walker = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT);
-  for (let n; (n = walker.nextNode());) { if (!n.textContent.trim() || !n.parentElement || !vis(n.parentElement)) continue; const f = parseFloat(getComputedStyle(n.parentElement).fontSize); if (f < SYS.minText) { out.push(`text "${n.textContent.trim().slice(0, 24)}" is ${f}px, below ${SYS.minText}`); break; } }
+  for (let n; (n = walker.nextNode());) { if (!n.textContent.trim() || !n.parentElement || !vis(n.parentElement) || n.parentElement.closest('[aria-hidden="true"], [data-drawing]')) continue; const f = parseFloat(getComputedStyle(n.parentElement).fontSize); if (f < SYS.minText) { out.push(`text "${n.textContent.trim().slice(0, 24)}" is ${f}px, below ${SYS.minText}`); break; } }
   // ── V4 page rules and the type scale (Lewis, 24 Nov 2026: "everything gets checked for consistency to our design rules") ──
   const main = document.querySelector('main') || document.body;
   // legal pages, and form pages (data-page="form": tasks, like the Figma "BYP Form" frames) are exempt from the hero photo,

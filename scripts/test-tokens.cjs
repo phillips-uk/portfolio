@@ -36,7 +36,7 @@ assert.ok(/:root\s*,\s*\[data-theme="light"\]/.test(modes), 'modes.css has the l
 // the files in scope: the website's stylesheets and every live page (the retired tool pages and the prospect prototypes,
 // which carry other businesses' brands, are not part of the Phillips. design)
 const walk = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
-const SHEETS = ['agency.css', 'tools.css', 'brief.css', 'motion.css', 'v5.css', 'pictures.css'];
+const SHEETS = ['agency.css', 'tools.css', 'brief.css', 'motion.css', 'v5.css', 'pictures.css', 'devices.css'];
 const PAGES = ['index.html',
   ...fs.readdirSync(ROOT, { withFileTypes: true }).filter(e => e.isDirectory() && fs.existsSync(path.join(ROOT, e.name, 'index.html')) && e.name !== 'guides').map(e => `${e.name}/index.html`),
   ...walk('guides').filter(f => f.endsWith('index.html')),
@@ -79,7 +79,7 @@ const scriptsOf = html => [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g
 for (const f of PAGES) { const m = scriptsOf(R(f)).match(OLD); assert.ok(!m, `${f} (script): ${m && m[0]} is an old colour name`); }
 // 4c. every var() is defined (the tokens, a declaration in the site's CSS, or set at run time with a fallback)
 const declared = s => new Set([...s.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
-const names = new Set([...['system', 'modes', 'brand'].flatMap(n => [...declared(R(`tokens/${n}.css`))]), ...sources.flatMap(([, s]) => [...declared(s)]), ...declared(gm)]);   // any names the switcher block declares count as defined
+const names = new Set([...['system', 'modes', 'brand', 'device'].flatMap(n => [...declared(R(`tokens/${n}.css`))]), ...sources.flatMap(([, s]) => [...declared(s)]), ...declared(gm)]);   // any names the switcher block declares count as defined
 for (const [f, src] of sources) for (const m of src.matchAll(/var\((--[\w-]+)\s*([,)])/g)) assert.ok(names.has(m[1]) || m[2] === ',', `${f}: var(${m[1]}) is not defined`);
 
 // every live page gets the tokens: from agency.css, v5.css or its own copy
