@@ -192,6 +192,29 @@ export async function accountIdFor(request, env) {
   catch { return undefined; }
 }
 
+// "Keep this report" (1 Dec 2026, as the Website Check has): what the report page needs for its Save button. Null while
+// accounts are off for this visitor (the button and the card stay hidden); otherwise signed in or not, and whether this
+// report is already kept. A signed-in visitor's new checks are kept automatically (buildReport).
+export async function adsAccountState(request, env, id) {
+  try {
+    if (!(await accountsOn(request, env))) return null;
+    const acct = await currentAccount(request, env);
+    if (!acct) return { signedIn: false };
+    const row = await env.ACCOUNTS_DB.prepare('SELECT 1 AS k FROM checks WHERE account_id = ? AND id = ?').bind(acct.id, id).first();
+    return { signedIn: true, saved: !!row };
+  } catch { return null; }
+}
+
+// Keeps a report opened from its link with an account (accounts.js /account/save): a copy outside the 30-day clean-up,
+// and the line the account page lists. Null when the report has gone.
+export async function keepAdsReport(env, id) {
+  let r = await getJson(env, PREFIX + 'reports/' + id + '.json');
+  if (!r || Date.now() - Date.parse(r.checkedAt) > REPORT_DAYS * 86400000) r = await getJson(env, PREFIX + 'kept/' + id + '.json');
+  if (!r) return null;
+  await put(env, PREFIX + 'kept/' + id + '.json', r, { name: String(r.accountName || '').slice(0, 100) });
+  return { id, tool: 'ads', domain: r.accountName, checkedAt: r.checkedAt, fixes: (r.weaknesses || []).length };
+}
+
 async function link(request, env) {
   if (!sameOrigin(request)) return jsonResponse({ error: 'Forbidden' }, 403);
   const access = await toolAccessFor('google-ads-check', request, env);
@@ -247,7 +270,7 @@ async function run(request, env) {
     if (s.status === 'PENDING') { await acceptLink(env, m, customerId, s.managerLinkId); accepted = true; }
 
     const out = await buildReport(env, env, m, customerId, access, pricing, limit, accepted ? 'manager-link' : 'already-linked', { ...readTarget(body), accountId: await accountIdFor(request, env) });
-    return out.error || jsonResponse({ report: publicReport(out.report, access.admin) });
+    return out.error || jsonResponse({ report: publicReport(out.report, access.admin), account: await adsAccountState(request, env, out.report.id) });
   } catch (err) {
     console.error('ads-check: run failed', err && (err.code || err.message));
     if (!access.admin) await countUse(env, TOOL, 'failed');
@@ -304,7 +327,7 @@ export async function adsCheck(request, url, env) {
     let r = await getJson(env, PREFIX + 'reports/' + api[1] + '.json');
     if (!r || Date.now() - Date.parse(r.checkedAt) > REPORT_DAYS * 86400000) r = await getJson(env, PREFIX + 'kept/' + api[1] + '.json');
     if (!r) return jsonResponse({ error: 'That report has expired or doesn’t exist. Reports are kept for 30 days.' }, 404);
-    return jsonResponse({ report: publicReport(r, access.admin) });
+    return jsonResponse({ report: publicReport(r, access.admin), account: await adsAccountState(request, env, r.id) });
   }
   if (path === '/google-ads-audit' || path.startsWith('/google-ads-audit/r/')) {
     const access = await toolAccessFor('google-ads-check', request, env);

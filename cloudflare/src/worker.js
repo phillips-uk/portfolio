@@ -12,7 +12,7 @@ import { runShapeCheck } from './shape-check.js';
 import { runSeoSnapshot } from './seo-snapshot.js';
 import { isWebsiteCheckPath, websiteCheck, cleanupWebsiteChecks, setSelfHandler, keepWebsiteReport } from './website-check.js';
 import { isAccountPath, accounts, cleanupAccounts } from './accounts.js';
-import { isAdsCheckPath, adsCheck, cleanupAdsChecks } from './google-ads-check.js';
+import { isAdsCheckPath, adsCheck, cleanupAdsChecks, keepAdsReport } from './google-ads-check.js';
 import { isSignInPath, googleSignIn } from './google-signin.js';
 import { cleanupToolRates } from './tools-gate.js';
 import { CONSENT_HEAD, CONSENT_TAG, consentChoice } from './consent.js';
@@ -165,7 +165,7 @@ async function route(request, env, ctx) {
 
   // Accounts (cloudflare/src/accounts.js): Lewis's preview only until the Accounts Plan's step 7; visitors go home
   if (isAccountPath(path)) {
-    const res = await accounts(request, url, env, { keepWebsiteReport });
+    const res = await accounts(request, url, env, { keepWebsiteReport, keepAdsReport });
     if (res) return withGtm(res);
     return Response.redirect(new URL('/', url).href, 302);
   }

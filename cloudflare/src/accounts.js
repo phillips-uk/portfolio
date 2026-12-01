@@ -26,7 +26,8 @@
 //   POST /account/login/google       { credential } signs in with Google (preview only)
 //   POST /account/logout
 //   GET  /account/me                 { account, checks } for the page
-//   POST /account/save               { id } keeps a Website Check report with the account (the report's "Save" button)
+//   POST /account/save               { id, tool } keeps a report with the account (the report's "Save" button): tool "ads"
+//                                    is a Google Ads Check report (since 1 Dec 2026), anything else a Website Check report
 import accountHtml from '../private/account.html';
 import { adminEmail, GOOGLE_CLIENT_IDS } from './admin.js';
 import { jsonResponse, turnstileOk, londonDay, NO_INDEX, guard } from './tools-gate.js';
@@ -227,7 +228,7 @@ export async function saveCheck(env, accountId, c) {
     .bind(c.id, accountId, c.tool, c.domain, c.model || null, c.checkedAt, c.scores ? JSON.stringify(c.scores) : null, c.fixes ?? null).run();
 }
 
-export async function accounts(request, url, env, { keepWebsiteReport } = {}) {
+export async function accounts(request, url, env, { keepWebsiteReport, keepAdsReport } = {}) {
   const path = url.pathname.replace(/\/+$/, '') || '/';
   const access = await accountsAllowed(request, env);
   // While accounts are private: the page an email link opens, and using the link, work anywhere (the link is the key);
@@ -254,8 +255,9 @@ export async function accounts(request, url, env, { keepWebsiteReport } = {}) {
     if (!acct) return jsonResponse({ error: 'Sign in first.' }, 401);
     const b = await body(request);
     const id = String(b.id || '');
-    if (!/^[a-f0-9]{32}$/.test(id) || !keepWebsiteReport) return jsonResponse({ error: 'That report can’t be saved.' }, 400);
-    const saved = await keepWebsiteReport(env, id);
+    const keep = b.tool === 'ads' ? keepAdsReport : keepWebsiteReport;
+    if (!/^[a-f0-9]{32}$/.test(id) || !keep) return jsonResponse({ error: 'That report can’t be saved.' }, 400);
+    const saved = await keep(env, id);
     if (!saved) return jsonResponse({ error: 'That report has expired, so it can’t be saved. Run the check again.' }, 404);
     await saveCheck(env, acct.id, saved);
     return jsonResponse({ ok: true });
