@@ -380,9 +380,9 @@
       Array.prototype.forEach.call(document.querySelectorAll('#fix-rows input[type=checkbox]'), function (i) { i.checked = on; });
       options(r); track('website_check_fix_select');
     }
-    $('fix-all').onclick = function () { setAll(true); };
-    $('fix-none').onclick = function () { setAll(false); };
-    $('checkout-preview').hidden = true;
+    if ($('fix-all')) $('fix-all').onclick = function () { setAll(true); };
+    if ($('fix-none')) $('fix-none').onclick = function () { setAll(false); };
+    if ($('checkout-preview')) $('checkout-preview').hidden = true;
     options(r);
   }
   function chosen(r) {
@@ -410,8 +410,9 @@
   // shows what checkout would do, as the Google Ads report's does; for visitors it fills in the question form.
   function ask(list, total, from) {
     var money = (from ? 'from ' : '') + GBP.format(total), q0 = (current && current.quote) || {};
-    if (preview && !demo) {
-      var cp = $('checkout-preview'); cp.textContent = ''; cp.hidden = false;
+    var cp = $('checkout-preview');
+    if (preview && !demo && cp) {
+      cp.textContent = ''; cp.hidden = false;
       cp.appendChild(el('h4', null, 'Preview: what happens once Stripe is switched on'));
       var ol = el('ol');
       ['The customer pays ' + money + ' in advance through Stripe Checkout. ' + (q0.start && q0.start.price ? 'The set-up and each job show as separate lines, with their hours.' : 'Each job shows as a separate line, with its hours.'),
@@ -521,6 +522,7 @@
   var EFFORT = { quick: 'Under an hour', medium: 'A few hours', larger: 'A day or more' };
   function summary(r) {
     var sec = $('sec-summary');
+    if (!sec) return; // a page from before 1 Dec 2026 has no "In short"
     sec.hidden = !(r.headline && r.headline.length);
     if (sec.hidden) return;
     var lede = $('sum-lede'); lede.textContent = '';
@@ -636,31 +638,32 @@
     });
   }
 
-  function show(r, scroll) {
-    current = r;
-    (r.groups || []).forEach(function (g) { GROUP[g[0]] = g[1]; });
-    $('rep-domain').textContent = r.domain;
-    $('rep-meta').textContent = (r.sample ? 'Demo website, made up · ' : '') + 'Checked ' + DATE.format(new Date(r.checkedAt)) + (r.page && r.page.title ? ' · “' + r.page.title.slice(0, 80) + '”' : '');
-    areas(r);
-    compare(r);
-    saveUi(r);
-    summary(r);
-    profile(r);
-    speed(r);
+  function strongList(r) {
     var strong = r.strengths || [];
     var ok = $('rep-strong'); ok.textContent = '';
     strong.forEach(function (f) { ok.appendChild(el('li', null, f.title)); });
     $('strong-count').textContent = String(strong.length);
     $('strong-lede').textContent = (strong.length === 1 ? 'One check passed.' : strong.length + ' checks passed.') + ' Keep these as they are.';
     $('sec-strong').hidden = !strong.length;
-    fixList(r);
+  }
+  function notes(r) {
     var nt = $('rep-notes'); nt.textContent = '';
     (r.notes || []).forEach(function (f) { var n = el('details', 'wr-note'); n.appendChild(el('summary', null, f.title)); n.appendChild(el('p', null, f.detail)); if (f.start) n.appendChild(el('p', 'why', f.start)); nt.appendChild(n); });
     $('sec-notes').hidden = !(r.notes || []).length;
-    pages(r);
-    fixes(r);
+  }
+  // Each part of the report draws on its own (1 Dec 2026). If one part can't, for instance a page served by the old
+  // version for a minute or two during a deploy, without a section this script expects, the rest of the report still
+  // shows. The error goes to the console.
+  function part(fn, r) { try { fn(r); } catch (e) { if (window.console) console.error('Website Check report, ' + (fn.name || 'a part') + ':', e); } }
+
+  function show(r, scroll) {
+    current = r;
+    (r.groups || []).forEach(function (g) { GROUP[g[0]] = g[1]; });
+    $('rep-domain').textContent = r.domain;
+    $('rep-meta').textContent = (r.sample ? 'Demo website, made up · ' : '') + 'Checked ' + DATE.format(new Date(r.checkedAt)) + (r.page && r.page.title ? ' · “' + r.page.title.slice(0, 80) + '”' : '');
+    [areas, compare, saveUi, summary, profile, speed, strongList, fixList, notes, pages, fixes].forEach(function (fn) { part(fn, r); });
     $('report').hidden = false;
-    animate();
+    part(animate);
     // Paper and white alternate down the sections that are showing (v3 sec. 5).
     var flip = false;
     document.querySelectorAll('#report > section.rp').forEach(function (sec) {
