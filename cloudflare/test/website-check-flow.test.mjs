@@ -54,6 +54,7 @@ assert.equal(card.name, 'elyplumbing.co.uk'); assert.equal(card.source, 'Website
 assert.equal(card.website, 'https://elyplumbing.co.uk/');
 assert.ok(card.about.includes('/website-check/r/' + r.body.report.id) && card.about.includes('Issues found: ' + r.body.report.weaknesses.length));
 assert.ok(r.body.report.quote.start && r.body.report.quote.total === r.body.report.quote.start.price + r.body.report.quote.lines.reduce((a, l) => a + l.price, 0), 'the price list has the start');
+assert.equal(r.body.report.flags && r.body.report.flags.checkout, false, 'the report says checkout is off (the page keeps the question form)');
 console.log('visitor check: Lead card "' + card.name + '", ' + r.body.report.weaknesses.length + ' issues, all fixes £' + r.body.report.quote.total);
 
 // 2. The same site again within 24 hours: the saved report, counted as reused, no second card.

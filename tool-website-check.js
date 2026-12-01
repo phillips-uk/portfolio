@@ -330,8 +330,10 @@
   }
 
   // ---------- price list (Lewis, 18 Nov 2026: pricing like the Google Ads report) ----------
-  // One line per kind of job, smallest first; ticking them adds up a one-off price. No checkout yet: the button
-  // fills in the question form with the jobs and the report link, the same as the Google Ads report.
+  // One line per kind of job, smallest first; ticking them adds up a one-off price. Since 1 Dec 2026 the flow matches the
+  // Google Ads report's: nothing ticked to start with, Select all and Deselect all above the list, "from" on the total when
+  // a ticked job is priced "from", and the checkout flag (r.flags.checkout, website-check.js FLAGS, off). Until checkout
+  // is on, the button fills in the question form with the jobs and the report link.
   var GBP = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
   // 15 min, 1 hour, 2 hours 30 min: AI-assisted jobs are often under an hour (Lewis, 19 Nov 2026)
   var START_T = 'Set-up (charged once)', START_S = 'I get access, review your site and plan the jobs you tick';
@@ -363,7 +365,7 @@
     if (q.start && q.start.price) rows.appendChild(startRow(q));
     q.lines.slice().sort(function (a, b) { return a.price - b.price; }).forEach(function (l) {
       var row = el('label', 'fix-row');
-      var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!l.ticked; cb.value = l.id; row.appendChild(cb);
+      var cb = el('input'); cb.type = 'checkbox'; cb.checked = false; cb.value = l.id; row.appendChild(cb);
       var t = el('span'); t.appendChild(el('span', 't', l.fixLabel));
       var sub = el('span', 's', l.covers && l.covers.length ? l.covers.join(' · ') : l.title); sub.style.display = 'block'; var tag = aiTag(l); if (tag) sub.appendChild(tag); t.appendChild(sub);
       row.appendChild(t);
@@ -372,6 +374,14 @@
       rows.appendChild(row);
       cb.addEventListener('change', function () { options(r); track('website_check_fix_select'); });
     });
+    // Nothing ticked to start with (Lewis, 21 Nov 2026, for the Google Ads report); Select all and Deselect all above the list.
+    function setAll(on) {
+      Array.prototype.forEach.call(document.querySelectorAll('#fix-rows input[type=checkbox]'), function (i) { i.checked = on; });
+      options(r); track('website_check_fix_select');
+    }
+    $('fix-all').onclick = function () { setAll(true); };
+    $('fix-none').onclick = function () { setAll(false); };
+    $('checkout-preview').hidden = true;
     options(r);
   }
   function chosen(r) {
@@ -382,30 +392,46 @@
     var q = r.quote, list = chosen(r);
     var sum = withStart(q, list, list.reduce(function (a, l) { return a + l.price; }, 0), list.reduce(function (a, l) { return a + l.hours; }, 0));
     var total = sum.total, hours = sum.hours;
+    var from = list.some(function (l) { return l.fromPrice; });
     var box = $('options'); box.textContent = '';
     var once = el('div', 'option best');
     once.appendChild(el('h4', null, 'Fix these once'));
-    once.appendChild(el('div', 'big', GBP.format(total)));
+    once.appendChild(el('div', 'big', list.length ? (from ? 'from ' : '') + GBP.format(total) : GBP.format(0)));
     once.appendChild(el('p', null, list.length ? list.length + (list.length === 1 ? ' job, ' : ' jobs, ') + 'about ' + hrs(hours) + (q.start && q.start.price ? ' including set-up' : '') + '. Paid in advance. I re-run the check when they’re done.' : 'Tick the jobs you’d like done.'));
-    var b = el('button', null, 'Ask me to do these'); b.type = 'button'; b.disabled = !list.length;
-    b.addEventListener('click', function () { ask(list); });
+    var b = el('button', null, r.flags && r.flags.checkout ? 'Pay and book these fixes' : 'Ask me to do these'); b.type = 'button'; b.disabled = !list.length;
+    b.addEventListener('click', function () { ask(list, total, from); });
     once.appendChild(b);
     box.appendChild(once);
     $('fix-fine').textContent = (q.holdForReview ? 'I’ll confirm the price within one working day before anything is charged. ' : '') +
       'Prices hold until ' + DATE.format(new Date(q.validUntil + 'T12:00:00Z')) + '. No VAT is added. Most fixes depend on how your site is built, so I’ll confirm access first.';
   }
-  function ask(list) {
+  // Checkout waits on the Phillips. Stripe account (FLAGS.checkout in website-check.js). In Lewis's preview the button also
+  // shows what checkout would do, as the Google Ads report's does; for visitors it fills in the question form.
+  function ask(list, total, from) {
+    var money = (from ? 'from ' : '') + GBP.format(total), q0 = (current && current.quote) || {};
+    if (preview && !demo) {
+      var cp = $('checkout-preview'); cp.textContent = ''; cp.hidden = false;
+      cp.appendChild(el('h4', null, 'Preview: what happens once Stripe is switched on'));
+      var ol = el('ol');
+      ['The customer pays ' + money + ' in advance through Stripe Checkout. ' + (q0.start && q0.start.price ? 'The set-up and each job show as separate lines, with their hours.' : 'Each job shows as a separate line, with its hours.'),
+       'You confirm access to the site before starting work.',
+       'The order lands in /admin as a card with this report. For each paid fix, you log the actual hours next to the estimate.',
+       'When the jobs are done, you run the check again. The ‘Since the last check’ section shows what was fixed and what’s new.'
+      ].forEach(function (t) { ol.appendChild(el('li', null, t)); });
+      cp.appendChild(ol);
+      cp.appendChild(el('p', null, 'Stripe is off. For visitors, the button opens the question form and fills in the ticked jobs and the report link.'));
+    }
     var f = document.querySelector('#contact form.enquiry');
     if (f && current) {
       var biz = f.querySelector('[name="business"]'), msg = f.querySelector('[name="message"]');
       if (biz && !biz.value) biz.value = current.domain;
-      var q = current.quote || {}, sum = withStart(q, list, list.reduce(function (a, l) { return a + l.price; }, 0), 0);
-      if (msg) msg.value = 'I’d like these website fixes done:\n' + list.map(function (l) { return '- ' + l.fixLabel + ' (' + GBP.format(l.price) + ')'; }).join('\n') +
-        (q.start && q.start.price ? '\n- ' + START_T + ' (' + GBP.format(q.start.price) + ')\nTotal: ' + GBP.format(sum.total) : '') +
+      var q = current.quote || {};
+      if (msg) msg.value = 'I’d like these website fixes done:\n' + list.map(function (l) { return '- ' + l.fixLabel + ' (' + (l.fromPrice ? 'from ' : '') + GBP.format(l.price) + ')'; }).join('\n') +
+        (q.start && q.start.price ? '\n- ' + START_T + ' (' + GBP.format(q.start.price) + ')\nTotal: ' + money : '') +
         '\n\nMy report: ' + location.origin + '/website-check/r/' + current.id + '\n\n';
     }
     track('website_check_fix_ask', { jobs: list.length });
-    var c = document.getElementById('contact'); if (c) c.scrollIntoView({ behavior: 'smooth' });
+    var c = document.getElementById('contact'); if (c && (!preview || demo)) c.scrollIntoView({ behavior: 'smooth' });
   }
 
   function recheck(r, k) {

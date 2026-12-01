@@ -33,6 +33,13 @@ import { getPricing, webQuote } from './pricing.js';
 import { WEBSITE_DEMOS, findWebsiteDemo } from './website-demos.js';
 import { currentAccount, saveCheck, accountsOn } from './accounts.js';
 
+// Built but switched off, like the Google Ads Check's FLAGS (google-ads-check.js). Its own switch, so turning checkout on for
+// one tool never turns it on for the other. The page reads it from the report: on, the price list's button reads "Pay and
+// book these fixes"; off, it fills in the question form. Nothing here holds a credential.
+export const FLAGS = {
+  checkout: false,       // needs the Phillips. Stripe account (inside the Phillips Group Stripe account)
+};
+
 const PREFIX = 'tools/website-check/';
 const REPORT_DAYS = 30;
 const UA = 'Mozilla/5.0 (compatible; PhillipsWebsiteCheck/1.0; +https://www.phillips-uk.com/website-check)';
@@ -302,7 +309,7 @@ const fresh = r => r && Date.now() - Date.parse(r.checkedAt) < REPORT_DAYS * 864
 // Google Ads report). Priced when it's shown, from the live calculator, so a saved link always shows current prices.
 async function priced(env, r, pricing) {
   const p = pricing || await getPricing(env);
-  return { ...publicReport(r), quote: webQuote(p, r.weaknesses || []) };
+  return { ...publicReport(r), quote: webQuote(p, r.weaknesses || []), flags: FLAGS };
 }
 
 const TOOL = 'website-check';
