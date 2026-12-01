@@ -443,8 +443,10 @@
   .sd-cta p { margin-left: auto; }
   .sd-cta .btn-row { justify-content: center; }
 }
+/* "Not sure yet?": a plain sentence, then its action as a button (Lewis, 1 Dec 2026: no links inside sentences; the
+   same as the Figma report's closing strip, "Ask me a question" as V5 Button White) */
 .adsr .fix-ask { text-align: center; color: var(--text-2); margin: var(--s10) 0 0; font-size: 15px; }
-.adsr .fix-ask a { color: var(--brand-text); font-weight: 700; }
+.adsr .fix-ask p { margin: 0 0 var(--s4); }
 
 /* ===== Website Check report, v3 (Lewis, 18 Nov 2026: the same treatment as the Google Ads report) =====
    Shares the .adsr sections, tiles, ink panel, finds and ticks; .webr adds the Google preview, the phone's first screen,
