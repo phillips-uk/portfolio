@@ -26,10 +26,10 @@
 //   tools/website-check/kept/<id>.json         a report kept with an account (accounts.js): not deleted after 30 days
 // Limits come from the pricing settings (pricing.js, editable in /admin#pricing).
 import websiteCheckHtml from '../private/website-check.html';
-import { analyse, readPsi, GROUPS, RULES_VERSION, MODELS, internalUrl, pageKey, robotsAllows, pageFacts, areaScores, areaOf, snapshot, compareChecks } from './website-check-rules.js';
+import { analyse, readPsi, GROUPS, RULES_VERSION, MODELS, internalUrl, pageKey, robotsAllows, pageFacts, areaScores, areaOf, snapshot, compareChecks, webHeadline } from './website-check-rules.js';
 import { toolAccessFor, jsonResponse, sha, turnstileOk, londonDay, NO_INDEX, guard } from './tools-gate.js';
 import { countUse, addToolLead } from './tool-leads.js';
-import { getPricing, webQuote } from './pricing.js';
+import { getPricing, webQuote, webPlan } from './pricing.js';
 import { WEBSITE_DEMOS, findWebsiteDemo } from './website-demos.js';
 import { currentAccount, saveCheck, accountsOn } from './accounts.js';
 
@@ -307,9 +307,11 @@ const fresh = r => r && Date.now() - Date.parse(r.checkedAt) < REPORT_DAYS * 864
 
 // The report as the page gets it, with today's price list for its fixes (Lewis, 18 Nov 2026: pricing like the
 // Google Ads report). Priced when it's shown, from the live calculator, so a saved link always shows current prices.
+// "In short" (1 Dec 2026): the written headline and "What to do, in order", worked out here too, so older reports have them.
 async function priced(env, r, pricing) {
   const p = pricing || await getPricing(env);
-  return { ...publicReport(r), quote: webQuote(p, r.weaknesses || []), flags: FLAGS };
+  const plan = webPlan(p, r.weaknesses || []);
+  return { ...publicReport(r), quote: webQuote(p, r.weaknesses || []), flags: FLAGS, plan, headline: webHeadline(r, plan) };
 }
 
 const TOOL = 'website-check';

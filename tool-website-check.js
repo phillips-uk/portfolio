@@ -133,6 +133,7 @@
 
   function finding(f, label) {
     var card = el('article', 'find weak ' + f.priority);
+    if (f.status === 'weakness') card.id = 'find-' + f.id; // "What to do, in order" links here
     card.appendChild(el('span', 'mk', '!'));
     var body = el('div', 'fb'); card.appendChild(body);
     var h = el('h4', null, f.title);
@@ -513,6 +514,46 @@
     $('sec-weak').hidden = !weak.length;
   }
 
+  // ---------- in short (1 Dec 2026, as the Google Ads report has): the written headline and the ranked list ----------
+  // Both come with the report (webHeadline in website-check-rules.js, webPlan in pricing.js), written by rules, no AI.
+  // The line under the headline says what the site was checked as. Each row jumps to its finding, opening its area's fold.
+  var IMPACT = { high: 'Bigger impact', medium: 'Medium impact', low: 'Smaller impact' };
+  var EFFORT = { quick: 'Under an hour', medium: 'A few hours', larger: 'A day or more' };
+  function summary(r) {
+    var sec = $('sec-summary');
+    sec.hidden = !(r.headline && r.headline.length);
+    if (sec.hidden) return;
+    var lede = $('sum-lede'); lede.textContent = '';
+    r.headline.forEach(function (t) { lede.appendChild(el('span', null, t)); });
+    var m = r.model || (r.profile && r.profile.model), pages = r.scan && r.scan.pages > 1 ? r.scan.pages : 0;
+    $('sum-meta').textContent = (KINDS[m] ? 'Checked as ' + KINDS[m] : 'Checked') + (pages ? ' · ' + pages + ' pages read' : '');
+    var plan = r.plan || [];
+    $('sum-plan-box').hidden = !plan.length;
+    function row(p) {
+      var li = el('li'), a = el('a'); a.href = '#find-' + p.id;
+      a.appendChild(el('span', 'n', String(p.rank)));
+      a.appendChild(el('span', 't', p.title));
+      var tags = el('span', 'tags');
+      tags.appendChild(el('span', 'tg imp ' + p.impact, IMPACT[p.impact] || ''));
+      if (p.effort) { var e = el('span', 'tg', EFFORT[p.effort]); e.title = 'Rough time to fix: ' + hrs(p.hours); tags.appendChild(e); }
+      a.appendChild(tags);
+      a.addEventListener('click', function (ev) {
+        var card = $('find-' + p.id); if (!card) return;
+        ev.preventDefault();
+        var fold = card.closest('details'); if (fold) fold.open = true;
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      li.appendChild(a);
+      return li;
+    }
+    var top = $('sum-plan'), rest = $('sum-plan-rest'), more = $('sum-more'), SHOW = 5;
+    top.textContent = ''; rest.textContent = '';
+    plan.slice(0, SHOW).forEach(function (p) { top.appendChild(row(p)); });
+    plan.slice(SHOW).forEach(function (p) { rest.appendChild(row(p)); });
+    more.hidden = plan.length <= SHOW; more.open = false;
+    more.querySelector('summary').textContent = 'Show all ' + plan.length;
+  }
+
   // Accounts (Accounts Plan step 1): a signed-in visitor's checks are kept automatically; a report opened from a link can
   // be saved; while signed out, the button goes to the account page and comes back here. Hidden while accounts are off.
   var acct = null;
@@ -603,6 +644,7 @@
     areas(r);
     compare(r);
     saveUi(r);
+    summary(r);
     profile(r);
     speed(r);
     var strong = r.strengths || [];

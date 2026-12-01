@@ -351,6 +351,33 @@ export function areaScores(r) {
   });
 }
 
+// ---------- in short (1 Dec 2026, as the Google Ads report has) ----------
+// The written headline over "What to do, in order", by rules, no AI: how the checks went, the weakest area when it is
+// clearly behind the others, and where to start (the plan's first item, so the two always agree). Worked out when a
+// report is shown, from its findings, its area scores and the plan (pricing.js webPlan), so older reports get it too.
+export function webHeadline(r, plan) {
+  const weak = r.weaknesses || [], strong = r.strengths || [];
+  const checks = weak.length + strong.length;
+  if (!checks) return [];
+  const s = [];
+  // Wording reviewed with Codex (1 Dec 2026): short sentences that read right for every number, including 1.
+  if (!weak.length) s.push(checks === 1 ? 'The check passed.' : `All ${checks} checks passed.`);
+  else {
+    const w = weak.length, high = weak.filter(f => f.priority === 'high').length;
+    s.push(`${strong.length} of ${checks} checks passed.`);
+    s.push(w === 1 ? (high ? '1 needs fixing and is marked “Fix first”.' : '1 needs fixing.')
+      : `${w} need fixing${!high ? '' : high === w ? ', all marked “Fix first”' : `, including ${high} marked “Fix first”`}.`);
+  }
+  // The weakest area, when it is under 75 and at least 15 points behind the next one up. Its score is on the tiles above.
+  const scored = areaScores(r).filter(a => typeof a.score === 'number').sort((a, b) => a.score - b.score);
+  const low = scored[0], next = scored.find(a => a.score > (low && low.score));
+  if (low && low.score < 75 && next && next.score - low.score >= 15 && scored.filter(a => a.score === low.score).length === 1) {
+    s.push(`${low.label} scored lowest.`);
+  }
+  if (plan && plan[0]) s.push(`I’d start with “${plan[0].title}”.`);
+  return s;
+}
+
 // ---------- before and after (v3 item 1, 22 Nov 2026) ----------
 // A short record of a check, kept with the domain for a year so the next check of the same site can say what changed.
 // No page content, only scores and which checks passed.
