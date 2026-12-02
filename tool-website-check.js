@@ -359,6 +359,22 @@
     var on = !!(q.start && q.start.price && list.length);
     return { total: total + (on ? q.start.price : 0), hours: hours + (on ? q.start.hours : 0) };
   }
+  // The closing card says "Want a hand with the fixes?" (the page's own words). A report with nothing to fix gets its own
+  // heading, line and second button instead (Lewis, 2 Dec 2026; wording checked with Codex). Switching between reports puts the
+  // page's words back.
+  var ASK_CLEAN = {
+    h: 'Want more people to find your website?',
+    p: 'I help small businesses in Ely and across Cambridgeshire get found on Google and in AI answers. Ask me about this report and I’ll reply myself.',
+    b: 'How I do local SEO', href: '/local-seo/'
+  };
+  var askPage = null;
+  function askCard(card, clean) {
+    var h = card.querySelector('h3'), p = card.querySelector('p'), b = card.querySelector('a.btn-outline');
+    if (!h || !p || !b) return;
+    if (!askPage) askPage = { h: h.textContent, p: p.textContent, b: b.textContent, href: b.getAttribute('href') };
+    var t = clean ? ASK_CLEAN : askPage;
+    h.textContent = t.h; p.textContent = t.p; b.textContent = t.b; b.setAttribute('href', t.href);
+  }
   function fixes(r) {
     var q = r.quote, rows = $('fix-rows'); rows.textContent = '';
     var has = !!(q && q.lines && q.lines.length);
@@ -367,6 +383,7 @@
     // end of the Google Ads report (2 Dec 2026). A page without the card in its own place hides the whole section, as before.
     var ask = $('sec-ask'), card = ask && ask.querySelector('.ask-card');
     if (card) { ask.hidden = false; card.hidden = has; } else if (ask) ask.hidden = has;
+    if (card && !has) askCard(card, !(r.weaknesses || []).length);
     if (!has) return;
     if (q.start && q.start.price) rows.appendChild(startRow(q));
     q.lines.slice().sort(function (a, b) { return a.price - b.price; }).forEach(function (l) {
