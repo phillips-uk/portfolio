@@ -47,6 +47,7 @@ const PAGES = [
   ['/guides/ga4-imports-break-smart-bidding/', 'guides/ga4-imports-break-smart-bidding/index.html', 'Insights', 'page'],
   ['/guides/google-ads-audit-checklist/', 'guides/google-ads-audit-checklist/index.html', 'Insights', 'page'],
   ['/guides/google-ads-landing-pages/', 'guides/google-ads-landing-pages/index.html', 'Insights', 'page'],
+  ['/guides/google-shopping-feed/', 'guides/google-shopping-feed/index.html', 'Insights', 'page'],
   ['/guides/google-ads-bidding-strategy/', 'guides/google-ads-bidding-strategy/index.html', 'Insights', 'page'],
   ['/guides/improve-google-ads-quality-score/', 'guides/improve-google-ads-quality-score/index.html', 'Insights', 'page'],
   ['/guides/target-cpa-few-conversions/', 'guides/target-cpa-few-conversions/index.html', 'Insights', 'page'],

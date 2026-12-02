@@ -110,7 +110,7 @@ const PAGES = {
   'cloudflare/private/account.html': page('account'),
   // The Monday Brief shell (the Worker fills {{MAIN}}; the footer's contact link goes to the homepage form)
   'cloudflare/private/brief-page.html': page('updates'),
-  // the 8 guides: crumb under Insights, the Brief sign-up (form_location guide, as live)
+  // the 9 guides: crumb under Insights, the Brief sign-up (form_location guide, as live)
   'guides/google-ads-audit-checklist/index.html': page('guides', { brief: { loc: 'guide' }, parts: { crumb: () => V.crumb([['Insights', '/guides/'], ['Audit checklist']]) } }),
   'guides/fix-google-ads-conversion-tracking/index.html': page('guides', { brief: { loc: 'guide' }, parts: { crumb: () => V.crumb([['Insights', '/guides/'], ['Conversion tracking']]) } }),
   'guides/fix-performance-max-assets/index.html': page('guides', { brief: { loc: 'guide' }, parts: { crumb: () => V.crumb([['Insights', '/guides/'], ['Performance Max assets']]) } }),
@@ -119,6 +119,7 @@ const PAGES = {
   'guides/improve-google-ads-quality-score/index.html': page('guides', { brief: { loc: 'guide' }, parts: { crumb: () => V.crumb([['Insights', '/guides/'], ['Quality Score']]) } }),
   'guides/target-cpa-few-conversions/index.html': page('guides', { brief: { loc: 'guide' }, parts: { crumb: () => V.crumb([['Insights', '/guides/'], ['Target CPA']]) } }),
   'guides/google-ads-landing-pages/index.html': page('guides', { brief: { loc: 'guide' }, parts: { crumb: () => V.crumb([['Insights', '/guides/'], ['Landing pages']]) } }),
+  'guides/google-shopping-feed/index.html': page('guides', { brief: { loc: 'guide' }, parts: { crumb: () => V.crumb([['Insights', '/guides/'], ['Shopping feeds']]) } }),
 };
 
 function build(rel, html) {
