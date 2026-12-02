@@ -1,7 +1,8 @@
 // The Website Check page (/website-check). Posts the address to /tools/website-check/run (cloudflare/src/website-check.js)
 // with a Turnstile token, then draws the report. Every value from the report goes in with textContent, never as HTML.
 // GA4 (through GTM's "Site events to GA4" trigger): website_check_start, website_check_complete, website_check_error.
-// Never the address or anything typed in the events.
+// Never the address or anything typed in the events. None from Lewis's signed-in preview, demos included: website_check_complete
+// counts as a lead on the admin Overview (ga4-live.js).
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var form = $('check-form'), input = $('check-url'), go = $('check-go'), status = $('check-status');
@@ -14,6 +15,7 @@
   if (preview && !demo) { $('preview-flag').hidden = false; $('fresh-opt').hidden = false; }
 
   function track(event, params) {
+    if (preview) return; // Lewis's own runs and demos stay out of GA4 (as on the Google Ads Check, 2 Dec 2026)
     window.dataLayer = window.dataLayer || [];
     var o = { event: event };
     for (var k in params || {}) o[k] = params[k];
