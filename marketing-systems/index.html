@@ -189,7 +189,7 @@
           <div class="vfield field"><label for="dc-size">Driveway size (m&sup2;)</label><input type="number" id="dc-size" min="5" max="500" step="1" value="40" inputmode="numeric"></div>
           <div class="vfield field"><label for="dc-surface">Surface</label><select id="dc-surface"><option value="block">Block paving</option><option value="tarmac">Tarmac</option><option value="concrete">Concrete</option><option value="gravel">Gravel</option></select></div>
           <label class="vcheck" id="dc-seal-row"><input type="checkbox" id="dc-seal"> <span>Add re-sanding and sealing</span></label>
-          <div class="vcalc-out" aria-live="polite"><span>Example estimate</span><b id="dc-price">£110 to £130</b><span class="v-fine" id="dc-note">These prices are made up.</span></div>
+          <div class="vcalc-out" aria-live="polite"><span>Estimate</span><b id="dc-price">£110 to £130</b><span class="v-fine" id="dc-note" hidden></span></div>
           <button type="button" class="vb vb-p" disabled>Request a quote</button>
           <p class="v-fine">This demo doesn’t send an enquiry.</p>
         </form>
@@ -277,9 +277,9 @@
     var $=function(i){return document.getElementById(i)};
     function upd(){var m=Math.max(0,Math.min(500,parseFloat($('dc-size').value)||0)),s=$('dc-surface').value;
       $('dc-seal-row').hidden=(s!=='block'); if(s!=='block')$('dc-seal').checked=false;
-      if(s==='gravel'){$('dc-price').textContent='No price for gravel';$('dc-note').textContent="This example doesn't calculate a price for gravel. The sample business offers weeding separately.";return;}
+      if(s==='gravel'){$('dc-price').textContent='No price for gravel';$('dc-note').textContent="This example doesn't calculate a price for gravel. The sample business offers weeding separately.";$('dc-note').hidden=false;return;}
       var base=Math.max(MIN,m*rates[s]+($('dc-seal').checked?m*SEAL:0)),lo=Math.round(base*0.9/5)*5,hi=Math.round(base*1.1/5)*5;
-      $('dc-price').textContent='£'+lo+' to £'+hi;$('dc-note').textContent='These prices are made up.';}
+      $('dc-price').textContent='£'+lo+' to £'+hi;$('dc-note').hidden=true;}
     ['dc-size','dc-surface','dc-seal'].forEach(function(i){$(i).addEventListener('input',upd);$(i).addEventListener('change',upd)});upd();})();
     </script>
 </main>
