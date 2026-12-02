@@ -1502,3 +1502,17 @@ html:has(body.v5){scroll-padding-top:92px}
   .v5 .vswipe-dots i.on { width: 24px; background: var(--brand); }
 }
 @media (prefers-reduced-motion: reduce) { .v5 .vswipe-dots i { transition: none; } }
+
+/* Compact guide list on phones (Lewis, 2 Dec 2026: "Compact list"; Figma "V5 Guide row" on page 03 and
+   "PX Insights · All guides · 375" on page 05). At 760 and under a .vco-grid.vlist is a list of rows: the card picture
+   flush on the left (112 wide, the row's 20 corner rounds it, a line on its right), then the title at 16. The
+   description and "Read guide" are hidden there (the whole row is the link); tablet and desktop keep the cards. */
+@media (max-width: 760px) {
+  .v5 .vco-grid.vlist { gap: 12px; }
+  .v5 .vco-grid.vlist > li { flex-basis: 100%; }
+  .v5 .vlist .vco { flex-direction: row; align-items: stretch; min-height: 80px; }
+  .v5 .vlist .vco-shot { flex: 0 0 112px; aspect-ratio: auto; border-bottom: 0; border-right: 1px solid var(--line); }
+  .v5 .vlist .vco-body { justify-content: center; gap: 0; padding: 14px 16px; }
+  .v5 .vlist .vco-body p, .v5 .vlist .vco-go { display: none; }
+  .v5 .vlist .vco-name { font-size: 16px; line-height: 1.4; }
+}
