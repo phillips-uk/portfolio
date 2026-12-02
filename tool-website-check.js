@@ -363,7 +363,10 @@
     var q = r.quote, rows = $('fix-rows'); rows.textContent = '';
     var has = !!(q && q.lines && q.lines.length);
     $('sec-fix').hidden = !has;
-    $('sec-ask').hidden = has; // the price list carries its own "ask me" line
+    // The price list carries its own "ask me" line, so the "Want a hand" card goes; the Monday Brief line under it stays, as at the
+    // end of the Google Ads report (2 Dec 2026). A page without the card in its own place hides the whole section, as before.
+    var ask = $('sec-ask'), card = ask && ask.querySelector('.ask-card');
+    if (card) { ask.hidden = false; card.hidden = has; } else if (ask) ask.hidden = has;
     if (!has) return;
     if (q.start && q.start.price) rows.appendChild(startRow(q));
     q.lines.slice().sort(function (a, b) { return a.price - b.price; }).forEach(function (l) {
@@ -561,36 +564,30 @@
   // Accounts (Accounts Plan step 1): a signed-in visitor's checks are kept automatically; a report opened from a link can
   // be saved; while signed out, the button goes to the account page and comes back here. Hidden while accounts are off.
   var acct = null;
+  // Saving lives in the report's top button only, as on the Google Ads Check (Lewis, 2 Dec 2026: the two reports end the same
+  // way, so the "Keep this report" card is gone). Tolerates a page that still has the card: it stays hidden.
   function saveUi(r) {
-    var top = $('rep-save'), keep = $('sec-keep'), ks = $('keep-save');
+    var b = $('rep-save');
+    if (!b) return;
     var on = !!acct && !r.sample;
-    top.hidden = !on; keep.hidden = !on;
+    b.hidden = !on;
     if (!on) return;
-    top.disabled = ks.disabled = false;
-    top.classList.toggle('done', !!(acct.signedIn && acct.saved));
-    function both(label, fn) { top.textContent = ks.textContent = label; top.onclick = ks.onclick = fn; }
+    b.disabled = false;
+    b.classList.toggle('done', !!(acct.signedIn && acct.saved));
     if (!acct.signedIn) {
-      $('keep-h').textContent = 'Keep this report';
-      $('keep-p').textContent = 'Save it to your free account, then check again after you’ve made changes to see what improved.';
-      both('Sign in to save', function () { track('website_check_signin_to_save'); location.href = '/account/?next=' + encodeURIComponent('/website-check/r/' + r.id); });
+      b.textContent = 'Sign in to save';
+      b.onclick = function () { track('website_check_signin_to_save'); location.href = '/account/?next=' + encodeURIComponent('/website-check/r/' + r.id); };
       return;
     }
-    if (acct.saved) {
-      $('keep-h').textContent = 'Saved to your account';
-      $('keep-p').textContent = 'Check again after you’ve made changes to see what improved.';
-      both('See your checks', function () { location.href = '/account/'; });
-      return;
-    }
-    $('keep-h').textContent = 'Keep this report';
-    $('keep-p').textContent = 'Save it to your account, then check again after you’ve made changes to see what improved.';
-    both('Save to my account', function () {
-      top.disabled = ks.disabled = true;
+    if (acct.saved) { b.textContent = 'See your checks'; b.onclick = function () { location.href = '/account/'; }; return; }
+    b.textContent = 'Save to my account';
+    b.onclick = function () {
+      b.disabled = true;
       fetch('/account/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ id: r.id }) })
         .then(function (x) { return x.json().then(function (d) { if (!x.ok) throw new Error(d.error); }); })
-        .then(function () { acct.saved = true; track('website_check_saved'); saveUi(r); }, function (e) { top.disabled = ks.disabled = false; say(e.message || 'That didn’t save. Please try again.', true); });
-    });
+        .then(function () { acct.saved = true; track('website_check_saved'); saveUi(r); }, function (e) { b.disabled = false; say(e.message || 'That didn’t save. Please try again.', true); });
+    };
   }
-  $('keep-copy').addEventListener('click', function () { $('rep-copy').click(); this.textContent = 'Link copied'; var b = this; setTimeout(function () { b.textContent = 'Copy the link'; }, 2500); });
 
   // Signed in or not, shown under the check box (only while accounts are on for this visitor)
   fetch('/account/me', { credentials: 'same-origin' }).then(function (x) { return x.ok ? x.json() : null; }).then(function (d) {

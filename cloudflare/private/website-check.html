@@ -59,7 +59,7 @@
 <link rel="preload" href="/fonts/manrope-latin-v20.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/v5.css?v=10">
 <link rel="stylesheet" href="/pictures.css?v=6">
-<link rel="stylesheet" href="/tools.css?v=33">
+<link rel="stylesheet" href="/tools.css?v=34">
 </head>
 <body class="v5" data-page="form">
 <!-- The Website Check on v5 (the Form template with one field and the kind switch). Every id, the form and the report markup are unchanged; tool-website-check.js drives them. -->
@@ -234,17 +234,24 @@
     </div>
   </section>
 
-  <section class="rp rp-paper" id="sec-keep" hidden="">
+
+  <section class="rp rp-white" id="sec-noai">
     <div class="page-w">
-      <div class="keep-card">
-        <h3 id="keep-h">Keep this report</h3>
-        <p id="keep-p">Save it to your free account, then check again after you’ve made changes to see what improved.</p>
-        <div class="btn-row"><button type="button" class="btn-filled" id="keep-save">Save to my account</button><button type="button" class="btn-outline" id="keep-copy">Copy the link</button></div>
+      <div class="noai">
+        <div>
+          <div class="rp-h"><h3>Why there's no AI in this check</h3></div>
+          <p class="rp-lede">I check your public pages against fixed, written rules. The rules depend on the kind of business you choose. The check uses no AI, and nothing from your site goes to an AI company.</p>
+        </div>
+        <ul>
+          <li><b>Traceable</b>Most findings name specific pages or links. Some show counts across the pages checked.</li>
+          <li><b>Repeatable</b>The same pages and kind of business give the same findings, apart from speed.</li>
+          <li><b>Speed is Google’s</b>Google’s PageSpeed test runs fresh each time, so scores can move a few points between runs.</li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <section class="rp rp-white" id="sec-ask">
+  <section class="rp rp-paper" id="sec-ask">
     <div class="page-w">
       <div class="ask-card">
         <h3>Want a hand with the fixes?</h3>
@@ -345,7 +352,7 @@
   </div>
 </footer><!-- /v5:footer -->
 <script src="/v5.js?v=1" defer></script>
-<script src="/tool-website-check.js?v=20" defer></script>
+<script src="/tool-website-check.js?v=22" defer></script>
 <script src="/to-top.js?v=1" defer></script>
 <script src="/contact-form.js?v=2" defer></script>
 </body>
