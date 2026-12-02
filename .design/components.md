@@ -22,7 +22,7 @@ Status: **same** (the code matches), **close** (the code exists, details in the 
 - **No motion.js or motion.css** on v5 pages, guides included; the core's fade stays.
 - **Pictures:** our own work and tools first; free-licence stock photos are fine, credited and edited to the brand. Service page heroes take real pictures, not the drawn illustrations.
 - **Header:** logo and "Free checks" only.
-- **Go City:** stays as it is on the live site now, a CV mention only (the homepage work entry with its role and dates, and the About story line). Nothing beyond that, and never Go City account names, figures, campaign names, IDs or screenshots.
+- **Go City:** a CV mention only (the homepage work entry with its role and dates, the About story line, and its card under "In-house roles" on Work). Since 2 Dec 2026 (Lewis: "Laptops for both") that card shows Go City's public homepage in a laptop (`images/co/gocity-1200.jpg`, like the Angi card's MyBuilder homepage). Nothing beyond that, and never Go City account names, figures, campaign names, IDs or account screenshots.
 - **New words** in the mock-ups ("Where to next.", "What you get" and its line, "Ask me about these fixes", the condensed rows): approved, and they go through Codex before the build ships them.
 
 ## Page templates

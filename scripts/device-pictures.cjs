@@ -129,6 +129,10 @@ const REAL = {
   scotfuel: { kind: 'laptop', img: IMG('/images/work/wip-scotfuel.jpg', 1000, 625, 'A ScotFuel town page: heating oil in Pitlochry, with local oil heating figures') },
   monument: { kind: 'laptop', img: IMG('/images/work/wip-monument.jpg', 1000, 625, 'The Monument Corporate Finance homepage in development, with the enquiry form at the top') },
   barber: { kind: 'phone', img: IMG('/images/work/wip-barber.jpg', 360, 779, 'The booking app prototype: choosing which barber to book') },
+  // In-house roles on Work (Lewis, 2 Dec 2026: "Laptops for both"): each employer's public homepage, captured 2 Dec 2026
+  // with the cookie banner hidden. Public pages only: never account data, figures or campaign screenshots.
+  'go-city': { kind: 'laptop', img: IMG('/images/co/gocity-1200.jpg?v=1', 1200, 800, 'The Go City website') },
+  mybuilder: { kind: 'laptop', img: IMG('/images/co/mybuilder-1200.jpg?v=1', 1200, 800, 'The MyBuilder website') },
   // Figma "Phillips Group websites" is Index Point's screenshot, "(2)" Before You Pay's
   'index-point': { kind: 'laptop', img: IMG('/images/co/ip-1200.jpg?v=3', 1200, 800, 'The Index Point website') },
   'before-you-pay': { kind: 'laptop', img: IMG('/images/co/byp-1200.jpg?v=2', 1200, 800, 'The Before You Pay website') },
