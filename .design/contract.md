@@ -334,7 +334,7 @@ File: `index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `home`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
