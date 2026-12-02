@@ -1550,7 +1550,7 @@ html:has(body.v5){scroll-padding-top:92px}
 }
 
 /* Six-point lists folded on phones (Lewis, 2 Dec 2026: "Yes, Figma first"; Figma "V5 Show more", Tone=Light and Tone=On ink,
-   in the " · 375" frames of Consultancy #skills, Marketing systems #what and Web design #what). At 760 and under a
+   in the " · 375" frames of Consultancy #skills, Marketing systems #what, Web design #what and Local SEO #what). At 760 and under a
    ul.vf.cap shows its first three rows and a "Show 3 more" pill (.vchk-more.vd-more, data-v5-more: v5.js takes .cap off);
    the rest stays in the page for search. The grid's 40 gap less 16 puts the pill 24 below the third row. */
 .v5 .bg-ink .vd-more { color: var(--ink-text); border-color: var(--ink-line); }

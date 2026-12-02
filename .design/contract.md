@@ -464,8 +464,8 @@ File: `local-seo/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.vf`, `.vswipe`, `.vswipe-dots`, `.on`, `.lv-rise`, `.ok`, `.at`, `.in`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
-- Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
+- Classes: `.v5`, `.vf`, `.cap`, `.vswipe`, `.vswipe-dots`, `.on`, `.lv-rise`, `.ok`, `.at`, `.in`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Data attributes: `data-v5`, `data-v5-more`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `local-seo`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
 - Structure: 1 h1, 1 main, canonical `/local-seo/`, OG 3/3
