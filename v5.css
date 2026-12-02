@@ -1537,3 +1537,14 @@ html:has(body.v5){scroll-padding-top:92px}
   .v5 .vbento.vlist .v-go { margin-top: 0; }
 }
 @media (max-width: 760px) { .v5 .vco-grid.vlist > li { flex-basis: 100%; } }
+
+/* Picture and list side by side on tablets (Lewis, 2 Dec 2026: "Side by side on tablets"; Figma " · 768" frames on page 05,
+   "Grid (side by side on tablets ...)" and "Body (side by side on tablets ...)"). From 761 to 960 a split whose content is a
+   list (.vf-grid with a ul.vf: the heading, intro and picture left, the list right) and a picture-and-steps block
+   (.vproc-split: the picture left, the steps right in one column) keep their two columns, with a 300 left column, instead
+   of stacking the picture full width above the list. Splits holding a form (contact, Brief sign-up) still stack. */
+@media (min-width: 761px) and (max-width: 960px) {
+  .v5 .vf-grid:has(> ul.vf) { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 40px; }
+  .v5 .vproc-split { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; }
+  .v5 .vproc-split .vproc { grid-template-columns: minmax(0, 1fr); }
+}
