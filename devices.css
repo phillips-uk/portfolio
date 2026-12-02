@@ -118,6 +118,7 @@
 .vdev-pic .vsk .vsk-btn { position: relative; overflow: hidden; flex: none; padding: calc(5.5 * var(--vu)) calc(8 * var(--vu)); border-radius: calc(6 * var(--vu)); background: var(--co); color: #fff; font-weight: 700; font-size: calc(6.5 * var(--vu)); text-align: center; white-space: nowrap; }   /* Phillips Group's */
 .vsk-phone > .vsk-btn { align-self: stretch; }   /* a phone's main action spans the screen */
 .vsk .vsk-photo { flex: none; height: calc(var(--h, 45) * var(--vu)); border-radius: calc(4 * var(--vu)); background: var(--co-wash); }   /* a page's hero picture */
+.vsk .vsk-r > .vsk-photo { flex: 1 1 0; min-width: 0; }   /* picture tiles side by side */
 .vsk .vsk-dot { flex: none; width: calc(9 * var(--vu)); height: calc(9 * var(--vu)); border-radius: 50%; background: var(--co); }   /* a site's logo */
 .vsk .vsk-ask { padding: calc(5 * var(--vu)); border-radius: calc(6 * var(--vu)); background: var(--co-wash); }
 .vsk .vsk-side { flex: none; display: flex; flex-direction: column; gap: calc(7 * var(--vu)); width: calc(85 * var(--vu)); padding: calc(9 * var(--vu)); background: var(--surface); }

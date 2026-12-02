@@ -76,10 +76,24 @@ const SCREENS = {
   // Phillips. · Landing page check (Laptop): the page on the left, what the check found on the right
   'landing-check': { kind: 'laptop', screen: TWO('Landing page check', 'Example', 'Call now', 'What we found', [['Fast', 'ok'], ['Fix', 'at'], ['Clear', 'ok'], ['Fix', 'at']]) },
   // The Insights guide cards (2 Dec 2026, Lewis: "these guide icons should use our new illustration designs, adding movement
-  // too"): one drawn screen for each guide, Figma section "Screens · Phillips." (Guide · ...). Words short, figures made up.
-  'feed-check': { kind: 'laptop', screen: TWO('Product feed', 'Example', 'Buy', 'Feed issues', [['Short title', 'at'], ['No type', 'at'], ['Labelled', 'ok'], ['Selling', 'ok']]) },
-  'pmax-assets': { kind: 'laptop', screen: TWO('Asset groups', 'Example', 'Shop now', 'Ad strength', [['Excellent', 'ok'], ['Good', 'ok'], ['Poor', 'at'], ['Average', 'in']]) },
-  'tracking': { kind: 'laptop', screen: TWO('Conversion actions', 'Last 30 days', 'Send', 'Recording', [['Recording', 'ok'], ['No data', 'at'], ['Recording', 'ok'], ['Not primary', 'in']]) },
+  // too", then "these should all be different really, even if the device is different"): one drawn screen, and one
+  // layout, for each guide, Figma section "Screens · Phillips." (Guide · ...). Words short, figures made up.
+  // a grid of products, each with its feed issue (Figma "Screen · Phillips. · Shopping", reworded)
+  'feed-check': { kind: 'laptop', screen: `${TOP('Product feed', 'Example')}
+        <span class="vsk-r vsk-f vsk-st" style="--g:6">${[['Short title', 'at'], ['No type', 'at'], ['Labelled', 'ok'], ['Selling', 'ok']].map(([t, tone]) => `<span class="vsk-card vsk-f lv-rise">${PHOTO(40)}${L(45)}${L(30, 3)}<span class="vsk-r">${PILL(t, tone)}</span></span>`).join('')}</span>
+        ${ROW(LF(), PILL('2 to fix', 'at'))}` },
+  // one asset group: image tiles, headlines and a missing video, then its ad strength
+  'pmax-assets': { kind: 'laptop', screen: `${TOP('Asset group', 'Example')}
+        <span class="vsk-r vsk-f vsk-st" style="--g:6">
+          <span class="vsk-card vsk-f lv-rise">${H('Images')}<span class="vsk-r" style="--g:4">${PHOTO(30)}${PHOTO(30)}</span><span class="vsk-r" style="--g:4">${PHOTO(30)}${PHOTO(30)}</span></span>
+          <span class="vsk-card vsk-f lv-rise">${H('Headlines')}${L(70)}${L(60)}${L(65)}${L(45)}</span>
+          <span class="vsk-card vsk-f lv-rise">${H('Videos')}${PHOTO(30)}<span class="vsk-r">${PILL('Missing', 'at')}</span></span>
+        </span>
+        ${ROW(LF(), PILL('Poor', 'at'))}` },
+  // the path an enquiry takes: the form, the tag, Google Ads, then the conversions over time
+  'tracking': { kind: 'laptop', screen: `${TOP('Conversion tracking', 'Last 30 days')}
+        <span class="vsk-r vsk-st" style="--g:6">${[['Form', 'Sent', 'ok'], ['Tag', 'Not firing', 'at'], ['Google Ads', 'Nothing', 'at']].map(([h, t, tone]) => `<span class="vsk-card vsk-f lv-rise">${H(h)}<span class="vsk-r">${PILL(t, tone)}</span></span>`).join('')}</span>
+        <span class="vsk-card vsk-chart vsk-f lv-rise">${L(45, 3)}${BARS}</span>` },
   'quality-score': { kind: 'laptop', screen: `${TOP('Quality Score', 'Example')}
         <span class="vsk-card vsk-f lv-rise" style="--g:1">${H('Keywords')}${RLIST([['3/10', 'at'], ['5/10', 'in'], ['7/10', 'ok'], ['8/10', 'ok'], ['8/10', 'ok']])}</span>` },
   'ga4-imports': { kind: 'laptop', screen: `${TOP('Purchase goals', 'Example')}
