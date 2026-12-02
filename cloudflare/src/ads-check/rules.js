@@ -1190,7 +1190,7 @@ function ruleAds(m, out) {
       priority: 'medium',
       title: `${plural(weakRest.length, 'responsive search ad')} rated Poor or Average`,
       detail: `${someOf(weakRest.length, rsas.length, 'responsive search ad')} ${verbOf(weakRest.length, rsas.length, 'is', 'are')} rated Poor or Average, in ${groups === 1 ? 'the ad group' : `${plural(groups, 'ad group')}:`} ${examples(weakRest.map((a) => a.adGroup))}.`,
-      why: 'Ads rated below Good enter fewer auctions and give Google fewer combinations to test.',
+      why: 'Ads rated below Good give Google fewer combinations to test, and fewer that match your keywords.',
       start: 'Fill all 15 headlines and 4 descriptions, use the keyword in two or three headlines and avoid pinning.',
       startLink: LINKS.quality,
       fixType: 'ad_copy',
