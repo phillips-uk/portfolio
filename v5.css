@@ -1515,4 +1515,13 @@ html:has(body.v5){scroll-padding-top:92px}
   .v5 .vlist .vco-body { justify-content: center; gap: 0; padding: 14px 16px; }
   .v5 .vlist .vco-body p, .v5 .vlist .vco-go { display: none; }
   .v5 .vlist .vco-name { font-size: 16px; line-height: 1.4; }
+  /* the same rows for a .vbento list (Free checks hub, by kind of business): photo left, title and its link right */
+  .v5 .vbento.vlist { gap: 12px; }
+  .v5 .vbento.vlist > li { flex-direction: row; min-height: 80px; }
+  .v5 .vbento.vlist .vbento-pic { position: relative; flex: 0 0 112px; aspect-ratio: auto; border-bottom: 0; border-right: 1px solid var(--line); }
+  .v5 .vbento.vlist .vbento-pic img { position: absolute; inset: 0; }
+  .v5 .vbento.vlist > li > div { justify-content: center; gap: 4px; padding: 14px 16px; }
+  .v5 .vbento.vlist > li > div > p { display: none; }
+  .v5 .vbento.vlist .v-h3 { font-size: 16px; line-height: 1.4; }
+  .v5 .vbento.vlist .v-go { margin-top: 0; }
 }
