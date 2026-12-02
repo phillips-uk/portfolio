@@ -1418,16 +1418,17 @@ html:has(body.v5){scroll-padding-top:92px}
   .v5 .vsteps li { font-size: 16px; grid-template-columns: 36px minmax(0, 1fr); }
   .v5 .vsteps li::before { width: 36px; height: 36px; font-size: 16px; }
 }
-/* Swipe row (Lewis, 2 Dec 2026: Figma "PX Homepage · 375", services). On phones a .vbento.vswipe list is one sideways
-   row: 280 cards, 16 apart, the next one peeking in, edge to edge, snapping card by card, with page dots below
-   (v5.js keeps the current one). From 761 up it stays the grid, and the dots are hidden. */
+/* Swipe row (Lewis, 2 Dec 2026: Figma "PX Homepage · 375", services, then the Work cards, "Section · Card grid"
+   Size=Phone swipe). On phones a .vbento or .vco-grid list with .vswipe is one sideways row: 280 cards, 16 apart, the
+   next one peeking in, edge to edge, snapping card by card, with page dots below, one a card (v5.js keeps the current
+   one). From 761 up it stays the grid, and the dots are hidden. */
 .v5 .vswipe-dots { display: none; }
 @media (max-width: 760px) {
-  .v5 .vbento.vswipe { display: flex; gap: 16px; margin: 32px -20px 0; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .v5 .vbento.vswipe::-webkit-scrollbar { display: none; }
-  .v5 .vbento.vswipe > li { flex: 0 0 280px; scroll-snap-align: start; }
+  .v5 .vbento.vswipe, .v5 .vco-grid.vswipe { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 16px; margin: 32px -20px 0; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .v5 .vbento.vswipe::-webkit-scrollbar, .v5 .vco-grid.vswipe::-webkit-scrollbar { display: none; }
+  .v5 .vbento.vswipe > li, .v5 .vco-grid.vswipe > li { flex: 0 0 280px; scroll-snap-align: start; }
   .v5 .vbento.vswipe > li .vbento-pic { aspect-ratio: 3 / 2; }
-  .v5 .vbento.vswipe:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+  .v5 .vbento.vswipe:focus-visible, .v5 .vco-grid.vswipe:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
   .v5 .vswipe-dots { display: flex; gap: 8px; margin-top: 32px; }
   .v5 .vswipe-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--line-2); transition: width .2s ease, background-color .2s ease; }
   .v5 .vswipe-dots i.on { width: 24px; background: var(--brand); }
