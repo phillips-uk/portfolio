@@ -535,10 +535,10 @@ File: `404.html` (page)
 
 File: `guides/index.html` (page)
 
-- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/brief-form.js`
+- Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/brief-form.js`
 - Ids: `#brief`, `#guides`, `#filter-heading`, `#guide-count`, `#guide-grid`, `#empty-state`, `#check`, `#site-footer`
-- Classes: `.v5`, `.brief-signup`, `.brief-status`, `.filter-pill`, `.active`, `.vt`
-- Data attributes: `data-v5`, `data-location`, `data-filter`, `data-list`, `data-cat`, `data-cookie-settings`
+- Classes: `.v5`, `.brief-signup`, `.brief-status`, `.filter-pill`, `.active`, `.lv-rise`, `.at`, `.ok`, `.in`, `.on`, `.vt`
+- Data attributes: `data-v5`, `data-location`, `data-filter`, `data-list`, `data-cat`, `data-device`, `data-cookie-settings`
 - Forms: `.brief-signup` POST `/subscribe` (form_location `guides-hub`) (fields: `email`, `company_url`)
 - GA4 events: `newsletter_signup`
 - Structure: 1 h1, 1 main, canonical `/guides/`, OG 3/3

@@ -20,7 +20,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const PAGES = ['index.html', 'about/index.html', 'consultancy/index.html', 'free-checks/index.html', 'google-ads/index.html',
   'local-seo/index.html', 'marketing-systems/index.html', 'web-design/index.html', 'work/index.html',
-  'guides/google-ads-landing-pages/index.html'];
+  'guides/google-ads-landing-pages/index.html', 'guides/index.html'];
 
 // ── Sketch parts (Figma "Sketch · ..." on page 24), in half the Screen component's pixels, as Phillips Group's ──
 const L = (w, h) => `<i class="vsk-l" style="--w:${w}${h ? `;--h:${h}` : ''}"></i>`;
@@ -30,6 +30,17 @@ const PILL = (t, tone) => `<b class="vsk-pill ${tone}">${t}</b>`;
 const GAP = '<i class="vsk-gap"></i>';
 const BTN = (t, tap = ' lv-tap') => `<b class="vsk-btn${tap}">${t}</b>`;   // Phillips Group's; .lv-tap is tapped in the loop
 const PHOTO = h => `<i class="vsk-photo" style="--h:${h}"></i>`;
+// The two-card laptop screen (Figma "Screen · Phillips. · Landing page check" and the guide cards cloned from it): a heading
+// and a tag, then a page on the left (its picture, two lines, its button) and a list on the right (a heading and rows).
+const TOP = (title, tag) => `<span class="vsk-r lv-rise">${H(title)}${GAP}${PILL(tag, 'ne')}</span>`;
+const RLIST = rows => rows.map(([t, tone]) => ROW(LF(), PILL(t, tone))).join('');
+const TWO = (title, tag, btn, sub, rows) => `${TOP(title, tag)}
+        <span class="vsk-r vsk-f vsk-st">
+          <span class="vsk-card vsk-f lv-rise">${PHOTO(45)}${L(75)}${L(60)}<span class="vsk-r">${BTN(btn, '')}</span></span>
+          <span class="vsk-card vsk-f lv-rise" style="--g:1">${H(sub)}${RLIST(rows)}</span>
+        </span>`;
+// A phone's title: the brand edge and a heading (Figma "Screen · Phillips. · AI answer")
+const PTITLE = t => `<span class="vsk-r lv-rise" style="--g:4"><i class="vsk-edge" style="--h:9"></i>${H(t)}</span>`;
 const ROW = (line, pill, rise = ' lv-rise') => `<span class="vsk-row${rise}">${line}${pill}</span>`;
 const TREND = '<svg class="vsk-trend" viewBox="0 0 60 10"><polyline points="0,10 10,8 20,9 30,5 40,6 50,2 60,0"/></svg>';
 const STAT = (fig, rise = ' lv-rise') => `<span class="vsk-card vsk-stat${rise}">${L(32, 3)}<b class="vsk-fig">${fig}</b>${TREND}</span>`;
@@ -63,11 +74,28 @@ const SCREENS = {
         <span class="vsk-c lv-rise" style="--g:5">${PHOTO(60)}${L(75, 4)}${L(60)}${L(50)}</span>
         ${GAP}${BTN('Book a visit')}` },
   // Phillips. · Landing page check (Laptop): the page on the left, what the check found on the right
-  'landing-check': { kind: 'laptop', screen: `<span class="vsk-r lv-rise">${H('Landing page check')}${GAP}${PILL('Example', 'ne')}</span>
-        <span class="vsk-r vsk-f vsk-st">
-          <span class="vsk-card vsk-f lv-rise">${PHOTO(45)}${L(75)}${L(60)}<span class="vsk-r">${BTN('Call now', '')}</span></span>
-          <span class="vsk-card vsk-f lv-rise" style="--g:1">${H('What we found')}${[['Fast', 'ok'], ['Fix', 'at'], ['Clear', 'ok'], ['Fix', 'at']].map(([t, tone]) => ROW(LF(), PILL(t, tone))).join('')}</span>
+  'landing-check': { kind: 'laptop', screen: TWO('Landing page check', 'Example', 'Call now', 'What we found', [['Fast', 'ok'], ['Fix', 'at'], ['Clear', 'ok'], ['Fix', 'at']]) },
+  // The Insights guide cards (2 Dec 2026, Lewis: "these guide icons should use our new illustration designs, adding movement
+  // too"): one drawn screen for each guide, Figma section "Screens · Phillips." (Guide · ...). Words short, figures made up.
+  'feed-check': { kind: 'laptop', screen: TWO('Product feed', 'Example', 'Buy', 'Feed issues', [['Short title', 'at'], ['No type', 'at'], ['Labelled', 'ok'], ['Selling', 'ok']]) },
+  'pmax-assets': { kind: 'laptop', screen: TWO('Asset groups', 'Example', 'Shop now', 'Ad strength', [['Excellent', 'ok'], ['Good', 'ok'], ['Poor', 'at'], ['Average', 'in']]) },
+  'tracking': { kind: 'laptop', screen: TWO('Conversion actions', 'Last 30 days', 'Send', 'Recording', [['Recording', 'ok'], ['No data', 'at'], ['Recording', 'ok'], ['Not primary', 'in']]) },
+  'quality-score': { kind: 'laptop', screen: `${TOP('Quality Score', 'Example')}
+        <span class="vsk-card vsk-f lv-rise" style="--g:1">${H('Keywords')}${RLIST([['3/10', 'at'], ['5/10', 'in'], ['7/10', 'ok'], ['8/10', 'ok'], ['8/10', 'ok']])}</span>` },
+  'ga4-imports': { kind: 'laptop', screen: `${TOP('Purchase goals', 'Example')}
+        <span class="vsk-r" style="--g:6">${STAT('87')}${STAT('81')}</span>
+        <span class="vsk-card vsk-f lv-rise" style="--g:1">${H('Primary goals')}${RLIST([['Primary', 'in'], ['Counted twice', 'at']])}</span>` },
+  'bid-strategy': { kind: 'laptop', screen: `<span class="vsk-r lv-rise">${H('Bid strategy')}${GAP}${PILL('Target CPA', 'ne')}</span>
+        <span class="vsk-r" style="--g:6">${STAT('£24')}${STAT('38')}${STAT('£910')}</span>
+        <span class="vsk-r vsk-f vsk-st" style="--g:6">${CHART(83, 45)}
+          <span class="vsk-card vsk-f lv-rise">${H('Why this one')}${L(150)}${L(130)}${L(140)}${L(90)}</span>
         </span>` },
+  'audit-order': { kind: 'phone', screen: `${PTITLE('Audit order')}
+        ${ROW(LF(), PILL('Fix first', 'at'))}${ROW(LF(), PILL('Next', 'in'))}${ROW(LF(), PILL('Next', 'in'))}${ROW(LF(), PILL('Fine', 'ok'))}` },
+  'tcpa-few': { kind: 'phone', screen: `${PTITLE('Conversions')}
+        <span class="vsk-c">${STAT('12')}</span>
+        <span class="vsk-card vsk-chart lv-rise">${L(40, 3)}${BARS}</span>
+        ${ROW(LF(), PILL('Too few', 'at'))}` },
 };
 
 // The real screenshots (Figma "Screen · Phillips. work · ... (real screenshot)": this site's own images, cropped from the top)
