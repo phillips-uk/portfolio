@@ -266,8 +266,11 @@
     if (f && current) {
       var biz = f.querySelector('[name="business"]'), msg = f.querySelector('[name="message"]');
       if (biz && !biz.value) biz.value = current.accountName;
-      var lines = chosen.map(function (l) { return '- ' + l.title; }).join('\n');
-      var q = current.quote || {}, startLine = kind === 'once' && q.start && q.start.price ? '\n- ' + START_T + '\nTotal: ' + GBP.format(amount) : '';
+      // Each fix with its price, as on the Website Check (Lewis, 2 Dec 2026: "Prices on both"). The monthly message keeps names
+      // only: one-off prices there would read as the monthly cost.
+      var from = chosen.some(function (l) { return l.fromPrice; });
+      var lines = chosen.map(function (l) { return '- ' + l.title + (kind === 'once' ? ' (' + (l.fromPrice ? 'from ' : '') + GBP.format(l.price) + ')' : ''); }).join('\n');
+      var q = current.quote || {}, startLine = kind === 'once' && q.start && q.start.price ? '\n- ' + START_T + ' (' + GBP.format(q.start.price) + ')\nTotal: ' + (from ? 'from ' : '') + GBP.format(amount) : '';
       msg.value = (kind === 'once' ? 'I’d like these fixes done:\n' + lines + startLine : 'I’m interested in the small business monthly option.' + (lines ? '\nFixes I ticked:\n' + lines : '')) +
         '\n\nMy report: ' + location.origin + '/google-ads-audit/r/' + current.id + '\n\n';
     }
