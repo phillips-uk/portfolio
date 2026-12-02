@@ -22,10 +22,11 @@
   [].forEach.call(document.querySelectorAll('[data-v5-more]'), function (btn) {
     btn.addEventListener('click', function () {
       var sel = btn.getAttribute('data-v5-more'), t = sel ? document.querySelector(sel) : btn.parentElement;
+      // a folded list with no links (.vf.cap, 2 Dec 2026): note its first hidden row, to focus once shown
+      var first = t && t.classList.contains('vf') ? [].filter.call(t.children, function (li) { return getComputedStyle(li).display === 'none'; })[0] : null;
       if (t) t.classList.remove('cap');
       var next = t && t.querySelector(sel ? 'li:nth-child(' + (window.innerWidth < 761 ? 11 : 21) + ') a' : 'a:nth-child(12)');
-      // a folded list with no links (.vf.cap, 2 Dec 2026): focus its fourth row, the first one shown
-      if (!next && t && t.classList.contains('vf') && t.children[3]) { next = t.children[3]; next.setAttribute('tabindex', '-1'); }
+      if (!next && first) { next = first; next.setAttribute('tabindex', '-1'); }
       btn.parentNode.removeChild(btn);
       if (next) next.focus();
     });

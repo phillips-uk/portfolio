@@ -1557,5 +1557,15 @@ html:has(body.v5){scroll-padding-top:92px}
 .v5 .bg-ink .vd-more:hover { color: #fff; border-color: var(--brand-on-ink); }
 @media (max-width: 760px) {
   .v5 .vf.cap > li:nth-child(n+4) { display: none; }
+  .v5 .vf.cap.two > li:nth-child(3) { display: none; }   /* .two shows two rows (Consultancy #roles: "Show 2 more") */
   .v5 .vf.cap + .vchk-more { display: inline-flex; justify-self: start; margin-top: -16px; }
+}
+
+/* Three ways in, compact on phones (Lewis, 2 Dec 2026: Consultancy, "Options 1 and 2"; Figma "PX Service page · Consultancy
+   · 375", "Choices (compact on phones ...)"). At 760 and under each .vways.three card puts its number beside the title
+   (32 column, 12 apart), with 20/24 padding, so the three ways in take less than a screen. */
+@media (max-width: 760px) {
+  .v5 .vways.three .vway { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 12px; padding: 20px 24px; align-items: start; }
+  .v5 .vways.three .vway-n { grid-row: 1 / span 2; line-height: 1; }
+  .v5 .vways.three .vway > :not(.vway-n) { grid-column: 2; margin: 0; }
 }
