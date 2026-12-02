@@ -24,6 +24,8 @@
       var sel = btn.getAttribute('data-v5-more'), t = sel ? document.querySelector(sel) : btn.parentElement;
       if (t) t.classList.remove('cap');
       var next = t && t.querySelector(sel ? 'li:nth-child(' + (window.innerWidth < 761 ? 11 : 21) + ') a' : 'a:nth-child(12)');
+      // a folded list with no links (.vf.cap, 2 Dec 2026): focus its fourth row, the first one shown
+      if (!next && t && t.classList.contains('vf') && t.children[3]) { next = t.children[3]; next.setAttribute('tabindex', '-1'); }
       btn.parentNode.removeChild(btn);
       if (next) next.focus();
     });
