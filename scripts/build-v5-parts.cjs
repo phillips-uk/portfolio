@@ -120,6 +120,7 @@ const PAGES = {
   'guides/target-cpa-few-conversions/index.html': page('guides', { brief: { loc: 'guide' }, parts: { crumb: () => V.crumb([['Insights', '/guides/'], ['Target CPA']]) } }),
   'guides/google-ads-landing-pages/index.html': page('guides', { brief: { loc: 'guide' }, parts: { crumb: () => V.crumb([['Insights', '/guides/'], ['Landing pages']]) } }),
   'guides/google-shopping-feed/index.html': page('guides', { brief: { loc: 'guide' }, parts: { crumb: () => V.crumb([['Insights', '/guides/'], ['Shopping feeds']]) } }),
+  'guides/google-ads-ad-assets/index.html': page('guides', { brief: { loc: 'guide' }, parts: { crumb: () => V.crumb([['Insights', '/guides/'], ['Ads and assets']]) } }),
 };
 
 function build(rel, html) {

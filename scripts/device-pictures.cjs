@@ -20,7 +20,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const PAGES = ['index.html', 'about/index.html', 'consultancy/index.html', 'free-checks/index.html', 'google-ads/index.html',
   'local-seo/index.html', 'marketing-systems/index.html', 'web-design/index.html', 'work/index.html',
-  'guides/google-ads-landing-pages/index.html', 'guides/index.html'];
+  'guides/google-ads-landing-pages/index.html', 'guides/index.html', 'guides/google-ads-ad-assets/index.html'];
 
 // ── Sketch parts (Figma "Sketch · ..." on page 24), in half the Screen component's pixels, as Phillips Group's ──
 const L = (w, h) => `<i class="vsk-l" style="--w:${w}${h ? `;--h:${h}` : ''}"></i>`;
@@ -104,6 +104,13 @@ const SCREENS = {
         <span class="vsk-r vsk-f vsk-st" style="--g:6">${CHART(83, 45)}
           <span class="vsk-card vsk-f lv-rise">${H('Why this one')}${L(150)}${L(130)}${L(140)}${L(90)}</span>
         </span>` },
+  // a search on a phone and the ad it shows: the ad's lines, four sitelinks under it, then the first plain result
+  'ad-preview': { kind: 'phone', screen: `<span class="vsk-ask lv-rise">${L(65)}</span>
+        <span class="vsk-card lv-rise"><span class="vsk-r">${PILL('Sponsored', 'ne')}</span>${H('Boiler repair')}${L(75)}${L(60)}
+          <span class="vsk-r" style="--g:3">${PILL('Prices', 'in')}${PILL('Reviews', 'in')}</span>
+          <span class="vsk-r" style="--g:3">${PILL('Book', 'in')}${PILL('Areas', 'in')}</span></span>
+        ${ROW(LF(), PILL('4 sitelinks', 'ok'))}
+        <span class="vsk-card lv-rise">${L(55, 4)}${L(75)}${L(65)}</span>` },
   'audit-order': { kind: 'phone', screen: `${PTITLE('Audit order')}
         ${ROW(LF(), PILL('Fix first', 'at'))}${ROW(LF(), PILL('Next', 'in'))}${ROW(LF(), PILL('Next', 'in'))}${ROW(LF(), PILL('Fine', 'ok'))}` },
   'tcpa-few': { kind: 'phone', screen: `${PTITLE('Conversions')}
