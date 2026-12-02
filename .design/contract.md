@@ -477,7 +477,7 @@ File: `marketing-systems/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#dc-size`, `#dc-surface`, `#dc-seal-row`, `#dc-seal`, `#dc-price`, `#dc-note`, `#site-footer`
-- Classes: `.v5`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.vswipe-dots`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-picture`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `#drive-calc` `.vd-card` GET `(script)` (fields: none); `.enquiry` POST `/enquiry` (form_location `marketing-systems`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
