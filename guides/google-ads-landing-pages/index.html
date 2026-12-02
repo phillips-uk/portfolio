@@ -23,12 +23,12 @@
   "description": "The five things I look for on a Google Ads landing page, where the page fits in Quality Score and Ad Rank, and how to check your own.",
   "author": { "@id": "https://www.phillips-uk.com/about/#lewis" },
   "publisher": { "@id": "https://www.phillips-uk.com/#business" },
-  "datePublished": "2026-11-29",
-  "dateModified": "2026-11-29",
+  "datePublished": "2026-12-02",
+  "dateModified": "2026-12-02",
   "inLanguage": "en-GB",
   "url": "https://www.phillips-uk.com/guides/google-ads-landing-pages/",
   "mainEntityOfPage": "https://www.phillips-uk.com/guides/google-ads-landing-pages/",
-  "image": "https://www.phillips-uk.com/images/shots/trades-site-path.jpg",
+  "image": "https://www.phillips-uk.com/images/industry/local-seo.jpg",
   "about": ["Google Ads landing pages", "Landing page experience", "Quality Score"],
   "citation": [
     "https://support.google.com/google-ads/answer/6167118",
@@ -71,14 +71,13 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preload" href="/fonts/manrope-latin-v20.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/v5.css?v=6">
+<link rel="stylesheet" href="/v5.css?v=10">
+<link rel="stylesheet" href="/devices.css?v=2">
 <style>
-/* this guide's own diagrams, pictures, check tables and source lines */
+/* this guide's own diagrams, device picture, check tables and source lines */
 .vread p.lp-src {font-size: 14px; line-height: 1.55; color: var(--muted); margin-top: 24px;}
 .vread p.lp-src a {color: var(--muted);}
-.lp-shot {margin: 32px 0 0;}
-.lp-shot img {display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--line); box-shadow: var(--e1); background: var(--surface);}
-.lp-shot.tall img {max-width: 420px;}
+.lp-dev {margin: 32px 0 0; max-width: 420px; aspect-ratio: 420 / 480; border-radius: 20px;}
 .ck-map {list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px;}
 .ck-map li {display: flex;}
 .ck-map a {flex: 1; display: flex; gap: 10px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--text); text-decoration: none; font-weight: 700; font-size: 14.5px; line-height: 1.3; transition: border-color .2s, box-shadow .2s;}
@@ -154,7 +153,8 @@
 <main id="main">
 <!-- Guide 5 of "Guides 5 to 9" (29 Nov 2026). Facts only from Google's own pages (each section's Source line) and from
      what the two checks really test (cloudflare/src/website-check-rules.js, cloudflare/src/ads-check/rules.js and urls.js).
-     The pictures are crops of the made-up demo reports (images/shots/trades-*, clinics-*). Keep the FAQPage JSON-LD in step. -->
+     Pictures (2 Dec 2026): the hero photo is the Local SEO one; the Demo Dental phone and the Landing page check laptop are
+     drawn devices (scripts/device-pictures.cjs). Keep the FAQPage JSON-LD in step. -->
 <header class="vh vd-hero">
   <div class="v-wrap">
     <!-- v5:crumb --><nav class="vd-crumb" aria-label="Breadcrumb"><a href="/guides/">Insights</a><span aria-hidden="true">/</span><span class="here">Landing pages</span></nav><!-- /v5:crumb -->
@@ -162,9 +162,9 @@
     <div class="vh-text">
       <h1 class="v-h1">Google Ads Landing Pages: What Makes One Work</h1>
       <p class="v-lede">A good ad sent to the wrong page still costs you the click. Here are the five things I look for on a Google Ads landing page, where the page fits in Quality Score and Ad Rank, and how to check your own.</p>
-      <div class="v-actions"><a class="vb vb-p" href="/website-check/">Check my website</a><a class="vb vb-t" href="/google-ads-audit">Check my Google Ads</a></div><p class="v-fine vbyline">Lewis Phillips · 29 Nov 2026 · 10 min read</p>
+      <div class="v-actions"><a class="vb vb-p" href="/website-check/">Check my website</a><a class="vb vb-t" href="/google-ads-audit">Check my Google Ads</a></div><p class="v-fine vbyline">Lewis Phillips · 2 Dec 2026 · 10 min read</p>
     </div>
-    <figure class="vh-photo shot"><img src="/images/shots/trades-site-path.jpg?v=1" srcset="/images/shots/trades-site-path.jpg?v=1 1260w" sizes="(max-width:960px) 92vw, 420px" width="1260" height="1440" alt="The visitor’s path in a Website Check report for a made-up plumber’s site: Found, First look, Trust, Get in touch and Counted" fetchpriority="high"></figure>
+    <figure class="vh-photo"><img class="focus-far-left" src="/images/industry/local-seo.jpg?v=1" srcset="/images/industry/local-seo-800.jpg?v=1 800w, /images/industry/local-seo.jpg?v=1 1600w" sizes="(max-width:960px) 92vw, 420px" width="1600" height="1066" alt="A woman looks at her phone in a small shop, with jars of sweets in front of her" fetchpriority="high"></figure>
     </div>
   </div>
 </header>
@@ -231,7 +231,6 @@
       <div class="lp-chain-foot">A made-up example.</div>
     </div></figure>
     <p>The Google Ads Check flags an account when more than half of the final URLs on its non-brand Search ads point to the homepage. It leaves out brand campaigns.</p>
-    <figure class="vdiagram lp-shot"><img src="/images/shots/trades-ads-homepage.jpg?v=1" width="1260" height="840" alt="From a Google Ads Check report for a made-up plumber: the only Search ad links to the homepage, with a suggested first step" loading="lazy"></figure>
     <p class="lp-src">Source: Google Ads Help, <a href="https://support.google.com/google-ads/answer/6238826?hl=en-GB" rel="noopener">Optimise your ads and landing pages</a> and <a href="https://support.google.com/google-ads/answer/6167130?hl=en-GB" rel="noopener">Five ways to use Quality Score to improve your performance</a>.</p>
   </div>
 </section>
@@ -248,7 +247,6 @@
     </div></figure>
     <p>Google Ads has its own view too. The Landing pages page (Campaigns, then Insights &amp; reports, then Landing pages) shows clicks, cost and conversion rate by page. For Search ads it also shows the share of mobile clicks that reach a page Google rates mobile-friendly and, where there is enough real-user data, a mobile speed score from 1 to 10, with 10 the fastest.</p>
     <p>The Website Check gets Google’s PageSpeed scores for phones and computers, shows Core Web Vitals when Google has enough data from real visits, and checks that the page is set up for phone screens, lets people zoom and has text and buttons large enough to use.</p>
-    <figure class="vdiagram lp-shot"><img src="/images/shots/trades-site-speed.jpg?v=1" width="1260" height="840" alt="A speed score of 24 out of 100 on a phone, from a Website Check report for a made-up plumber’s site" loading="lazy"></figure>
     <p class="lp-src">Source: <a href="https://web.dev/articles/vitals" rel="noopener">Web Vitals</a> (web.dev), <a href="https://developers.google.com/speed/docs/insights/v5/about" rel="noopener">About PageSpeed Insights</a>, and Google Ads Help, <a href="https://support.google.com/google-ads/answer/7450207?hl=en-GB" rel="noopener">About the ‘Landing pages’ page</a>.</p>
   </div>
 </section>
@@ -257,7 +255,7 @@
     <h2 class="v-h2">03 It makes the next step obvious</h2>
     <p>Someone who clicks an ad came for what the ad offered, so the page should make the next step obvious: call, book, ask for a quote or buy. Google’s advice for phones is to keep the page quick, make it easy to contact you and keep the navigation simple, with the important information towards the top and no clutter of ads or pop-ups.</p>
     <p>On a phone, I aim to show the offer and the main action before the visitor scrolls, with any phone number as a tap-to-call link. The detail, the pictures and the full list of services can sit below.</p>
-    <figure class="vdiagram lp-shot tall"><img src="/images/shots/clinics-site-phone.jpg?v=1" width="1260" height="1440" alt="From a Website Check report for a made-up dental practice: its first screen on a phone, with a clear heading and a call button" loading="lazy"></figure>
+    <figure class="vdiagram lp-dev vdev-pic tall" data-device><!-- dp:demo-dental --><span class="vdev-stage k-phone" aria-hidden="true"><span class="vdev vdev-phone"><span class="vdev-case"><span class="vdev-scr"><span class="vsk vsk-phone"><span class="vsk-r lv-rise" style="--g:4"><i class="vsk-dot"></i><b class="vsk-h">Demo Dental</b></span><span class="vsk-c lv-rise" style="--g:5"><i class="vsk-photo" style="--h:60"></i><i class="vsk-l" style="--w:75;--h:4"></i><i class="vsk-l" style="--w:60"></i><i class="vsk-l" style="--w:50"></i></span><i class="vsk-gap"></i><b class="vsk-btn lv-tap">Book a visit</b></span><i class="vdev-notch"></i><i class="vdev-home"></i></span><i class="vdev-key l"></i><i class="vdev-key r"></i></span></span></span><!-- /dp:demo-dental --></figure>
     <figure class="vdiagram" data-drawing><div class="ck" role="table" aria-label="Checks">
       <div class="ck-row ck-head" role="row"><div role="columnheader">Check</div><div role="columnheader">A pass</div><div role="columnheader">A fail</div></div>
       <div class="ck-row" role="row"><div class="ck-c" role="cell">Action near the top</div><div class="ck-p" role="cell" data-l="Pass">A call, booking or enquiry button visible on a phone before you scroll.</div><div class="ck-f" role="cell" data-l="Fail">Contact details only at the foot of a long page.</div></div>
@@ -287,7 +285,6 @@
     <h2 class="v-h2">05 It lets you track the enquiry</h2>
     <p>To judge a page, you need to count its enquiries. Google Ads conversion tracking records the actions you choose as valuable, such as a form sent, a call or a booking, and Smart Bidding strategies such as Maximise conversions and Target CPA use those signals. Google also suggests conversion rate as an indirect measure of how well a landing page works. It doesn’t affect the landing page experience rating.</p>
     <p>So decide which actions count, such as a form sent or a booking made, and track each one. A tap on a phone number counts the tap, not a finished call. Test the tracking again after every change to the page, because a redesign can move a form and quietly break it.</p>
-    <figure class="vdiagram lp-shot"><img src="/images/shots/clinics-ads-tracking.jpg?v=1" width="1260" height="840" alt="From a Google Ads Check report for a made-up physio clinic: no conversion tracking set up, with a suggested first step" loading="lazy"></figure>
     <p>The Website Check looks for Google Analytics or Tag Manager on the page, and for a form or phone and email links that could be tracked. The Google Ads Check flags an account with no conversion actions or no primary action, and primary actions that recorded nothing in the last 30 days.</p>
     <p>If yours don’t record what they should, the conversion tracking guide covers the usual causes.</p><p class="vgo-row"><a class="v-go" href="/guides/fix-google-ads-conversion-tracking/">How to fix Google Ads conversion tracking <span aria-hidden="true">→</span></a></p>
     <p class="lp-src">Source: Google Ads Help, <a href="https://support.google.com/google-ads/answer/1722022?hl=en-GB" rel="noopener">About conversion measurement</a> and <a href="https://support.google.com/google-ads/answer/6167130?hl=en-GB" rel="noopener">Five ways to use Quality Score to improve your performance</a>.</p>
@@ -338,7 +335,7 @@
         <p class="v-body">The Website Check reads the page you enter and up to 24 more on the same site. The Google Ads Check reads your account and tests the landing pages your ads use most. Both are free, and neither changes anything.</p>
         <div class="v-actions"><a class="vb vb-p" href="/website-check/">Check my website</a><a class="vb vb-t" href="/google-ads-audit">Check my Google Ads</a></div>
       </div>
-      <figure class="vp-shot"><img src="/images/shots/website-check-fix-tall.jpg?v=5" width="1260" height="1440" alt="What to fix first, from a Website Check report for a made-up plumber’s site" sizes="(max-width:960px) 92vw, 520px" loading="lazy"></figure>
+      <figure class="vp-shot vdev-pic tall" data-device><!-- dp:landing-check --><span class="vdev-stage k-laptop" aria-hidden="true"><i class="vdev-ground g-laptop"></i><span class="vdev vdev-laptop"><span class="vdev-case"><span class="vdev-scr"><span class="vsk vsk-laptop"><span class="vsk-r lv-rise"><b class="vsk-h">Landing page check</b><i class="vsk-gap"></i><b class="vsk-pill ne">Example</b></span><span class="vsk-r vsk-f vsk-st"><span class="vsk-card vsk-f lv-rise"><i class="vsk-photo" style="--h:45"></i><i class="vsk-l" style="--w:75"></i><i class="vsk-l" style="--w:60"></i><span class="vsk-r"><b class="vsk-btn">Call now</b></span></span><span class="vsk-card vsk-f lv-rise" style="--g:1"><b class="vsk-h">What we found</b><span class="vsk-row lv-rise"><i class="vsk-l f"></i><b class="vsk-pill ok">Fast</b></span><span class="vsk-row lv-rise"><i class="vsk-l f"></i><b class="vsk-pill at">Fix</b></span><span class="vsk-row lv-rise"><i class="vsk-l f"></i><b class="vsk-pill ok">Clear</b></span><span class="vsk-row lv-rise"><i class="vsk-l f"></i><b class="vsk-pill at">Fix</b></span></span></span></span></span><i class="vdev-cam"></i></span><span class="vdev-deck"><i></i></span></span></span><!-- /dp:landing-check --></figure>
     </div>
   </div>
 </section>
@@ -384,6 +381,7 @@
   </div>
 </footer><!-- /v5:footer -->
 <script src="/v5.js?v=1" defer></script>
+<script src="/v5-device.js?v=1" defer></script>
 <script src="/brief-form.js?v=1" defer></script>
 </body>
 </html>

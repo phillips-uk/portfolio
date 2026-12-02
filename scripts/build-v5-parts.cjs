@@ -101,6 +101,8 @@ const PAGES = {
   // the industry pages for the free checks (traffic plan, 29 Nov 2026): they end on the check, so no contact form
   'free-checks/trades/index.html': page('free-checks', { parts: { crumb: () => V.crumb([['Free checks', '/free-checks/'], ['Trades']]) } }),
   'free-checks/clinics/index.html': page('free-checks', { parts: { crumb: () => V.crumb([['Free checks', '/free-checks/'], ['Clinics']]) } }),
+  'free-checks/shopify/index.html': page('free-checks', { parts: { crumb: () => V.crumb([['Free checks', '/free-checks/'], ['Shopify shops']]) } }),
+  'free-checks/home-improvements/index.html': page('free-checks', { parts: { crumb: () => V.crumb([['Free checks', '/free-checks/'], ['Home improvements']]) } }),
   'guides/index.html': page('guides', { brief: { loc: 'guides-hub', h: 'What changed in marketing this week.', l: 'Every Monday: the week’s changes to Google Ads, GA4, SEO, Meta, Microsoft Ads, Apple Ads and LinkedIn Ads, and what each one could affect in your account.', latest: true } }),
   // the tools (Worker templates: <body class="v5" data-page="form">, and the Worker module adds its attributes to it)
   'cloudflare/private/google-ads-check.html': page('free-checks', { contact: { h: 'Questions about your Google Ads?', l: 'Tell me about the business and what you’d like the ads to do. If you ran a check, the report link is added for you. I’ll reply by email.', loc: 'google-ads-check' }, parts: { crumb: () => V.crumb([['Free checks', '/free-checks/'], ['Google Ads Check']]) } }),

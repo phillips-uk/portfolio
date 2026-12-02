@@ -143,7 +143,10 @@
 .rep-cta p { color: var(--text-2); margin: 0 auto 22px; max-width: 560px; line-height: 1.6; }
 .rep-cta .btn-row { justify-content: center; }
 .rep-more { margin-top: 18px; font-size: 14px; color: var(--muted); text-align: center; }
-.rep-more a { color: var(--brand-text); font-weight: 700; }
+/* The link after the question in ink with a brand arrow, as Figma's "Prefer LinkedIn? Message me there →" (Lewis, 1 Dec 2026:
+   no links inside sentences) */
+.rep-more a { color: var(--text); font-weight: 600; text-decoration: none; }
+.rep-more a span { color: var(--brand); }
 
 .checks-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 40px; list-style: none; padding: 0; margin: 0; }
 .checks-list li { padding-left: 26px; position: relative; line-height: 1.55; }
@@ -443,8 +446,10 @@
   .sd-cta p { margin-left: auto; }
   .sd-cta .btn-row { justify-content: center; }
 }
+/* "Not sure yet?": a plain sentence, then its action as a button (Lewis, 1 Dec 2026: no links inside sentences; the
+   same as the Figma report's closing strip, "Ask me a question" as V5 Button White) */
 .adsr .fix-ask { text-align: center; color: var(--text-2); margin: var(--s10) 0 0; font-size: 15px; }
-.adsr .fix-ask a { color: var(--brand-text); font-weight: 700; }
+.adsr .fix-ask p { margin: 0 0 var(--s4); }
 
 /* ===== Website Check report, v3 (Lewis, 18 Nov 2026: the same treatment as the Google Ads report) =====
    Shares the .adsr sections, tiles, ink panel, finds and ticks; .webr adds the Google preview, the phone's first screen,
@@ -831,3 +836,15 @@
 @media print {
   .v5 .vhd, .v5 .vgf, .v5 .tool-hero, .v5 main > section:not(.report) { display: none !important; }
 }
+
+/* Back to the top (1 Dec 2026, Figma "V5 Back to top"): a round button on the White button's tokens, fixed bottom right
+   (16 in on phones, 24 from 768 up), shown by to-top.js once the visitor has scrolled one and a half screens. */
+.to-top { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--brand); box-shadow: var(--e2); cursor: pointer; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity var(--d2) var(--ease-out), transform var(--d2) var(--ease-out), visibility 0s linear var(--d2), border-color var(--d1) ease; }
+.to-top[hidden] { display: none; }
+.to-top.on { visibility: visible; opacity: 1; transform: none; transition: opacity var(--d2) var(--ease-out), transform var(--d2) var(--ease-out), visibility 0s, border-color var(--d1) ease; }
+.to-top:hover { border-color: var(--brand); }
+.to-top:focus-visible { outline: 3px solid var(--brand-ring); outline-offset: 3px; }
+.to-top svg { display: block; }
+@media (min-width: 768px) { .to-top { right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion: reduce) { .to-top, .to-top.on { transition: none; transform: none; } }
+@media print { .to-top { display: none !important; } }

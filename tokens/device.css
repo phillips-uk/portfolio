@@ -1,0 +1,11 @@
+/* The group's device finishes (Figma, page "24 Device showcase", collection "Device finish"; Lewis, 1 Dec 2026). The drawn
+   devices that hold a product's screen (the company cards' pictures) are painted from these: --device-frame is the metal or
+   glass edge, --device-shade the deeper tone of the same finish (side buttons, camera, outlines), --device-bezel the black
+   round a screen. The group standard: phones and tablets Space black; laptops Silver with black trim round the screen;
+   desktops Silver all round with a deep chin. Close to current devices, not official values. Light only: the finish does not
+   change with the mode. This site's own file until Before You Pay's shared core carries the device part (then it moves there). */
+:root {
+  --device-space-black-frame: #2E2D30; --device-space-black-shade: #1B1B1D;
+  --device-silver-frame: #E3E4E6; --device-silver-shade: #B8BBBF;
+  --device-bezel: #0B0B0D;
+}

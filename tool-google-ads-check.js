@@ -117,6 +117,7 @@
       }
       say('');
       track('ads_check_complete', { weaknesses: res.d.report.weaknesses.length });
+      acct = res.d.account || null;
       show(res.d.report, true);
     }).catch(function (err) { say(err.message, true); })
       .then(function () { btn.disabled = false; progress(false); token = ''; if (widget !== null && window.turnstile) turnstile.reset(widget); });
@@ -610,8 +611,38 @@
     if (!hmWired && narrow.addEventListener) { hmWired = true; narrow.addEventListener('change', function () { if (hmDraw) hmDraw(); }); }
   }
 
+  // ---------- keep this report (1 Dec 2026, as the Website Check has; Lewis chose the top button only, no card) ----------
+  // Shown only while accounts are on for this visitor (the server sends account: null otherwise), never on a demo.
+  // Signed out: "Sign in to save" goes to the account page and comes back here. Signed in: "Save to my account" keeps the
+  // report past its 30 days (/account/save, tool "ads"); once kept, "See your checks". A signed-in visitor's new checks
+  // are kept automatically (google-ads-check.js buildReport), so they see "See your checks" straight away.
+  var acct = null;
+  function saveUi(r) {
+    var b = $('rep-save');
+    if (!b) return;
+    var on = !!acct && !r.sample;
+    b.hidden = !on;
+    if (!on) return;
+    b.disabled = false;
+    b.classList.toggle('done', !!(acct.signedIn && acct.saved));
+    if (!acct.signedIn) {
+      b.textContent = 'Sign in to save';
+      b.onclick = function () { track('ads_check_signin_to_save'); location.href = '/account/?next=' + encodeURIComponent('/google-ads-audit/r/' + r.id); };
+      return;
+    }
+    if (acct.saved) { b.textContent = 'See your checks'; b.onclick = function () { location.href = '/account/'; }; return; }
+    b.textContent = 'Save to my account';
+    b.onclick = function () {
+      b.disabled = true;
+      fetch('/account/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ id: r.id, tool: 'ads' }) })
+        .then(function (x) { return x.json().then(function (d) { if (!x.ok) throw new Error(d.error); }); })
+        .then(function () { acct.saved = true; track('ads_check_saved'); saveUi(r); }, function (e) { b.disabled = false; say(e.message || 'That didn’t save. Please try again.', true); });
+    };
+  }
+
   function show(r, scroll) {
     current = r;
+    saveUi(r);
     var cur = money(r.currency || 'GBP');
     $('rep-name').textContent = r.accountName;
     $('rep-meta').textContent = (r.sample ? 'Sample data, not a real account · ' : 'Customer ID ' + r.customerId + ' · ') + 'Checked ' + DATE.format(new Date(r.checkedAt)) + ' · last 30 days' + (r.trend ? ', trends over 13 months' : '') + (r.preview && !demo && r.operations ? ' · ' + r.operations + ' API operations' : '');
@@ -657,7 +688,6 @@
     (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { b.textContent = 'Link copied'; }, function () { b.textContent = link; });
     setTimeout(function () { b.textContent = 'Copy the link'; }, 2500);
   });
-  $('rep-print').addEventListener('click', function () { window.print(); });
   $('rep-ask').addEventListener('click', function () {
     var f = document.querySelector('#contact form.enquiry');
     if (!f || !current) return;
@@ -712,6 +742,7 @@
       say('');
       track('ads_check_complete', { weaknesses: res.d.report.weaknesses.length, connection: 'google' });
       $('step-pick').hidden = true;
+      acct = res.d.account || null;
       show(res.d.report, true);
     }).catch(function (err) {
       say(err.message, true);
@@ -731,7 +762,7 @@
   if (m) {
     say('Loading the report…');
     fetch('/tools/google-ads-check/report/' + m[1], { credentials: 'same-origin' }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (res) { if (!res.ok) throw new Error(res.d.error || 'That report could not be loaded.'); say(''); show(res.d.report, 'jump'); })
+      .then(function (res) { if (!res.ok) throw new Error(res.d.error || 'That report could not be loaded.'); say(''); acct = res.d.account || null; show(res.d.report, 'jump'); })
       .catch(function (err) { say(err.message, true); });
   } else if (signIn && /[?&]signin=1(&|$)/.test(location.search)) {
     signedIn();

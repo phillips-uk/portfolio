@@ -95,6 +95,24 @@ export function webQuote(pricing, weaknesses, now = new Date()) {
   return { ...q, retainer: null, lines: q.lines.map(l => ({ ...l, covers: covers[l.id] || [] })) };
 }
 
+// "What to do, in order" for a Website Check report (1 Dec 2026, the Google Ads report's "In short"): every weakness,
+// biggest likely impact first (its priority: a website has no money at stake to weigh), then the quicker fix, then the
+// rules' own order. The time is one fix of that kind on its own, from the live calculator, so it is rough: the price
+// list prices fixes of the same kind together as one job. A finding the calculator doesn't price has no time.
+const WEB_RANK = { high: 0, medium: 1, low: 2 };
+const WEB_EFFORT = { quick: 0, medium: 1, larger: 2 };
+export function webPlan(pricing, weaknesses) {
+  const s = pricing.settings;
+  return (weaknesses || []).map((w, i) => {
+    const ft = WEB_FIX[w.id];
+    const minutes = ft ? fixMinutes(s, ft, 1) : null;
+    const hours = minutes == null ? null : Math.round(minutes / 60 * 100) / 100;
+    const effort = hours == null ? null : hours <= 1 ? 'quick' : hours <= 4 ? 'medium' : 'larger';
+    return { id: w.id, title: w.title, impact: w.priority in WEB_RANK ? w.priority : 'low', hours, effort, i };
+  }).sort((a, b) => WEB_RANK[a.impact] - WEB_RANK[b.impact] || (WEB_EFFORT[a.effort] ?? 1) - (WEB_EFFORT[b.effort] ?? 1) || a.i - b.i)
+    .map(({ i, ...p }, n) => ({ rank: n + 1, ...p }));
+}
+
 export const DEFAULTS = {
   dayRate: 625,               // £, from the rate card
   hoursPerDay: 7,             // hourly rate = day rate / hours (£89.29)

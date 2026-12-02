@@ -1,0 +1,141 @@
+/* devices.css: the Device showcase on phillips-uk.com (Figma file 7YVrt8qdoW6C1K0arY6aXI, page "24 Device showcase", section
+   "Phillips. pictures"; Lewis, 1 Dec 2026: "Yes, build it"). Every remaining screenshot sits in a drawn device on the
+   Phillips. wash: real client sites stay real screenshots inside a Silver laptop (a Space black phone for an app), our own
+   reports and tools are drawn, moving screens. Markup is written by scripts/device-pictures.cjs between <!-- dp:... -->
+   markers; the motion is v5-device.js (Phillips Group's player, unchanged).
+
+   Class names and the custom properties --device-frame, --device-shade and --device-bezel match Phillips Group (29f6ace)
+   and Before You Pay (a4cf2c1fcb), so the part can move into the shared v5 core. Finishes come from tokens/device.css.
+
+   Sizes are Figma pixels. A picture is a short (386 x 240) or tall (520 x 420) stage centred in its slot, the device at its
+   Figma place on the stage. --su is one stage pixel: 1px, smaller only when the slot is narrower or lower than the device
+   needs (--fw, --fh). --du is one device pixel (tall pictures draw the device larger: --ds). --vu is one pixel of the drawn
+   Screen component at half size, as in Phillips Group's Sketch parts (--k is the screen's share of the device).
+   Without JavaScript, with reduced motion or ?motion=off the screens show finished: the hidden states apply only under .live. */
+
+@property --su { syntax: "<length>"; inherits: true; initial-value: 1px; }
+
+/* the picture slot: the Phillips. wash with a soft light in the middle; a size container, so the stage can fit it */
+.v5 .vdev-pic { position: relative; overflow: hidden; container-type: size; background: radial-gradient(farthest-side, rgba(255,255,255,.55), rgba(255,255,255,0)), var(--brand-wash); }
+.v5 .vsplit-pic.vdev-pic { aspect-ratio: 3 / 2; border-radius: 20px; }
+.v5 .vp-shot.vdev-pic { height: 420px; border-radius: 20px 20px 0 0; }
+.v5 .vd-card > .vdev-pic { align-self: stretch; aspect-ratio: 3 / 2; margin: -32px -32px 24px; border-radius: 20px 20px 0 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 960px) { .v5 .vp-shot.vdev-pic { height: 360px; } }
+@media (max-width: 760px) {
+  .v5 .vp-shot.vdev-pic { height: auto; aspect-ratio: 520 / 420; border-radius: 20px; border: 1px solid var(--line); }
+  .v5 .vd-card > .vdev-pic { margin: -24px -24px 20px; }
+}
+
+/* the stage */
+.vdev-stage { --fw: 333; --fh: 200; --dx: 45; --dy: 41; --ds: 1; --du: calc(var(--su) * var(--ds));
+  --su: min(1px, 100cqw / var(--fw), 100cqh / var(--fh));
+  position: absolute; left: 50%; top: 50%; width: calc(386 * var(--su)); height: calc(240 * var(--su)); transform: translate(-50%, -50%); }
+.vdev-stage.k-phone { --fw: 110; --dx: 148; --dy: 25; }
+.vdev-stage.k-desktop { --fw: 260; --fh: 210; --dx: 77; --dy: 36; }
+.tall > .vdev-stage { width: calc(520 * var(--su)); height: calc(420 * var(--su)); --fw: 410; --fh: 280; --dx: 63; --dy: 103; --ds: 1.33333; }
+.tall > .vdev-stage.k-phone { --fw: 200; --fh: 410; --dx: 170; --dy: 20; --ds: 2; }
+.tall > .vdev-stage.k-desktop { --fw: 420; --fh: 340; --dx: 62; --dy: 63; --ds: 1.70370; }
+/* The Director's Office's wide card on /work/: tall from 961 up (its picture is near square there), short below */
+@media (min-width: 961px) {
+  .v5 .vbento > li.wide .vbento-pic.vdev-pic { min-height: 400px; }
+  .tall-desk > .vdev-stage { width: calc(520 * var(--su)); height: calc(420 * var(--su)); --fw: 410; --fh: 280; --dx: 63; --dy: 103; --ds: 1.33333; }
+}
+:where(.vdev-stage) :where(span, i, b) { display: block; font-style: normal; }   /* no weight, so every part's own display wins */
+
+/* the device: placed on the stage, its parts in device pixels */
+.vdev { position: absolute; left: calc(var(--dx) * var(--su)); top: calc(var(--dy) * var(--su)); width: calc(var(--dw) * var(--du)); height: calc(var(--dh) * var(--du)); }
+.vdev > *, .vdev-ground, .vdev-key, .vdev-cam, .vdev-notch, .vdev-home, .vdev-chin, .vdev-deck i { position: absolute; box-sizing: border-box; }
+.vdev-phone, .vdev-tablet { --device-frame: var(--device-space-black-frame); --device-shade: var(--device-space-black-shade); }
+.vdev-laptop, .vdev-desktop { --device-frame: var(--device-silver-frame); --device-shade: var(--device-silver-shade); }
+/* the case: the black glass round the screen, its metal edge (the finish, lit across the corner) and its shadows */
+.vdev-case { border: calc(var(--e) * var(--du)) solid transparent; background: linear-gradient(var(--device-bezel), var(--device-bezel)) padding-box, linear-gradient(135deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,.3) 55%, rgba(0,0,0,.25) 80%, rgba(255,255,255,.35) 100%) border-box, linear-gradient(var(--device-frame), var(--device-frame)) border-box; }
+.vdev-scr { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+.vdev-scr::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(135deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 42%, rgba(255,255,255,0) 43%); }
+.vdev-cam { border-radius: 50%; background: var(--device-shade); }
+.vdev-ground { border-radius: 50%; background: rgba(0,0,0,.28); }
+/* a real screenshot fills the screen from the top, whatever its slot's own image rules say */
+.v5 .vdev-pic .vdev-scr img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-height: none; aspect-ratio: auto; object-fit: cover; object-position: center top; border: 0; border-radius: 0; box-shadow: none; background: var(--surface); }
+.v5 .vdev-pic .vdev-scr picture { display: contents; }
+
+/* laptop (Silver, black trim round the screen) */
+.vdev-laptop { --dw: 295.2; --dh: 169.92; }
+.vdev-laptop .vdev-case { --e: .72; left: calc(17.28 * var(--du)); top: calc(-.72 * var(--du)); width: calc(260.64 * var(--du)); height: calc(164.88 * var(--du)); padding: calc(6.48 * var(--du)) calc(4.32 * var(--du)) calc(4.32 * var(--du)); border-radius: calc(7.92 * var(--du)) calc(7.92 * var(--du)) calc(2.16 * var(--du)) calc(2.16 * var(--du)); box-shadow: 0 calc(.72 * var(--du)) calc(1.08 * var(--du)) rgba(0,0,0,.15), 0 calc(10.8 * var(--du)) calc(18 * var(--du)) calc(-3.6 * var(--du)) rgba(0,0,0,.12), inset 0 calc(.36 * var(--du)) 0 rgba(255,255,255,.1); }
+.vdev-laptop .vdev-scr { border-radius: calc(2.16 * var(--du)); }
+.vdev-laptop .vdev-cam { left: calc(128.7 * var(--du)); top: calc(2.52 * var(--du)); width: calc(1.8 * var(--du)); height: calc(1.8 * var(--du)); }
+.vdev-deck { left: 0; top: calc(164.16 * var(--du)); width: calc(295.2 * var(--du)); height: calc(5.76 * var(--du)); overflow: hidden; border-radius: calc(1.08 * var(--du)) calc(1.08 * var(--du)) calc(4.32 * var(--du)) calc(4.32 * var(--du)); background: linear-gradient(rgba(255,255,255,.65), rgba(255,255,255,.15) 18%, rgba(255,255,255,0) 55%, rgba(0,0,0,.28)), var(--device-frame); box-shadow: inset 0 calc(.36 * var(--du)) 0 rgba(255,255,255,.9), inset 0 calc(-.36 * var(--du)) 0 rgba(0,0,0,.25), 0 calc(2.16 * var(--du)) calc(3.6 * var(--du)) rgba(0,0,0,.18); }
+.vdev-deck i { left: calc(126 * var(--du)); top: 0; width: calc(43.2 * var(--du)); height: calc(2.16 * var(--du)); border-radius: 0 0 calc(2.16 * var(--du)) calc(2.16 * var(--du)); background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,0)), var(--device-shade); }
+.vdev-ground.g-laptop { left: calc(var(--dx) * var(--su) + 10.8 * var(--du)); top: calc(var(--dy) * var(--su) + 164.88 * var(--du)); width: calc(273.6 * var(--du)); height: calc(7.92 * var(--du)); filter: blur(calc(2.52 * var(--du))); }
+
+/* phone (Space black) */
+.vdev-phone { --dw: 90.2; --dh: 190.24; }
+.vdev-phone .vdev-case { --e: 1.23; left: calc(-1.23 * var(--du)); top: calc(-1.23 * var(--du)); width: calc(92.66 * var(--du)); height: calc(192.7 * var(--du)); padding: calc(3.28 * var(--du)); border-radius: calc(17.63 * var(--du)); box-shadow: 0 calc(.82 * var(--du)) calc(1.23 * var(--du)) rgba(0,0,0,.18), 0 calc(9.84 * var(--du)) calc(16.4 * var(--du)) calc(-3.28 * var(--du)) rgba(0,0,0,.16), 0 calc(24.6 * var(--du)) calc(36.9 * var(--du)) calc(-9.84 * var(--du)) rgba(0,0,0,.14), inset 0 calc(.41 * var(--du)) 0 rgba(255,255,255,.1); }
+.vdev-phone .vdev-scr { border-radius: calc(13.12 * var(--du)); }
+.vdev-notch { left: calc(28.67 * var(--du)); top: calc(4.1 * var(--du)); width: calc(26.24 * var(--du)); height: calc(8.2 * var(--du)); border-radius: 99px; background: var(--device-bezel); z-index: 1; }
+.vdev-home { left: calc(26.22 * var(--du)); top: calc(178.67 * var(--du)); width: calc(31.16 * var(--du)); height: calc(1.64 * var(--du)); border-radius: 99px; background: var(--ink); z-index: 1; }
+.vdev-key { width: calc(1.23 * var(--du)); border-radius: calc(.82 * var(--du)); background: linear-gradient(90deg, rgba(0,0,0,.2), rgba(255,255,255,.35), rgba(0,0,0,.2)), var(--device-frame); }
+.vdev-key.l { left: calc(-1.23 * var(--du)); top: calc(41.82 * var(--du)); height: calc(18.86 * var(--du)); }
+.vdev-key.r { left: calc(90.2 * var(--du)); top: calc(49.2 * var(--du)); height: calc(26.24 * var(--du)); }
+
+/* desktop (Silver all round, a deep chin, a flat blade stand) */
+.vdev-desktop { --dw: 232.2; --dh: 180.09; }
+.vdev-desktop .vdev-case { left: calc(-.27 * var(--du)); top: calc(-.27 * var(--du)); width: calc(232.74 * var(--du)); height: calc(152.28 * var(--du)); padding: calc(3.24 * var(--du)) calc(3.24 * var(--du)) calc(19.44 * var(--du)); border: calc(.27 * var(--du)) solid var(--device-shade); border-radius: calc(2.43 * var(--du)); background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.2), rgba(255,255,255,.05)), var(--device-frame); box-shadow: 0 calc(.54 * var(--du)) calc(.81 * var(--du)) rgba(0,0,0,.15), 0 calc(8.1 * var(--du)) calc(16.2 * var(--du)) calc(-3.24 * var(--du)) rgba(0,0,0,.14); }
+.vdev-desktop .vdev-scr { border-radius: calc(.54 * var(--du)); box-shadow: 0 0 0 calc(.27 * var(--du)) rgba(0,0,0,.22); }
+.vdev-chin { left: 0; right: 0; bottom: 0; height: calc(19.44 * var(--du)); border-radius: 0 0 calc(2.16 * var(--du)) calc(2.16 * var(--du)); background: linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.12) 25%, rgba(255,255,255,0) 70%, rgba(0,0,0,.14)), var(--device-frame); box-shadow: inset 0 calc(.27 * var(--du)) 0 rgba(0,0,0,.12); }
+.vdev-neck { left: calc(83.7 * var(--du)); top: calc(151.74 * var(--du)); width: calc(64.8 * var(--du)); height: calc(25.92 * var(--du)); background: linear-gradient(rgba(0,0,0,.34), rgba(0,0,0,.1) 22%, rgba(255,255,255,.08) 75%, rgba(255,255,255,.22)), linear-gradient(90deg, rgba(0,0,0,.1), rgba(0,0,0,0) 4%, rgba(0,0,0,0) 96%, rgba(0,0,0,.1)), var(--device-frame); }
+.vdev-foot { left: calc(80.73 * var(--du)); top: calc(177.66 * var(--du)); width: calc(70.74 * var(--du)); height: calc(2.43 * var(--du)); border-radius: calc(.54 * var(--du)) calc(.54 * var(--du)) calc(1.08 * var(--du)) calc(1.08 * var(--du)); background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.15) 30%, rgba(0,0,0,.22)), var(--device-frame); box-shadow: 0 calc(.81 * var(--du)) calc(1.62 * var(--du)) rgba(0,0,0,.18); }
+.vdev-ground.g-desktop { left: calc(var(--dx) * var(--su) + 72.9 * var(--du)); top: calc(var(--dy) * var(--su) + 176.85 * var(--du)); width: calc(86.4 * var(--du)); height: calc(5.4 * var(--du)); filter: blur(calc(1.89 * var(--du))); }
+
+/* the drawn screen (Figma "Sketch · ..." parts, at half the Screen component's pixels, as Phillips Group's). Its b parts start .vdev-pic, so a reading column's ".v5 .vread b" never recolours them */
+.vsk { --vu: calc(var(--du) * var(--k)); --co: var(--brand); --co-wash: var(--brand-wash); position: absolute; inset: 0; display: flex; font-family: var(--display); line-height: 1.3; color: var(--text); background: var(--bg); }
+.vsk-phone { --k: .82; flex-direction: column; gap: calc(5 * var(--vu)); padding: calc(23 * var(--vu)) calc(7 * var(--vu)) calc(13 * var(--vu)); }
+.vsk-laptop { --k: .72; flex-direction: column; gap: calc(7 * var(--vu)); padding: calc(11 * var(--vu)) calc(13 * var(--vu)); }
+.vsk-desktop { --k: .54; --co: var(--ink); --co-wash: var(--sunk); }   /* Search Desk's own colours: ink, not the amber */
+.vsk .vsk-c { display: flex; flex-direction: column; gap: calc(var(--g, 0) * var(--vu)); min-width: 0; }
+.vsk .vsk-r { display: flex; align-items: center; gap: calc(var(--g, 5) * var(--vu)); min-width: 0; }
+.vsk .vsk-st { align-items: stretch; }
+.vsk .vsk-f { flex: 1 1 0; min-width: 0; min-height: 0; }
+.vsk .vsk-w { flex: none; width: calc(var(--w) * var(--vu)); }
+.vsk .vsk-gap { flex: 1 1 0; }
+.vdev-pic .vsk .vsk-h { font-weight: 800; font-size: calc(7.5 * var(--vu)); letter-spacing: -.01em; white-space: nowrap; }
+.vsk .vsk-l { flex: none; width: calc(var(--w, 0) * var(--vu)); height: calc(var(--h, 3.5) * var(--vu)); border-radius: 99px; background: var(--line); }
+.vsk .vsk-l.f { flex: 1 1 0; width: auto; }
+.vsk .vsk-pill { flex: none; padding: calc(2 * var(--vu)) calc(5 * var(--vu)); border-radius: 99px; font-weight: 700; font-size: calc(5.5 * var(--vu)); white-space: nowrap; }
+.vdev-pic .vsk-pill.ne { background: var(--off-wash); color: var(--off); }
+.vdev-pic .vsk-pill.at { background: var(--attn-wash); color: var(--attn); }
+.vdev-pic .vsk-pill.ok { background: var(--ok-wash); color: var(--ok); }
+.vdev-pic .vsk-pill.in { background: var(--info-wash); color: var(--info); }
+.vsk .vsk-card { display: flex; flex-direction: column; gap: calc(var(--g, 4) * var(--vu)); padding: calc(7 * var(--vu)); border-radius: calc(7 * var(--vu)); background: var(--surface); box-shadow: inset 0 0 0 calc(.5 * var(--vu)) var(--line); min-width: 0; }
+.vsk .vsk-row { display: flex; align-items: center; gap: calc(5 * var(--vu)); padding: calc(4 * var(--vu)) 0; box-shadow: inset 0 calc(-.5 * var(--vu)) 0 var(--line-soft); }
+.vsk .vsk-stat { flex: 1 1 0; }
+.vsk .vsk-c > .vsk-stat { flex: none; }
+.vdev-pic .vsk .vsk-fig { font-weight: 800; font-size: calc(11 * var(--vu)); letter-spacing: -.01em; white-space: nowrap; }
+.vsk-trend { display: block; width: calc(60 * var(--vu)); height: calc(10 * var(--vu)); overflow: visible; fill: none; stroke: var(--co); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.vsk .vsk-chart { gap: calc(6 * var(--vu)); }
+.vsk .vsk-bars { display: flex; align-items: flex-end; gap: calc(4 * var(--vu)); height: calc(35 * var(--vu)); }
+.vsk-bars i { width: calc(8 * var(--vu)); height: calc(var(--b) * var(--vu)); border-radius: calc(2 * var(--vu)) calc(2 * var(--vu)) 0 0; background: var(--line); }
+.vsk-bars i.on { background: var(--co); }
+.vsk .vsk-edge { flex: none; width: calc(2 * var(--vu)); height: calc(var(--h, 13) * var(--vu)); border-radius: calc(1 * var(--vu)); background: var(--co); }
+.vdev-pic .vsk .vsk-btn { position: relative; overflow: hidden; flex: none; padding: calc(5.5 * var(--vu)) calc(8 * var(--vu)); border-radius: calc(6 * var(--vu)); background: var(--co); color: #fff; font-weight: 700; font-size: calc(6.5 * var(--vu)); text-align: center; white-space: nowrap; }   /* Phillips Group's */
+.vsk-phone > .vsk-btn { align-self: stretch; }   /* a phone's main action spans the screen */
+.vsk .vsk-photo { flex: none; height: calc(var(--h, 45) * var(--vu)); border-radius: calc(4 * var(--vu)); background: var(--co-wash); }   /* a page's hero picture */
+.vsk .vsk-dot { flex: none; width: calc(9 * var(--vu)); height: calc(9 * var(--vu)); border-radius: 50%; background: var(--co); }   /* a site's logo */
+.vsk .vsk-ask { padding: calc(5 * var(--vu)); border-radius: calc(6 * var(--vu)); background: var(--co-wash); }
+.vsk .vsk-side { flex: none; display: flex; flex-direction: column; gap: calc(7 * var(--vu)); width: calc(85 * var(--vu)); padding: calc(9 * var(--vu)); background: var(--surface); }
+.vsk .vsk-mark { width: calc(11 * var(--vu)); height: calc(11 * var(--vu)); border-radius: calc(3 * var(--vu)); background: var(--co); }
+.vsk .vsk-place { padding: calc(3.5 * var(--vu)) calc(4 * var(--vu)); border-radius: calc(4 * var(--vu)); }
+.vsk .vsk-place.on { background: var(--co-wash); }
+.vsk .vsk-main { flex: 1 1 0; display: flex; flex-direction: column; gap: calc(7 * var(--vu)); min-width: 0; padding: calc(12 * var(--vu)); }
+
+/* the motion (v5-device.js adds .live while the picture is on screen): rise, then the device floats 4 px over 6 s */
+.vdev-pic.live .lv-rise { opacity: 0; transform: translateY(calc(8 * var(--vu))); transition: opacity .4s ease, transform .4s ease; }
+.vdev-pic.live .lv-rise.on { opacity: 1; transform: none; }
+.vdev-pic.live.lv-reset .lv-rise.on { opacity: 0; transition: opacity .4s ease; }
+.vdev-pic.live .lv-tap.on { animation: vdevTap .55s ease; }
+.vdev-pic.live .lv-tap.on::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(20 * var(--vu)); height: calc(20 * var(--vu)); margin: calc(-10 * var(--vu)) 0 0 calc(-10 * var(--vu)); border-radius: 50%; background: rgba(255,255,255,.5); animation: vdevRing .7s ease-out forwards; }
+.vdev-pic.live .vdev { animation: vdevFloat 6s ease-in-out infinite; }
+li:nth-child(3n+2) > .vdev-pic .vdev, li:nth-child(3n+2) .vdev-pic .vdev { animation-delay: -2s; }
+li:nth-child(3n) > .vdev-pic .vdev, li:nth-child(3n) .vdev-pic .vdev { animation-delay: -4s; }
+@keyframes vdevTap { 0% { transform: scale(1); } 35% { transform: scale(.96); filter: brightness(.88); } 100% { transform: scale(1); } }
+@keyframes vdevRing { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes vdevFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-4 * var(--su))); } }
+@media (prefers-reduced-motion: reduce) { .vdev-pic.live .vdev, .vdev-pic.live .lv-tap.on { animation: none; } }

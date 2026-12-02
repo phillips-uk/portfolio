@@ -58,8 +58,9 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preload" href="/fonts/manrope-latin-v20.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/v5.css?v=6">
-<link rel="stylesheet" href="/tools.css?v=30">
+<link rel="stylesheet" href="/v5.css?v=10">
+<link rel="stylesheet" href="/tools.css?v=33">
+<link rel="stylesheet" href="/pictures.css?v=6">
 </head>
 <body class="v5" data-page="form">
 <!-- The Google Ads Check on v5 (Figma "PX Form · Google Ads Check"). Every step, id and the report markup are unchanged; tool-google-ads-check.js drives them. -->
@@ -144,8 +145,8 @@
           <p class="rep-meta" id="rep-meta"></p>
         </div>
         <div class="rep-acts">
+          <button type="button" class="rep-primary" id="rep-save" hidden="">Save to my account</button>
           <button type="button" id="rep-copy">Copy the link</button>
-          <button type="button" id="rep-print">Print or save as PDF</button>
         </div>
       </div>
       <div class="tiles" id="rep-tiles"></div>
@@ -232,7 +233,7 @@
       <div class="options" id="options"></div>
       <p class="fine" id="fix-fine"></p>
       <div class="checkout-preview" id="checkout-preview" hidden=""></div>
-      <p class="fix-ask">Not sure yet? <a href="#contact" id="rep-ask">Ask me about this report</a> and I'll reply myself.</p>
+      <div class="fix-ask"><p>Not sure yet? Ask me about this report and I’ll reply myself.</p><a href="#contact" class="vb vb-w" id="rep-ask">Ask me a question</a></div>
     </div>
   </section>
 
@@ -260,7 +261,7 @@
         <p>Every morning it shows what changed and what needs fixing.</p>
         <div class="btn-row"><a href="https://searchdesk.uk/" class="btn-sd" target="_blank" rel="noopener">See Search Desk</a></div>
       </div>
-      <p class="rep-more">Want the week's changes in Google Ads in one short email? <a href="/updates/">Read The Monday Brief</a>.</p>
+      <p class="rep-more">Want the week's changes in Google Ads in one short email? <a href="/updates/">Read The Monday Brief <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 </div>
@@ -271,7 +272,7 @@
         <h2 class="v-h2">What the report shows.</h2>
         <p class="v-body">An example for a made-up trades business with one campaign. Yours is built from your own account.</p>
       </div>
-      <figure class="vp-shot"><img src="/images/shots/ads-check-plan.jpg?v=5" width="1260" height="1440" alt="Recommended actions in priority order, from a Google Ads Check report for a made-up account" sizes="(max-width:960px) 92vw, 520px" loading="lazy"></figure>
+      <figure class="vp-shot vtp-fig"><!-- tp:trades-report --><svg class="vtp" viewBox="0 0 600 400" role="img" aria-label="Example: a made-up plumber’s Google Ads report: £655 spent in 30 days, 9 conversions at £73 each, 19 things to fix, starting with Calls from ads" preserveAspectRatio="xMidYMid slice"><rect class="tp-stage" width="600" height="400"/><circle class="tp-ring" cx="600" cy="80" r="270"/><circle class="tp-ring" cx="600" cy="80" r="185"/><g transform="translate(28 22)"><rect class="tp-card" width="440" height="320" rx="22"/><text x="30" y="45.2" class="tp-l" font-size="20" text-anchor="start">Your Google Ads report</text><rect class="tp-tag" x="322" y="25" width="88" height="30" rx="15"/><text x="366" y="44.8" class="tp-tagt" font-size="16" text-anchor="middle">Example</text><text x="30" y="117.6" class="tp-f" font-size="60" text-anchor="start">£655</text><text x="30" y="148.6" class="tp-s" font-size="17" text-anchor="start">spent in the last 30 days</text><rect class="tp-rule" x="30" y="172" width="380" height="1.5"/><text x="30" y="205.3" class="tp-s" font-size="19" text-anchor="start">Conversions</text><text x="410" y="205.3" class="tp-w" font-size="19" text-anchor="end">9, £73 each</text><rect class="tp-rule" x="30" y="222" width="380" height="1.5"/><text x="30" y="255.3" class="tp-s" font-size="19" text-anchor="start">To fix</text><rect class="tp-badw" x="363" y="233" width="47" height="34" rx="17"/><text x="386.5" y="255.6" class="tp-badt" font-size="17" text-anchor="middle">19</text></g><g transform="translate(332 312)"><rect class="tp-note" width="244" height="80" rx="18"/><text x="20" y="29.6" class="tp-s" font-size="17" text-anchor="start">Start with</text><text x="20" y="60.4" class="tp-n" font-size="26" text-anchor="start">Calls from ads</text></g></svg><!-- /tp:trades-report --></figure>
     </div>
   </div>
 </section>
@@ -279,7 +280,7 @@
   <div class="v-wrap vf-grid">
     <div data-v5>
       <h2 class="v-h2">The account checks I’d run by hand.</h2>
-      <figure class="vsplit-pic shot"><img src="/images/shots/ads-check-fix.jpg?v=5" width="1260" height="840" alt="A main conversion action with no conversions in 30 days and a suggested first step, from a Google Ads Check report for a made-up account" sizes="(max-width:960px) 92vw, 420px" loading="lazy"></figure>
+      <figure class="vsplit-pic vtp-fig"><!-- tp:hub-ads --><svg class="vtp" viewBox="0 0 600 400" role="img" aria-label="Example: a made-up plumber’s Google Ads Check report: 19 things to fix, 5 to fix first, such as no calls recorded from its ads in 30 days and broad match keywords on manual bids; the most money at stake is in Search Partners" preserveAspectRatio="xMidYMid slice"><rect class="tp-stage" width="600" height="400"/><circle class="tp-ring" cx="600" cy="80" r="270"/><circle class="tp-ring" cx="600" cy="80" r="185"/><g transform="translate(28 22)"><rect class="tp-card" width="440" height="320" rx="22"/><text x="30" y="45.2" class="tp-l" font-size="20" text-anchor="start">What to fix first</text><rect class="tp-tag" x="322" y="25" width="88" height="30" rx="15"/><text x="366" y="44.8" class="tp-tagt" font-size="16" text-anchor="middle">Example</text><text x="30" y="117.6" class="tp-f" font-size="60" text-anchor="start">19</text><text x="104" y="98.3" class="tp-s" font-size="19" text-anchor="start">things to fix,</text><text x="104" y="122.3" class="tp-s" font-size="19" text-anchor="start">5 to fix first</text><rect class="tp-rule" x="30" y="172" width="380" height="1.5"/><text x="30" y="205.3" class="tp-w" font-size="19" text-anchor="start">No calls recorded</text><rect class="tp-badw" x="296" y="183" width="114" height="34" rx="17"/><text x="353" y="205.6" class="tp-badt" font-size="17" text-anchor="middle">Fix first</text><rect class="tp-rule" x="30" y="222" width="380" height="1.5"/><text x="30" y="255.3" class="tp-w" font-size="19" text-anchor="start">Broad match, manual bids</text><rect class="tp-badw" x="296" y="233" width="114" height="34" rx="17"/><text x="353" y="255.6" class="tp-badt" font-size="17" text-anchor="middle">Fix first</text></g><g transform="translate(318 312)"><rect class="tp-note" width="258" height="80" rx="18"/><text x="20" y="29.6" class="tp-s" font-size="17" text-anchor="start">Most money at stake</text><text x="20" y="60.4" class="tp-n" font-size="26" text-anchor="start">Search Partners</text></g></svg><!-- /tp:hub-ads --></figure>
     </div>
     <div>
     <ul class="vf" data-v5>
@@ -335,6 +336,7 @@
     </div>
   </div>
 </section><!-- /v5:contact -->
+<button type="button" class="to-top" id="to-top" hidden="" aria-label="Back to the top"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 16V4M4 10l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </main>
 <!-- v5:footer --><footer class="vgf" id="site-footer">
   <div class="vgf-in">
@@ -348,7 +350,8 @@
   </div>
 </footer><!-- /v5:footer -->
 <script src="/v5.js?v=1" defer></script>
-<script src="/tool-google-ads-check.js?v=26" defer></script>
+<script src="/tool-google-ads-check.js?v=29" defer></script>
+<script src="/to-top.js?v=1" defer></script>
 <script src="/contact-form.js?v=2" defer></script>
 <script>
 // The tool panel's two ways in (Figma "V5 Tool panel"). tool-google-ads-check.js still shows and hides every step; while it

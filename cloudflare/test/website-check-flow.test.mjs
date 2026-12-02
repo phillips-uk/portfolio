@@ -54,6 +54,14 @@ assert.equal(card.name, 'elyplumbing.co.uk'); assert.equal(card.source, 'Website
 assert.equal(card.website, 'https://elyplumbing.co.uk/');
 assert.ok(card.about.includes('/website-check/r/' + r.body.report.id) && card.about.includes('Issues found: ' + r.body.report.weaknesses.length));
 assert.ok(r.body.report.quote.start && r.body.report.quote.total === r.body.report.quote.start.price + r.body.report.quote.lines.reduce((a, l) => a + l.price, 0), 'the price list has the start');
+assert.equal(r.body.report.flags && r.body.report.flags.checkout, false, 'the report says checkout is off (the page keeps the question form)');
+// "In short": every weakness ranked once, biggest impact first, and the headline ends where the plan starts
+{ const { plan, headline, weaknesses } = r.body.report;
+  assert.equal(plan.length, weaknesses.length, 'the plan has every weakness');
+  assert.deepEqual(plan.map(p => p.rank), plan.map((p, i) => i + 1), 'ranked 1 to n');
+  assert.ok(plan.every((p, i) => !i || { high: 0, medium: 1, low: 2 }[plan[i - 1].impact] <= { high: 0, medium: 1, low: 2 }[p.impact]), 'biggest impact first');
+  assert.ok(headline.length >= 2 && headline[headline.length - 1] === `I’d start with “${plan[0].title}”.`, 'the headline starts where the plan does');
+  assert.ok(!headline.join(' ').includes('—'), 'no em dashes'); }
 console.log('visitor check: Lead card "' + card.name + '", ' + r.body.report.weaknesses.length + ' issues, all fixes £' + r.body.report.quote.total);
 
 // 2. The same site again within 24 hours: the saved report, counted as reused, no second card.

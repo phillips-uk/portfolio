@@ -7,27 +7,31 @@
    (.v-go). So this sheet no longer hides or restyles any of them. */
 
 /* Layout: the v5 wrap. Each issue, the issue list and the sign-up card read in one centred column, as the guides do; the
-   sign-up hero on /updates/ has a picture of an issue beside the text on a computer and below it on smaller screens
-   (sweep, Lewis, 26 Nov 2026: the old left-hand column left half of a wide screen empty). */
+   sign-up hero on /updates/ has a photo beside the text on a computer and below it on smaller screens (sweep, Lewis,
+   26 Nov 2026: the old left-hand column left half of a wide screen empty). Since 30 Nov 2026 that picture is a real
+   photo (Lewis, 29 Nov 2026: "a real image in the main hero, always"), written by the Worker as the v5 hero photo
+   (.vh-photo: v5.css gives its frame, radius and brand outline at each width); this sheet only places it. */
 .brief-w { max-width: var(--maxw, 1240px); margin: 0 auto; padding: 0 var(--gutter, 24px); }
 .brief-w > * { max-width: 760px; }
 .brief-w > .brief-center { max-width: 560px; }
 .brief-hero:not(.brief-hero-top) .brief-w, .brief-body .brief-w, .brief-cta .brief-w { max-width: calc(760px + 2 * var(--gutter, 24px)); }
-.brief-hero-top .brief-w::after { content: ""; display: block; aspect-ratio: 420 / 480; border: 1px solid var(--line); border-radius: 28px; background: var(--surface) url(/images/shots/brief-issue.jpg) left top / cover no-repeat; box-shadow: 24px 24px 0 -2px var(--bg), 24px 24px 0 0 var(--brand); }
+.brief-hero-top .vh-photo img { object-position: 62% 50%; }   /* she stands right of centre */
 @media (min-width: 961px) {
   .brief-hero-top .brief-w { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 504px; padding-right: calc(var(--gutter, 24px) + 524px); }
-  .brief-hero-top .brief-w::after { position: absolute; top: 0; right: calc(var(--gutter, 24px) + 24px); width: 420px; }
+  .brief-hero-top .vh-photo { position: absolute; top: 0; right: calc(var(--gutter, 24px) + 24px); width: 420px; }
 }
 @media (max-width: 960px) {
-  .brief-hero-top .brief-w::after { max-width: 560px; aspect-ratio: 16 / 10; margin: 48px 16px 16px 0; box-shadow: 16px 16px 0 -2px var(--bg), 16px 16px 0 0 var(--brand); }
+  .brief-hero-top .vh-photo { max-width: 560px; margin: 48px 16px 16px 0; }
 }
 @media (max-width: 760px) {
-  .brief-hero-top .brief-w::after { aspect-ratio: 335 / 260; margin: 40px 12px 12px 0; border-radius: 22px; box-shadow: 12px 12px 0 -2px var(--bg), 12px 12px 0 0 var(--brand); }
+  .brief-hero-top .vh-photo { margin: 40px 12px 12px 0; }
 }
 
 /* Hero and issue header (the deeper hero on the cream background) */
 .brief-hero { padding: 48px 0 88px; background: var(--bg); }
-.brief-hero-top { padding: 88px 0 104px; }
+/* the sign-up hero on /updates/ is the v5 hero (.vh, 30 Nov 2026): v5.css gives its padding at each width (88/104, 56/72,
+   36/40), and the body below it the section spacing, as scripts/check-v5-system.cjs measures */
+.brief-hero-top + .brief-body { padding: 120px 0; }
 .brief-h1 { margin: 0; font: 800 clamp(34px, 4.3vw, 60px)/1.04 var(--display); letter-spacing: -.025em; color: var(--text); text-wrap: balance; }
 .brief-h2 { margin: 0 0 16px; font: 800 clamp(28px, 3.4vw, 48px)/1.06 var(--display); letter-spacing: -.02em; color: var(--text); }
 .brief-lede { margin: 24px 0 40px; font: 400 clamp(18px, 1.5vw, 21px)/1.45 var(--body); color: var(--text-2); }
@@ -143,13 +147,15 @@
 }
 @media (max-width: 960px) {
   .brief-hero { padding: 40px 0 72px; }
-  .brief-hero-top { padding: 64px 0 80px; }
+  .brief-hero-top + .brief-body { padding: 96px 0; }
   .brief-body { padding: 56px 0 96px; }
   .brief-cta { padding: 96px 0; }
 }
 @media (max-width: 760px) {
   .brief-hero { padding: 32px 0 56px; }
-  .brief-hero-top { padding: 48px 0 64px; }
+  .brief-hero-top + .brief-body { padding: 64px 0; }
+  .brief-feed p, .v5 .brief-latest .brief-more { font-size: 16px; }   /* 15 is off the phone type scale (v5.css sets 15 for the Insights card) */
+  .brief-hero-top + .brief-body .brief-latest .brief-sum { display: none; }   /* phones: the latest issue is its title, date and link; its summary is a tap away (word budget, 30 Nov 2026) */
   .brief-lede { margin: 16px 0 32px; }
   .brief-summary p { font-size: 17px; }
   .brief-body { padding: 48px 0 72px; }

@@ -1,0 +1,64 @@
+/* Drawn product pictures: Figma "V5 Tool picture" (group file, 03 Components, 528:503), the template Search Desk's free tools
+   use (src/site/toolpics.js and site.css "Tool picture" there). A result card with one visual and a floating note, on the
+   brand wash, as inline SVG written into each page by scripts/tool-pictures.cjs. Lewis, 29 Nov 2026: real photos in the hero,
+   the Tool picture template for the product sections. Token names only; light only. */
+.v5 .vtp { display: block; width: 100%; height: 100%; }
+.v5 .vtp-fig { background: var(--brand-wash); }
+.v5 .vsplit-pic.vtp-fig, .v5 .vp-shot.vtp-fig { background: none; }
+.v5 .vsplit-pic .vtp { height: auto; aspect-ratio: 3 / 2; border-radius: 20px; overflow: hidden; }
+.v5 .vp-shot .vtp { height: auto; aspect-ratio: 3 / 2; border-radius: 20px 20px 0 0; overflow: hidden; box-shadow: 0 -4px 30px -6px rgba(20,25,31,.12); }
+@media (max-width: 760px) { .v5 .vp-shot .vtp { border-radius: 16px; box-shadow: none; border: 1px solid var(--line); } }
+.v5 .vtp .tp-stage { fill: var(--brand-wash); }
+.v5 .vtp .tp-ring { fill: none; stroke: var(--brand-ring); stroke-width: 1.5; }
+.v5 .vtp .tp-card { fill: var(--surface); stroke: var(--line-soft); filter: drop-shadow(0 12px 28px rgba(20,25,31,.08)) drop-shadow(0 2px 4px rgba(20,25,31,.05)); }
+.v5 .vtp .tp-note { fill: var(--surface); stroke: var(--line-soft); filter: drop-shadow(0 16px 32px rgba(20,25,31,.12)) drop-shadow(0 2px 6px rgba(20,25,31,.06)); }
+.v5 .vtp text { font-family: var(--body); }
+.v5 .vtp .tp-l { font-weight: 600; fill: var(--text-2); }
+.v5 .vtp .tp-f { font-family: var(--display); font-weight: 800; fill: var(--text); letter-spacing: -.02em; }
+.v5 .vtp .tp-s { font-weight: 400; fill: var(--text-2); }
+.v5 .vtp .tp-m { font-weight: 500; fill: var(--muted); }
+.v5 .vtp .tp-a { font-weight: 500; fill: var(--text-2); }
+.v5 .vtp .tp-w { font-weight: 600; fill: var(--text); }
+.v5 .vtp .tp-k { font-weight: 600; fill: var(--muted); }
+.v5 .vtp .tp-n { font-family: var(--display); font-weight: 700; fill: var(--text); }
+.v5 .vtp .tp-ok { fill: var(--ok); }
+.v5 .vtp .tp-okw { fill: var(--ok-wash); }
+.v5 .vtp .tp-okt { font-weight: 600; fill: var(--ok); }
+.v5 .vtp .tp-tag { fill: var(--info-wash); }
+.v5 .vtp .tp-tagt { font-weight: 500; fill: var(--info); }
+.v5 .vtp .tp-badw { fill: var(--bad-wash); }
+.v5 .vtp .tp-badt { font-weight: 600; fill: var(--bad); }
+.v5 .vtp .tp-n.tp-badt, .v5 .vtp .tp-n.tp-okt { font-weight: 700; }
+.v5 .vtp .tp-arc-bad { stroke: var(--bad); }
+.v5 .vtp .tp-arc-attn { stroke: var(--attn); }
+.v5 .vtp .tp-arc-ok { stroke: var(--ok); }
+.v5 .vtp .tp-good { stroke: var(--brand); }
+.v5 .vtp .tp-ringtrack { stroke: var(--line-soft); }
+.v5 .vtp .tp-rule { fill: var(--line-soft); }
+.v5 .vtp .tp-track { fill: var(--line-soft); }
+.v5 .vtp .tp-bar { fill: var(--brand); }
+.v5 .vtp .tp-bar2 { fill: var(--brand-ring); }
+.v5 .vtp .tp-barbad { fill: var(--bad); }
+.v5 .vtp .tp-mark { fill: var(--text); }
+.v5 .vtp .tp-dot { fill: var(--brand); }
+.v5 .vtp .tp-dotbad { fill: var(--bad); }
+.v5 .vtp .tp-dotout { fill: var(--surface); stroke: var(--bad); stroke-width: 3; }
+.v5 .vtp .tp-area { fill: var(--brand-wash); stroke: var(--brand); stroke-width: 2; stroke-dasharray: 6 6; }
+.v5 .vtp .tp-box { fill: var(--sunk); }
+.v5 .vtp .tp-line { stroke: var(--line); fill: none; stroke-width: 2; }
+.v5 .vtp .tp-radio { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.v5 .vtp .tp-radio-on { fill: var(--surface); stroke: var(--brand); stroke-width: 6; }
+.v5 .vtp .tp-link { font-weight: 500; fill: var(--info); }
+.v5 .vtp .tp-numt { font-weight: 700; fill: var(--brand-ink); }
+.v5 .vco-shot.vtp-fig { background: var(--brand-wash); }
+/* a landscape hero photo whose subject sits right of centre (the Free checks hub: the craftsman and the laptop) */
+.v5 .vh-photo img.focus-right { object-position: 62% 50%; }
+.v5 .vh-photo img.focus-far-right { object-position: 85% 50%; }   /* Insights: the florist sits near the right edge */
+.v5 .vh-photo img.focus-left { object-position: 35% 50%; }        /* Google Ads, the Performance Max guide */
+.v5 .vh-photo img.focus-far-left { object-position: 20% 50%; }    /* Local SEO: the woman in the shop sits left of centre */
+.v5 .vh-photo img.focus-low { object-position: 50% 70%; }         /* a tall photo whose hands and desk sit low (the bidding guide) */
+/* a photo in a picture card shows its middle, not its top corner (the hub's cards) */
+.v5 .vbento-pic img.photo { object-position: center; }
+/* the homepage's wide service card (Get found): its Tool picture is drawn whole on the wash (meet), and on a phone the
+   picture keeps the drawing's own 3:2 so its text stays as large as the other cards' */
+@media (max-width: 760px) { .v5 .vbento > li.wide .vbento-pic.vtp-fig { aspect-ratio: 3 / 2; } }

@@ -1,8 +1,8 @@
 /* v5-core.css: the group's v5 stylesheet ("plain and proven", Before You Pay notes 145 to 148), assembled by
-   scripts/build-v5-core.cjs from Before You Pay's assets/v5.css (21 sections) and assets/v5-forms.css (7 form
+   scripts/build-v5-core.cjs from Before You Pay's assets/v5.css (22 sections) and assets/v5-forms.css (7 form
    sections), copied unchanged, then the group chrome (tokens/v5-group.css). Never edit this file: change the source, rerun
    the script, and copy the file to the other group sites (shared notes v5-kit.md). Pages opt in with <body class="v5">.
-   Sections, in order: Page; Buttons; Seals; Hero; Marks; Panels; Included features; Straight answers; Strips; More links; Phone action bar; Motion; Tablet; Phone; Directory; Quote tool pages; Check my quote pages; Type scale; One pattern library; Content pages; Case files; field; choice card; checkbox row; upload zone; code entry; order summary; phones; Group chrome. */
+   Sections, in order: Page; Buttons; Seals; Hero; Marks; Panels; Included features; Straight answers; Layout rhythm; Strips; More links; Phone action bar; Motion; Tablet; Phone; Directory; Quote tool pages; Check my quote pages; Type scale; One pattern library; Content pages; Case files; field; choice card; checkbox row; upload zone; code entry; order summary; phones; Group chrome. */
 
 /* ===== From assets/v5.css ===== */
 
@@ -74,11 +74,14 @@ body.v5{background:var(--surface);color:var(--text)}
 .v5 .vc li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--surface);font:600 14px/1.2 var(--body);color:var(--text-2)}
 .v5 .vc li[hidden]{display:none}
 .v5 .vc li::before{content:"";flex:none;width:12px;height:7px;margin-top:-3px;border-left:2.5px solid var(--brand);border-bottom:2.5px solid var(--brand);transform:rotate(-45deg)}
+/* a check never splits mid-phrase; on phones the line breaks only at the " · " between checks (27 Nov 2026) */
+.v5 .vc li{white-space:nowrap}
 
 /* ── Marks: what a report tells you / what customers see ── */
 .v5 .vm-head{text-align:center}
 .v5 .vm{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;margin:64px 0 0;padding:0;text-align:center}
 .v5 .vm li{display:flex;flex-direction:column;align-items:center;gap:20px}
+.v5 .vm li>div{display:flex;flex-direction:column;align-items:center;gap:8px}   /* title, line and link: 8px apart, as the Figma V5 Trio item (Text frame); every trio, not just .four (28 Nov 2026) */
 .v5 .vm .v-body{max-width:34ch}
 .v5 .vm .ph{display:none}
 
@@ -108,6 +111,22 @@ body.v5{background:var(--surface);color:var(--text)}
 .v5 .vq summary::after{content:"";flex:none;width:9px;height:9px;margin-top:-5px;border-right:2px solid var(--text-2);border-bottom:2px solid var(--text-2);transform:rotate(45deg);transition:transform var(--d2,.2s)}
 .v5 .vq details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
 .v5 .vq details p{margin:12px 0 0;font:400 17px/1.55 var(--body);color:var(--text-2);max-width:62ch}
+
+/* ── Layout rhythm: neighbouring sections never share a layout ──
+   Lewis, 26 Nov 2026 on phillips-uk.com: "everything is very left to right ... it needs a bit of visual diversity, especially
+   the ones next to each other"; check-v5-system.cjs checks it here since 28 Nov 2026. Variants of existing parts only, the same
+   rules as phillips-uk.com:
+   .vf-grid.flip  the split mirrored on desktop: the rows left, the heading and picture right (tablet and phone keep the reading order)
+   .vq.stack      the FAQ stacked: the heading centred above one centred column of questions (left on phones) */
+@media (min-width:961px){
+  .v5 .vf-grid.flip{grid-template-columns:minmax(0,1fr) minmax(0,420px)}
+  .v5 .vf-grid.flip>:first-child{order:2}
+}
+.v5 .vq.stack{grid-template-columns:minmax(0,1fr);gap:48px}
+.v5 .vq.stack>.v-h2{text-align:center}
+.v5 .vq.stack>div{width:100%;max-width:760px;margin:0 auto}
+@media (max-width:960px){.v5 .vq.stack{gap:40px}}
+@media (max-width:760px){.v5 .vq.stack>.v-h2{text-align:left}}
 
 /* ── Strips: a line for the other audience, on stone ── */
 .v5 .vt{display:flex;align-items:center;justify-content:space-between;gap:48px}
@@ -170,11 +189,11 @@ body.v5{background:var(--surface);color:var(--text)}
   .v5 .vc{display:block;margin-top:12px;font:500 14px/1.5 var(--body);color:var(--text-2)}
   .v5 .vc li{display:inline;padding:0;border:0;background:none;font:inherit;color:inherit}
   .v5 .vc li::before{display:none}
-  .v5 .vc li:not([hidden])~li::before{content:" · ";display:inline;width:auto;height:auto;margin:0;border:0;transform:none}
+  .v5 .vc li:not([hidden])~li::before{content:" · ";display:inline;width:auto;height:auto;margin:0;border:0;transform:none;white-space:normal}
   .v5 .vm-head{text-align:left}
   .v5 .vm{grid-template-columns:minmax(0,1fr);gap:40px;margin-top:40px;text-align:left}
   .v5 .vm li{flex-direction:row;align-items:flex-start;gap:16px}
-  .v5 .vm li>div{display:flex;flex-direction:column;gap:6px}
+  .v5 .vm li>div{align-items:stretch;gap:6px}
   .v5 .vm .seal{width:52px;height:52px;border-radius:16px}
   .v5 .vm .seal svg{width:26px;height:26px}
   .v5 .vm .v-h3{font-size:19px}
@@ -385,8 +404,8 @@ body.v5 nav#site-nav .btn{min-height:40px;height:40px;padding:0 18px;font-size:1
 .v5 .vcard-k{color:var(--brand);font-weight:700}
 .v5 .vcards .v-h3{margin-top:8px}
 .v5 .vchk{list-style:none;display:grid;gap:14px;margin:20px 0 0;padding:0}
-.v5 .vchk li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;font:400 17px/1.5 var(--body);color:var(--text-2)}
-.v5 .vchk li::before{content:"";width:12px;height:7px;margin:7px 0 0 3px;border-left:2.5px solid var(--brand);border-bottom:2.5px solid var(--brand);transform:rotate(-45deg)}
+.v5 .vchk li{position:relative;padding-left:32px;font:400 17px/1.5 var(--body);color:var(--text-2)}   /* not a grid: a link or bold word inside an item would become its own cell (privacy policy, 25 Nov 2026) */
+.v5 .vchk li::before{content:"";position:absolute;left:3px;top:7px;width:12px;height:7px;border-left:2.5px solid var(--brand);border-bottom:2.5px solid var(--brand);transform:rotate(-45deg)}
 .v5 .vchk-more{display:none}
 .v5 .vcards+.vd-note{margin-top:32px}
 /* the quote becomes the project: five stages */
@@ -419,7 +438,6 @@ body.v5 nav#site-nav .btn{min-height:40px;height:40px;padding:0 18px;font-size:1
 }
 .v5 .vp-text .qx-example{text-align:left;margin:8px 0 0}
 .v5 .vp-text .qx-example>summary{margin:0}
-.v5 .vm.four .v-body{margin-top:8px}
 @media (max-width:760px){.v5 .vqt-trades.cap li:nth-child(n+9){display:none}.v5 .vqt-trades.cap+.vchk-more{display:inline-flex;margin-top:16px}}
 
 /* ── Check my quote pages (scripts/build-check-my-quote.cjs; Figma "Check my quote page (draft)") ──
@@ -461,11 +479,13 @@ body.v5{--mono:var(--body)}
 .v5 .vpay i{display:block;margin-top:8px;font:500 14px/1.3 var(--body);font-style:normal;color:var(--muted)}
 .v5 .vread{max-width:720px;margin-top:40px}
 .v5 .vfold{margin-top:24px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
-.v5 .vfold summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font:600 19px/1.35 var(--body);color:var(--text);cursor:pointer}
+.v5 .vfold summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0;font:600 19px/1.35 var(--body);color:var(--text);cursor:pointer}
 .v5 .vfold summary::-webkit-details-marker{display:none}
 .v5 .vfold summary::after{content:"";flex:none;width:9px;height:9px;margin-top:-5px;border-right:2px solid var(--text-2);border-bottom:2px solid var(--text-2);transform:rotate(45deg)}
 .v5 .vfold[open] summary::after{transform:rotate(-135deg);margin-top:4px}
-.v5 .vfold>div,.v5 .vfold>ol{padding-bottom:20px}
+/* a fold is the FAQ row's spacing (Figma V5 Question row, Kind=Fold): 24 above and below, 12 from the question to its text (Lewis, 26 Nov 2026) */
+.v5 .vfold[open] summary{padding-bottom:12px}
+.v5 .vfold>div,.v5 .vfold>ol{padding-bottom:24px}
 .v5 .vfold .v-body+.qc-from+.v-body{margin-top:20px}
 /* questions to ask */
 .v5 .vqs{list-style:none;margin:0;padding:0}
@@ -711,9 +731,10 @@ body.v5{--mono:var(--body)}
 .v5 .vh-meta{margin:16px 0 0;font:400 14px/1.4 var(--body);color:var(--text-2)}
 /* contents: chips that jump to each part */
 .v5 .vtoc{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.v5 .vtoc li,.v5 .vread .vtoc li+li{display:flex;margin:0;padding:0}   /* chips share one line: .vread li+li gave every chip after the first an 8px top margin (privacy, 25 Nov 2026) */
 .v5 .vtoc a{display:inline-flex;padding:8px 14px;border:1px solid var(--line-2);border-radius:var(--r-pill);background:var(--surface);font:500 14px/1.2 var(--body);color:var(--text);text-decoration:none}
 .v5 .vtoc a:hover{border-color:var(--brand);color:var(--brand)}
-.v5 .vm .v-go{margin-top:12px}
+.v5 .vm .v-go{margin-top:4px}   /* 12px below the line on desktop, 10px on phones: the Figma Trio item's Link frame (4px on top of the 8 or 6 gap) */
 @media (max-width:960px){.v5 .vfigs{grid-template-columns:repeat(2,minmax(0,1fr))}.v5 .vp .vrec{margin-bottom:56px}}
 @media (max-width:760px){
   .v5 .vrec{padding:24px}.v5 .vrec-hd b{font-size:17px}.v5 .vrec dl>div{grid-template-columns:minmax(0,1fr);gap:2px}.v5 .vrec dt,.v5 .vrec dd{font-size:14px}
@@ -721,6 +742,10 @@ body.v5{--mono:var(--body)}
   .v5 .vfigs{gap:24px;margin-top:32px}.v5 .vfigs b{font-size:24px}.v5 .vfigs p{font-size:14px}
   .v5 .vread p,.v5 .vread li{font-size:16px}.v5 .vread h3{font-size:17px}
   .v5 .vtable th,.v5 .vtable td{padding:12px 14px;font-size:14px}
+  /* three-column tables stack on phones: each row becomes a block, its first cell the heading, the rest labelled (privacy, 25 Nov 2026) */
+  .v5 .vtable-stack thead{display:none}.v5 .vtable-stack tr{display:block;padding:16px 18px;border-top:1px solid var(--line)}.v5 .vtable-stack tbody tr:first-child{border-top:0}
+  .v5 .vtable-stack td{display:block;padding:0;border:0}.v5 .vtable-stack td+td{margin-top:8px}
+  .v5 .vtable-stack td[data-label]::before{content:attr(data-label);display:block;font:500 13px/1.4 var(--body);color:var(--text-2)}
 }
 /* About: the Phillips Group lockup in the "Run by" panel (the file carries its own clear space) */
 .v5 .ab-pg{display:inline-block;margin:24px 0 0 -6px;line-height:0}.v5 .ab-pg img{display:block;height:44px;width:auto}
@@ -998,6 +1023,23 @@ html:has(body.v5){scroll-padding-top:92px}
   .v5 .vhd .vb{padding:0 14px}
   html:has(body.v5){scroll-padding-top:76px}
 }
+/* small phones: the header row stays on the screen with every link and label. At 320 Index Point's Account and Contact us
+   ran 42px past the edge, The Director's Office 22px (29 Nov 2026). Under 375 the gaps close up; under 360 the side space,
+   the type (16 and 14, on the phone scale), the mark and the button's padding step down one size. Measured with all five
+   sites' phone headers at 320, 340, 360 and 374; 375 and wider are unchanged. Header only: the footer's logo keeps its size */
+@media (max-width:374px){
+  .v5 .vhd-in{gap:var(--s3,12px)}
+  .v5 .vhd-nav{gap:var(--s3,12px)}
+  .v5 .vhd .vhd-logo{gap:var(--s2,8px)}
+  .v5 .vhd .vb{padding:0 var(--s3,12px)}
+}
+@media (max-width:359px){
+  .v5 .vhd-in{gap:var(--s2,8px);padding:0 var(--s3,12px)}
+  .v5 .vhd .vhd-logo{font-size:16px}
+  .v5 .vhd .vhd-logo svg{width:28px;height:28px}
+  .v5 .vhd-nav a:not(.vb),.v5 .vhd .vb{font-size:14px}
+  .v5 .vhd .vb{padding:0 10px}
+}
 
 /* footer: light, normal logo, sentence-case heads, the group row between thin lines */
 .v5 .vgf{background:var(--bg);color:var(--text-2);border-top:1px solid var(--line);font:400 15px/1.5 var(--body)}
@@ -1017,7 +1059,11 @@ html:has(body.v5){scroll-padding-top:92px}
 .v5 .vgf-group b{font-weight:600;color:var(--text)}
 .v5 .vgf-base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;padding-top:24px;font-size:13px;color:var(--muted)}
 .v5 .vgf-base .l{display:inline}
-.v5 .vgf-base .l a::before{content:"·";display:inline-block;margin:0 8px;color:var(--muted)}
+/* each dot ends the item before it (the first leads the links, the rest follow every link but the last), so a wrapped row
+   starts with a link, never a dot: "· Cookie settings" at 375 on The Director's Office (29 Nov 2026). Same dot, same spacing */
+.v5 .vgf-base .l::before,.v5 .vgf-base .l a:not(:last-child)::after{content:"·";display:inline-block;margin:0 8px;color:var(--muted)}
+/* each bottom-line link stays whole: "Cookie settings" split at 375 on The Director's Office (27 Nov 2026) */
+.v5 .vgf-base .l a{white-space:nowrap}
 .v5 .vgf-pb{white-space:nowrap}
 .v5 .vgf-note,.v5 .vgf-legal{margin:16px 0 0;max-width:110ch;font-size:13px;line-height:1.55;color:var(--muted)}
 .v5 .vgf-note+.vgf-legal{margin-top:6px}
