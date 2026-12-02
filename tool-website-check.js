@@ -363,7 +363,10 @@
     var q = r.quote, rows = $('fix-rows'); rows.textContent = '';
     var has = !!(q && q.lines && q.lines.length);
     $('sec-fix').hidden = !has;
-    $('sec-ask').hidden = has; // the price list carries its own "ask me" line
+    // The price list carries its own "ask me" line, so the "Want a hand" card goes; the Monday Brief line under it stays, as at the
+    // end of the Google Ads report (2 Dec 2026). A page without the card in its own place hides the whole section, as before.
+    var ask = $('sec-ask'), card = ask && ask.querySelector('.ask-card');
+    if (card) { ask.hidden = false; card.hidden = has; } else if (ask) ask.hidden = has;
     if (!has) return;
     if (q.start && q.start.price) rows.appendChild(startRow(q));
     q.lines.slice().sort(function (a, b) { return a.price - b.price; }).forEach(function (l) {
