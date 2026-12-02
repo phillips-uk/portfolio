@@ -139,7 +139,7 @@
 
 /* a choice is a centred card (Lewis's rule and spec B4 .choice) */
 .rep-cta { border-radius: var(--r-md); padding: 36px 32px; text-align: center; }
-.rep-cta h3 { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 10px; }
+.rep-cta h3 { font: 700 22px/1.25 var(--display); letter-spacing: -.01em; margin: 0 0 10px; } /* the card title of Figma "V5 Report closing" and V5 Done card: 22 Bold, 19 on phones (2 Dec 2026) */
 .rep-cta p { color: var(--text-2); margin: 0 auto 22px; max-width: 560px; line-height: 1.6; }
 .rep-cta .btn-row { justify-content: center; }
 .rep-more { margin-top: 18px; font-size: 14px; color: var(--muted); text-align: center; }
@@ -420,9 +420,9 @@
 /* "Ask me" in place of the priced fixes (Lewis, 18 Nov 2026: no hard selling). A centred card: text, then the button. */
 .adsr .ask-card { max-width: 640px; margin: 0 auto; text-align: center; padding: 40px 32px; border-radius: var(--r-md); border: 1px solid transparent;
   background: radial-gradient(280px circle at 25% -12%, var(--card-glint), transparent 65%) padding-box, var(--card-fill) padding-box, var(--card-rim) border-box; box-shadow: var(--e1); }
-.adsr .ask-card h3 { font-size: clamp(22px, 2.6vw, 28px); font-weight: 800; letter-spacing: -0.03em; margin: 0 0 var(--s2); }
+.adsr .ask-card h3 { font: 700 22px/1.25 var(--display); letter-spacing: -.01em; margin: 0 0 var(--s2); }
 .adsr .ask-card p { color: var(--text-2); margin: 0 0 var(--s6); font-size: 16px; }
-@media (max-width: 560px) { .adsr .ask-card { padding: 28px 20px; } .adsr .ask-card .btn-filled { width: 100%; justify-content: center; } }
+@media (max-width: 560px) { .adsr .ask-card { padding: 28px 20px; } .adsr .ask-card h3 { font-size: 19px; } .adsr .ask-card .btn-filled { width: 100%; justify-content: center; } }
 
 /* Structure diagram, one level down (Lewis, 18 Nov 2026): a Performance Max campaign's asset groups, joined to it by a
    dashed line, each with its ad strength and share of the campaign's spend. */
@@ -445,6 +445,7 @@
   .sd-cta .sd-mark { margin: 0 auto var(--s4); }
   .sd-cta p { margin-left: auto; }
   .sd-cta .btn-row { justify-content: center; }
+  .rep-cta h3 { font-size: 19px; }
 }
 /* "Not sure yet?": a plain sentence, then its action as a button (Lewis, 1 Dec 2026: no links inside sentences; the
    same as the Figma report's closing strip, "Ask me a question" as V5 Button White) */
