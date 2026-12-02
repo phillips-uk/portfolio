@@ -17,6 +17,8 @@
 // a section, and for a tool template show its form (TEMPLATE_WANT). If not, the check stops at once with exit code 2 and
 // says what is missing, so a missing file, a moved template or a broken route can't look like a pass (a 404 used to be
 // measured as if it were a page).
+// Swipe rows (2 Dec 2026): on phones a .vswipe card row's cards after the first are left out of the word budget, as folded
+// text is: they sit off to the side until swiped (Lewis: "Count in-view only"). The Figma check does the same.
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const { spawn, execSync } = require('child_process');
@@ -226,12 +228,15 @@ const AUDIT = async (SYS) => {
     if (bad.size) out.push(`card corners off the system (20, 28 photo, 32 panel, pills): ${[...bad].slice(0, 4).join(', ')}`); }
   for (const s of secs) if (s.querySelector(':scope > .vt, :scope .v-wrap.vt') && !isStone(s)) out.push(`closing strip ${where(s)} is not on cream: the strip is always bg-stone`);
   { const f = main.querySelector('#faq'); if (f && vis(f) && !f.querySelector('.vq')) out.push('FAQ is not the baseline split (.vq: heading left, plain questions right)'); }
-  // word budget and a picture every two screens (legal pages and SEO reading sections are exempt from the budget)
+  // word budget and a picture every two screens (legal pages and SEO reading sections are exempt from the budget).
+  // A swipe row's cards after the first are off to the side, like folded text, so only the card in view counts
+  // (Lewis, 2 Dec 2026: "Count in-view only"); where the row does not scroll (tablet, desktop) every card counts.
+  const offSide = el => { const li = el.closest('.vswipe > li'); if (!li) return false; const row = li.parentElement; return row.scrollWidth > row.clientWidth + 1 && li !== row.firstElementChild; };
   if (!legal && size !== 'tab') {
     const H = document.documentElement.scrollHeight, top = (secs[0] ? secs[0].getBoundingClientRect().top + scrollY : 0);
     const end = secs.length ? secs[secs.length - 1].getBoundingClientRect().bottom + scrollY : H;
     let words = 0; const ww = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
-    for (let n; (n = ww.nextNode());) { const el = n.parentElement; if (!el || !vis(el) || el.closest('[data-reading], .v-reading, nav, [data-list]') || drawn(el)) continue; words += n.textContent.split(/\s+/).filter(Boolean).length; }
+    for (let n; (n = ww.nextNode());) { const el = n.parentElement; if (!el || !vis(el) || el.closest('[data-reading], .v-reading, nav, [data-list]') || drawn(el) || offSide(el)) continue; words += n.textContent.split(/\s+/).filter(Boolean).length; }
     const readH = [...main.querySelectorAll('[data-reading], .v-reading')].reduce((a, r) => a + r.getBoundingClientRect().height, 0);
     const screens = Math.max(1, (end - top - readH) / SYS.screen[size]);
     if (words / screens > SYS.words[size]) out.push(`word budget: ${Math.round(words / screens)} words a screen, budget ${SYS.words[size]} (hide first)`);

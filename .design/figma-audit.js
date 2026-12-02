@@ -21,7 +21,8 @@
 // real text). Pictures are image fills, "V5 Seal" marks and frames or instances named "Picture ·", "Screenshot ·", "Illustration ·",
 // "Diagram ·" or "Chart ·" (instances since 1 Dec 2026: the Device showcase's "Picture · Device"). A frame whose name contains "Legal" is exempt from the word and picture rules. Text inside a
 // "List · ..." frame (business names, link lists: data, not prose; data-list or nav in code) or a "Folded · ..." frame (hidden
-// behind a tap, a closed <details> in code) is left out of the word budget.
+// behind a tap, a closed <details> in code) is left out of the word budget, and so are a swipe row's cards after the first
+// (a horizontal row with a "Swipe dots" frame after it: off to the side until swiped; Lewis, 2 Dec 2026, "Count in-view only").
 // D. one pattern library (Obsidian 147, 24 Nov 2026): a hero photo with its brand outline (option A, 24 Nov 2026), no seal beside a heading, "Trio" sections
 //    centred, card corners 20 / 28 / 32 or pills, no small label above a card title, the closing strip on cream. Seals no
 //    longer count as pictures, and a picture counts from its top to its bottom.
@@ -64,6 +65,8 @@ const hex = c => [c.r, c.g, c.b].map(x => Math.round(x * 255).toString(16).padSt
 const fillKey = n => { const p = n.fills && n.fills[0]; if (!(p && p.type === 'SOLID' && p.visible !== false)) return 'ffffff'; const b = p.boundVariables && p.boundVariables.color; if (b) { const nm = VARNAME[b.id]; return nm === 'surface/desk' ? 'f6f4ee' : nm === 'surface/card' ? 'ffffff' : nm; } return hex(p.color); };
 // Figma's visible flag is per node: a text inside a hidden frame is hidden too
 const shown = n => { for (let p = n; p && p.type !== 'PAGE'; p = p.parent) if (p.visible === false) return false; return true; };
+// a swipe row (a horizontal frame followed by "Swipe dots"): its cards after the first are off to the side
+const offSide = (n, root) => { for (let p = n; p && p.parent && p !== root; p = p.parent) { const row = p.parent, up = row.parent; if (row.layoutMode === 'HORIZONTAL' && up && 'children' in up && up.children.some(c => /^Swipe dots/.test(c.name) && up.children.indexOf(c) > up.children.indexOf(row))) return row.children.filter(c => c.visible).indexOf(p) > 0; } return false; };
 const inside = (n, root, re) => { for (let p = n.parent; p && p !== root; p = p.parent) if (re.test(p.name)) return true; return false; };
 // seals are marks, not pictures (Obsidian 147): only photos, screenshots, illustrations, diagrams and charts count
 const isSeal = n => n.type === 'INSTANCE' && n.mainComponent && n.mainComponent.parent && n.mainComponent.parent.name === 'V5 Seal';
@@ -146,7 +149,7 @@ for (const f of page.children.filter(n => n.type === 'FRAME' && new RegExp('^' +
   // C. word budget and pictures (not on legal pages)
   if (!legal && !form && size !== 'tab') {
     const body = secs.filter(s => !/\(reading\)$/.test(s.name));
-    const words = body.flatMap(s => s.findAll(n => n.type === 'TEXT' && shown(n) && !inside(n, f, /^(Picture|Screenshot|Illustration|Diagram|Chart|List|Folded) · /))).reduce((a, t) => a + t.characters.split(/\s+/).filter(Boolean).length, 0);
+    const words = body.flatMap(s => s.findAll(n => n.type === 'TEXT' && shown(n) && !inside(n, f, /^(Picture|Screenshot|Illustration|Diagram|Chart|List|Folded) · /) && !offSide(n, f))).reduce((a, t) => a + t.characters.split(/\s+/).filter(Boolean).length, 0);
     const height = body.reduce((a, s) => a + s.height, 0), screens = Math.max(1, height / SYS.screen[size]);
     if (words / screens > SYS.words[size]) out.push(`word budget: ${Math.round(words / screens)} words a screen, budget ${SYS.words[size]} (hide first: cut, or put it behind a tap)`);
     const top = f.absoluteTransform[1][2];
