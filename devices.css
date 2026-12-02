@@ -1,6 +1,6 @@
 /* devices.css: the Device showcase on phillips-uk.com (Figma file 7YVrt8qdoW6C1K0arY6aXI, page "24 Device showcase", section
-   "Phillips. pictures"; Lewis, 1 Dec 2026: "Yes, build it"). Every remaining screenshot sits in a drawn device on the
-   Phillips. wash: real client sites stay real screenshots inside a Silver laptop (a Space black phone for an app), our own
+   "Phillips. pictures"; Lewis, 1 Dec 2026: "Yes, build it"). Every remaining screenshot sits in a drawn device, straight on
+   its section's own background with only its ground shadow (2 Dec 2026: no wash or glow behind it): real client sites stay real screenshots inside a Silver laptop (a Space black phone for an app), our own
    reports and tools are drawn, moving screens. Markup is written by scripts/device-pictures.cjs between <!-- dp:... -->
    markers; the motion is v5-device.js (Phillips Group's player, unchanged).
 
@@ -15,8 +15,9 @@
 
 @property --su { syntax: "<length>"; inherits: true; initial-value: 1px; }
 
-/* the picture slot: the Phillips. wash with a soft light in the middle; a size container, so the stage can fit it */
-.v5 .vdev-pic { position: relative; overflow: hidden; container-type: size; background: radial-gradient(farthest-side, rgba(255,255,255,.55), rgba(255,255,255,0)), var(--brand-wash); }
+/* the picture slot: no fill of its own, so the device sits on the section's background (Lewis, 2 Dec 2026: "Can the coloured
+   background be removed so the phone blends with the normal background?"); a size container, so the stage can fit it */
+.v5 .vdev-pic { position: relative; overflow: hidden; container-type: size; background: none; }
 .v5 .vsplit-pic.vdev-pic { aspect-ratio: 3 / 2; border-radius: 20px; }
 .v5 .vp-shot.vdev-pic { height: 420px; border-radius: 20px 20px 0 0; }
 .v5 .vd-card > .vdev-pic { align-self: stretch; aspect-ratio: 3 / 2; margin: -32px -32px 24px; border-radius: 20px 20px 0 0; border-bottom: 1px solid var(--line); }
@@ -125,6 +126,21 @@
 .vsk .vsk-mark { width: calc(11 * var(--vu)); height: calc(11 * var(--vu)); border-radius: calc(3 * var(--vu)); background: var(--co); }
 .vsk .vsk-place { padding: calc(3.5 * var(--vu)) calc(4 * var(--vu)); border-radius: calc(4 * var(--vu)); }
 .vsk .vsk-place.on { background: var(--co-wash); }
+/* a key visual (Figma "Sketch · Scene", 176 x 96 at the Screen component's pixels: 88 x 48 here), on the site's tokens */
+.vsk .vsk-scene { flex: none; display: block; width: calc(88 * var(--vu)); height: calc(48 * var(--vu)); overflow: visible; }
+.vsk-scene .vsc-card { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.vsk-scene .vsc-wash { fill: var(--co-wash); }
+.vsk-scene .vsc-ink { fill: var(--text); }
+.vsk-scene .vsc-line { fill: var(--line); }
+.vsk-scene .vsc-co { fill: var(--co); }
+.vsk-scene .vsc-cite { fill: var(--surface); stroke: var(--co); stroke-width: 2; }
+.vsk-scene .vsc-ring { fill: var(--co-wash); stroke: var(--co); stroke-width: 1.5; }
+.vsk-scene .vsc-attn-wash { fill: var(--attn-wash); }
+.vsk-scene .vsc-ok-wash { fill: var(--ok-wash); }
+.vsk-scene .vsc-attn { fill: var(--attn); }
+.vsk-scene .vsc-mk { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vsk-scene .vsc-mk.attn { stroke: var(--attn); }
+.vsk-scene .vsc-mk.ok { stroke: var(--ok); }
 .vsk .vsk-main { flex: 1 1 0; display: flex; flex-direction: column; gap: calc(7 * var(--vu)); min-width: 0; padding: calc(12 * var(--vu)); }
 
 /* the motion (v5-device.js adds .live while the picture is on screen): rise, then the device floats 4 px over 6 s */

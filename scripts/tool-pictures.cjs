@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The product pictures of the industry pages and the rest of the site, drawn on the Figma "V5 Tool picture" template (group file, 03 Components, 528:503;
 // Search Desk's free tools use it: src/site/toolpics.js there). Lewis, 29 Nov 2026: "for the product based sections, we have
-// a figma template for these now, used on search desk already". Each is a result card (title, the Example tag, one figure,
+// a figma template for these now, used on search desk already". Each is a result card (title, one figure,
 // one visual, two rows at most) with a floating note, on the brand wash, as inline SVG on the site's tokens (pictures.css).
 // Every figure is the written rules' output on a made-up demo (cloudflare/src/ads-check/demos.js, website-demos.js); if a
 // demo changes, change its figures here. Text is never under 16 units of the 600-wide drawing.
@@ -26,7 +26,7 @@ function frame(title, body, noteA, noteB, noteTone, label) {
     + `<circle class="tp-ring" cx="600" cy="80" r="270"/><circle class="tp-ring" cx="600" cy="80" r="185"/>`
     + `<g transform="translate(${CX} ${CY})"><rect class="tp-card" width="${CW}" height="${CH}" rx="22"/>`
     + T(PAD, 28, 20, 'tp-l', title)
-    + `<rect class="tp-tag" x="${RIGHT - 88}" y="25" width="88" height="30" rx="15"/>${T(RIGHT - 44, 31, 16, 'tp-tagt', 'Example', 'middle')}`
+    // no "Example" tag on the card (Lewis, 2 Dec 2026: "please remove the constant disclaimers saying Example")
     + body + `</g>`
     + `<g transform="translate(${600 - 24 - nw} 312)"><rect class="tp-note" width="${nw}" height="80" rx="18"/>`
     + T(20, 15, 17, 'tp-s', noteA) + T(20, 38, 26, ('tp-n ' + (noteTone || '')).trim(), noteB) + `</g></svg>`;
