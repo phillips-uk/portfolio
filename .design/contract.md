@@ -438,7 +438,7 @@ File: `consultancy/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.vswipe-dots`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `consultancy`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
@@ -451,7 +451,7 @@ File: `google-ads/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `google-ads`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
@@ -464,7 +464,7 @@ File: `local-seo/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.lv-rise`, `.on`, `.ok`, `.at`, `.in`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`, `.lv-rise`, `.ok`, `.at`, `.in`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `local-seo`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
@@ -490,7 +490,7 @@ File: `web-design/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `web-design`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
