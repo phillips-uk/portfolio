@@ -2,8 +2,8 @@
 // 1. A soft fade as blocks marked data-v5 come into view (off for reduced motion; without JS everything just shows).
 // 2. The phone action bar (.vbar): shows once the element marked data-vbar-after has scrolled away; hides over a closing strip or the footer.
 // 3. "Show all" buttons (data-v5-more="#list", or empty for the button's own parent): take .cap off the list, then go.
-// 4. Swipe rows (.vswipe, phones only): the page dot after the row follows the card in view, and the row takes keyboard
-//    focus only while it scrolls (2 Dec 2026).
+// 4. Swipe rows (.vswipe, phones and tablets): the page dot after the row follows the card in view, and the row takes
+//    keyboard focus and shows its dots only while it scrolls (2 Dec 2026; a tablet row of two cards fits, so no dots).
 (function () {
   var b = document.body;
   b.classList.add('js');
@@ -30,11 +30,14 @@
   });
 
   [].forEach.call(document.querySelectorAll('.vswipe'), function (row) {
-    var dots = row.nextElementSibling && row.nextElementSibling.classList.contains('vswipe-dots') ? row.nextElementSibling.children : [];
+    var bar = row.nextElementSibling && row.nextElementSibling.classList.contains('vswipe-dots') ? row.nextElementSibling : null;
+    var dots = bar ? bar.children : [];
     var cards = row.children, raf = 0;
     var mark = function () {
       raf = 0;
-      if (row.scrollWidth > row.clientWidth + 1) row.setAttribute('tabindex', '0'); else row.removeAttribute('tabindex');
+      var over = row.scrollWidth > row.clientWidth + 1;
+      if (over) row.setAttribute('tabindex', '0'); else row.removeAttribute('tabindex');
+      if (bar) bar.style.display = over ? '' : 'none';
       if (!dots.length || !cards.length) return;
       var step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : 1;
       var n = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2 ? cards.length - 1 : Math.round(row.scrollLeft / step);
