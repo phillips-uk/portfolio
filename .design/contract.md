@@ -334,7 +334,7 @@ File: `index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `home`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
@@ -360,7 +360,7 @@ File: `work/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `work`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
@@ -386,7 +386,7 @@ File: `free-checks/trades/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`
 - Ids: `#site-footer`
-- Classes: `.v5`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`
 - Data attributes: `data-v5`, `data-cookie-settings`
 - Forms: none
 - GA4 events: none
@@ -399,7 +399,7 @@ File: `free-checks/clinics/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`
 - Ids: `#site-footer`
-- Classes: `.v5`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`
 - Data attributes: `data-v5`, `data-cookie-settings`
 - Forms: none
 - GA4 events: none
@@ -412,7 +412,7 @@ File: `free-checks/shopify/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`
 - Ids: `#site-footer`
-- Classes: `.v5`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`
 - Data attributes: `data-v5`, `data-cookie-settings`
 - Forms: none
 - GA4 events: none
@@ -425,7 +425,7 @@ File: `free-checks/home-improvements/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`
 - Ids: `#site-footer`
-- Classes: `.v5`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`
 - Data attributes: `data-v5`, `data-cookie-settings`
 - Forms: none
 - GA4 events: none
@@ -438,7 +438,7 @@ File: `consultancy/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.vswipe-dots`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `consultancy`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
@@ -451,7 +451,7 @@ File: `google-ads/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `google-ads`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
@@ -464,7 +464,7 @@ File: `local-seo/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.lv-rise`, `.on`, `.ok`, `.at`, `.in`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`, `.lv-rise`, `.ok`, `.at`, `.in`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `local-seo`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
@@ -477,7 +477,7 @@ File: `marketing-systems/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#dc-size`, `#dc-surface`, `#dc-seal-row`, `#dc-seal`, `#dc-price`, `#dc-note`, `#site-footer`
-- Classes: `.v5`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.on`, `.lv-rise`, `.at`, `.in`, `.ok`, `.vswipe-dots`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-picture`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `#drive-calc` `.vd-card` GET `(script)` (fields: none); `.enquiry` POST `/enquiry` (form_location `marketing-systems`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`
@@ -490,7 +490,7 @@ File: `web-design/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`, `/v5-device.js`, `/contact-form.js`
 - Ids: `#site-footer`
-- Classes: `.v5`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`, `.enquiry`, `.enquiry-foot`, `.enquiry-status`
 - Data attributes: `data-v5`, `data-device`, `data-location`, `data-cookie-settings`
 - Forms: `.enquiry` POST `/enquiry` (form_location `web-design`) (fields: `name`, `email`, `business`, `message`, `company_url`)
 - GA4 events: `generate_lead`

@@ -1484,3 +1484,35 @@ html:has(body.v5){scroll-padding-top:92px}
   .v5 .vbento > li.note > div { padding: 24px; }
 }
 @media (max-width: 760px) { .v5 .vbento.two > li, .v5 .vbento.two > li.wide { grid-column: auto; } }
+
+/* Swipe row (Lewis, 2 Dec 2026: Figma "PX Homepage · 375" services and Work, then the service pages; "Section · Card grid"
+   Size=Phone swipe). On phones a card list (.vbento, .vco-grid or .vcards) with .vswipe is one sideways row: 280 cards,
+   16 apart, the next one peeking in, edge to edge, snapping card by card, with page dots below, one a card (v5.js keeps
+   the current one). From 761 up it stays the grid, and the dots are hidden. Kept last in the file so it wins over each
+   list's own phone rules (.vco-grid.four, .vcards.three). */
+.v5 .vswipe-dots { display: none; }
+@media (max-width: 760px) {
+  .v5 .vswipe.vbento, .v5 .vswipe.vco-grid, .v5 .vswipe.vcards { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 16px; margin: 32px -20px 0; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .v5 .vswipe::-webkit-scrollbar { display: none; }
+  .v5 .vswipe.vbento > li, .v5 .vswipe.vco-grid > li, .v5 .vswipe.vcards > li { flex: 0 0 280px; min-width: 0; scroll-snap-align: start; }
+  .v5 .vswipe.vbento > li .vbento-pic { aspect-ratio: 3 / 2; }
+  .v5 .vswipe:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+  .v5 .vswipe-dots { display: flex; gap: 8px; margin-top: 32px; }
+  .v5 .vswipe-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--line-2); transition: width .2s ease, background-color .2s ease; }
+  .v5 .vswipe-dots i.on { width: 24px; background: var(--brand); }
+}
+@media (prefers-reduced-motion: reduce) { .v5 .vswipe-dots i { transition: none; } }
+
+/* Compact guide list on phones (Lewis, 2 Dec 2026: "Compact list"; Figma "V5 Guide row" on page 03 and
+   "PX Insights · All guides · 375" on page 05). At 760 and under a .vco-grid.vlist is a list of rows: the card picture
+   flush on the left (112 wide, the row's 20 corner rounds it, a line on its right), then the title at 16. The
+   description and "Read guide" are hidden there (the whole row is the link); tablet and desktop keep the cards. */
+@media (max-width: 760px) {
+  .v5 .vco-grid.vlist { gap: 12px; }
+  .v5 .vco-grid.vlist > li { flex-basis: 100%; }
+  .v5 .vlist .vco { flex-direction: row; align-items: stretch; min-height: 80px; }
+  .v5 .vlist .vco-shot { flex: 0 0 112px; aspect-ratio: auto; border-bottom: 0; border-right: 1px solid var(--line); }
+  .v5 .vlist .vco-body { justify-content: center; gap: 0; padding: 14px 16px; }
+  .v5 .vlist .vco-body p, .v5 .vlist .vco-go { display: none; }
+  .v5 .vlist .vco-name { font-size: 16px; line-height: 1.4; }
+}
