@@ -4,6 +4,8 @@
 // wash (#985830, #F5EBD9, the Phillips. Brand mode since 25 Nov 2026). The pilot's changes stay: the palette, the brand colour the inline-link rule looks for (BRAND), and
 // two rules brought in line with the code check: a legal page's reading sections may use the tight spacing (72 / 56), as
 // .v-sec.tight does in code, and a phone panel that follows a tinted section may have 48 above it, as .vp-sec.vp-gap does. Everything else is BYP's, unchanged.
+// 2 Dec 2026, from Search Desk: heroes named "Section · Hero (#top) ..." are found, a panel named with its place ("Section · Panel,
+// photo (...)") counts, and a phone panel drawn as a frame is held to what .vp-sec has in code (0, 48 or 64 above, 0 below), like an instance.
 // Claude runs this file's contents with use_figma on the design file before showing Lewis any mock-up, and fixes every
 // finding first. Lewis, 24 Nov 2026: "we need a rule to make sure everything gets checked for consistency to our design rules".
 // It checks each top-level frame named "<PREFIX> ... (draft)" at 1440, 768 or 375 against:
@@ -12,7 +14,7 @@
 //   C. the V4 page rules (note 145): word budget, a picture every two screens, the action in the hero, one heading per
 //      section (one job), no small label above a heading (the retired eyebrow), and colours from the palette only.
 // Shared parts (Header, Footer, Audience switch row) are skipped: they are checked once, in their own frames.
-// Conventions: sections are the frame's direct children; heroes are named "Hero..."; closing strips "For tradespeople",
+// Conventions: sections are the frame's direct children; heroes are named "Hero..." or "Section · Hero..."; closing strips "For tradespeople",
 // "For homeowners" or "Claim strip"; tinted panels "Panel · brand wash", "Six steps", "Quote block" or "Report block";
 // FAQ rows "Q · ..."; buttons are instances of "V5 Button". A deeper page has a breadcrumb in its hero. A section whose
 // name ends "(reading)" is an SEO reading section and is left out of the word budget (Lewis, 24 Nov: SEO pages keep
@@ -51,8 +53,9 @@ const SYS = {
 const kind = n => n && n.type === 'INSTANCE' && n.mainComponent ? (n.mainComponent.parent && n.mainComponent.parent.type === 'COMPONENT_SET' ? n.mainComponent.parent.name : n.mainComponent.name) : (n ? n.name : '');
 const KIND = n => n.type === 'INSTANCE' ? kind(n) : n.name;
 const isStrip = n => /^(For tradespeople|For homeowners|Claim strip|Section · Closing strip)$/.test(typeof n === 'string' ? n : KIND(n));
-// "Section · Panel · Titled steps" (and any later "Section · Panel · ..." part) is a panel too (28 Nov 2026, first used on Marketing systems)
-const isPanel = n => /^(Panel · brand wash|Six steps|Quote block|Report block|Section · Panel( · .+)?)$/.test(typeof n === 'string' ? n : KIND(n));
+// "Section · Panel · Titled steps" (and any later "Section · Panel · ..." part) is a panel too (28 Nov 2026, first used on Marketing systems),
+// and so is "Section · Panel, photo (...)": a panel section named with its kind and its place on the page (Search Desk, 2 Dec 2026)
+const isPanel = n => /^(Panel · brand wash|Six steps|Quote block|Report block|Section · Panel)(?=$|[ ,(])/.test(typeof n === 'string' ? n : KIND(n));
 // V5 Back to top floats over the page like the phone action bar (1 Dec 2026), so it is not a section
 const isShared = n => /^(Header|Footer|Audience|V5 Header|V5 Footer|V5 Phone action bar|V5 Back to top)/.test(KIND(n));
 const VARNAME = {}; for (const v of await figma.variables.getLocalVariablesAsync()) VARNAME[v.id] = v.name;
@@ -80,7 +83,7 @@ for (const f of page.children.filter(n => n.type === 'FRAME' && new RegExp('^' +
   const form = new RegExp('^' + PREFIX + ' Form · ').test(f.name);
   const secs = f.children.filter(c => (c.type === 'FRAME' || c.type === 'INSTANCE') && c.visible !== false && !isShared(c));
   if (f.children.some(c => c.name.startsWith('Phone action bar'))) out.push('phone action bar is inside the page: move it beside the frame');
-  const hero = secs.find(s => /^Hero/.test(s.name) || KIND(s) === 'Section · Hero');
+  const hero = secs.find(s => /^(Section · )?Hero\b/.test(s.name) || KIND(s) === 'Section · Hero');   // "Section · Hero (#top) ..." too (2 Dec 2026)
   const deeper = hero && (form || hero.findAll(n => n.type === 'TEXT' && num(n.fontSize) && n.fontSize <= 14 && /\s\/\s/.test(n.characters)).length > 0 || !!hero.findOne(n => n.type === 'INSTANCE' && kind(n) === 'V5 Breadcrumb' && shown(n)));
   const brandHero = hero && (/brand/.test(hero.name) || (hero.type === 'INSTANCE' && /Tone=Brand/.test(hero.mainComponent.name)));
   // A. spacing, headings, strips
@@ -89,7 +92,9 @@ for (const f of page.children.filter(n => n.type === 'FRAME' && new RegExp('^' +
     if (s === hero) want = (deeper ? SYS.heroDeeper : SYS.hero)[size];
     else if (isStrip(s)) want = [SYS.strip[size], SYS.strip[size]];
     else if (s.name === 'Report block') want = size === 'phone' ? [0, 0] : [0, SYS.section[size]];
-    else if (isPanel(s) && size === 'phone') want = s.type === 'INSTANCE' ? [s.paddingTop === 64 ? 64 : s.paddingTop === 48 ? 48 : 0, 0] : [48, 48];   // 48: a panel that follows a tinted section (.vp-sec.vp-gap in code)
+    // a phone panel's section has nothing below it and 0, 48 (.vp-sec.vp-gap, after a section of another colour) or 64 above,
+    // as .vp-sec does in code; a frame drawn that way is held to the same (Search Desk, 2 Dec 2026)
+    else if (isPanel(s) && size === 'phone') want = [s.paddingTop === 64 ? 64 : s.paddingTop === 48 ? 48 : 0, 0];
     else if (/^(Card wrap)$/.test(s.name)) want = [0, SYS.section[size]];
     else if (/^(Business list)$/.test(s.name)) want = [SYS.section[size], 40];
     else if (legal && /\(reading\)$/.test(s.name)) want = [SYS.strip[size], SYS.strip[size]];   // .v-sec.tight in code
