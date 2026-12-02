@@ -386,7 +386,7 @@ File: `free-checks/trades/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`
 - Ids: `#site-footer`
-- Classes: `.v5`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`
 - Data attributes: `data-v5`, `data-cookie-settings`
 - Forms: none
 - GA4 events: none
@@ -399,7 +399,7 @@ File: `free-checks/clinics/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`
 - Ids: `#site-footer`
-- Classes: `.v5`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`
 - Data attributes: `data-v5`, `data-cookie-settings`
 - Forms: none
 - GA4 events: none
@@ -412,7 +412,7 @@ File: `free-checks/shopify/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`
 - Ids: `#site-footer`
-- Classes: `.v5`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`
 - Data attributes: `data-v5`, `data-cookie-settings`
 - Forms: none
 - GA4 events: none
@@ -425,7 +425,7 @@ File: `free-checks/home-improvements/index.html` (page)
 
 - Scripts: `/consent.js (added by the Worker)`, `/v5.js`
 - Ids: `#site-footer`
-- Classes: `.v5`
+- Classes: `.v5`, `.vswipe`, `.vswipe-dots`, `.on`
 - Data attributes: `data-v5`, `data-cookie-settings`
 - Forms: none
 - GA4 events: none
