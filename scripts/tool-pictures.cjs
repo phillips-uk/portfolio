@@ -255,7 +255,7 @@ if (require.main !== module) return;
 // ── write them into the pages ──
 const PAGES = ['index.html', 'cloudflare/private/google-ads-check.html', 'guides/index.html', 'free-checks/index.html', 'free-checks/trades/index.html', 'free-checks/clinics/index.html', 'free-checks/shopify/index.html', 'free-checks/home-improvements/index.html',
   'about/index.html', 'consultancy/index.html', 'google-ads/index.html', 'local-seo/index.html', 'marketing-systems/index.html', 'web-design/index.html', 'cloudflare/private/website-check.html',
-  'guides/google-shopping-feed/index.html', 'guides/google-ads-ad-assets/index.html'];
+  'guides/google-shopping-feed/index.html', 'guides/google-ads-ad-assets/index.html', 'guides/google-ads-audiences/index.html'];
 const check = process.argv.includes('--check');
 let stale = 0; const used = new Set();
 for (const rel of PAGES) {

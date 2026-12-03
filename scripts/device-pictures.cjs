@@ -20,7 +20,8 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const PAGES = ['index.html', 'about/index.html', 'consultancy/index.html', 'free-checks/index.html', 'google-ads/index.html',
   'local-seo/index.html', 'marketing-systems/index.html', 'web-design/index.html', 'work/index.html',
-  'guides/google-ads-landing-pages/index.html', 'guides/index.html', 'guides/google-ads-ad-assets/index.html'];
+  'guides/google-ads-landing-pages/index.html', 'guides/index.html', 'guides/google-ads-ad-assets/index.html',
+  'guides/google-ads-audiences/index.html'];
 
 // ── Sketch parts (Figma "Sketch · ..." on page 24), in half the Screen component's pixels, as Phillips Group's ──
 const L = (w, h) => `<i class="vsk-l" style="--w:${w}${h ? `;--h:${h}` : ''}"></i>`;
@@ -125,6 +126,10 @@ const SCREENS = {
           <span class="vsk-card vsk-f lv-rise">${H('Why this one')}${L(150)}${L(130)}${L(140)}${L(90)}</span>
         </span>` },
   // a search on a phone and the ad it shows: the ad's lines, four sitelinks under it, then the first plain result
+  // three audiences side by side, each with its size and whether it can be used, then the campaign's locations
+  audiences: { kind: 'laptop', screen: `${TOP('Audiences', 'Example')}
+        <span class="vsk-r" style="--g:6">${[['Visitors', '2,400', 'Observing', 'ok'], ['Customers', '84', 'Too small', 'at'], ['In market', '18k', 'Observing', 'ok']].map(([h, f, t, tone]) => `<span class="vsk-card vsk-f lv-rise">${H(h)}<b class="vsk-fig">${f}</b><span class="vsk-r">${PILL(t, tone)}</span></span>`).join('')}</span>
+        <span class="vsk-card vsk-f lv-rise"><span class="vsk-r">${H('Locations')}${GAP}${PILL('Presence', 'ok')}</span>${PHOTO(34)}</span>` },
   'ad-preview': { kind: 'phone', screen: `<span class="vsk-ask lv-rise">${L(65)}</span>
         <span class="vsk-card lv-rise"><span class="vsk-r">${PILL('Sponsored', 'ne')}</span>${H('Boiler repair')}${L(75)}${L(60)}
           <span class="vsk-r" style="--g:3">${PILL('Prices', 'in')}${PILL('Reviews', 'in')}</span>
