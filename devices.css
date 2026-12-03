@@ -156,3 +156,18 @@ li:nth-child(3n) > .vdev-pic .vdev, li:nth-child(3n) .vdev-pic .vdev { animation
 @keyframes vdevRing { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
 @keyframes vdevFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-4 * var(--su))); } }
 @media (prefers-reduced-motion: reduce) { .vdev-pic.live .vdev, .vdev-pic.live .lv-tap.on { animation: none; } }
+
+/* The group core (tokens/v5-core.css, copied 3 Dec 2026) now carries Phillips Group's own Device showcase under the same class
+   names, drawn at Figma size in --u. Its rules reach this site's stage-drawn devices and screens, so these put back what they
+   add (an extra ground shadow and deck notch on laptops, a second rim on phones, outlines on cards and the side bar, pill and
+   button line heights, the trend line's size and stroke). Scoped to .vdev-stage, which only this site's markup has. */
+.vdev-stage .vdev-laptop, .vdev-stage .vdev-phone { flex: 0 1 auto; isolation: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.vdev-stage .vdev-laptop::after, .vdev-stage .vdev-phone::before, .vdev-stage .vdev-phone::after, .vdev-stage .vdev-deck::before { content: none; }
+.vdev-stage .vdev-scr { text-align: inherit; }
+.vdev-stage .vsk-card { border: 0; }
+.vdev-stage .vsk-side { border-right: 0; }
+.vdev-stage .vsk-mark { margin-bottom: 0; }
+.vdev-stage .vsk-pill, .vdev-stage .vsk-btn, .vdev-stage .vsk-stat b { line-height: inherit; }
+.vdev-stage .vsk-stat b { margin-top: 0; }
+.vdev-stage .vsk-stat .vsk-trend { width: calc(60 * var(--vu)); height: calc(10 * var(--vu)); margin-top: 0; stroke: var(--co); stroke-width: 1; vector-effect: none; }
+.vdev-stage .vsk-stat .vsk-trend polyline { vector-effect: none; }

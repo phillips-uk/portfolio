@@ -123,10 +123,10 @@
 
 /* ── tokens/v5-core.css ── */
 /* v5-core.css: the group's v5 stylesheet ("plain and proven", Before You Pay notes 145 to 148), assembled by
-   scripts/build-v5-core.cjs from Before You Pay's assets/v5.css (22 sections) and assets/v5-forms.css (7 form
+   scripts/build-v5-core.cjs from Before You Pay's assets/v5.css (23 sections) and assets/v5-forms.css (7 form
    sections), copied unchanged, then the group chrome (tokens/v5-group.css). Never edit this file: change the source, rerun
    the script, and copy the file to the other group sites (shared notes v5-kit.md). Pages opt in with <body class="v5">.
-   Sections, in order: Page; Buttons; Seals; Hero; Marks; Panels; Included features; Straight answers; Layout rhythm; Strips; More links; Phone action bar; Motion; Tablet; Phone; Directory; Quote tool pages; Check my quote pages; Type scale; One pattern library; Content pages; Case files; field; choice card; checkbox row; upload zone; code entry; order summary; phones; Group chrome. */
+   Sections, in order: Page; Buttons; Seals; Hero; Marks; Panels; Included features; Straight answers; Layout rhythm; Strips; More links; Phone action bar; Motion; Tablet; Phone; Directory; Quote tool pages; Check my quote pages; Type scale; One pattern library; Content pages; Case files; Device showcase; field; choice card; checkbox row; upload zone; code entry; order summary; phones; Group chrome. */
 
 /* ===== From assets/v5.css ===== */
 
@@ -180,6 +180,7 @@ body.v5{background:var(--surface);color:var(--text)}
 .v5 .vh .v-lede{margin-top:20px}
 .v5 .vh.bg-brand .v-lede{color:var(--brand-ink);opacity:.88}
 .v5 .vh-note{margin:0;font:500 15px/1.4 var(--body);color:var(--brand-ink);opacity:.8;max-width:24ch}
+.v5 .v-actions+.vh-note{margin-top:12px}  /* a note under the button row, not in it (profile hero): space/3, as the Figma hero (Lewis, 2 Dec 2026) */
 .v5 .vh .v-actions{margin-top:36px}
 .v5 .vh-photo{position:relative;margin:0}
 .v5 .vh-photo img{display:block;width:100%;aspect-ratio:420/480;object-fit:cover;border-radius:28px}
@@ -378,7 +379,7 @@ body.v5{background:var(--surface);color:var(--text)}
 .v5 .vd-search{max-width:540px;padding-left:24px}
 .v5 .vd-search .clear{display:none;flex:none;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);color:var(--text-2);font-size:15px;cursor:pointer}
 .v5 .vd-search input::-webkit-search-cancel-button{display:none}
-.v5 .vd-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.v5 .vd-chips{display:flex;flex-wrap:wrap;align-items:center;gap:12px 8px;margin-top:16px}
 .v5 .vd-chips .k{margin-right:4px;font:600 14px/1 var(--body);color:var(--text-2)}
 .v5 .vd-chips a{padding:8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);font:500 14px/1.2 var(--body);color:var(--text);text-decoration:none;cursor:pointer}
 .v5 .vd-chips a:hover{border-color:var(--brand);color:var(--brand)}
@@ -413,6 +414,16 @@ body.v5{background:var(--surface);color:var(--text)}
 .v5 .dir-list.cap li:nth-child(n+21){display:none}
 .v5 .vd-showall{margin-top:28px}
 .v5 .vd-grp{margin-top:40px}
+/* a member's row (Obsidian 161): a white card with an outline, their logo, a Member tag in words and their description; same place in the list */
+.v5 .dir-list li.mem{justify-content:flex-start;align-items:center;gap:12px;margin:8px 0;padding:12px 40px 12px 12px;background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.v5 .dir-list li.mem::after{right:18px}
+.v5 .dir-list li.mem .mem-logo{flex:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;font:600 13px/1 var(--body);color:var(--brand)}
+.v5 .dir-list li.mem .mem-logo img{width:100%;height:100%;object-fit:contain}
+.v5 .dir-list li.mem .mem-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.v5 .dir-list li.mem .meta{justify-content:flex-start;gap:8px 12px}
+.v5 .dir-list .mem-tag{display:inline-block;padding:2px 8px;border:1px solid var(--brand);border-radius:var(--r-pill);font:500 13px/1.3 var(--body);color:var(--brand)}
+.v5 .dir-list .mem-desc{font:400 13px/1.45 var(--body);color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v5 .dir-list li.mem .pc{flex:none}
 .v5 .vd-grp-hd{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0;padding-bottom:12px;border-bottom:1px solid var(--line-2);font:700 18px/1.3 var(--display);color:var(--text)}
 .v5 .vd-grp-hd span+span{font:500 14px/1 var(--body);color:var(--muted)}
 .v5 .vd-grp .dir-list{margin-top:0}
@@ -428,7 +439,7 @@ body.v5{background:var(--surface);color:var(--text)}
 /* link chips: nearby towns, other trades, every trade */
 .v5 .vd-k{margin:0 0 14px;font:700 19px/1.3 var(--display);color:var(--text)}
 .v5 .dir-trades+.vd-k,.v5 .vd-k-gap{margin-top:40px}
-.v5 .dir-trades{margin-top:0}
+.v5 .dir-trades{margin-top:0;gap:12px 8px}  /* chips: 8 across, 12 between rows (Figma V5 Link chip, Lewis 2 Dec 2026) */
 .v5 .dir-trades a{padding:8px 14px;border-color:var(--line-2);font:500 14px/1.2 var(--body);color:var(--brand)}
 .v5 .dir-trades.cap a:nth-of-type(n+12){display:none}
 .v5 .vd-more{padding:8px 14px;background:none;border:1px solid var(--line-2);border-radius:var(--r-pill);font:500 14px/1.2 var(--body);color:var(--text-2);cursor:pointer}
@@ -882,6 +893,7 @@ body.v5{--mono:var(--body)}
 .v5 .vfigs-head .v-body{margin-top:20px;max-width:62ch}
 /* the guide: a picture inside a reading column, the check number read out but shown as a short "1." */
 .v5 .vread>.vrec,.v5 .vread>.vread-pic{margin:32px 0 0;max-width:560px}
+.v5 .vread>.vrec+*,.v5 .vread>.vread-pic+*{margin-top:32px}   /* the same space below a record card or picture as above it (Lewis, 2 Dec 2026) */
 .v5 .vread-pic img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:20px}
 .v5 main{counter-reset:chk}.v5 .vread .v-h2 .n{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .v5 .vread .v-h2:has(.n)::before{counter-increment:chk;content:counter(chk) ". "}
@@ -961,6 +973,120 @@ body.v5{--mono:var(--body)}
 .v5 .bg-brand .vh-photo::before{border-color:var(--brand-wash)}
 @media (max-width:960px){.v5 .vh-photo::before{inset:16px -16px -16px 16px}}
 @media (max-width:760px){.v5 .vh-photo::before{inset:12px -12px -12px 12px;border-radius:22px}}
+
+/* ── Device showcase (group template: Figma page 24 "Device showcase", component Device; Lewis 1 Dec 2026) ──
+   A drawn screen in a phone (Space black) or a laptop (Silver with a black trim), lit in CSS over the finish colour: a metal
+   edge, a brushed deck, a faint glare on the glass and layered soft shadows. Never a picture of a real device. Sizes are
+   Figma's, in --u (1px at full size; a Duo sets it from its own width). Markup: V.device and V.devices (v5-parts.js). */
+/* The finishes are Figma's "Device finish" variables (code syntax var(--device-frame), --device-shade, --device-bezel): the
+   one place v5.css names colours itself, because they are a device's metal and glass, not the brand or the page. Space black
+   for phones, Silver for laptops; close to current devices, not official values. */
+.vdev{--u:var(--dev-u,1px);--device-frame:#2E2D30;--device-shade:#1B1B1D;--device-bezel:#0B0B0D;position:relative}
+.vdev-laptop{--device-frame:#E3E4E6;--device-shade:#B8BBBF}
+.vdev-scr{text-align:left}
+.vdev-glare{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 42%,rgba(255,255,255,0) 43%)}
+/* phone: a 220 x 464 body, the metal edge 3 outside it, an 8 black bezel round the glass */
+.vdev-phone{flex:none;width:calc(226*var(--u));height:calc(470*var(--u));padding:calc(3*var(--u));border-radius:calc(43*var(--u));
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 30%,rgba(255,255,255,.3) 55%,rgba(0,0,0,.25) 80%,rgba(255,255,255,.35)),var(--device-frame);
+  box-shadow:0 calc(2*var(--u)) calc(3*var(--u)) rgba(0,0,0,.18),0 calc(24*var(--u)) calc(40*var(--u)) calc(-8*var(--u)) rgba(0,0,0,.16),0 calc(60*var(--u)) calc(90*var(--u)) calc(-24*var(--u)) rgba(0,0,0,.14)}
+.vdev-phone::before,.vdev-phone::after{content:"";position:absolute;width:calc(3*var(--u));border-radius:calc(2*var(--u));background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.35),rgba(0,0,0,.2)),var(--device-frame)}
+.vdev-phone::before{left:calc(-2*var(--u));top:calc(105*var(--u));height:calc(46*var(--u))}
+.vdev-phone::after{right:calc(-2*var(--u));top:calc(123*var(--u));height:calc(64*var(--u))}
+.vdev-phone>.vdev-scr{position:relative;height:100%;border:calc(8*var(--u)) solid var(--device-bezel);border-radius:calc(40*var(--u));overflow:hidden;background:var(--bg)}
+.vdev-phone>.vdev-scr::before{content:"";position:absolute;z-index:2;top:calc(10*var(--u));left:50%;width:calc(64*var(--u));height:calc(20*var(--u));border-radius:99px;background:var(--device-bezel);transform:translateX(-50%)}
+.vdev-phone>.vdev-scr::after{content:"";position:absolute;z-index:2;bottom:calc(9*var(--u));left:50%;width:calc(76*var(--u));height:calc(4*var(--u));border-radius:99px;background:var(--ink);transform:translateX(-50%)}
+/* laptop: a 720 x 456 lid with a 2 metal edge, the screen inset 18 / 12, on an 820 deck, a blurred shadow on the ground */
+.vdev-laptop{flex:none;width:calc(820*var(--u));height:calc(472*var(--u));isolation:isolate}
+.vdev-laptop::after{content:"";position:absolute;z-index:-2;left:calc(30*var(--u));right:calc(30*var(--u));bottom:calc(-8*var(--u));height:calc(22*var(--u));border-radius:50%;background:rgba(0,0,0,.28);filter:blur(calc(14*var(--u)))}
+.vdev-lid{position:absolute;left:calc(50*var(--u));top:0;width:calc(720*var(--u));height:calc(456*var(--u));padding:calc(18*var(--u)) calc(12*var(--u)) calc(12*var(--u));border-radius:calc(20*var(--u)) calc(20*var(--u)) calc(4*var(--u)) calc(4*var(--u));background:var(--device-bezel);
+  box-shadow:0 calc(2*var(--u)) calc(3*var(--u)) rgba(0,0,0,.15),0 calc(30*var(--u)) calc(50*var(--u)) calc(-10*var(--u)) rgba(0,0,0,.12)}
+.vdev-lid::before{content:"";position:absolute;z-index:-1;inset:calc(-2*var(--u));border-radius:calc(22*var(--u)) calc(22*var(--u)) calc(6*var(--u)) calc(6*var(--u));
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 30%,rgba(255,255,255,.3) 55%,rgba(0,0,0,.25) 80%,rgba(255,255,255,.35)),var(--device-frame)}
+.vdev-lid::after{content:"";position:absolute;top:calc(7*var(--u));left:50%;width:calc(5*var(--u));height:calc(5*var(--u));margin-left:calc(-2.5*var(--u));border-radius:50%;background:var(--device-shade)}
+.vdev-lid>.vdev-scr{position:relative;height:100%;border-radius:calc(6*var(--u));overflow:hidden;background:var(--bg)}
+.vdev-deck{position:absolute;left:0;bottom:0;width:100%;height:calc(16*var(--u));border-radius:calc(3*var(--u)) calc(3*var(--u)) calc(12*var(--u)) calc(12*var(--u));
+  background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.15) 18%,rgba(255,255,255,0) 55%,rgba(0,0,0,.28)),var(--device-frame);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.25),0 calc(6*var(--u)) calc(10*var(--u)) rgba(0,0,0,.18)}
+.vdev-deck::before{content:"";position:absolute;top:0;left:50%;width:calc(120*var(--u));height:calc(6*var(--u));margin-left:calc(-60*var(--u));border-radius:0 0 calc(6*var(--u)) calc(6*var(--u));background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0)),var(--device-shade)}
+/* the picture: one device centred, or a Duo (the phone in front of the laptop, lower right) scaled to its column;
+   at 760px and under the Duo shows its phone alone, at full size (never a shrunk laptop) */
+.v5 .vdevs{margin:0;display:flex;justify-content:center}
+.v5 .vdevs.vf-pic{margin-top:32px}   /* the split's picture space (.vf-pic), which margin:0 above wiped out: the picture ran into the intro (Lewis, 2 Dec 2026) */
+.v5 .vdevs.duo{display:block;position:relative;container-type:inline-size;aspect-ratio:946/530;--dev-u:calc(100cqw / 946)}
+.v5 .vdevs.duo .vdev{position:absolute}
+.v5 .vdevs.duo .vdev-laptop{left:0;top:0}
+.v5 .vdevs.duo .vdev-phone{left:calc(717*var(--u));top:calc(45*var(--u))}
+@media (max-width:760px){
+  .v5 .vdevs.duo{display:flex;aspect-ratio:auto;container-type:normal;--dev-u:1px;padding-bottom:24px}
+  .v5 .vdevs.duo .vdev-laptop{display:none}
+  .v5 .vdevs.duo .vdev-phone{position:relative;left:auto;top:auto}
+}
+
+/* Sketch parts for drawn screens (Figma page 24 "Sketch parts"; .vsk-, as .vs is the search bar): lines, a title, pills, a check, a button, cards, a figure */
+.vsk-app{display:flex;height:100%;color:var(--text);text-align:left}
+.vsk-side{flex:none;width:calc(150*var(--u));padding:calc(18*var(--u));display:flex;flex-direction:column;gap:calc(14*var(--u));background:var(--surface);border-right:1px solid var(--line)}
+.vsk-mark{display:block;width:calc(22*var(--u));height:calc(22*var(--u));border-radius:calc(6*var(--u));background:var(--brand);margin-bottom:calc(4*var(--u))}
+.vsk-nav{display:block;height:calc(7*var(--u));border-radius:99px;background:var(--line)}
+.vsk-nav.on{height:calc(20*var(--u));background:var(--brand-wash)}
+.vsk-main{flex:1;min-width:0;padding:calc(24*var(--u));display:flex;flex-direction:column;gap:calc(14*var(--u))}
+.vsk-top{display:flex;align-items:center;justify-content:space-between;gap:calc(10*var(--u))}
+.vsk-title{margin:0;font-weight:800;font-size:calc(15*var(--u));line-height:1.3;border-left:calc(4*var(--u)) solid var(--brand);padding-left:calc(8*var(--u))}
+.vsk-pill{flex:none;font-weight:700;font-size:calc(11*var(--u));line-height:1;border-radius:99px;padding:calc(6*var(--u)) calc(10*var(--u));background:var(--ok-wash);color:var(--ok)}
+.vsk-pill.att{background:var(--attn-wash);color:var(--attn)}.vsk-pill.neu{background:var(--surface-2);color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line)}
+.vsk-body{flex:1;min-height:0;display:flex;gap:calc(14*var(--u))}
+.vsk-card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:calc(14*var(--u));padding:calc(14*var(--u)) calc(16*var(--u))}
+.vsk-card .vsk-line+.vsk-line{margin-top:calc(10*var(--u))}
+.vsk-stages{flex:1;min-width:0}
+.vsk-row{display:flex;align-items:center;gap:calc(12*var(--u));padding:calc(12*var(--u)) 0}
+.vsk-line{display:block;flex:1;height:calc(7*var(--u));border-radius:99px;background:var(--line)}
+.vsk-chk,.vsk-ring{flex:none;position:relative;display:block;width:calc(18*var(--u));height:calc(18*var(--u));border-radius:50%}
+.vsk-chk{background:var(--brand)}
+.vsk-chk::after{content:"";position:absolute;left:34%;top:22%;width:28%;height:44%;border:solid var(--brand-ink);border-width:0 calc(2*var(--u)) calc(2*var(--u)) 0;transform:rotate(45deg)}
+.vsk-ring{box-shadow:inset 0 0 0 calc(1.5*var(--u)) var(--line-2)}
+.vsk-ring>.vsk-chk{position:absolute;inset:0}
+.vsk-btn{flex:none;display:block;text-align:center;background:var(--brand);color:var(--brand-ink);font-weight:800;font-size:calc(13*var(--u));line-height:1.4;border-radius:calc(12*var(--u));padding:calc(10*var(--u)) calc(18*var(--u))}
+.vsk-right{flex:none;width:calc(190*var(--u));display:flex;flex-direction:column;gap:calc(14*var(--u))}
+.vsk-stat b{display:block;font-weight:800;font-size:calc(24*var(--u));line-height:1.2;margin-top:calc(8*var(--u))}
+.vsk-stat svg{display:block;width:100%;height:calc(28*var(--u));margin-top:calc(8*var(--u));fill:none;stroke:var(--brand);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.vsk-stat polyline{vector-effect:non-scaling-stroke}
+/* a drawn phone screen: the space under the camera island, then a column */
+.vsk-ph{height:100%;padding:calc(46*var(--u)) calc(14*var(--u)) calc(26*var(--u));display:flex;flex-direction:column;gap:calc(10*var(--u));color:var(--text);text-align:left}
+.vsk-ph .vsk-row{justify-content:space-between;padding:calc(9*var(--u)) 0}
+.vsk-end{margin-top:auto}
+
+/* Motion (v5-live.js; Figma keyframes on each screen, one 6 s loop): rise, grow, pop, slide, tap and a gentle float. The
+   hidden states apply only under .live, so without JS, with reduced motion or ?motion=off every screen shows finished. */
+:is(.vdevs.live,.qc-phones.live,.qc-phones .live) .lv-grow{transform:scaleX(0);transform-origin:left center;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+:is(.vdevs.live,.qc-phones.live,.qc-phones .live) .lv-pop{transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+:is(.vdevs.live,.qc-phones.live,.qc-phones .live) .lv-rise{opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .4s ease}
+:is(.vdevs.live,.qc-phones.live,.qc-phones .live) .lv-slide{opacity:0;transform:translateX(-14px);transition:opacity .4s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+:is(.vdevs.live,.qc-phones.live,.qc-phones .live) :is(.lv-grow,.lv-pop,.lv-rise,.lv-slide).on{opacity:1;transform:none}
+:is(.vdevs.live,.qc-phones.live,.qc-phones .live) .lv-tap{position:relative;overflow:hidden}
+:is(.vdevs.live,.qc-phones.live,.qc-phones .live) .lv-tap.on{animation:lvTap .55s ease}
+:is(.vdevs.live,.qc-phones.live,.qc-phones .live) .lv-tap.on::after{content:"";position:absolute;left:50%;top:50%;width:calc(30*var(--u,1px));height:calc(30*var(--u,1px));margin:calc(-15*var(--u,1px)) 0 0 calc(-15*var(--u,1px));border-radius:50%;background:rgba(255,255,255,.5);animation:lvRing .7s ease-out forwards}
+/* the fade before each replay: more specific than the .on rule above, or the pieces would snap back instead of fading */
+:is(.vdevs.live.lv-reset,.qc-phones.live.lv-reset,.qc-phones .live.lv-reset) :is(.lv-grow,.lv-pop,.lv-rise,.lv-slide).on{opacity:0;transition:opacity .4s ease}
+:is(.vdevs.live .vdev,.qc-phones.live li .qp,.qc-phones li.live .qp){animation:lvFloat 6s ease-in-out infinite}
+.vdevs.live .vdev-phone,.qc-phones.live li:nth-child(2) .qp{animation-delay:-2s}
+.qc-phones.live li:nth-child(3) .qp{animation-delay:-4s}
+@keyframes lvTap{0%{transform:scale(1)}35%{transform:scale(.96);filter:brightness(.86)}100%{transform:scale(1)}}
+@keyframes lvRing{0%{transform:scale(.3);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes lvFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
+/* Swipe row on phones (Lewis, 2 Dec 2026: "make use of the auto swipe"; Figma "Section · Card grid" Size=Phone swipe, from
+   phillips-uk.com). At 760 and under a card list with .vswipe is one sideways row: 280 cards, 16 apart, all the same
+   height, the next one peeking in, edge to edge, snapping card by card, with page dots below, one a card (v5.js keeps the
+   current one). From 761 up it stays the grid and the dots are hidden. Kept last so it wins over the list's own phone rules. */
+.v5 .vswipe-dots{display:none}
+@media (max-width:760px){
+  .v5 .vswipe{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:16px;margin-left:-20px;margin-right:-20px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .v5 .vswipe::-webkit-scrollbar{display:none}
+  .v5 .vswipe>*{flex:0 0 280px;min-width:0;scroll-snap-align:start}
+  .v5 .vswipe:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
+  .v5 .vswipe-dots{display:flex;gap:8px;margin-top:32px}
+  .v5 .vswipe-dots i{width:8px;height:8px;border-radius:4px;background:var(--line-2);transition:width .2s ease,background-color .2s ease}
+  .v5 .vswipe-dots i.on{width:24px;background:var(--brand)}
+}
+@media (prefers-reduced-motion:reduce){.v5 .vswipe-dots i{transition:none}}
 
 /* ===== From assets/v5-forms.css ===== */
 
@@ -1202,6 +1328,13 @@ html:has(body.v5){scroll-padding-top:92px}
   .v5 .vgf-group{gap:8px 20px;padding:24px 0}
   .v5 .vgf-base{flex-direction:column;gap:8px}
 }
+
+/* ── Inner-page H1 at 52 by 1440 (Lewis, 3 Dec 2026: "B, group override") ──
+   Before You Pay's v5.css sizes the deeper and brand-hero H1 clamp(34px,3.6vw,52px), and 3.6vw at exactly 1440 is 51.84,
+   off the type scale's 52 (the Figma check counts it, the code check tolerates it). 3.62vw reaches 52 from 1437 up; the
+   34 floor is unchanged, so tablets and phones still get 34. Same selectors, later in the file, so it wins. Drop it when
+   Before You Pay's v5.css carries the change. */
+.v5 .vh.bg-brand .v-h1,.v5 .vd-hero .v-h1{font-size:clamp(34px,3.62vw,52px)}
 /* tokens:end */
 
 /* ── Phillips. site layer (v5, 26 Nov 2026) ── */
