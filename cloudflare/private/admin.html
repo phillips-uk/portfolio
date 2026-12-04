@@ -967,6 +967,9 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .br-li-ex { flex: 1; margin: 0; font: 400 14px/1.5 var(--body); color: var(--text-2); overflow-wrap: anywhere; }
 .br-li-ex .br-prob { margin-top: 8px; }
 .br-li-acts { display: flex; align-items: center; gap: 8px; }
+.br-li-acts.hand { flex-direction: column; align-items: stretch; }
+.br-li-acts.hand > .btn, .br-li-dl > .btn { flex: 1 1 auto; min-width: 0; }
+.br-li-dl { display: flex; align-items: center; gap: 8px; }
 .br-li-dots { display: none; gap: 6px; align-items: center; }
 .br-li-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); }
 .br-li-dots i.on { width: 8px; height: 8px; background: var(--brand); }
@@ -4487,8 +4490,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     }).catch(fail);
   }
   // a post's state in words, and its one action
-  function liState(p, s) {
+  function liState(p, s, live) {
     if (p.status === 'posted') return ['Posted', 'quiet'];
+    if (!live) return !s.issue.approved || s.problems.length ? ['Draft', 'plain'] : p.day < state.brief.today ? ['Not posted', 'plain'] : ['Ready', 'brand'];
     if (p.status === 'posting') return ['Posting', 'solid'];
     if (p.status === 'approved') return p.changed ? ['Changed', 'brand'] : [liWhen(p.day, s.runUtc), 'solid'];
     if (p.status === 'failed') return ['Not sent', 'brand'];
@@ -4498,7 +4502,6 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function liMain(p, s, live) {
     if (p.status === 'posted') return p.url ? link(p.url, 'View post', 'btn tint') : null;
     if (p.status === 'approved' && !p.changed) return btn('Withdraw', 'tint', function () { liWithdraw(p, s); });
-    if (!live) return p.status === 'posting' ? null : btn('Copy text', 'tint', function () { liCopy(p.text, 'Post'); });
     if (p.canApprove) return btn('Approve', 'tint', function () { liApprove(p, s); });
     if (p.canPostNow) return btn('Post now', 'tint', function () { liPostNow(p, s); });
     return null;
@@ -4530,8 +4533,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var li = s.linkedin || {}, live = !!(li.ready && li.connected);
     var at = liTime(d.today, s.runUtc);
     if (!li.ready) {
-      tg.className = 'dash-tag quiet'; tg.textContent = 'LinkedIn not set up';
-      note.textContent = 'Posting from here starts once the LinkedIn app is set up. Until then, copy each post and download its card from its menu.';
+      tg.className = 'dash-tag quiet'; tg.textContent = 'Posting by hand';
+      note.textContent = 'Copy the text, download the image and post it on LinkedIn yourself. Then mark it as posted from its menu.';
     } else if (!li.connected) {
       tg.className = 'dash-tag brand'; tg.textContent = li.expired ? 'Connection ended' : 'LinkedIn not connected';
       note.textContent = li.expired ? 'LinkedIn allows 60 days at a time. Connect again so approved posts can go out.' : 'Connect your LinkedIn profile so approved posts can go out from it.';
@@ -4542,7 +4545,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       note.textContent = 'Approved posts go out from your profile at about ' + at + ' on their day.' + (ends ? ' Renew the connection by ' + ends.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '.' : '');
       if (ends && ends.getTime() - Date.now() < 7 * 864e5) act.appendChild(link('/admin/linkedin/connect', 'Connect again', 'btn tint'));
     }
-    if (!s.issue.approved) note.textContent = 'Approve the issue first: its posts can be approved after. ' + note.textContent;
+    if (live && !s.issue.approved) note.textContent = 'Approve the issue first: its posts can be approved after. ' + note.textContent;
     var todo = s.posts.filter(function (p) { return p.canApprove; });
     if (live && todo.length > 1 && !act.firstChild) act.appendChild(btn('Approve all', 'tint', function () { liApproveAll(s); }));
     var notes = s.problems.slice();
@@ -4553,20 +4556,23 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       var img = el('img', 'br-li-card'); img.alt = p.alt; img.width = 1080; img.height = 1350; img.decoding = 'async';
       liRender(p, s).then(function (r) { img.src = r.url; }).catch(function () { img.alt = 'The card could not be drawn.'; });
       t.appendChild(img);
-      var meta = el('div', 'br-li-meta'), st = liState(p, s);
+      var meta = el('div', 'br-li-meta'), st = liState(p, s, live);
       meta.appendChild(el('b', null, liDay(p.day))); meta.appendChild(tag(st[0], st[1])); t.appendChild(meta);
       var ex = el('p', 'br-li-ex', liExcerpt(p.text));
       if (p.changed) ex.appendChild(el('span', 'br-prob', 'Changed since you approved it: approve again.'));
       if (p.status === 'failed' && p.error) ex.appendChild(el('span', 'br-prob', 'Not sent: ' + p.error));
       if (p.status === 'posted' && p.commentError) ex.appendChild(el('span', 'br-prob', 'The first comment did not go on. Add it by hand.'));
       t.appendChild(ex);
-      var a = el('div', 'br-li-acts'), main = liMain(p, s, live);
+      // posting by hand: Copy text, then Download image beside the menu; posting from here: the post's one action and the menu
+      var a = el('div', 'br-li-acts' + (live ? '' : ' hand')), main = live ? liMain(p, s, live) : btn('Copy text', 'tint', function () { liCopy(p.text, 'Post'); });
       if (main) a.appendChild(main);
-      a.appendChild(moreMenu([
+      var tail = live ? a : a.appendChild(el('div', 'br-li-dl'));
+      if (!live) tail.appendChild(btn('Download image', null, function () { liDownload(p, s); }));
+      tail.appendChild(moreMenu([
         { label: 'Read the post', fn: function () { liRead(p); } },
-        { label: 'Copy text', fn: function () { liCopy(p.text, 'Post'); } },
+        live ? { label: 'Copy text', fn: function () { liCopy(p.text, 'Post'); } } : null,
         p.comment ? { label: 'Copy first comment', fn: function () { liCopy(p.comment, 'Comment'); } } : null,
-        { label: 'Download card', fn: function () { liDownload(p, s); } },
+        live ? { label: 'Download image', fn: function () { liDownload(p, s); } } : null,
         p.url ? { label: 'View on LinkedIn', href: p.url, blank: true } : null,
         live && p.canPostNow && p.canApprove ? { label: 'Post now', fn: function () { liPostNow(p, s); } } : null,
         p.status === 'approved' && p.changed ? { label: 'Withdraw', fn: function () { liWithdraw(p, s); } } : null,
