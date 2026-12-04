@@ -267,7 +267,8 @@ export default {
     return withSecurityHeaders(res);
   },
 
-  // Cron triggers (wrangler.jsonc): the Monday Brief send at 07:00 UK time and Lewis's Friday and Sunday notes.
+  // Cron triggers (wrangler.jsonc): the Monday Brief send at 07:00 UK time, its daily LinkedIn post (07:00 UTC, every
+  // day) and Lewis's Friday and Sunday notes.
   async scheduled(controller, env, ctx) {
     globalThis.__phEnv = env; globalThis.__phCtx = ctx;
     // The daily 05:15 run is the Xero sync, the data shape check and the Search Console snapshot only: the Brief's Friday and Sunday notes must not fire on it

@@ -15,6 +15,7 @@
 // broadcasts not counted against the daily limit). Resend adds the per-person unsubscribe link.
 // An issue is emailed only after Lewis approves it in /admin, and only once.
 import pageShell from '../private/brief-page.html';
+import { linkedinStatus, publishPost, disconnectLinkedin, connectionRecord, markReminded } from './linkedin.js';
 
 export const NAME = 'The Monday Brief';
 const SITE = 'https://www.phillips-uk.com';
@@ -26,8 +27,9 @@ const INDEXNOW_KEY = 'c16543d0048f2c95ad3738e0c5b0a2a7';
 const LEGAL = 'Phillips. is a trading name of PHILLIPSGROUPUK LIMITED, a company registered in England and Wales (company number 17567515). Registered office: 124-128 City Road, London, EC1V 2NX.';
 
 // Cron triggers (wrangler.jsonc), told apart by the London day and hour, not by the cron string:
-// Monday 06:00 and 07:00 UTC both fire and only the one that is 07:00 in London sends (BST and GMT);
-// the Friday one tells Lewis whether Monday's draft is ready; the Sunday one reminds him if it isn't approved.
+// Monday 06:00 UTC and the daily 07:00 UTC both fire on a Monday and only the one that is 07:00 in London sends (BST and
+// GMT); the daily 07:00 UTC one (07:00 or 08:00 in London) also posts the day's approved LinkedIn post; the Friday one
+// tells Lewis whether Monday's draft is ready; the Sunday one reminds him if it isn't approved.
 
 const TOKEN_DAYS = 7;          // confirmation links expire, and unconfirmed sign-ups are deleted, after this
 const MIN_MS = 2000;           // a person needs longer than this to type an email address
@@ -861,14 +863,18 @@ export async function scheduled(controller, env) {
   // Local testing only: with the dev outbox on, brief/dev-now.json ({"at": "<ISO time>"}) stands in for the clock.
   if (env.BRIEF_DEV_OUTBOX) { const fake = await getJson(env, 'brief/dev-now.json'); if (fake && fake.at) when = Date.parse(fake.at); }
   const now = londonNow(new Date(when));
-  try {
-    if (now.weekday === 'Mon') return now.hour === 7 ? await mondayRun(env, now.date) : undefined;
-    if (now.weekday === 'Fri') return await fridayNote(env, nextMonday(now.date));
-    if (now.weekday === 'Sun') return await sundayNote(env, nextMonday(now.date));
-  } catch (err) {
-    console.error('brief scheduled', err && err.stack);
-    await note(env, 'something went wrong', [`The ${controller.cron} run failed: ${err && err.message}`, '', 'Check the Worker logs in Cloudflare.']);
-  }
+  const run = async (what, fn) => {
+    try { await fn(); } catch (err) {
+      console.error('brief scheduled', what, err && err.stack);
+      await note(env, 'something went wrong', [`The ${what} (${controller.cron} run) failed: ${err && err.message}`, '', 'Check the Worker logs in Cloudflare.']);
+    }
+  };
+  // Monday first, so the issue is published before Monday's post links to it. Friday and Sunday only on their
+  // afternoon runs: the daily 07:00 UTC run fires on those days too.
+  if (now.weekday === 'Mon' && now.hour === 7) await run('Monday send', () => mondayRun(env, now.date));
+  if (now.hour === 7 || now.hour === 8) await run('LinkedIn post', () => socialRun(env, now));
+  if (now.weekday === 'Fri' && now.hour >= 12) await run('Friday note', () => fridayNote(env, nextMonday(now.date)));
+  if (now.weekday === 'Sun' && now.hour >= 12) await run('Sunday reminder', () => sundayNote(env, nextMonday(now.date)));
 }
 
 const ADMIN_LINK = `${SITE}/admin#brief`;
@@ -883,7 +889,7 @@ async function mondayRun(env, date) {
   const r = await sendIssue(env, date, 'Monday 07:00 send');
   if (!r.ok) return note(env, 'not sent', [`"${c.title}" did not go out: ${r.error}`, '', `Fix it, then press "Send now" at ${ADMIN_LINK}`]);
   const n = await counts(env);
-  return note(env, r.webOnly ? 'published' : 'sent', [`"${c.title}" ${r.webOnly ? 'is on the website now. No email: the email starts when the first subscriber confirms.' : `went out at 07:00 to the mailing list (${n.confirmed} confirmed sign-ups on record).`}`, '', `Page: ${SITE}/updates/${date}/`, `LinkedIn post draft: vault 01_Phillips/02_Website/The Monday Brief/${date}/linkedin.md`]);
+  return note(env, r.webOnly ? 'published' : 'sent', [`"${c.title}" ${r.webOnly ? 'is on the website now. No email: the email starts when the first subscriber confirms.' : `went out at 07:00 to the mailing list (${n.confirmed} confirmed sign-ups on record).`}`, '', `Page: ${SITE}/updates/${date}/`, await socialLine(env, date)]);
 }
 
 async function fridayNote(env, monday) {
@@ -896,7 +902,7 @@ async function fridayNote(env, monday) {
     '',
     `Review it, send yourself a test and approve it at ${ADMIN_LINK}`,
     (await emailOn(env)) ? 'It goes out at 07:00 on Monday only if you approve it.' : 'Once approved it goes on the website at 07:00 on Monday. No email yet: that starts when the first subscriber confirms.',
-    `LinkedIn post draft: vault 01_Phillips/02_Website/The Monday Brief/${monday}/linkedin.md`,
+    await socialLine(env, monday),
   ]);
 }
 
@@ -905,6 +911,224 @@ async function sundayNote(env, monday) {
   const state = await getState(env, monday);
   if (!c || state.status === 'approved' || state.status === 'sent') return;
   return note(env, 'waiting for your approval', [`"${c.title}" ${(await emailOn(env)) ? 'goes out' : 'goes on the website'} at 07:00 tomorrow only if you approve it.`, '', ADMIN_LINK]);
+}
+
+/* ---------------- the LinkedIn series ---------------- */
+
+// One LinkedIn post a day, Monday to Friday, from Lewis's own profile, each with an image card (Lewis, 4 Dec 2026).
+// Monday's is always the issue's "If you only do one thing this week". The weekly drafting session writes them with the
+// issue and uploads brief/social/<Monday>.json as a draft:
+//   { "date": "2026-12-07", "number": 4, "issueHash": "<optional: contentHash of the issue they were written from>",
+//     "posts": [ { "day": "2026-12-07", "text": "...", "comment": "the source link, posted as the first comment",
+//                  "alt": "optional words for the card", "card": { "token": "1", "stack": "thing this week",
+//                  "headline": "...", "line": "..." } } ] }
+// /admin draws each card from those words (the Figma component "Brief card · LinkedIn": Copper on Monday, then Paper
+// and Ink in turn), and the picture Lewis approves is the one that posts (brief/social-cards/<Monday>/<day>.png).
+// A post can be approved once the issue is approved; it goes out at the 07:00 UTC run on its day (linkedin.js), only
+// once the issue is published, and an edit after approval cancels it. State per post, by day:
+// brief/social-state/<Monday>.json. Lewis can also post one straight away, or post it by hand and mark it posted.
+
+const TONES = ['copper', 'paper', 'ink', 'paper', 'ink'];
+const RUN_UTC = 7; // the daily cron that posts ("0 7 * * *" in wrangler.jsonc): 07:00 GMT, 08:00 BST
+const wordCount = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+const seriesKey = date => `brief/social/${date}.json`;
+const socialStateKey = date => `brief/social-state/${date}.json`;
+const cardKey = (date, day) => `brief/social-cards/${date}/${day}.png`;
+function mondayOf(date) { return addDays(date, -((utcDate(date).getUTCDay() + 6) % 7)); }
+const dayIndex = (date, day) => Math.round((utcDate(day) - utcDate(date)) / 864e5);
+
+// Checks a posts file before it is shown or posted. Returns a list of problems (empty when it is fine).
+export function checkSeries(s, date) {
+  const p = [];
+  if (!s || typeof s !== 'object') return ['The posts file is empty or not JSON.'];
+  if (s.date !== date) p.push(`"date" should be ${date}.`);
+  if (!Number.isInteger(s.number) || s.number < 1) p.push('"number" (the issue number, shown on the cards) is missing.');
+  if (!Array.isArray(s.posts) || !s.posts.length || s.posts.length > 5) p.push('"posts" should hold one to five posts.');
+  const seen = new Set();
+  (Array.isArray(s.posts) ? s.posts : []).forEach((x, i) => {
+    const n = `Post ${i + 1}`;
+    x = x && typeof x === 'object' ? x : {};
+    const k = DATE.test(x.day || '') ? dayIndex(date, x.day) : -1;
+    if (!(k >= 0 && k <= 4)) p.push(`${n}: "day" should be a date from Monday ${date} to the Friday after.`);
+    else if (seen.has(x.day)) p.push(`${n}: there are two posts on ${x.day}.`);
+    else seen.add(x.day);
+    const text = String(x.text || '');
+    if (!text.trim()) p.push(`${n}: "text" is missing.`);
+    if (text.length > 2900) p.push(`${n}: the text is longer than LinkedIn allows.`);
+    if ((text.match(/(^|\s)#[A-Za-z]/g) || []).length > 3) p.push(`${n}: at most three hashtags.`);
+    if (x.comment && String(x.comment).length > 1200) p.push(`${n}: the first comment is too long.`);
+    const c = x.card && typeof x.card === 'object' ? x.card : {};
+    if (!/^\S{1,2}$/.test(String(c.token || '').trim())) p.push(`${n}: the card's "token" should be one or two characters.`);
+    if (!c.stack || String(c.stack).length > 28) p.push(`${n}: the card's "stack" is missing or longer than 28 characters.`);
+    if (!c.headline || String(c.headline).length > 100) p.push(`${n}: the card's "headline" is missing or longer than 100 characters.`);
+    if (!c.line || String(c.line).length > 110) p.push(`${n}: the card's "line" is missing or longer than 110 characters.`);
+    if (wordCount(c.stack) + wordCount(c.headline) + wordCount(c.line) > 60) p.push(`${n}: the card has more than 60 words.`);
+  });
+  if (/[–—]/.test(JSON.stringify(s))) p.push('The posts contain an em or en dash. Use a comma, colon or full stop instead.');
+  return p;
+}
+
+async function getSeries(env, date) { return DATE.test(date) ? getJson(env, seriesKey(date)) : null; }
+async function getSocialState(env, date) { const s = (await getJson(env, socialStateKey(date))) || {}; s.posts = s.posts || {}; return s; }
+async function putSocialState(env, date, st) { await putJson(env, socialStateKey(date), st); }
+async function postHash(s, x) { return sha(JSON.stringify({ number: s.number, day: x.day, text: x.text, comment: x.comment || '', alt: x.alt || '', card: x.card })); }
+function altOf(x) { const c = x.card || {}; return String(x.alt || `${c.token}. ${c.stack}. ${c.headline} ${c.line}`).replace(/\s+/g, ' ').trim(); }
+const findPost = (s, day) => (s && Array.isArray(s.posts) ? s.posts.find(x => x && x.day === day) : null) || null;
+const beforeRun = (day, today) => day > today || (day === today && new Date().getUTCHours() < RUN_UTC);
+
+// The posts are written from the issue: they can be approved once it is approved (and unchanged), and post once it is out.
+async function issueGate(env, date) {
+  const [c, st] = await Promise.all([getIssue(env, date), getState(env, date)]);
+  if (!c) return { approved: false, published: false, hash: null, why: 'There is no issue for this week.' };
+  const hash = await contentHash(c);
+  const published = st.status === 'sent' && !!st.publishedAt;
+  const approved = published || (st.status === 'approved' && st.approvedHash === hash);
+  return { approved, published, hash, why: approved ? null : 'Approve the issue first: the posts are written from it.' };
+}
+
+// The newest week's posts for /admin: this week's, else the next, else the last there was.
+async function socialView(env, today) {
+  const dates = (await listKeys(env, 'brief/social/')).map(k => k.slice('brief/social/'.length, -5)).filter(isMonday).sort();
+  if (!dates.length) return null;
+  const date = dates.find(d => d >= mondayOf(today)) || dates[dates.length - 1];
+  const [s, st, gate, linkedin] = await Promise.all([getSeries(env, date), getSocialState(env, date), issueGate(env, date), linkedinStatus(env)]);
+  if (!s) return null;
+  const problems = checkSeries(s, date);
+  const posts = [];
+  for (const x of Array.isArray(s.posts) ? s.posts : []) {
+    if (!x || typeof x !== 'object') continue;
+    const r = st.posts[x.day] || {};
+    const status = r.status || 'ready';
+    const changed = status === 'approved' && r.hash !== await postHash(s, x);
+    const k = DATE.test(x.day || '') ? dayIndex(date, x.day) : 0;
+    posts.push({
+      day: x.day, text: String(x.text || ''), comment: String(x.comment || ''), alt: altOf(x), card: x.card || {}, tone: TONES[k] || 'paper', railDay: Math.min(5, Math.max(1, k + 1)),
+      status, changed, approvedAt: r.approvedAt || null, postedAt: r.postedAt || null, url: r.url || null, manual: !!r.manual,
+      error: r.error || null, commentError: r.commentError || null,
+      canApprove: !problems.length && gate.approved && beforeRun(x.day, today) && (status === 'ready' || status === 'failed' || changed),
+      canPostNow: !problems.length && gate.published && status !== 'posted' && status !== 'posting',
+    });
+  }
+  return { date, number: s.number, problems, stale: !!(s.issueHash && gate.hash && s.issueHash !== gate.hash), issue: { approved: gate.approved, published: gate.published }, posts, linkedin, runUtc: RUN_UTC };
+}
+
+function pngFrom(b64) {
+  if (typeof b64 !== 'string' || b64.length > 8e6) return null;
+  let bytes;
+  try { bytes = Uint8Array.from(atob(b64.replace(/^data:image\/png;base64,/, '')), ch => ch.charCodeAt(0)); } catch { return null; }
+  return bytes.length > 1000 && [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v) ? bytes : null;
+}
+
+// Posts one post now. Writes "posting" first, so a second run or click can never post it twice.
+async function postOne(env, date, x, st, by, png, hash) {
+  st.posts[x.day] = { ...(st.posts[x.day] || {}), status: 'posting', postingAt: new Date().toISOString(), postedBy: by, hash };
+  await putSocialState(env, date, st);
+  try {
+    const out = await publishPost(env, { text: x.text, comment: x.comment || '', alt: altOf(x), png });
+    st.posts[x.day] = { ...st.posts[x.day], status: 'posted', postedAt: new Date().toISOString(), urn: out.urn, url: out.url, commentError: out.commentError || null, error: null };
+    await putSocialState(env, date, st);
+    return { ok: true, ...out };
+  } catch (err) {
+    st.posts[x.day] = { ...st.posts[x.day], status: 'failed', error: err.message, errorAt: new Date().toISOString() };
+    await putSocialState(env, date, st);
+    return { ok: false, error: err.message };
+  }
+}
+
+// POST /admin/api/brief/<Monday>/social/<day>/(approve|withdraw|post-now|posted)
+async function socialAction(request, env, email, date, day, action, today, json) {
+  let body = {};
+  try { body = await request.json(); } catch { /* empty */ }
+  const s = await getSeries(env, date);
+  const x = findPost(s, day);
+  if (!x) return json({ error: 'There is no post for ' + day + '.' }, 404);
+  const st = await getSocialState(env, date);
+  const r = st.posts[day] || {};
+  const now = new Date().toISOString();
+  if (action === 'withdraw') {
+    if (r.status !== 'approved') return json({ error: 'Only an approved post that has not gone out can be withdrawn.' }, 409);
+    st.posts[day] = { status: 'ready', withdrawnAt: now, withdrawnBy: email };
+    await putSocialState(env, date, st);
+    return json({ ok: true });
+  }
+  if (action === 'posted') { // Lewis posted it by hand: record it, so the morning run leaves it alone
+    if (r.status === 'posted') return json({ error: 'This post is already marked as posted.' }, 409);
+    const url = String(body.url || '').trim();
+    if (url && !/^https:\/\/(www\.)?linkedin\.com\//.test(url)) return json({ error: 'That is not a LinkedIn link.' }, 400);
+    st.posts[day] = { ...r, status: 'posted', manual: true, postedAt: now, postedBy: email, url: url || null, error: null };
+    await putSocialState(env, date, st);
+    return json({ ok: true });
+  }
+  if (r.status === 'posted' || r.status === 'posting') return json({ error: 'This post has already gone out.' }, 409);
+  const problems = checkSeries(s, date);
+  if (problems.length) return json({ error: 'Fix these first: ' + problems.join(' ') }, 400);
+  const gate = await issueGate(env, date);
+  const png = pngFrom(body.png);
+  if (!png) return json({ error: 'The card picture did not come through. Try again.' }, 400);
+  const hash = await postHash(s, x);
+  if (action === 'approve') {
+    if (!gate.approved) return json({ error: gate.why }, 409);
+    if (!beforeRun(day, today)) return json({ error: 'This post\'s morning run has passed. Use "Post now" instead.' }, 409);
+    await env.BLOBS.put(cardKey(date, day), png, { httpMetadata: { contentType: 'image/png' } });
+    st.posts[day] = { status: 'approved', approvedAt: now, approvedBy: email, hash };
+    await putSocialState(env, date, st);
+    return json({ ok: true });
+  }
+  if (action === 'post-now') {
+    if (!gate.published) return json({ error: 'The issue is not published yet, and the post links to it. It can go out once the issue is live.' }, 409);
+    await env.BLOBS.put(cardKey(date, day), png, { httpMetadata: { contentType: 'image/png' } });
+    const out = await postOne(env, date, x, st, email, png, hash);
+    return out.ok ? json({ ok: true, url: out.url, commentError: out.commentError }) : json({ error: out.error }, 502);
+  }
+  return json({ error: 'Not found' }, 404);
+}
+
+// A week before the LinkedIn connection ends (LinkedIn allows 60 days), Lewis gets one email to connect again.
+async function linkedinReminder(env) {
+  const c = await connectionRecord(env);
+  if (!c || !c.sealed || !c.expiresAt || c.remindedAt) return;
+  const left = Date.parse(c.expiresAt) - Date.now();
+  if (left > 7 * 864e5) return;
+  await markReminded(env);
+  await note(env, left > 0 ? 'connect LinkedIn again this week' : 'LinkedIn is no longer connected', [
+    left > 0 ? `The LinkedIn connection for the daily posts ends on ${dayMonthYear(c.expiresAt.slice(0, 10))}. Connect it again before then at ${ADMIN_LINK} ("Connect LinkedIn").` : `The LinkedIn connection has ended, so approved posts can't go out. Connect it again at ${ADMIN_LINK}.`,
+    '', 'LinkedIn allows 60 days at a time.',
+  ]);
+}
+
+// The daily 07:00 UTC run: today's post, if Lewis approved it and nothing has changed since.
+async function socialRun(env, now) {
+  const today = now.date, date = mondayOf(today);
+  await linkedinReminder(env).catch(err => console.error('linkedin reminder', err && err.message));
+  const s = await getSeries(env, date);
+  const x = findPost(s, today);
+  if (!x) return;
+  const st = await getSocialState(env, date);
+  const r = st.posts[today];
+  if (!r || r.status !== 'approved') return;
+  const fail = async why => {
+    st.posts[today] = { ...r, status: 'failed', error: why, errorAt: new Date().toISOString() };
+    await putSocialState(env, date, st);
+    return note(env, 'LinkedIn post not sent', [`Today's LinkedIn post did not go out: ${why}`, '', `Post it from ${ADMIN_LINK} ("Post now"), or by hand.`]);
+  };
+  const hash = await postHash(s, x);
+  if (r.hash !== hash) return fail('it changed after you approved it. Read it again first.');
+  if (checkSeries(s, date).length) return fail('the posts file has problems to fix.');
+  if (!(await issueGate(env, date)).published) return fail('the issue is not published, and the post links to it.');
+  const card = await env.BLOBS.get(cardKey(date, today));
+  if (!card) return fail('its card picture is missing.');
+  const out = await postOne(env, date, x, st, 'morning run', await card.arrayBuffer(), hash);
+  if (!out.ok) return note(env, 'LinkedIn post not sent', [`Today's LinkedIn post did not go out: ${out.error}`, '', `Try "Post now" at ${ADMIN_LINK}, or post it by hand.`]);
+  if (out.commentError) return note(env, 'LinkedIn post: add the first comment', [`Today's post is up (${out.url}), but the first comment did not go on: ${out.commentError}`, '', 'Add it by hand:', x.comment]);
+}
+
+// One line on the week's posts for Lewis's notes.
+async function socialLine(env, date) {
+  const s = await getSeries(env, date);
+  if (!s || !Array.isArray(s.posts) || !s.posts.length) return 'LinkedIn: no posts for this week yet.';
+  const st = await getSocialState(env, date);
+  const n = s.posts.filter(x => x && ['approved', 'posting', 'posted'].includes((st.posts[x.day] || {}).status)).length;
+  return n === s.posts.length ? `LinkedIn: all ${n} posts are approved.` : `LinkedIn: ${n} of ${s.posts.length} posts approved. Approve them under the issue at ${ADMIN_LINK}`;
 }
 
 /* ---------------- routing ---------------- */
@@ -959,8 +1183,14 @@ export async function briefAdmin(request, path, env, email, headers) {
     }
     const [n, seg] = await Promise.all([counts(env), segmentId(env)]);
     const cfg = (await getJson(env, 'brief/config.json')) || {};
-    return json({ issues, subscribers: n, startedAt: cfg.startedAt || null, list: seg.ok ? { ok: true } : { ok: false, error: seg.error, status: seg.status || null }, today });
+    const social = await socialView(env, today).catch(err => ({ error: 'The LinkedIn posts did not load: ' + (err && err.message) }));
+    return json({ issues, subscribers: n, startedAt: cfg.startedAt || null, list: seg.ok ? { ok: true } : { ok: false, error: seg.error, status: seg.status || null }, today, social });
   }
+
+  // The LinkedIn posts (the series above): approve, withdraw, post now, or mark one posted by hand; and the connection
+  if (path === '/admin/api/brief/linkedin/disconnect' && method === 'POST') { await disconnectLinkedin(env); return json({ ok: true }); }
+  const sm = path.match(/^\/admin\/api\/brief\/(\d{4}-\d{2}-\d{2})\/social\/(\d{4}-\d{2}-\d{2})\/(approve|withdraw|post-now|posted)$/);
+  if (sm) return method === 'POST' ? socialAction(request, env, email, sm[1], sm[2], sm[3], today, json) : json({ error: 'Method not allowed' }, 405);
 
   // The email list: every sign-up record, newest first, with who has unsubscribed (Resend holds unsubscribes, since
   // the unsubscribe link in each email goes to Resend). Read-only; nothing here emails anyone.

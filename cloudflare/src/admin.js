@@ -10,6 +10,7 @@ import { getInvite, putInvite, updateInvite, listInvites, inviteState, invitePag
 import { deals } from './pipeline.js';
 import { getDeskDemo, deskDemoSummary, revokeDeskDemo } from './desk-demo.js';
 import { briefAdmin } from './brief.js';
+import { linkedinRoutes } from './linkedin.js';
 import { getPricing, getVersion, listVersions, savePricing, validate, quote, hourlyRate, SAMPLES } from './pricing.js';
 import { usageByWeek } from './tool-leads.js';
 import { runShapeCheck, getShapeCheck } from './shape-check.js';
@@ -227,7 +228,7 @@ async function getDoc(env, id) {
 }
 
 export function isAdminPath(path) {
-  return path === '/admin' || path.startsWith('/admin/api/') || path.startsWith('/admin/xero/');
+  return path === '/admin' || path.startsWith('/admin/api/') || path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/');
 }
 
 export async function admin(request, url, env) {
@@ -249,8 +250,11 @@ export async function admin(request, url, env) {
 
   // Xero's return comes from another site, so the Strict admin cookie is not sent: client-billing.js checks it itself
   if (path === '/admin/xero/callback' && method === 'GET') return xeroRoutes(request, url, env, null);
+  // LinkedIn's return, the same way (linkedin.js): the Monday Brief's daily posts from Lewis's own profile
+  if (path === '/admin/linkedin/callback' && method === 'GET') return linkedinRoutes(request, url, env, null);
   const email = await adminEmail(request, env);
-  if (!email) return path.startsWith('/admin/xero/') ? Response.redirect(url.origin + '/admin', 302) : json({ error: 'Signed out' }, 401);
+  if (!email) return path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/') ? Response.redirect(url.origin + '/admin', 302) : json({ error: 'Signed out' }, 401);
+  if (path.startsWith('/admin/linkedin/') && method === 'GET') return linkedinRoutes(request, url, env, email);
 
   // Xero's sign-in round trip for client billing (cloudflare/src/client-billing.js)
   if (path.startsWith('/admin/xero/') && method === 'GET') return xeroRoutes(request, url, env, email);

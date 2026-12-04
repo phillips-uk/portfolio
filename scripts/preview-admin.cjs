@@ -114,6 +114,19 @@ function fixtures() {
     ],
     subscribers: { confirmed: 41, pending: 3, others: 39, unsynced: 0 }, startedAt: at(-11, 7), list: { ok: true }, today: day(0),
   };
+  // the week's LinkedIn posts (brief.js socialView): one posted, one approved, three ready; made-up words only
+  const wk = monday(0), plus = k => { const d = new Date(wk + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); };
+  const liPost = (k, tone, token, stack, headline, line, text, extra = {}) => ({ day: plus(k), tone, railDay: k + 1, card: { token, stack, headline, line }, alt: token + '. ' + stack + '. ' + headline,
+    text, comment: 'Example source: https://example.com/', status: 'ready', changed: false, approvedAt: null, postedAt: null, url: null, manual: false, error: null, commentError: null, canApprove: true, canPostNow: true, ...extra });
+  brief.social = { date: wk, number: 4, problems: [], stale: false, issue: { approved: true, published: true }, runUtc: 7,
+    linkedin: { ready: true, connected: true, name: 'Example Person', connectedAt: at(-6), expiresAt: at(54) },
+    posts: [
+      liPost(0, 'copper', '1', 'thing this week', 'Write down two example numbers from your example report.', 'An example line under the headline.', 'Check example reference ' + LONG_REF + ' this week.', { status: 'posted', postedAt: at(-2, 7), url: 'https://www.linkedin.com/feed/update/urn:li:share:0000000000000000000/', canApprove: false, canPostNow: false }),
+      liPost(1, 'paper', '15', 'example deadline', 'An example deadline for example campaigns built by a tool.', 'Ask whoever builds yours.', 'Running example ads through a tool or an agency? Worth a check before the 15th.', { status: 'approved', approvedAt: at(-1), canApprove: false }),
+      liPost(2, 'ink', 'AI', 'example guide', 'An example guide has moved into one place.', 'The old page now redirects there.', 'An example guide now lives in one place.'),
+      liPost(3, 'paper', '0', 'example changes', 'An example policy is being reworded, not changed.', 'New wording, not a new rule.', 'Not every example change means work for you.'),
+      liPost(4, 'ink', '4', 'changes this week', 'This week in four example lines, each with its source.', 'A new example issue every Monday.', 'This week, in four example lines.'),
+    ] };
   const subscribers = { pendingDays: 7, unsubscribes: { ok: true }, rows: [
     { email: LONG_READER, status: 'confirmed', createdAt: at(-1), confirmedAt: at(-1), location: 'home', page: '/', listSynced: true },
     { email: 'reader.two@example.com', status: 'pending', createdAt: at(-2), location: 'guide', page: '/guides/example/' },
@@ -224,6 +237,16 @@ function server() {
     }
     if (p === '/admin/api/brief' && !post) return json(res, F.brief);
     if (p === '/admin/api/brief/subscribers') return json(res, F.subscribers);
+    m = p.match(/^\/admin\/api\/brief\/(\d{4}-\d{2}-\d{2})\/social\/(\d{4}-\d{2}-\d{2})\/(approve|withdraw|post-now|posted)$/);
+    if (m && post) {
+      const x = F.brief.social.posts.find(y => y.day === m[2]); if (!x) return json(res, { error: 'There is no post for ' + m[2] + '.' }, 404);
+      const b = await readBody(req);
+      if ((m[3] === 'approve' || m[3] === 'post-now') && !/^iVBORw0KGgo/.test(b.png || '')) return json(res, { error: 'The card picture did not come through. Try again.' }, 400);
+      if (m[3] === 'approve') Object.assign(x, { status: 'approved', approvedAt: new Date().toISOString(), canApprove: false });
+      if (m[3] === 'withdraw') Object.assign(x, { status: 'ready', canApprove: true });
+      if (m[3] === 'post-now' || m[3] === 'posted') Object.assign(x, { status: 'posted', postedAt: new Date().toISOString(), url: m[3] === 'posted' ? null : 'https://www.linkedin.com/feed/update/urn:li:share:0000000000000000001/', canApprove: false, canPostNow: false });
+      return json(res, { ok: true });
+    }
     m = p.match(/^\/admin\/api\/brief\/(\d{4}-\d{2}-\d{2})\/(page|email|test|approve|withdraw|send-now)$/);
     if (m) {
       const i = F.brief.issues.find(x => x.date === m[1]);
