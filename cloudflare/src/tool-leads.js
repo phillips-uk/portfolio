@@ -3,20 +3,32 @@
 // /admin#site can show usage week by week. Lewis's own preview and demo runs make no card and aren't counted.
 //
 // Storage (R2 BLOBS):
-//   admin/tool-usage/<YYYY-MM-DD>.json   { tools: { <tool>: { completed, reused, failed, blocked: { <reason>: n } } }, cards }
+//   admin/tool-usage/<YYYY-MM-DD>.json   { tools: { <tool>: { completed, reused, failed, blocked: { <reason>: n } } }, cards, emails }
+//   admin/tool-leads/<reportId>.json     { cardId, tool, name, at }   which card a report made, so feedback on the report
+//                                        (tool-feedback.js) lands on the same card
 // Nothing here stores an IP address. The tools collect no contact details, so a card says "Anonymous" unless one is given.
+//
+// Since 4 Dec 2026 (Lewis: "Is there a way that i get an email when a lead comes in?") each new card is also emailed to
+// contact@phillips-uk.com, in the branded layout the contact form uses, at most MAX_LEAD_EMAILS_PER_DAY a day so the
+// tools can never use up Resend's free plan (100 a day, shared with the contact form and the Brief's sign-ups).
 import { addLead } from './pipeline.js';
 import { londonDay } from './tools-gate.js';
+import { BRANDS, renderEnquiryEmail } from './enquiry-email.js';
+import { sendToLewis } from './enquiry.js';
 
 const USAGE = 'admin/tool-usage/';
 export const TOOL_NAMES = { 'website-check': 'Website Check', 'google-ads-check': 'Google Ads Check' };
 // A ceiling on cards a day across both tools, so a flood that gets past the other checks can't fill the board (2,000 cards).
 const MAX_CARDS_PER_DAY = 60;
+// Lead emails a day across both tools. After this the cards are still made; the last email says so.
+export const MAX_LEAD_EMAILS_PER_DAY = 10;
+const LEADS = 'admin/tool-leads/';
+const SITE = 'https://www.phillips-uk.com';
 
 const blank = () => ({ completed: 0, reused: 0, failed: 0, blocked: {} });
 
-// One change to today's record, retried if another request saved in between.
-async function bump(env, change) {
+// One change to today's record, retried if another request saved in between. Also used by tool-feedback.js.
+export async function bump(env, change) {
   if (!env.BLOBS) return null;
   const key = USAGE + londonDay() + '.json';
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -46,6 +58,7 @@ export async function countUse(env, tool, what, reason) {
 }
 
 const DATE = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric' });
+const TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
 // The Lead card for one completed check. lead: { tool, name, website, reportUrl, checked, issues, high, total, contact }
 export function leadCard(lead) {
@@ -72,19 +85,75 @@ export function leadCard(lead) {
   };
 }
 
-// Makes the card (never for Lewis's own runs), within the daily ceiling. Returns the card id or null; never throws, so a
-// board problem can't spoil the visitor's report.
+// The email to Lewis for one new card (the layout is Figma "Lead email" on 05 Templates · Phillips.). last: this is the
+// day's last lead email, so it says later leads today are on the board only.
+export function leadEmail(lead, { cardId, at, last } = {}) {
+  const tool = TOOL_NAMES[lead.tool] || lead.tool;
+  const when = new Date(at || lead.at || Date.now());
+  const c = lead.contact || {};
+  const found = `${lead.issues} issue${lead.issues === 1 ? '' : 's'}` + (lead.high ? `, ${lead.high} to fix first` : '');
+  const fields = [
+    ['Checked', lead.checked, /^https?:\/\//i.test(lead.checked || '') ? lead.checked : undefined],
+    ['Found', found],
+    lead.total ? ['Price', `£${lead.total.toLocaleString('en-GB')} for every fix`] : null,
+    ['Contact', c.email || c.name ? [c.name, c.email].filter(Boolean).join(', ') : 'Anonymous (the tool asks for none)'],
+  ].filter(Boolean);
+  const subject = `New ${tool}: ${lead.name}`;
+  const { html, text } = renderEnquiryEmail({ ...BRANDS.phillips, label: 'Free checks' }, {
+    kind: tool,
+    title: subject,
+    preheader: `${found}. Someone just ran the free ${tool}.`,
+    fields,
+    message: null,
+    primary: { label: 'Open the report', href: lead.reportUrl },
+    secondary: { label: cardId ? 'Open the Lead card' : 'Open the board', href: SITE + '/admin#prospects' + (cardId ? '/' + cardId : '') },
+    footer: `Sent by the ${tool} on ${DATE.format(when)} at ${TIME.format(when)}. ` +
+      (cardId ? 'Also saved on the board under Prospects, Lead.' : 'It could not be added to the board, so add the Lead card by hand.') +
+      (last ? ` That's ${MAX_LEAD_EMAILS_PER_DAY} lead emails today, so any more today go on the board without an email.` : ''),
+  });
+  return { subject, html, text };
+}
+
+// The report id at the end of a report link (/website-check/r/<id>, /google-ads-audit/r/<id>).
+export const reportIdOf = url => { const m = /\/r\/([a-f0-9]{8,64})$/.exec(String(url || '')); return m ? m[1] : null; };
+
+// Which card a report made (for tool-feedback.js), or null.
+export async function cardForReport(env, reportId) {
+  if (!env.BLOBS || !reportId) return null;
+  const obj = await env.BLOBS.get(LEADS + reportId + '.json');
+  if (!obj) return null;
+  try { return await obj.json(); } catch { return null; }
+}
+
+// Makes the card (never for Lewis's own runs), within the daily ceiling, records which report made it and emails Lewis
+// (within the daily email cap). Returns the card id or null; never throws, so a board or email problem can't spoil the
+// visitor's report.
 export async function addToolLead(env, access, lead) {
   if (!access || access.admin) return null;
+  let cardId = null;
   try {
     const room = await bump(env, day => { if ((day.cards || 0) >= MAX_CARDS_PER_DAY) return false; day.cards = (day.cards || 0) + 1; return true; });
     if (!room) { console.warn('tool leads: daily card ceiling reached'); return null; }
     const card = await addLead(env, leadCard(lead));
-    return card && card.id;
+    cardId = card && card.id || null;
   } catch (err) {
     console.error('tool leads: board', err && err.message);
-    return null;
   }
+  const reportId = reportIdOf(lead.reportUrl);
+  if (cardId && reportId) {
+    try {
+      await env.BLOBS.put(LEADS + reportId + '.json', JSON.stringify({ cardId, tool: lead.tool, name: lead.name, at: lead.at || new Date().toISOString() }),
+        { httpMetadata: { contentType: 'application/json' } });
+    } catch (err) { console.error('tool leads: report link', err && err.message); }
+  }
+  try {
+    const n = await bump(env, day => { if ((day.emails || 0) >= MAX_LEAD_EMAILS_PER_DAY) return 0; day.emails = (day.emails || 0) + 1; return day.emails; });
+    if (n) {
+      const sent = await sendToLewis(env, leadEmail(lead, { cardId, at: lead.at, last: n === MAX_LEAD_EMAILS_PER_DAY }));
+      if (sent !== 'sent' && sent !== 'no key') console.error('tool leads: email', sent);
+    }
+  } catch (err) { console.error('tool leads: email', err && err.message); }
+  return cardId;
 }
 
 // Monday (London) of the week a YYYY-MM-DD day falls in.

@@ -10,7 +10,7 @@
 //     preheader: inbox preview line (defaults to the first 110 characters of the message)
 //     fields:    [[label, value, href?, quiet?], ...]  values are escaped here; href makes the value a link; quiet marks
 //                a value the site writes itself (see quietLinks), otherwise a value is the visitor's (see visitorLinks)
-//     messageLabel, message
+//     messageLabel, message   (message null: no message box, e.g. the free tools' lead email)
 //     primary:   { label, href }   the main button
 //     secondary: { label, href }   optional text link beside it
 //     note:      one line under the button
@@ -104,11 +104,11 @@ export function renderEnquiryBody(b, e) {
     return `<tr><td width="34%" style="${top}padding:10px 12px 10px 0;vertical-align:top;font-family:${FONT};font-size:13px;color:${b.muted}">${esc(label)}</td>` +
       `<td style="${top}padding:10px 0;vertical-align:top;font-family:${FONT};font-size:15px;line-height:1.45;color:${b.text}">${val}</td></tr>`;
   }).join('');
-  const message = visitorLinks(e.message, b.accent);
+  const message = e.message == null ? '' : visitorLinks(e.message, b.accent);
   const secondary = e.secondary
     ? `<td style="padding-left:18px;vertical-align:middle;font-family:${FONT};font-size:14px"><a href="${esc(e.secondary.href)}" style="color:${b.accent};text-decoration:underline">${esc(e.secondary.label)}</a></td>`
     : '';
-  const pre = e.preheader || String(e.message).replace(/\s+/g, ' ').slice(0, 110);
+  const pre = e.preheader || String(e.message == null ? e.title : e.message).replace(/\s+/g, ' ').slice(0, 110);
   return `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${esc(pre)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${b.page}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid ${b.line};border-radius:14px;border-collapse:separate">
@@ -118,13 +118,13 @@ export function renderEnquiryBody(b, e) {
 <h1 style="margin:0 0 18px;font-family:${FONT};font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-.01em;color:${b.text}">${esc(e.title)}</h1>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table>
 </td></tr>
-<tr><td style="padding:18px 28px 0">
+${e.message == null ? '' : `<tr><td style="padding:18px 28px 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${b.tint};border:1px solid ${b.line};border-radius:10px;border-collapse:separate"><tr><td style="padding:18px 20px;font-family:${FONT}">
 <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${b.muted}">${esc(e.messageLabel || 'Message')}</p>
 <p style="margin:0;font-size:16px;line-height:1.6;color:${b.text}">${message}</p>
 </td></tr></table>
 </td></tr>
-<tr><td style="padding:24px 28px 26px">
+`}<tr><td style="padding:24px 28px 26px">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td style="background:${b.button};border-radius:999px"><a href="${esc(e.primary.href)}" style="display:inline-block;padding:13px 24px;font-family:${FONT};font-size:15px;font-weight:700;color:${b.buttonText};text-decoration:none;border-radius:999px">${esc(e.primary.label)}</a></td>${secondary}
 </tr></table>
@@ -143,7 +143,7 @@ export function renderEnquiryEmail(b, e) {
   const text = [
     `${b.name}: ${e.kind}`, '', e.title, '',
     ...e.fields.map(([l, v]) => `${l}: ${v}`), '',
-    `${e.messageLabel || 'Message'}:`, e.message, '',
+    ...(e.message == null ? [] : [`${e.messageLabel || 'Message'}:`, e.message, '']),
     `${e.primary.label}: ${e.primary.href}`,
     e.secondary ? `${e.secondary.label}: ${e.secondary.href}` : null,
     e.note || null, '', e.footer,

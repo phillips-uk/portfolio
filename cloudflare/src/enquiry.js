@@ -105,19 +105,24 @@ export function enquiryEmail(q, { cardId, at }) {
   return { subject, html, text };
 }
 
-async function notify(env, q, extra) {
+// One email to Lewis (contact@phillips-uk.com) through Resend. Also used by the free tools' lead and feedback emails
+// (tool-leads.js, tool-feedback.js). Returns 'sent', 'no key' or 'failed …'; never throws.
+export async function sendToLewis(env, { subject, html, text, replyTo }) {
   if (!env.RESEND_API_KEY) return 'no key';
-  const { subject, html, text } = enquiryEmail(q, extra);
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: NOTIFY_FROM, to: [NOTIFY_TO], reply_to: q.email, subject, html, text }),
+      body: JSON.stringify({ from: NOTIFY_FROM, to: [NOTIFY_TO], ...(replyTo ? { reply_to: replyTo } : {}), subject, html, text }),
     });
     return res.ok ? 'sent' : 'failed ' + res.status;
   } catch (err) {
     return 'failed';
   }
+}
+
+async function notify(env, q, extra) {
+  return sendToLewis(env, { ...enquiryEmail(q, extra), replyTo: q.email });
 }
 
 function reply(form, request, ok, status, message) {

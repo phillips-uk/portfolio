@@ -260,6 +260,30 @@ const deleteComment = (env, id, cid, invite) => changeCard(env, id, invite, rec 
   rec.comments = commentsOf(rec).filter(x => x.id !== cid);
 });
 
+// A comment the site itself adds to a Lead card (feedback on a free check's report, tool-feedback.js, 4 Dec 2026). A name
+// or email the visitor gave fills the card's Contact and Email only when the card has none, so Lewis's edits stay.
+// Returns true when it was saved; never throws, so a board problem can't spoil the visitor's thank-you.
+export async function noteOnLead(env, id, { text, contact, email }) {
+  try {
+    const { notes } = await loadNotes(env);
+    const now = new Date().toISOString();
+    await mutate(env, data => {
+      const { rec, current } = recordFor(data, notes, id, now);
+      const fields = {};
+      if (contact && (!current.contact || current.contact === 'Anonymous')) fields.contact = contact;
+      if (email && !current.email) { fields.email = email; if (/^Wait for them/.test(current.nextStep || '')) fields.nextStep = 'Reply by email'; }
+      if (Object.keys(fields).length) apply(rec, current, cleanFields(fields), now);
+      const list = commentsOf(rec);
+      if (list.length < MAX_COMMENTS) list.push({ id: 'c' + hex(6), at: now, by: 'Website', text: cleanComment(text) });
+      rec.updatedAt = now;
+    });
+    return true;
+  } catch (err) {
+    console.warn('pipeline: note on lead', err && err.message);
+    return false;
+  }
+}
+
 /* ---------- files and links ---------- */
 
 function filesOf(rec, adding) {

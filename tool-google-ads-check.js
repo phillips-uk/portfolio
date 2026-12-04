@@ -678,6 +678,8 @@
       sec.classList.toggle('rp-white', flip); sec.classList.toggle('rp-paper', !flip); flip = !flip;
     });
     if (!r.sample && location.pathname !== '/google-ads-audit/r/' + r.id) history.replaceState(null, '', '/google-ads-audit/r/' + r.id);
+    // The "Was this report useful?" card at the end (tool-feedback.js) follows the report on show.
+    document.dispatchEvent(new CustomEvent('phillips:report', { detail: { tool: 'google-ads-check', id: r.id, sample: !!r.sample } }));
     // Straight to "Your Google Ads report", just under the fixed header, once the new sections have laid out.
     if (scroll) setTimeout(function () {
       var head = document.querySelector('.site-header'), off = (head ? head.getBoundingClientRect().height : 64) + 24;

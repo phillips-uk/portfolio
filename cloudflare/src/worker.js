@@ -6,6 +6,7 @@ import { isRateCardPath, rateCard, invitePing, PAGES } from './rate-card.js';
 import { isSupplierCheckPath, supplierCheck } from './supplier-check.js';
 import { isAdminPath, admin } from './admin.js';
 import { enquiry } from './enquiry.js';
+import { toolFeedback } from './tool-feedback.js';
 import { toolAccess } from './tool-access.js';
 import { isBriefPath, brief, sitemapWithIssues, withLatestIssue, scheduled as briefScheduled } from './brief.js';
 import { runShapeCheck } from './shape-check.js';
@@ -194,6 +195,8 @@ async function route(request, env, ctx) {
 
   // The "Ask me a question" form (cloudflare/src/enquiry.js)
   if (path === '/enquiry') return request.method === 'POST' ? enquiry(request, env) : new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
+  // "Was this report useful?" at the end of the free tools' reports (cloudflare/src/tool-feedback.js)
+  if (path === '/tools/feedback') return toolFeedback(request, env);
   // The sign-in check on the paused free tools' pages (cloudflare/src/tool-access.js)
   if (path === '/tool-access') return toolAccess(request, env);
 

@@ -688,6 +688,8 @@
     });
     var path = '/website-check/r/' + r.id;
     if (!r.sample && location.pathname !== path) history.replaceState(null, '', path);
+    // The "Was this report useful?" card at the end (tool-feedback.js) follows the report on show.
+    document.dispatchEvent(new CustomEvent('phillips:report', { detail: { tool: 'website-check', id: r.id, sample: !!r.sample } }));
     // Straight to "Your website report", just under the fixed header, once the sections have laid out.
     if (scroll) setTimeout(function () {
       var head = document.querySelector('.site-header'), off = (head ? head.getBoundingClientRect().height : 64) + 24;

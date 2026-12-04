@@ -216,7 +216,7 @@
 .checkout-preview h4 { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
 .checkout-preview ol { margin: 8px 0 0; padding-left: 20px; }
 @media print {
-  .site-header, .nav-drawer, .tool-hero, #what, .sec-cream, .contact-sec, .site-footer, .rep-acts, .options button, .rep-cta .btn-row, .rep-more, .checkout-preview { display: none !important; }
+  .site-header, .nav-drawer, .tool-hero, #what, .sec-cream, .contact-sec, .site-footer, .rep-acts, .options button, .rep-cta .btn-row, .rep-more, .checkout-preview, .fb-card { display: none !important; }
   .report { padding: 0; background: var(--surface); border: 0; }
   .find, .tile, .fixes, .option { break-inside: avoid; box-shadow: none; }
 }
@@ -846,3 +846,29 @@
 @media (min-width: 768px) { .to-top { right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); } }
 @media (prefers-reduced-motion: reduce) { .to-top, .to-top.on { transition: none; transform: none; } }
 @media print { .to-top { display: none !important; } }
+
+/* "Was this report useful?" at the end of both reports (Lewis, 4 Dec 2026; Figma "V5 Report feedback" on 03 Components).
+   A choice, so a centred card; the form inside keeps its labels left, like every other form on the site. */
+.v5 .fb-card { max-width: 760px; margin: 64px auto 0; padding: 36px 32px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); text-align: center; }
+.v5 .fb-card[hidden], .v5 .fb-card [hidden] { display: none !important; }
+.v5 .fb-card h3 { margin: 0; font: 700 22px/1.3 var(--display); letter-spacing: -.01em; color: var(--text); outline: none; }
+.v5 .fb-ask p, .v5 .fb-thanks p { margin: 12px 0 0; font: 400 17px/1.45 var(--body); color: var(--text-2); }
+.v5 .fb-ask .btn-row { justify-content: center; margin-top: 22px; }
+.v5 .fb-ask button { font-family: var(--body); }
+.v5 .fb-form { margin: 0; text-align: left; }
+.v5 .fb-form h3 { margin: 0 0 28px; text-align: center; }
+.v5 .fb-form .vfield { margin: 0 0 20px; }
+.v5 .fb-form textarea { min-height: 112px; }
+.v5 .fb-form label.check { margin: 4px 0 0; }
+.v5 .fb-form .btn-filled { display: flex; margin: 28px auto 0; font-family: var(--body); }
+.v5 .fb-fine { margin: 12px 0 0; font: 400 14px/1.45 var(--body); color: var(--muted); text-align: center; }
+.v5 .fb-status { margin: 8px 0 0; font: 500 15px/1.45 var(--body); color: var(--text); text-align: center; }
+.v5 .fb-status:empty { display: none; }
+@media (max-width: 768px) { .v5 .fb-card { margin-top: 48px; } }
+@media (max-width: 560px) {
+  .v5 .fb-card { padding: 28px 20px; }
+  .v5 .fb-card h3 { font-size: 19px; }
+  .v5 .fb-ask p, .v5 .fb-thanks p { font-size: 16px; }
+  .v5 .fb-ask .btn-row { flex-direction: column; }
+  .v5 .fb-ask .btn-row button, .v5 .fb-form .btn-filled { width: 100%; }
+}
