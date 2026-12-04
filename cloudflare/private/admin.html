@@ -4446,7 +4446,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     g.fillStyle = col.rule; g.fillRect(X, 1146, IN, 2);
     liLogo(g, col, X, 1201, 1);
     g.textAlign = 'right';
-    g.font = '700 32px Manrope'; g.fillStyle = col.series; g.fillText('The Monday Brief', X + IN, 1180 + ASC * 32);
+    g.font = '700 32px Manrope'; g.fillStyle = col.series; g.fillText(LI_SERIES, X + IN, 1180 + ASC * 32);
     g.font = '500 28px Manrope'; g.fillStyle = col.issue; g.fillText(liIssue(number, date), X + IN, 1232 + ASC * 28);
     g.textAlign = 'left';
     // the words, from the rule up: the line (34 Medium, 140%), 28 apart, the headline (66 Bold, 112%, -1.5%)
@@ -4469,7 +4469,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var logoW = paper ? 106 : 134, srcW = IN - logoW;
     g.font = '500 26px Manrope'; var sl = liWrap(g, 'Source: ' + m.source, srcW, 0);
     var footTop = 1270 - (41 + 6 + sl.length * 36);
-    g.fillStyle = col.series; g.font = '700 30px Manrope'; liLines(g, ['The Monday Brief · No. ' + number], X, footTop, 30, 41, 0);
+    g.fillStyle = col.series; g.font = '700 30px Manrope'; liLines(g, [LI_SERIES + ' · No. ' + number], X, footTop, 30, 41, 0);
     g.fillStyle = col.issue; g.font = '500 26px Manrope'; liLines(g, sl, X, footTop + 47, 26, 36, 0);
     if (paper) liLogo(g, col, 894, 1238, 2 / 3); else liLogo(g, col, 880, 1228, 2 / 3);
     var hs = 64, hl;
@@ -4511,7 +4511,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       x += ww + space;
     });
     var bt = 56 + 1150 - pad - 38;
-    g.fillStyle = c.text; g.font = '700 28px Manrope'; liLines(g, ['The Monday Brief · No. ' + number], L, bt, 28, 38, 0);
+    g.fillStyle = c.text; g.font = '700 28px Manrope'; liLines(g, [LI_SERIES + ' · No. ' + number], L, bt, 28, 38, 0);
     liLogo(g, logoCol, L + W - 106, bt + 3, 2 / 3);
     liRail(g, col, p.railDay, 1262);
   }
@@ -4604,6 +4604,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   }
   // the card layouts (brief.js LAYOUTS): a post offers the ones it has words, or a picture, for
   var LI_LAYOUTS = { type: 'Big type', marked: 'Marked up', sheet: 'Cheat sheet' };
+  // on social posts and cards it is "the Brief"; the blog keeps The Monday Brief (Lewis, 4 Dec 2026)
+  var LI_SERIES = 'The Brief';
   // the card can change until the post is approved or out (withdraw an approval to change it)
   function liCanPick(p) { return (p.layouts || []).length > 1 && ['approved', 'posting', 'posted'].indexOf(p.status) < 0; }
   // V5 Admin card choice: a centred card with this post's words in each layout, the one in use outlined, Cancel under them

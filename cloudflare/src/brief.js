@@ -942,6 +942,7 @@ const cardKey = (date, day) => `brief/social-cards/${date}/${day}.png`;
 const pictureKey = (date, day) => `brief/social-pictures/${date}/${day}.png`;
 // the card layouts /admin can draw: Big type (the Figma "Brief card · LinkedIn"), Marked up and Cheat sheet
 const LAYOUTS = ['type', 'marked', 'sheet'];
+const SIGNUP_LINK = /https:\/\/www\.phillips-uk\.com\/updates\/(?=\s|$)/; // the sign-up page, not an issue
 function mondayOf(date) { return addDays(date, -((utcDate(date).getUTCDay() + 6) % 7)); }
 const dayIndex = (date, day) => Math.round((utcDate(day) - utcDate(date)) / 864e5);
 
@@ -965,6 +966,10 @@ export function checkSeries(s, date) {
     if (text.length > 2900) p.push(`${n}: the text is longer than LinkedIn allows.`);
     if ((text.match(/(^|\s)#[A-Za-z]/g) || []).length > 3) p.push(`${n}: at most three hashtags.`);
     if (x.comment && String(x.comment).length > 1200) p.push(`${n}: the first comment is too long.`);
+    // Lewis, 4 Dec 2026: the blog says The Monday Brief, social posts say the Brief, and every post invites people to
+    // get it by email, linked to the sign-up page
+    if (/monday brief/i.test(JSON.stringify(x))) p.push(`${n}: call it the Brief in posts and on cards (The Monday Brief is the blog's name).`);
+    if (text.trim() && !SIGNUP_LINK.test(text)) p.push(`${n}: end with the line inviting people to get the Brief by email every Monday at 7am, linked to ${SITE}/updates/.`);
     const c = x.card && typeof x.card === 'object' ? x.card : {};
     if (!/^\S{1,2}$/.test(String(c.token || '').trim())) p.push(`${n}: the card's "token" should be one or two characters.`);
     if (!c.stack || String(c.stack).length > 28) p.push(`${n}: the card's "stack" is missing or longer than 28 characters.`);

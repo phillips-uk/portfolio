@@ -55,7 +55,7 @@ assert.equal(st.connected, true); assert.equal(st.name, 'Example Person');
 const MON = '2026-12-07', TUE = '2026-12-08';
 const issue = { date: MON, title: 'Example issue', summary: 'Example.', items: [{ platform: 'SEO', title: 'Example', new: 'a', means: 'b', affects: 'c', aware: 'd', sources: [{ label: 'Example', url: 'https://example.com/' }] }] };
 store.set(`brief/issues/${MON}.json`, JSON.stringify(issue));
-const post = (day, token) => ({ day, text: 'Example post (one) for ' + day + '.\n\n#SEO #Example', comment: 'Source: https://example.com/', card: { token, stack: 'example stack', headline: 'An example headline for the card.', line: 'An example line.' } });
+const post = (day, token) => ({ day, text: 'Example post (one) for ' + day + '.\n\nGet the Brief in your inbox every Monday at 7am:\nhttps://www.phillips-uk.com/updates/\n\n#SEO #Example', comment: 'Source: https://example.com/', card: { token, stack: 'example stack', headline: 'An example headline for the card.', line: 'An example line.' } });
 const series = { date: MON, number: 4, posts: [post(MON, '1'), post(TUE, '15')] };
 // Tuesday also has words for the other two layouts: Marked up (its picture comes later) and Cheat sheet
 series.posts[1].card.marked = { headline: 'An example change, marked up.', source: 'Example blog, 1 Dec 2026' };
@@ -67,6 +67,10 @@ const oneStep = { ...post(MON, '1') }; oneStep.card = { ...oneStep.card, sheet: 
 assert.ok(checkSeries({ ...series, posts: [oneStep] }, MON).some(p => /two or three "steps"/.test(p)), 'a Cheat sheet needs two or three steps');
 const noSource = { ...post(MON, '1') }; noSource.card = { ...noSource.card, marked: { headline: 'H.' } };
 assert.ok(checkSeries({ ...series, posts: [noSource] }, MON).some(p => /Marked up card's "source"/.test(p)), 'a Marked up card needs its source');
+const oldName = { ...post(MON, '1'), text: post(MON, '1').text.replace('Get the Brief', 'Get The Monday Brief') };
+assert.ok(checkSeries({ ...series, posts: [oldName] }, MON).some(p => /call it the Brief/.test(p)), 'posts call it the Brief');
+const issueOnly = { ...post(MON, '1'), text: 'Example post.\n\nRead it: https://www.phillips-uk.com/updates/2026-12-07/\n\n#SEO' };
+assert.ok(checkSeries({ ...series, posts: [issueOnly] }, MON).some(p => /get the Brief by email/.test(p)), 'every post links to the sign-up page, not only the issue');
 
 const headers = { 'Content-Type': 'application/json' };
 const admin = (path, body) => briefAdmin(new Request(U(path), { method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined }), path, env, 'lewis@phillips-group.uk', headers);
