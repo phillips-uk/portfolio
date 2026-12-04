@@ -128,6 +128,19 @@ function fixtures() {
       liPost(3, 'paper', '0', 'example changes', 'An example policy is being reworded, not changed.', 'New wording, not a new rule.', 'Not every example change means work for you.'),
       liPost(4, 'ink', '4', 'changes this week', 'This week in four example lines, each with its source.', 'A new example issue every Monday.', 'This week, in four example lines.'),
     ] };
+  // the other two card layouts: Marked up (with its picture, served below) and Cheat sheet; Monday went out as Marked up
+  const marked = (headline, source) => ({ headline, source });
+  const sheet = (kicker, headline, steps, why) => ({ kicker, headline, steps, why });
+  const [pMon, pTue, pWed] = brief.social.posts;
+  pMon.card.marked = marked('An example report now shows two new example numbers.', 'Example blog, 1 Dec 2026');
+  pMon.card.sheet = sheet('The one thing this week', 'Two example numbers to write down.', ['Open the example report.', 'Find the two new numbers.', 'Write them down, with the date.'], 'Why now: an example update is due this month.');
+  Object.assign(pMon, { layouts: ['type', 'marked', 'sheet'], layout: 'marked' });
+  pTue.card.marked = marked('Example campaigns built by a tool need a new example declaration.', 'Example change log, recent changes');
+  pTue.card.sheet = sheet('Example ads · deadline', 'Running example ads through a tool? Check this.', ['Ask who builds your example campaigns.', 'Check they add the example declaration.', 'Get it done before the 15th.'], 'Why now: from the 15th, campaigns without it are refused.');
+  Object.assign(pTue, { layouts: ['type', 'marked', 'sheet'], layout: 'type' });
+  pWed.card.sheet = sheet('Bookmark this', 'An example guide is in one place now.', ['Bookmark the example guide.', 'Nothing to change this week.', 'Planning changes? Read it first.'], 'Since 2 December: the old page redirects to it.');
+  Object.assign(pWed, { layouts: ['type', 'sheet'], layout: 'sheet' });
+  brief.social.posts.slice(3).forEach(x => Object.assign(x, { layouts: ['type'], layout: 'type' }));
   const subscribers = { pendingDays: 7, unsubscribes: { ok: true }, rows: [
     { email: LONG_READER, status: 'confirmed', createdAt: at(-1), confirmedAt: at(-1), location: 'home', page: '/', listSynced: true },
     { email: 'reader.two@example.com', status: 'pending', createdAt: at(-2), location: 'guide', page: '/guides/example/' },
@@ -238,10 +251,17 @@ function server() {
     }
     if (p === '/admin/api/brief' && !post) return json(res, F.brief);
     if (p === '/admin/api/brief/subscribers') return json(res, F.subscribers);
-    m = p.match(/^\/admin\/api\/brief\/(\d{4}-\d{2}-\d{2})\/social\/(\d{4}-\d{2}-\d{2})\/(approve|withdraw|post-now|posted)$/);
+    // the Marked up card's picture: a made-up drawing in place of the one exported from Figma
+    m = p.match(/^\/admin\/api\/brief\/(\d{4}-\d{2}-\d{2})\/social\/(\d{4}-\d{2}-\d{2})\/picture$/);
+    if (m && !post) {
+      res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
+      return res.end('<svg xmlns="http://www.w3.org/2000/svg" width="920" height="620" viewBox="0 0 920 620"><rect width="920" height="620" rx="28" fill="#F3E9DA"/><rect x="40" y="56" width="840" height="440" rx="16" fill="#FFFFFF"/><rect x="88" y="120" width="220" height="24" rx="12" fill="#D8D2C8"/><rect x="88" y="190" width="232" height="132" rx="14" fill="#F1EEE9"/><rect x="344" y="190" width="232" height="132" rx="14" fill="#F6EADB" stroke="#9A5A34" stroke-width="2"/><rect x="600" y="190" width="232" height="132" rx="14" fill="#F6EADB" stroke="#9A5A34" stroke-width="2"/><path d="M88 440 L240 420 L380 430 L520 390 L660 400 L832 360" fill="none" stroke="#9A5A34" stroke-width="5"/><ellipse cx="588" cy="256" rx="270" ry="92" fill="none" stroke="#14171A" stroke-width="7" transform="rotate(-3 588 256)"/><rect x="560" y="470" width="280" height="68" rx="10" fill="#14171A"/></svg>');
+    }
+    m = p.match(/^\/admin\/api\/brief\/(\d{4}-\d{2}-\d{2})\/social\/(\d{4}-\d{2}-\d{2})\/(approve|withdraw|post-now|posted|layout)$/);
     if (m && post) {
       const x = F.brief.social.posts.find(y => y.day === m[2]); if (!x) return json(res, { error: 'There is no post for ' + m[2] + '.' }, 404);
       const b = await readBody(req);
+      if (m[3] === 'layout') { if (!(x.layouts || []).includes(b.layout)) return json(res, { error: 'That card is not ready for this post.' }, 400); x.layout = b.layout; return json(res, { ok: true }); }
       if ((m[3] === 'approve' || m[3] === 'post-now') && !/^iVBORw0KGgo/.test(b.png || '')) return json(res, { error: 'The card picture did not come through. Try again.' }, 400);
       if (m[3] === 'approve') Object.assign(x, { status: 'approved', approvedAt: new Date().toISOString(), canApprove: false });
       if (m[3] === 'withdraw') Object.assign(x, { status: 'ready', canApprove: true });

@@ -921,9 +921,13 @@ async function sundayNote(env, monday) {
 //   { "date": "2026-12-07", "number": 4, "issueHash": "<optional: contentHash of the issue they were written from>",
 //     "posts": [ { "day": "2026-12-07", "text": "...", "comment": "the source link, posted as the first comment",
 //                  "alt": "optional words for the card", "card": { "token": "1", "stack": "thing this week",
-//                  "headline": "...", "line": "..." } } ] }
-// /admin draws each card from those words (the Figma component "Brief card · LinkedIn": Copper on Monday, then Paper
-// and Ink in turn), and the picture Lewis approves is the one that posts (brief/social-cards/<Monday>/<day>.png).
+//                  "headline": "...", "line": "...",
+//                  "marked": { "headline": "...", "source": "Google Search Central blog, 1 Dec 2026" },
+//                  "sheet": { "kicker": "...", "headline": "...", "steps": ["...", "...", "..."], "why": "Why now: ..." } } } ] }
+// /admin draws each card from those words in one of three layouts Lewis picks per post: Big type (the Figma component
+// "Brief card · LinkedIn"), Marked up ("Brief card · Marked up": the drawn screen of the change with its markings,
+// uploaded as brief/social-pictures/<Monday>/<day>.png) and Cheat sheet ("Brief card · Cheat sheet"). Copper on
+// Monday, then Paper and Ink in turn. The picture Lewis approves is the one that posts (brief/social-cards/<Monday>/<day>.png).
 // A post can be approved once the issue is approved; it goes out at the 07:00 UTC run on its day (linkedin.js), only
 // once the issue is published, and an edit after approval cancels it. State per post, by day:
 // brief/social-state/<Monday>.json. Lewis can also post one straight away, or post it by hand and mark it posted.
@@ -934,6 +938,10 @@ const wordCount = s => String(s || '').trim().split(/\s+/).filter(Boolean).lengt
 const seriesKey = date => `brief/social/${date}.json`;
 const socialStateKey = date => `brief/social-state/${date}.json`;
 const cardKey = (date, day) => `brief/social-cards/${date}/${day}.png`;
+// the Marked up card's picture: the drawn screen with its markings, exported from Figma at 920 x 620
+const pictureKey = (date, day) => `brief/social-pictures/${date}/${day}.png`;
+// the card layouts /admin can draw: Big type (the Figma "Brief card · LinkedIn"), Marked up and Cheat sheet
+const LAYOUTS = ['type', 'marked', 'sheet'];
 function mondayOf(date) { return addDays(date, -((utcDate(date).getUTCDay() + 6) % 7)); }
 const dayIndex = (date, day) => Math.round((utcDate(day) - utcDate(date)) / 864e5);
 
@@ -963,6 +971,21 @@ export function checkSeries(s, date) {
     if (!c.headline || String(c.headline).length > 100) p.push(`${n}: the card's "headline" is missing or longer than 100 characters.`);
     if (!c.line || String(c.line).length > 110) p.push(`${n}: the card's "line" is missing or longer than 110 characters.`);
     if (wordCount(c.stack) + wordCount(c.headline) + wordCount(c.line) > 60) p.push(`${n}: the card has more than 60 words.`);
+    // the other two layouts, when the post has words for them
+    if (c.marked !== undefined) {
+      const m = c.marked && typeof c.marked === 'object' ? c.marked : {};
+      if (!m.headline || String(m.headline).length > 100) p.push(`${n}: the Marked up card's "headline" is missing or longer than 100 characters.`);
+      if (!m.source || String(m.source).length > 70) p.push(`${n}: the Marked up card's "source" is missing or longer than 70 characters.`);
+    }
+    if (c.sheet !== undefined) {
+      const h = c.sheet && typeof c.sheet === 'object' ? c.sheet : {};
+      const steps = Array.isArray(h.steps) ? h.steps : [];
+      if (!h.kicker || String(h.kicker).length > 40) p.push(`${n}: the Cheat sheet card's "kicker" is missing or longer than 40 characters.`);
+      if (!h.headline || String(h.headline).length > 80) p.push(`${n}: the Cheat sheet card's "headline" is missing or longer than 80 characters.`);
+      if (steps.length < 2 || steps.length > 3 || steps.some(t => !t || String(t).length > 70)) p.push(`${n}: the Cheat sheet card needs two or three "steps", each up to 70 characters.`);
+      if (!h.why || String(h.why).length > 120) p.push(`${n}: the Cheat sheet card's "why" is missing or longer than 120 characters.`);
+      if (wordCount(h.kicker) + wordCount(h.headline) + steps.reduce((a, t) => a + wordCount(t), 0) + wordCount(h.why) > 55) p.push(`${n}: the Cheat sheet card has more than 60 words with its series line.`);
+    }
   });
   if (/[–—]/.test(JSON.stringify(s))) p.push('The posts contain an em or en dash. Use a comma, colon or full stop instead.');
   return p;
@@ -972,7 +995,17 @@ async function getSeries(env, date) { return DATE.test(date) ? getJson(env, seri
 async function getSocialState(env, date) { const s = (await getJson(env, socialStateKey(date))) || {}; s.posts = s.posts || {}; return s; }
 async function putSocialState(env, date, st) { await putJson(env, socialStateKey(date), st); }
 async function postHash(s, x) { return sha(JSON.stringify({ number: s.number, day: x.day, text: x.text, comment: x.comment || '', alt: x.alt || '', card: x.card })); }
-function altOf(x) { const c = x.card || {}; return String(x.alt || `${c.token}. ${c.stack}. ${c.headline} ${c.line}`).replace(/\s+/g, ' ').trim(); }
+// the picture's description for LinkedIn, from the layout it goes out in
+function altOf(x, layout) {
+  const c = x.card || {}, m = c.marked || {}, h = c.sheet || {};
+  const words = layout === 'marked' && m.headline ? `${m.headline} Source: ${m.source}.`
+    : layout === 'sheet' && h.headline ? `${h.kicker}. ${h.headline} ${(h.steps || []).map((t, i) => `${i + 1}. ${t}`).join(' ')} ${h.why}`
+    : x.alt || `${c.token}. ${c.stack}. ${c.headline} ${c.line}`;
+  return String(words).replace(/\s+/g, ' ').trim();
+}
+// the layouts a post can use: Big type always, Marked up once its picture is uploaded, Cheat sheet when it has the words
+function layoutsOf(x, hasPicture) { const c = (x && x.card) || {}; return LAYOUTS.filter(k => k === 'type' || (k === 'marked' && c.marked && hasPicture) || (k === 'sheet' && c.sheet)); }
+async function hasPicture(env, date, day) { return !!(await env.BLOBS.get(pictureKey(date, day))); }
 const findPost = (s, day) => (s && Array.isArray(s.posts) ? s.posts.find(x => x && x.day === day) : null) || null;
 const beforeRun = (day, today) => day > today || (day === today && new Date().getUTCHours() < RUN_UTC);
 
@@ -994,15 +1027,18 @@ async function socialView(env, today) {
   const [s, st, gate, linkedin] = await Promise.all([getSeries(env, date), getSocialState(env, date), issueGate(env, date), linkedinStatus(env)]);
   if (!s) return null;
   const problems = checkSeries(s, date);
+  const pictures = new Set((await listKeys(env, `brief/social-pictures/${date}/`)).map(k => k.split('/').pop().slice(0, -4)));
   const posts = [];
   for (const x of Array.isArray(s.posts) ? s.posts : []) {
     if (!x || typeof x !== 'object') continue;
     const r = st.posts[x.day] || {};
+    const layouts = layoutsOf(x, pictures.has(x.day)), layout = layouts.includes(r.layout) ? r.layout : 'type';
     const status = r.status || 'ready';
     const changed = status === 'approved' && r.hash !== await postHash(s, x);
     const k = DATE.test(x.day || '') ? dayIndex(date, x.day) : 0;
     posts.push({
-      day: x.day, text: String(x.text || ''), comment: String(x.comment || ''), alt: altOf(x), card: x.card || {}, tone: TONES[k] || 'paper', railDay: Math.min(5, Math.max(1, k + 1)),
+      day: x.day, text: String(x.text || ''), comment: String(x.comment || ''), alt: altOf(x, layout), card: x.card || {}, tone: TONES[k] || 'paper', railDay: Math.min(5, Math.max(1, k + 1)),
+      layouts, layout,
       status, changed, approvedAt: r.approvedAt || null, postedAt: r.postedAt || null, url: r.url || null, manual: !!r.manual,
       error: r.error || null, commentError: r.commentError || null,
       canApprove: !problems.length && gate.approved && beforeRun(x.day, today) && (status === 'ready' || status === 'failed' || changed),
@@ -1024,7 +1060,7 @@ async function postOne(env, date, x, st, by, png, hash) {
   st.posts[x.day] = { ...(st.posts[x.day] || {}), status: 'posting', postingAt: new Date().toISOString(), postedBy: by, hash };
   await putSocialState(env, date, st);
   try {
-    const out = await publishPost(env, { text: x.text, comment: x.comment || '', alt: altOf(x), png });
+    const out = await publishPost(env, { text: x.text, comment: x.comment || '', alt: altOf(x, st.posts[x.day].layout), png });
     st.posts[x.day] = { ...st.posts[x.day], status: 'posted', postedAt: new Date().toISOString(), urn: out.urn, url: out.url, commentError: out.commentError || null, error: null };
     await putSocialState(env, date, st);
     return { ok: true, ...out };
@@ -1047,7 +1083,7 @@ async function socialAction(request, env, email, date, day, action, today, json)
   const now = new Date().toISOString();
   if (action === 'withdraw') {
     if (r.status !== 'approved') return json({ error: 'Only an approved post that has not gone out can be withdrawn.' }, 409);
-    st.posts[day] = { status: 'ready', withdrawnAt: now, withdrawnBy: email };
+    st.posts[day] = { status: 'ready', withdrawnAt: now, withdrawnBy: email, layout: r.layout };
     await putSocialState(env, date, st);
     return json({ ok: true });
   }
@@ -1060,6 +1096,14 @@ async function socialAction(request, env, email, date, day, action, today, json)
     return json({ ok: true });
   }
   if (r.status === 'posted' || r.status === 'posting') return json({ error: 'This post has already gone out.' }, 409);
+  if (action === 'layout') { // which card it goes out with; fixed once approved, so what Lewis approved is what posts
+    const want = String(body.layout || '');
+    if (!layoutsOf(x, await hasPicture(env, date, day)).includes(want)) return json({ error: 'That card is not ready for this post.' }, 400);
+    if (r.status === 'approved') return json({ error: 'Withdraw the approval first, then change the card.' }, 409);
+    st.posts[day] = { ...r, layout: want };
+    await putSocialState(env, date, st);
+    return json({ ok: true });
+  }
   const problems = checkSeries(s, date);
   if (problems.length) return json({ error: 'Fix these first: ' + problems.join(' ') }, 400);
   const gate = await issueGate(env, date);
@@ -1070,7 +1114,7 @@ async function socialAction(request, env, email, date, day, action, today, json)
     if (!gate.approved) return json({ error: gate.why }, 409);
     if (!beforeRun(day, today)) return json({ error: 'This post\'s morning run has passed. Use "Post now" instead.' }, 409);
     await env.BLOBS.put(cardKey(date, day), png, { httpMetadata: { contentType: 'image/png' } });
-    st.posts[day] = { status: 'approved', approvedAt: now, approvedBy: email, hash };
+    st.posts[day] = { status: 'approved', approvedAt: now, approvedBy: email, hash, layout: r.layout };
     await putSocialState(env, date, st);
     return json({ ok: true });
   }
@@ -1189,8 +1233,15 @@ export async function briefAdmin(request, path, env, email, headers) {
 
   // The LinkedIn posts (the series above): approve, withdraw, post now, or mark one posted by hand; and the connection
   if (path === '/admin/api/brief/linkedin/disconnect' && method === 'POST') { await disconnectLinkedin(env); return json({ ok: true }); }
-  const sm = path.match(/^\/admin\/api\/brief\/(\d{4}-\d{2}-\d{2})\/social\/(\d{4}-\d{2}-\d{2})\/(approve|withdraw|post-now|posted)$/);
+  const sm = path.match(/^\/admin\/api\/brief\/(\d{4}-\d{2}-\d{2})\/social\/(\d{4}-\d{2}-\d{2})\/(approve|withdraw|post-now|posted|layout)$/);
   if (sm) return method === 'POST' ? socialAction(request, env, email, sm[1], sm[2], sm[3], today, json) : json({ error: 'Method not allowed' }, 405);
+  // the Marked up card's picture, for /admin to draw the card with
+  const pm = path.match(/^\/admin\/api\/brief\/(\d{4}-\d{2}-\d{2})\/social\/(\d{4}-\d{2}-\d{2})\/picture$/);
+  if (pm && method === 'GET') {
+    const o = await env.BLOBS.get(pictureKey(pm[1], pm[2]));
+    if (!o) return json({ error: 'There is no picture for this post.' }, 404);
+    return new Response(await o.arrayBuffer(), { headers: { ...headers, 'Content-Type': 'image/png', 'Cache-Control': 'private, no-store' } });
+  }
 
   // The email list: every sign-up record, newest first, with who has unsubscribed (Resend holds unsubscribes, since
   // the unsubscribe link in each email goes to Resend). Read-only; nothing here emails anyone.

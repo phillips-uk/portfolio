@@ -975,7 +975,21 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .br-li-dots i.on { width: 8px; height: 8px; background: var(--brand); }
 .br-li.scrolls .br-li-dots { display: flex; }
 #cf.read #cf-s { max-height: 50vh; overflow-y: auto; white-space: pre-line; }
+/* the card, when it can change: a button with a "Change card" pill (V5 Admin post tile), and the choice (V5 Admin card choice) */
+.br-li-pick { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; }
+.br-li-pick .br-li-card { transition: border-color var(--d2); }
+.br-li-pick:hover .br-li-card { border-color: var(--brand); }
+.br-li-pick:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.br-li-chg { position: absolute; right: 8px; bottom: 8px; padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); font: 600 13px/16px var(--body); color: var(--text); }
+.br-lc-row { display: flex; justify-content: center; gap: 16px; padding-top: 8px; }
+.br-lc-opt { flex: 0 1 140px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; font: 600 14px/1.3 var(--body); color: var(--text-2); }
+.br-lc-opt img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); transition: border-color var(--d2); }
+.br-lc-opt:hover img { border-color: var(--brand); }
+.br-lc-opt[aria-checked="true"] { color: var(--brand); }
+.br-lc-opt[aria-checked="true"] img { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+.br-lc-opt:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 10px; }
 @media (max-width: 619.98px) {
+  .br-lc-row { gap: 12px; }
   .br-li-conn { flex-direction: column; align-items: flex-start; gap: 8px; }
   .br-li-row { gap: 16px; scroll-padding: 0 var(--dash-panel-pad-phone); scrollbar-width: none; }
   .br-li-meta b { font-size: 16px; }
@@ -1743,6 +1757,16 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     <h2 id="cf-t"></h2>
     <p id="cf-s"></p>
     <div class="dash-card-acts"><button type="button" class="btn" id="cf-no"></button><button type="button" class="btn" id="cf-yes"></button></div>
+  </div>
+</div>
+
+<!-- V5 Admin card choice: the LinkedIn post's card in each layout; the one in use outlined, Cancel under them -->
+<div class="scrim" id="lc" hidden>
+  <div class="dash-card br-lc" role="dialog" aria-modal="true" aria-labelledby="lc-t" aria-describedby="lc-s">
+    <h2 id="lc-t">Choose the card</h2>
+    <p id="lc-s"></p>
+    <div class="br-lc-row" id="lc-row" role="radiogroup" aria-label="Card layout"></div>
+    <div class="dash-card-acts"><button type="button" class="btn" id="lc-no">Cancel</button></div>
   </div>
 </div>
 
@@ -4344,7 +4368,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     liProbe.style.color = 'var(--' + name + ')';
     return getComputedStyle(liProbe).color;
   }
-  function liFonts() { return document.fonts && document.fonts.load ? Promise.all(['800 60px Manrope', '700 66px Manrope', '500 34px Manrope'].map(function (f) { return document.fonts.load(f); })) : Promise.resolve(); }
+  function liFonts() { return document.fonts && document.fonts.load ? Promise.all(['800 60px Manrope', '700 66px Manrope', '600 30px Manrope', '500 34px Manrope'].map(function (f) { return document.fonts.load(f); })) : Promise.resolve(); }
   // width and drawing with letter spacing in px (the width includes the spacing after the last character; Figma leaves that out)
   function liAdv(g, s, ls) {
     if (LI_LS) { g.letterSpacing = ls + 'px'; var w = g.measureText(s).width; g.letterSpacing = '0px'; return w; }
@@ -4364,22 +4388,50 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   // how far a string's ink starts right of where it is drawn (its left bearing)
   function liBear(g, s) { return s ? -g.measureText(s.charAt(0)).actualBoundingBoxLeft : 0; }
   function liIssue(number, date) { var d = new Date(date + 'T12:00:00'); return 'No. ' + number + ' · ' + d.getDate() + ' ' + LI_MON[d.getMonth()] + ' ' + d.getFullYear(); }
-  function liDraw(p, number, date) {
-    var X = 80, IN = 920, ASC = 1.066, DESC = 0.3, CAP = 0.72; // Manrope: ascent, descent and cap height, in ems
-    var tone = LI_TONE[p.tone] || LI_TONE.paper, col = {}, card = p.card || {};
+  // the week rail: Monday to Friday, this post's day lit
+  function liRail(g, col, day, y) {
+    var X = 80, seg = (920 - 4 * 12) / 5;
+    g.fillStyle = col.rail;
+    for (var i = 0; i < 5; i++) {
+      g.globalAlpha = i === day - 1 ? 1 : 0.22; g.beginPath();
+      if (g.roundRect) g.roundRect(X + i * (seg + 12), y, seg, 8, 4); else g.rect(X + i * (seg + 12), y, seg, 8);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  // the logo at (x, y), 48 high at scale 1 (32 high at 2/3, as on the Marked up and Cheat sheet cards)
+  function liLogo(g, col, x, y, k) {
+    g.save(); g.translate(x, y); g.scale(k, k);
+    g.fillStyle = col.mark; g.fill(new Path2D(LI_LOGO.mark));
+    g.strokeStyle = col.pee; g.lineWidth = 5.6; g.lineCap = 'round'; g.lineJoin = 'round';
+    LI_LOGO.stems.forEach(function (d) { g.stroke(new Path2D(d)); });
+    g.fillStyle = col.pee; g.fill(new Path2D(LI_LOGO.bowl));
+    g.fillStyle = col.word; g.fill(new Path2D(LI_LOGO.word));
+    g.fillStyle = col.dot; g.fill(new Path2D(LI_LOGO.dot));
+    g.restore();
+  }
+  // lines of text from a top edge, as Figma sets them: each line LH tall (Figma rounds it to whole pixels), the glyphs centred in it
+  function liLines(g, lines, x, top, size, LH, ls) {
+    lines.forEach(function (t, k) { liPut(g, t, x, top + k * LH + (LH - 1.366 * size) / 2 + 1.066 * size, ls); });
+    return top + lines.length * LH;
+  }
+  function liRound(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+  function liDraw(p, number, date, layout, pic) {
+    var tone = LI_TONE[p.tone] || LI_TONE.paper, col = {};
     Object.keys(tone).forEach(function (k) { col[k] = liColour(tone[k]); });
     var cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
     var g = cv.getContext('2d'); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     g.fillStyle = col.bg; g.fillRect(0, 0, 1080, 1350);
-    // the week rail: Monday to Friday, this post's day lit
-    var seg = (IN - 4 * 12) / 5;
-    g.fillStyle = col.rail;
-    for (var i = 0; i < 5; i++) {
-      g.globalAlpha = i === p.railDay - 1 ? 1 : 0.22; g.beginPath();
-      if (g.roundRect) g.roundRect(X + i * (seg + 12), 80, seg, 8, 4); else g.rect(X + i * (seg + 12), 80, seg, 8);
-      g.fill();
-    }
-    g.globalAlpha = 1;
+    if (layout === 'marked') liDrawMarked(g, p, number, col, pic);
+    else if (layout === 'sheet') liDrawSheet(g, p, number, col);
+    else liDrawType(g, p, number, date, col);
+    return cv;
+  }
+  // Big type: the Figma component "Brief card · LinkedIn" (v2)
+  function liDrawType(g, p, number, date, col) {
+    var X = 80, IN = 920, ASC = 1.066, DESC = 0.3, CAP = 0.72; // Manrope: ascent, descent and cap height, in ems
+    var card = p.card || {};
+    liRail(g, col, p.railDay, 80);
     // the token (one or two characters at 560, smaller only if it would not fit), the full stop, then the stack under it,
     // the token's ink lined up with the stack's (the optical alignment rule)
     var token = String(card.token || '').trim(), stack = String(card.stack || '').trim(), size = 560, tokW;
@@ -4392,14 +4444,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     g.font = '800 60px Manrope'; liPut(g, stack, X, stackBase, -0.6);
     // the footer: rule, logo, series and issue
     g.fillStyle = col.rule; g.fillRect(X, 1146, IN, 2);
-    g.save(); g.translate(X, 1201);
-    g.fillStyle = col.mark; g.fill(new Path2D(LI_LOGO.mark));
-    g.strokeStyle = col.pee; g.lineWidth = 5.6; g.lineCap = 'round'; g.lineJoin = 'round';
-    LI_LOGO.stems.forEach(function (d) { g.stroke(new Path2D(d)); });
-    g.fillStyle = col.pee; g.fill(new Path2D(LI_LOGO.bowl));
-    g.fillStyle = col.word; g.fill(new Path2D(LI_LOGO.word));
-    g.fillStyle = col.dot; g.fill(new Path2D(LI_LOGO.dot));
-    g.restore();
+    liLogo(g, col, X, 1201, 1);
     g.textAlign = 'right';
     g.font = '700 32px Manrope'; g.fillStyle = col.series; g.fillText('The Monday Brief', X + IN, 1180 + ASC * 32);
     g.font = '500 28px Manrope'; g.fillStyle = col.issue; g.fillText(liIssue(number, date), X + IN, 1232 + ASC * 28);
@@ -4414,15 +4459,83 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var ht = top - 28 - hl.length * HL;
     g.fillStyle = col.head;
     hl.forEach(function (t, k) { liPut(g, t, X, ht + k * HL + (HL - (ASC + DESC) * hs) / 2 + ASC * hs, -0.015 * hs); });
-    return cv;
   }
-  // the card as a PNG, kept while its words stay the same
-  function liRender(p, s) {
-    var key = s.date + '/' + p.day, sig = JSON.stringify([p.card, p.tone, p.railDay, s.number, s.date]), hit = liCache[key];
-    if (hit && hit.sig === sig) return hit.promise;
-    var promise = liFonts().then(function () {
-      return new Promise(function (res, rej) { liDraw(p, s.number, s.date).toBlob(function (b) { if (b) res({ blob: b, url: URL.createObjectURL(b) }); else rej(new Error('The card could not be drawn.')); }, 'image/png'); });
+  // Marked up: the Figma component "Brief card · Marked up". The rail, the headline (64 Bold, 110%, -1.5%), the drawn
+  // screen of the change with its markings (920 x 620, from Figma) centred in the space left, and the footer: the series
+  // (30 Bold) and source (26 Medium) beside the logo, which sits in its On ink padding on Copper and Ink.
+  function liDrawMarked(g, p, number, col, pic) {
+    var X = 80, IN = 920, m = (p.card || {}).marked || {}, paper = p.tone === 'paper';
+    liRail(g, col, p.railDay, 80);
+    var logoW = paper ? 106 : 134, srcW = IN - logoW;
+    g.font = '500 26px Manrope'; var sl = liWrap(g, 'Source: ' + m.source, srcW, 0);
+    var footTop = 1270 - (41 + 6 + sl.length * 36);
+    g.fillStyle = col.series; g.font = '700 30px Manrope'; liLines(g, ['The Monday Brief · No. ' + number], X, footTop, 30, 41, 0);
+    g.fillStyle = col.issue; g.font = '500 26px Manrope'; liLines(g, sl, X, footTop + 47, 26, 36, 0);
+    if (paper) liLogo(g, col, 894, 1238, 2 / 3); else liLogo(g, col, 880, 1228, 2 / 3);
+    var hs = 64, hl;
+    for (;;) { g.font = '700 ' + hs + 'px Manrope'; hl = liWrap(g, m.headline, IN, -0.015 * hs); if (136 + hl.length * Math.round(hs * 1.1) <= footTop - 668 || hs <= 48) break; hs -= 2; }
+    g.fillStyle = col.head;
+    var hb = liLines(g, hl, X, 136, hs, Math.round(hs * 1.1), -0.015 * hs);
+    if (pic) g.drawImage(pic, X, Math.round(hb + (footTop - hb - 620) / 2), 920, 620);
+  }
+  // Cheat sheet: the Figma component "Brief card · Cheat sheet". A white sheet (the line round it on Paper), the kicker
+  // (30 SemiBold, brand), the headline (68 Bold, 110%), the numbered steps (40 Medium, 130%, beside 60 squares), a rule,
+  // the "why" line (30 Medium, 140%, its words up to the colon in Bold), the series and logo at the foot, the rail under it.
+  function liDrawSheet(g, p, number, col) {
+    var h = (p.card || {}).sheet || {}, paper = p.tone === 'paper';
+    var c = { sheet: liColour('surface'), line: liColour('line'), brand: liColour('brand'), text: liColour('text'), text2: liColour('text-2') };
+    var logoCol = { mark: c.brand, pee: c.sheet, word: c.text, dot: c.brand };
+    g.fillStyle = c.sheet; liRound(g, 56, 56, 968, 1150, 28); g.fill();
+    if (paper) { g.strokeStyle = c.line; g.lineWidth = 2; liRound(g, 57, 57, 966, 1148, 27); g.stroke(); }
+    var pad = 64 + (paper ? 2 : 0), L = 56 + pad, W = 968 - 2 * pad, y = 56 + pad;
+    g.fillStyle = c.brand; g.font = '600 30px Manrope'; y = liLines(g, liWrap(g, h.kicker, W, 0), L, y, 30, 39, 0) + 20;
+    g.fillStyle = c.text; g.font = '700 68px Manrope'; y = liLines(g, liWrap(g, h.headline, W, -1.2), L, y, 68, 75, -1.2) + 60;
+    (h.steps || []).forEach(function (t, i) {
+      g.fillStyle = c.brand; liRound(g, L, y, 60, 60, 14); g.fill();
+      g.fillStyle = c.sheet; g.font = '700 30px Manrope'; g.textAlign = 'center'; liLines(g, [String(i + 1)], L + 30, y + 9.5, 30, 41, 0); g.textAlign = 'left';
+      g.fillStyle = c.text; g.font = '500 40px Manrope';
+      var lines = liWrap(g, t, W - 90, -0.4); liLines(g, lines, L + 90, y, 40, 52, -0.4);
+      y += Math.max(60, lines.length * 52) + 40;
     });
+    y += 20;
+    g.fillStyle = c.line; g.fillRect(L, y, W, 2); y += 34;
+    // the why line: the words up to the first colon in Bold and the text colour, the rest Medium
+    var why = String(h.why || ''), cut = why.indexOf(':') + 1, words = [], LH = 42;
+    why.split(/\s+/).filter(Boolean).reduce(function (at, w) { var i = why.indexOf(w, at); words.push({ w: w, bold: i < cut }); return i + w.length; }, 0);
+    var x = L, line = 0, space;
+    words.forEach(function (o) {
+      g.font = (o.bold ? '700' : '500') + ' 30px Manrope'; var ww = g.measureText(o.w).width; space = g.measureText(' ').width;
+      if (x > L && x + ww > L + W) { x = L; line++; }
+      g.fillStyle = o.bold ? c.text : c.text2;
+      g.fillText(o.w, x, y + line * LH + (LH - 1.366 * 30) / 2 + 1.066 * 30);
+      x += ww + space;
+    });
+    var bt = 56 + 1150 - pad - 38;
+    g.fillStyle = c.text; g.font = '700 28px Manrope'; liLines(g, ['The Monday Brief · No. ' + number], L, bt, 28, 38, 0);
+    liLogo(g, logoCol, L + W - 106, bt + 3, 2 / 3);
+    liRail(g, col, p.railDay, 1262);
+  }
+  // the Marked up card's picture (brief/social-pictures/<Monday>/<day>.png), once per post
+  var liPics = {};
+  function liPicture(s, p) {
+    var key = s.date + '/' + p.day;
+    if (!liPics[key]) {
+      liPics[key] = fetch('/admin/api/brief/' + s.date + '/social/' + p.day + '/picture', { credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok) throw new Error('The picture for this card did not load.'); return r.blob(); })
+        .then(function (b) { return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { rej(new Error('The picture for this card did not load.')); }; im.src = URL.createObjectURL(b); }); });
+      liPics[key].catch(function () { delete liPics[key]; });
+    }
+    return liPics[key];
+  }
+  // the card as a PNG, in the post's layout (or another, for the choice), kept while its words stay the same
+  function liRender(p, s, layout) {
+    layout = layout || p.layout || 'type';
+    var key = s.date + '/' + p.day + '/' + layout, sig = JSON.stringify([p.card, p.tone, p.railDay, s.number, s.date]), hit = liCache[key];
+    if (hit && hit.sig === sig) return hit.promise;
+    var promise = Promise.all([liFonts(), layout === 'marked' ? liPicture(s, p) : null]).then(function (r) {
+      return new Promise(function (res, rej) { liDraw(p, s.number, s.date, layout, r[1]).toBlob(function (b) { if (b) res({ blob: b, url: URL.createObjectURL(b) }); else rej(new Error('The card could not be drawn.')); }, 'image/png'); });
+    });
+    promise.catch(function () { if (liCache[key] && liCache[key].promise === promise) delete liCache[key]; });
     liCache[key] = { sig: sig, promise: promise };
     return promise;
   }
@@ -4488,6 +4601,34 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       var a = el('a'); a.href = r.url; a.download = 'monday-brief-' + s.number + '-' + p.day + '.png';
       document.body.appendChild(a); a.click(); a.remove();
     }).catch(fail);
+  }
+  // the card layouts (brief.js LAYOUTS): a post offers the ones it has words, or a picture, for
+  var LI_LAYOUTS = { type: 'Big type', marked: 'Marked up', sheet: 'Cheat sheet' };
+  // the card can change until the post is approved or out (withdraw an approval to change it)
+  function liCanPick(p) { return (p.layouts || []).length > 1 && ['approved', 'posting', 'posted'].indexOf(p.status) < 0; }
+  // V5 Admin card choice: a centred card with this post's words in each layout, the one in use outlined, Cancel under them
+  function liChoose(p, s) {
+    var box = $('lc'), row = $('lc-row'), no = $('lc-no'), now = p.layout || 'type';
+    $('lc-s').textContent = liDay(p.day) + '. The words stay the same.';
+    row.textContent = '';
+    function done() { box.hidden = true; no.onclick = null; document.removeEventListener('keydown', esc, true); }
+    function esc(e) { if (e.key === 'Escape') { e.stopPropagation(); done(); } }
+    p.layouts.forEach(function (k) {
+      var b = el('button', 'br-lc-opt'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(k === now));
+      var im = el('img'); im.alt = ''; im.width = 1080; im.height = 1350; im.decoding = 'async';
+      liRender(p, s, k).then(function (r) { im.src = r.url; }).catch(function () { im.alt = 'This card could not be drawn.'; });
+      b.appendChild(im); b.appendChild(el('span', null, LI_LAYOUTS[k]));
+      b.addEventListener('click', function () {
+        done();
+        if (k === now) return;
+        api(liPath(s, p, 'layout'), { method: 'POST', body: { layout: k } }).then(function () { toast('Card changed to ' + LI_LAYOUTS[k]); return loadBrief(); }).catch(fail);
+      });
+      row.appendChild(b);
+    });
+    no.onclick = done;
+    box.hidden = false;
+    setTimeout(function () { (row.querySelector('[aria-checked="true"]') || no).focus(); }, 30);
+    document.addEventListener('keydown', esc, true);
   }
   // a post's state in words, and its one action
   function liState(p, s, live) {
@@ -4555,7 +4696,13 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       var t = el('div', 'br-li-tile'); t.setAttribute('role', 'listitem');
       var img = el('img', 'br-li-card'); img.alt = p.alt; img.width = 1080; img.height = 1350; img.decoding = 'async';
       liRender(p, s).then(function (r) { img.src = r.url; }).catch(function () { img.alt = 'The card could not be drawn.'; });
-      t.appendChild(img);
+      var pick = liCanPick(p);
+      if (pick) {
+        var pb = el('button', 'br-li-pick'); pb.type = 'button'; pb.setAttribute('aria-label', 'Change the card for the ' + liDay(p.day) + ' post. Now: ' + LI_LAYOUTS[p.layout || 'type'] + '.');
+        pb.appendChild(img); pb.appendChild(el('span', 'br-li-chg', 'Change card'));
+        pb.addEventListener('click', function () { liChoose(p, s); });
+        t.appendChild(pb);
+      } else t.appendChild(img);
       var meta = el('div', 'br-li-meta'), st = liState(p, s, live);
       meta.appendChild(el('b', null, liDay(p.day))); meta.appendChild(tag(st[0], st[1])); t.appendChild(meta);
       var ex = el('p', 'br-li-ex', liExcerpt(p.text));
@@ -4570,6 +4717,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       if (!live) tail.appendChild(btn('Download image', null, function () { liDownload(p, s); }));
       tail.appendChild(moreMenu([
         { label: 'Read the post', fn: function () { liRead(p); } },
+        pick ? { label: 'Change card', fn: function () { liChoose(p, s); } } : null,
         live ? { label: 'Copy text', fn: function () { liCopy(p.text, 'Post'); } } : null,
         p.comment ? { label: 'Copy first comment', fn: function () { liCopy(p.comment, 'Comment'); } } : null,
         live ? { label: 'Download image', fn: function () { liDownload(p, s); } } : null,

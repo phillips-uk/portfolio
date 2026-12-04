@@ -57,9 +57,16 @@ const issue = { date: MON, title: 'Example issue', summary: 'Example.', items: [
 store.set(`brief/issues/${MON}.json`, JSON.stringify(issue));
 const post = (day, token) => ({ day, text: 'Example post (one) for ' + day + '.\n\n#SEO #Example', comment: 'Source: https://example.com/', card: { token, stack: 'example stack', headline: 'An example headline for the card.', line: 'An example line.' } });
 const series = { date: MON, number: 4, posts: [post(MON, '1'), post(TUE, '15')] };
+// Tuesday also has words for the other two layouts: Marked up (its picture comes later) and Cheat sheet
+series.posts[1].card.marked = { headline: 'An example change, marked up.', source: 'Example blog, 1 Dec 2026' };
+series.posts[1].card.sheet = { kicker: 'Example kicker', headline: 'Three example steps.', steps: ['Do one.', 'Do two.', 'Do three.'], why: 'Why now: an example reason.' };
 store.set(`brief/social/${MON}.json`, JSON.stringify(series));
 assert.deepEqual(checkSeries(series, MON), []);
 assert.ok(checkSeries({ ...series, posts: [{ ...post(MON, '123') }] }, MON).some(p => /token/.test(p)), 'a three-character token is refused');
+const oneStep = { ...post(MON, '1') }; oneStep.card = { ...oneStep.card, sheet: { kicker: 'K', headline: 'H.', steps: ['Only one.'], why: 'Why.' } };
+assert.ok(checkSeries({ ...series, posts: [oneStep] }, MON).some(p => /two or three "steps"/.test(p)), 'a Cheat sheet needs two or three steps');
+const noSource = { ...post(MON, '1') }; noSource.card = { ...noSource.card, marked: { headline: 'H.' } };
+assert.ok(checkSeries({ ...series, posts: [noSource] }, MON).some(p => /Marked up card's "source"/.test(p)), 'a Marked up card needs its source');
 
 const headers = { 'Content-Type': 'application/json' };
 const admin = (path, body) => briefAdmin(new Request(U(path), { method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined }), path, env, 'lewis@phillips-group.uk', headers);
@@ -77,6 +84,20 @@ let view = await (await admin('/admin/api/brief')).json();
 assert.equal(view.social.posts[1].canApprove, false);
 assert.equal(view.social.posts[0].tone, 'copper'); assert.equal(view.social.posts[1].tone, 'paper'); assert.equal(view.social.posts[1].railDay, 2);
 
+// 3b. the layouts: Big type and Cheat sheet until Marked up has its picture; the choice is kept, and the picture is served
+assert.deepEqual(view.social.posts[1].layouts, ['type', 'sheet']); assert.equal(view.social.posts[1].layout, 'type');
+assert.deepEqual(view.social.posts[0].layouts, ['type']);
+assert.equal((await admin(`/admin/api/brief/${MON}/social/${TUE}/layout`, { layout: 'marked' })).status, 400, 'no Marked up without its picture');
+store.set(`brief/social-pictures/${MON}/${TUE}.png`, Buffer.from(png, 'base64'));
+view = await (await admin('/admin/api/brief')).json();
+assert.deepEqual(view.social.posts[1].layouts, ['type', 'marked', 'sheet']);
+assert.equal((await admin(`/admin/api/brief/${MON}/social/${TUE}/layout`, { layout: 'marked' })).status, 200);
+view = await (await admin('/admin/api/brief')).json();
+assert.equal(view.social.posts[1].layout, 'marked'); assert.equal(view.social.posts[1].alt, 'An example change, marked up. Source: Example blog, 1 Dec 2026.');
+const pic = await admin(`/admin/api/brief/${MON}/social/${TUE}/picture`);
+assert.equal(pic.status, 200); assert.equal(pic.headers.get('Content-Type'), 'image/png');
+assert.equal((await admin(`/admin/api/brief/${MON}/social/${MON}/picture`)).status, 404);
+
 // 4. approve the issue, then the Tuesday post (with its card)
 assert.equal((await admin(`/admin/api/brief/${MON}/approve`, {})).status, 200);
 assert.equal((await admin(`/admin/api/brief/${MON}/social/${TUE}/approve`, { png: 'not a png' })).status, 400, 'the card must be a PNG');
@@ -84,7 +105,8 @@ r = await admin(`/admin/api/brief/${MON}/social/${TUE}/approve`, { png });
 assert.equal(r.status, 200, await r.clone().text());
 assert.ok(store.has(`brief/social-cards/${MON}/${TUE}.png`));
 view = await (await admin('/admin/api/brief')).json();
-assert.equal(view.social.posts[1].status, 'approved');
+assert.equal(view.social.posts[1].status, 'approved'); assert.equal(view.social.posts[1].layout, 'marked', 'approving keeps the card chosen');
+assert.equal((await admin(`/admin/api/brief/${MON}/social/${TUE}/layout`, { layout: 'sheet' })).status, 409, 'the card is fixed once approved');
 
 // 5. Monday 07:00 London (GMT): the issue goes out, then Monday's post would, but it isn't approved: nothing posts
 const before = calls.length;
@@ -101,6 +123,7 @@ assert.ok(postCall, 'the post was made');
 assert.equal(postCall.headers['X-Restli-Protocol-Version'], '2.0.0'); assert.match(postCall.headers['LinkedIn-Version'], /^\d{6}$/);
 const body = JSON.parse(postCall.body);
 assert.equal(body.author, 'urn:li:person:abc123'); assert.equal(body.lifecycleState, 'PUBLISHED'); assert.equal(body.content.media.id, 'urn:li:image:C1');
+assert.equal(body.content.media.altText, 'An example change, marked up. Source: Example blog, 1 Dec 2026.', 'the picture is described in the layout it went out in');
 assert.match(body.commentary, /\\\(one\\\)/); assert.match(body.commentary, /\{hashtag\|\\#\|SEO\}/);
 assert.ok(made.find(c => c.url === 'https://upload.example/u1' && c.method === 'PUT'), 'the card was uploaded');
 const comment = made.find(c => c.url.includes('/socialActions/urn%3Ali%3Ashare%3A777/comments'));
