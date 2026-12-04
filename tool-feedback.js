@@ -1,5 +1,6 @@
-// "Was this report useful?" at the end of the Website Check and Google Ads Check reports (Lewis, 4 Dec 2026; Figma
-// "V5 Report feedback"). Ask, then an optional form, then thanks. The Worker side is cloudflare/src/tool-feedback.js.
+// "Was this report useful?" at the end of "Why there's no AI in this check" on the Website Check and Google Ads Check
+// reports (Lewis, 4 Dec 2026, option A: a quiet line, no box; Figma "V5 Report feedback"). Ask, then an optional form in
+// place, then thanks. The Worker side is cloudflare/src/tool-feedback.js.
 // Each tool's script announces the report on show with a 'phillips:report' event; demo reports get no card.
 (function () {
   var card = document.getElementById('fb');

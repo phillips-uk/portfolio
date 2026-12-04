@@ -59,7 +59,7 @@
 <link rel="preload" href="/fonts/manrope-latin-v20.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/v5.css?v=21">
 <link rel="stylesheet" href="/pictures.css?v=6">
-<link rel="stylesheet" href="/tools.css?v=37">
+<link rel="stylesheet" href="/tools.css?v=38">
 </head>
 <body class="v5" data-page="form">
 <!-- The Website Check on v5 (the Form template with one field and the kind switch). Every id, the form and the report markup are unchanged; tool-website-check.js drives them. -->
@@ -247,6 +247,26 @@
           <li><b>Speed is Google’s</b>Google’s PageSpeed test runs fresh each time, so scores can move a few points between runs.</li>
         </ul>
       </div>
+      <div class="fb-line" id="fb" data-tool="website-check" hidden>
+        <div class="fb-ask">
+          <h3>Was this report useful?</h3>
+          <div class="fb-choices"><button type="button" class="vb vb-t vb-s" data-useful="yes">Yes, it helped</button><button type="button" class="vb vb-t vb-s" data-useful="no">Not really</button></div>
+        </div>
+        <form class="fb-form" hidden novalidate>
+          <h3 tabindex="-1">Thanks. Anything to add?</h3>
+          <div class="vfield field"><label for="fb-comment">What helped most?</label><textarea id="fb-comment" rows="4" maxlength="2000"></textarea></div>
+          <div class="vfield field"><label for="fb-name">Your name <span class="opt">Optional</span></label><input id="fb-name" autocomplete="name" maxlength="80"></div>
+          <div class="vfield field"><label for="fb-email">Email <span class="opt">Optional</span></label><input id="fb-email" type="email" autocomplete="email" maxlength="160"><p class="hint">Only if you’d like a reply.</p></div>
+          <label class="check"><input type="checkbox" id="fb-quote"><span>Quote me on this website with my first name only</span></label>
+          <label class="enquiry-trap" aria-hidden="true">Leave this empty <input id="fb-website" tabindex="-1" autocomplete="off"></label>
+          <button type="submit" class="vb vb-p">Send feedback</button>
+          <p class="fb-fine">It stays private unless you tick the box.</p>
+          <p class="fb-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="fb-thanks" hidden>
+          <h3 tabindex="-1">Thank you.</h3>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -258,28 +278,6 @@
         <div class="btn-row"><a href="#contact" class="btn-filled" id="rep-ask">Ask me about this report</a><a href="/web-design/" class="btn-outline">How I build websites</a></div>
       </div>
       <p class="rep-more">Want the week's changes in search and ads in one short email? <a href="/updates/">Read The Monday Brief <span aria-hidden="true">→</span></a></p>
-      <div class="fb-card" id="fb" data-tool="website-check" hidden>
-        <div class="fb-ask">
-          <h3>Was this report useful?</h3>
-          <p>One click helps me make the check better.</p>
-          <div class="btn-row"><button type="button" class="btn-outline" data-useful="yes">Yes, it helped</button><button type="button" class="btn-outline" data-useful="no">Not really</button></div>
-        </div>
-        <form class="fb-form" hidden novalidate>
-          <h3 tabindex="-1">Thanks. Anything to add?</h3>
-          <div class="vfield field"><label for="fb-comment">What helped most?</label><textarea id="fb-comment" rows="4" maxlength="2000"></textarea></div>
-          <div class="vfield field"><label for="fb-name">Your name <span class="opt">Optional</span></label><input id="fb-name" autocomplete="name" maxlength="80"></div>
-          <div class="vfield field"><label for="fb-email">Email <span class="opt">Optional</span></label><input id="fb-email" type="email" autocomplete="email" maxlength="160"><p class="hint">Only if you’d like a reply.</p></div>
-          <label class="check"><input type="checkbox" id="fb-quote"><span>You can quote me on this website, with my first name</span></label>
-          <label class="enquiry-trap" aria-hidden="true">Leave this empty <input id="fb-website" tabindex="-1" autocomplete="off"></label>
-          <button type="submit" class="btn-filled">Send</button>
-          <p class="fb-fine">Only I see this, unless you tick the box.</p>
-          <p class="fb-status" role="status" aria-live="polite"></p>
-        </form>
-        <div class="fb-thanks" hidden>
-          <h3 tabindex="-1">Thank you.</h3>
-          <p>I read every one.</p>
-        </div>
-      </div>
     </div>
   </section>
 </div>
@@ -374,7 +372,7 @@
 </footer><!-- /v5:footer -->
 <script src="/v5.js?v=5" defer></script>
 <script src="/tool-website-check.js?v=24" defer></script>
-<script src="/tool-feedback.js?v=1" defer></script>
+<script src="/tool-feedback.js?v=2" defer></script>
 <script src="/to-top.js?v=1" defer></script>
 <script src="/contact-form.js?v=2" defer></script>
 </body>

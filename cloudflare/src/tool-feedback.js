@@ -1,6 +1,8 @@
 // POST /tools/feedback: "Was this report useful?" at the end of the Website Check and Google Ads Check reports
 // (Lewis, 4 Dec 2026: ask the people who use the tools for feedback, "like a review we can use", rather than emailing
-// them cold). The card is Figma "V5 Report feedback" (03 Components); the page script is /tool-feedback.js.
+// them cold). On the page it is a quiet line at the end of "Why there's no AI in this check" (Lewis, 4 Dec 2026, option A),
+// Figma "V5 Report feedback" (03 Components); the page script is /tool-feedback.js. Every word here went through the Copy
+// Desk (01_Phillips/02_Website/Copy Desk/ui-free-tools-feedback-and-lead-email.md): slots C, E and B.
 //
 // Two steps, both optional for the visitor:
 //   { step: 'choice',  tool, report, useful: 'yes'|'no' }                       one click: saved, and a comment on the Lead card
@@ -48,33 +50,33 @@ async function findReport(env, tool, id) {
   return (await readJson(env, base + 'reports/' + id + '.json')) || (await readJson(env, base + 'kept/' + id + '.json'));
 }
 
-// The email to Lewis for one piece of feedback with details.
-export function feedbackEmail(fb, { reportName, cardId, at } = {}) {
+// The email to Lewis for one piece of feedback with details (Figma "PX Email · Report feedback", 07 Emails). saved says
+// whether the comment reached the report's Lead card, so the footer only says so when it did.
+const quoteLine = (fb, first) => fb.quote ? (first ? `Yes, as “${first}”` : 'Ticked, but no name given') : 'No';
+export function feedbackEmail(fb, { reportName, cardId, saved, at } = {}) {
   const tool = TOOL_NAMES[fb.tool] || fb.tool;
   const when = new Date(at || Date.now());
   const reportUrl = SITE + REPORT_PATH[fb.tool] + fb.report;
   const first = fb.name ? fb.name.split(/\s+/)[0] : '';
+  const test = fb.preview ? 'Test: ' : '';
   const fields = [
     ['Report', reportName || 'This report', reportUrl, true],
-    ['Useful?', USEFUL[fb.useful] || fb.useful],
     ['Name', fb.name || 'Not given'],
     fb.email ? ['Email', fb.email, 'mailto:' + mailtoAddress(fb.email)] : ['Email', 'Not given'],
-    ['Quote on the website', fb.quote ? (first ? `Yes, as “${first}”` : 'Yes, but they gave no name') : 'No'],
+    ['Quote', quoteLine(fb, first)],
   ];
-  const subject = `${fb.preview ? 'Test: ' : ''}Feedback on the ${tool}${reportName ? ': ' + reportName : ''}`;
-  const { html, text } = renderEnquiryEmail({ ...BRANDS.phillips, label: 'Free checks' }, {
-    kind: 'Feedback',
-    title: `${fb.preview ? 'Test: ' : ''}${USEFUL[fb.useful] || 'Feedback'}${first ? ', from ' + first : ''}`,
+  const subject = `${test}Feedback on the ${tool}${reportName ? ': ' + reportName : ''}`;
+  const { html, text } = renderEnquiryEmail({ ...BRANDS.phillips, label: null }, {
+    kind: 'Report feedback',
+    title: `${test}“${USEFUL[fb.useful]}”`,
     fields,
-    messageLabel: ASKED[fb.useful] || 'Comment',
+    messageLabel: ASKED[fb.useful],
     message: fb.comment || null,
-    primary: fb.email ? { label: `Reply to ${first || 'them'}`, href: 'mailto:' + mailtoAddress(fb.email) + '?subject=' + encodeURIComponent('Re: your feedback on the ' + tool) }
-      : { label: 'Open the report', href: reportUrl },
-    secondary: { label: cardId ? 'Open the Lead card' : 'Open the board', href: SITE + '/admin#prospects' + (cardId ? '/' + cardId : '') },
-    note: fb.email ? `Or press Reply: it goes straight to ${fb.email}.` : null,
-    footer: `Sent from the end of a ${tool} report on ${DATE.format(when)} at ${TIME.format(when)}. ` +
-      (fb.preview ? 'A test from your own preview, so no Lead card. ' : cardId ? 'Also saved on the report’s Lead card. ' : '') +
-      (fb.quote ? 'They ticked the box, so you may quote it on phillips-uk.com with their first name.' : 'They didn’t tick the box, so it isn’t for quoting.'),
+    primary: fb.email ? { label: `Reply to ${first || 'them'}`, href: 'mailto:' + mailtoAddress(fb.email) } : { label: 'Open the report', href: reportUrl },
+    secondary: cardId ? { label: 'Open the Lead card', href: SITE + '/admin#prospects/' + cardId } : null,
+    note: fb.email ? `Or press Reply to email ${fb.email}.` : null,
+    footer: `Sent from the ${tool} report on ${DATE.format(when)} at ${TIME.format(when)}.` +
+      (fb.preview ? ' A test from your own preview, so no Lead card.' : saved ? ' Also saved on the report’s Lead card.' : ''),
   });
   return { subject, html, text, replyTo: fb.email || undefined };
 }
@@ -98,7 +100,7 @@ export async function toolFeedback(request, env) {
   }
   if (clean(body.website, 200)) return jsonResponse({ ok: true }); // the trap: bots get the same answer as people
   if (!access.admin && await overRate(env, request, 'feedback', RATE_MAX, 24 * 60)) {
-    return jsonResponse({ error: 'Thanks, I already have your feedback from this connection today.' }, 429);
+    return jsonResponse({ error: 'This connection has reached today’s limit. Please try again tomorrow.' }, 429);
   }
   const report = await findReport(env, tool, id);
   if (!report) return jsonResponse({ error: 'That report has expired, so I can’t save feedback on it.' }, 404);
@@ -115,7 +117,7 @@ export async function toolFeedback(request, env) {
     await save(env, key, { ...(prev || {}), tool, report: id, useful, at: now, ...(access.admin ? { preview: true } : {}) });
     if (!prev) {
       await bump(env, day => { day.feedback = day.feedback || { yes: 0, no: 0, details: 0 }; day.feedback[useful]++; });
-      if (cardId) await noteOnLead(env, cardId, { text: `Feedback on the report: ${USEFUL[useful]}.` });
+      if (cardId) await noteOnLead(env, cardId, { text: `Report feedback: ${USEFUL[useful]}.` });
     }
     return jsonResponse({ ok: true });
   }
@@ -128,23 +130,25 @@ export async function toolFeedback(request, env) {
     quote: body.quote === true,
     ...(access.admin ? { preview: true } : {}),
   };
-  if (fb.email && !EMAIL.test(fb.email)) return jsonResponse({ error: 'That email address doesn’t look right. Check it, or leave it empty.', field: 'email' }, 400);
+  if (fb.email && !EMAIL.test(fb.email)) return jsonResponse({ error: 'That email looks wrong. Check it or leave it blank.', field: 'email' }, 400);
   if (!fb.comment && !fb.name && !fb.email) {
     await save(env, key, { ...(prev || {}), tool, report: id, useful, at: (prev && prev.at) || now });
     return jsonResponse({ ok: true });
   }
   await save(env, key, { ...(prev || {}), ...fb, at: (prev && prev.at) || now, sentAt: now });
   await bump(env, day => { day.feedback = day.feedback || { yes: 0, no: 0, details: 0 }; day.feedback.details++; if (!prev) day.feedback[useful]++; });
+  let saved = false;
   if (cardId) {
-    const lines = [`Feedback on the report: ${USEFUL[useful]}.`];
+    const first = fb.name ? fb.name.split(/\s+/)[0] : '';
+    const lines = [`Report feedback: ${USEFUL[useful]}.`];
     if (fb.comment) lines.push(`${ASKED[useful]} ${fb.comment}`);
     if (fb.name || fb.email) lines.push('From: ' + [fb.name, fb.email].filter(Boolean).join(', '));
-    lines.push(fb.quote ? 'May be quoted on phillips-uk.com with their first name.' : 'Not for quoting.');
-    await noteOnLead(env, cardId, { text: lines.join('\n'), contact: fb.name, email: fb.email });
+    lines.push('Quote: ' + (fb.quote ? (first ? `yes, as “${first}”` : 'ticked, but no name given') : 'no'));
+    saved = await noteOnLead(env, cardId, { text: lines.join('\n'), contact: fb.name, email: fb.email });
   }
   const room = await bump(env, day => { if ((day.fbEmails || 0) >= MAX_FEEDBACK_EMAILS_PER_DAY) return false; day.fbEmails = (day.fbEmails || 0) + 1; return true; });
   if (room) {
-    const sent = await sendToLewis(env, feedbackEmail(fb, { reportName, cardId, at: now }));
+    const sent = await sendToLewis(env, feedbackEmail(fb, { reportName, cardId, saved, at: now }));
     if (sent !== 'sent' && sent !== 'no key') console.error('tool feedback: email', sent);
   }
   return jsonResponse({ ok: true });

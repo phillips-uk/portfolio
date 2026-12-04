@@ -53,7 +53,8 @@ let mail = sent[0];
 assert.deepEqual(mail.to, ['contact@phillips-uk.com']);
 assert.equal(mail.subject, 'New Website Check: elyplumbing.co.uk');
 assert.ok(mail.html.includes('/website-check/r/' + report.id) && mail.html.includes('/admin#prospects/' + cardId), 'the email links the report and the card');
-assert.ok(mail.html.includes('Free checks') && mail.text.includes('Found: ' + report.weaknesses.length + ' issue'), mail.text);
+assert.ok(!mail.html.includes('Free checks') && !mail.html.includes('Website contact form'), 'no label under the logo (L03)');
+assert.ok(mail.text.includes('Found: ' + report.weaknesses.length + ' issue') && mail.text.includes('Contact: None (the tool doesn’t ask)') && mail.html.includes('Free Website Check completed.'), mail.text);
 assert.ok(!mail.text.includes('Message:'), 'no message box');
 assert.ok(!/\u2014/.test(mail.html + mail.text), 'no em dashes');
 console.log('visitor check: card, report linked, lead email "' + mail.subject + '"');
@@ -64,7 +65,7 @@ for (let i = 0; i < MAX_LEAD_EMAILS_PER_DAY + 2; i++) {
 }
 assert.equal(board().length, MAX_LEAD_EMAILS_PER_DAY + 3, 'every lead is still a card');
 assert.equal(sent.length, MAX_LEAD_EMAILS_PER_DAY, 'emails stop at the cap');
-assert.ok(sent[sent.length - 1].text.includes('any more today go on the board without an email'));
+assert.ok(sent[sent.length - 1].text.includes(MAX_LEAD_EMAILS_PER_DAY + ' lead emails sent today. Any more today go on the board without an email.'));
 assert.ok(!sent[sent.length - 2].text.includes('any more today'));
 assert.equal(today().emails, MAX_LEAD_EMAILS_PER_DAY);
 // Lewis's own runs: no card, no email.
@@ -87,7 +88,7 @@ let f = await feedback({ step: 'choice', useful: 'yes' });
 assert.equal(f.status, 200, JSON.stringify(f.body));
 assert.equal(saved().useful, 'yes');
 assert.equal(card().comments.length, 1);
-assert.equal(card().comments[0].text, 'Feedback on the report: Yes, it helped.');
+assert.equal(card().comments[0].text, 'Report feedback: Yes, it helped.');
 assert.equal(sent.length, 0);
 assert.equal(today().feedback.yes, 1);
 console.log('choice: saved, on the card, no email');
@@ -97,12 +98,15 @@ f = await feedback({ step: 'details', useful: 'yes', comment: 'Clear and quick. 
 assert.equal(f.status, 200, JSON.stringify(f.body));
 assert.equal(saved().quote, true); assert.ok(saved().sentAt);
 assert.equal(card().contact, 'Sam Jones'); assert.equal(card().email, 'sam@example.com'); assert.equal(card().nextStep, 'Reply by email');
-assert.ok(card().comments[1].text.includes('What helped most? Clear and quick') && card().comments[1].text.includes('May be quoted'));
+assert.ok(card().comments[1].text.includes('What helped most? Clear and quick') && card().comments[1].text.endsWith('Quote: yes, as “Sam”'), card().comments[1].text);
 assert.equal(sent.length, 1);
 mail = sent[0];
 assert.equal(mail.reply_to, 'sam@example.com');
 assert.equal(mail.subject, 'Feedback on the Website Check: elyplumbing.co.uk');
-assert.ok(mail.text.includes('Quote on the website: Yes, as “Sam”') && mail.text.includes('What helped most?:'), mail.text);
+assert.ok(mail.text.includes('Quote: Yes, as “Sam”') && mail.text.includes('What helped most?:') && mail.text.includes('“Yes, it helped”') && !mail.text.includes('Useful?'), mail.text);
+assert.ok(mail.text.includes('Or press Reply to email sam@example.com.') && mail.text.includes('Reply to Sam: mailto:') && mail.text.includes('Open the Lead card: '), mail.text);
+assert.ok(/Sent from the Website Check report on .+ at \d\d:\d\d\. Also saved on the report’s Lead card\.$/.test(mail.text), 'the footer says it saved, because it did');
+assert.ok(!mail.html.includes('Free checks') && mail.html.includes('Report feedback'), 'no label under the logo; kind label Report feedback');
 assert.ok(!/\u2014/.test(mail.html + mail.text), 'no em dashes');
 console.log('details: saved, card updated, email with Reply-To');
 
@@ -132,5 +136,16 @@ for (let i = 0; i < 13; i++) {
   last = await toolFeedback(new Request('http://localhost/tools/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json', ...BROWSER, 'CF-Connecting-IP': '198.51.100.10' }, body: JSON.stringify({ tool: 'website-check', report: id2, step: 'choice', useful: 'no' }) }), env);
 }
 assert.equal(last.status, 429);
+assert.equal((await last.json()).error, 'This connection has reached today’s limit. Please try again tomorrow.');
 console.log('bad email 400 (field: email), 13th request in a day from one connection 429');
+
+// 8. A tick with no name: the email says so and the footer has no card line when there is no card.
+const { feedbackEmail } = await import('../src/tool-feedback.js');
+const m2 = feedbackEmail({ tool: 'google-ads-check', report: 'e'.repeat(32), useful: 'no', comment: 'Wanted more on Shopping.', name: '', email: '', quote: true }, { reportName: 'Example Ltd', cardId: null, saved: false, at: '2026-12-04T19:31:00Z' });
+assert.equal(m2.subject, 'Feedback on the Google Ads Check: Example Ltd');
+assert.ok(m2.text.includes('Quote: Ticked, but no name given') && m2.text.includes('What was missing?:') && m2.text.includes('Open the report: https://www.phillips-uk.com/google-ads-audit/r/'), m2.text);
+assert.ok(m2.text.endsWith('Sent from the Google Ads Check report on 4 December 2026 at 19:31.') && !m2.text.includes('Lead card') && !m2.text.includes('Or press Reply'), m2.text);
+const m3 = feedbackEmail({ tool: 'website-check', report: 'f'.repeat(32), useful: 'yes', comment: 'Test', name: 'Lewis', email: 'test@example.com', quote: false, preview: true }, { reportName: 'mine.co.uk', at: '2026-12-04T19:31:00Z' });
+assert.ok(m3.subject.startsWith('Test: ') && m3.text.includes('Test: “Yes, it helped”') && m3.text.endsWith('A test from your own preview, so no Lead card.') && m3.text.includes('Quote: No'), m3.text);
+console.log('tick with no name, no card, and Lewis\'s own test: the right lines');
 console.log('All tool lead email and feedback tests passed.');

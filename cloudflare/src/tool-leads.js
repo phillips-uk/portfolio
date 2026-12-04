@@ -96,20 +96,22 @@ export function leadEmail(lead, { cardId, at, last } = {}) {
     ['Checked', lead.checked, /^https?:\/\//i.test(lead.checked || '') ? lead.checked : undefined],
     ['Found', found],
     lead.total ? ['Price', `£${lead.total.toLocaleString('en-GB')} for every fix`] : null,
-    ['Contact', c.email || c.name ? [c.name, c.email].filter(Boolean).join(', ') : 'Anonymous (the tool asks for none)'],
+    ['Contact', c.email || c.name ? [c.name, c.email].filter(Boolean).join(', ') : 'None (the tool doesn’t ask)'],
   ].filter(Boolean);
   const subject = `New ${tool}: ${lead.name}`;
-  const { html, text } = renderEnquiryEmail({ ...BRANDS.phillips, label: 'Free checks' }, {
+  // Words: Copy Desk L01 to L13 (01_Phillips/02_Website/Copy Desk/ui-free-tools-feedback-and-lead-email.md). Layout: Figma
+  // "PX Email · New check lead" (07 Emails), with no label under the logo.
+  const { html, text } = renderEnquiryEmail({ ...BRANDS.phillips, label: null }, {
     kind: tool,
     title: subject,
-    preheader: `${found}. Someone just ran the free ${tool}.`,
+    preheader: `${found}. Free ${tool} completed.`,
     fields,
     message: null,
     primary: { label: 'Open the report', href: lead.reportUrl },
-    secondary: { label: cardId ? 'Open the Lead card' : 'Open the board', href: SITE + '/admin#prospects' + (cardId ? '/' + cardId : '') },
+    secondary: cardId ? { label: 'Open the Lead card', href: SITE + '/admin#prospects/' + cardId } : null,
     footer: `Sent by the ${tool} on ${DATE.format(when)} at ${TIME.format(when)}. ` +
-      (cardId ? 'Also saved on the board under Prospects, Lead.' : 'It could not be added to the board, so add the Lead card by hand.') +
-      (last ? ` That's ${MAX_LEAD_EMAILS_PER_DAY} lead emails today, so any more today go on the board without an email.` : ''),
+      (cardId ? 'Also saved on the board under Prospects, Lead.' : 'Add the Lead card by hand: it couldn’t be saved to the board.') +
+      (last ? ` ${MAX_LEAD_EMAILS_PER_DAY} lead emails sent today. Any more today go on the board without an email.` : ''),
   });
   return { subject, html, text };
 }
