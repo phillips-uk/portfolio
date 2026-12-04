@@ -1,5 +1,5 @@
 // LinkedIn for The Monday Brief's daily posts (Lewis, 4 Dec 2026). Lewis connects his own LinkedIn profile once from
-// /admin#brief; each post he approves there is published from his profile at about 07:00 on its day, with its image
+// /admin#brief; each post he approves there is published from his profile at about 08:00 on its day, with its image
 // card and the source link as the first comment. Nothing is posted without his approval. LinkedIn's API can't make
 // drafts (a post is created PUBLISHED or not at all), so approve-then-scheduled is the nearest thing to "push a draft".
 //

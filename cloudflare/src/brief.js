@@ -1,5 +1,5 @@
 // The Monday Brief: a weekly "what's changed in marketing" issue on phillips-uk.com/updates/ and by email every Monday
-// at 07:00 UK time to people who signed up and confirmed (double opt-in). Plan: vault
+// at 08:00 UK time to people who signed up and confirmed (double opt-in). Plan: vault
 // 01_Phillips/02_Website/05_Weekly Updates Plan.md.
 //
 // R2 (BLOBS) keys, all under brief/:
@@ -27,8 +27,9 @@ const INDEXNOW_KEY = 'c16543d0048f2c95ad3738e0c5b0a2a7';
 const LEGAL = 'Phillips. is a trading name of PHILLIPSGROUPUK LIMITED, a company registered in England and Wales (company number 17567515). Registered office: 124-128 City Road, London, EC1V 2NX.';
 
 // Cron triggers (wrangler.jsonc), told apart by the London day and hour, not by the cron string:
-// Monday 06:00 UTC and the daily 07:00 UTC both fire on a Monday and only the one that is 07:00 in London sends (BST and
-// GMT); the daily 07:00 UTC one (07:00 or 08:00 in London) also posts the day's approved LinkedIn post; the Friday one
+// 07:00 and 08:00 UTC run every day and only the one that is 08:00 in London (SEND_HOUR) does the morning's work, in BST
+// and GMT alike (since 4 Dec 2026, Lewis: "move the send time to 8am"; it was 07:00): on Mondays the issue goes out,
+// and every day the day's approved LinkedIn post goes after it; the Friday one
 // tells Lewis whether Monday's draft is ready; the Sunday one reminds him if it isn't approved.
 
 const TOKEN_DAYS = 7;          // confirmation links expire, and unconfirmed sign-ups are deleted, after this
@@ -399,7 +400,7 @@ export function issueMain(c, { preview = false } = {}) {
   <div class="brief-w">
     <div class="brief-card">
       <h2>Get it by email every Monday</h2>
-      <p>One email at 7am. What changed last week and what it means for your account.</p>
+      <p>One email at 8am. What changed last week and what it means for your account.</p>
       ${signupForm('issue-end', 'end')}
     </div>
     <div class="brief-ask"><p>Want to know what one of these means for your account?</p>${go('/#contact', 'Ask me a question')}</div>
@@ -445,7 +446,7 @@ function archivePage(index) {
   const main = `<section class="brief-hero brief-hero-top vh" data-hero>
   <div class="brief-w">
     <h1 class="brief-h1">What changed in marketing this week, and what it means for your account.</h1>
-    <p class="brief-lede">Every Monday at 7am, one short email on last week's changes to ${esc(PLATFORMS)}. For each change: what's new, what it means, what it could affect in your account and what to be aware of. Every item links to the platform's own announcement.</p>
+    <p class="brief-lede">Every Monday at 8am, one short email on last week's changes to ${esc(PLATFORMS)}. For each change: what's new, what it means, what it could affect in your account and what to be aware of. Every item links to the platform's own announcement.</p>
     ${signupForm('updates-hero', 'top')}
     <figure class="vh-photo"><img src="/images/industry/brief.jpg?v=1" srcset="/images/industry/brief-800.jpg?v=1 800w, /images/industry/brief.jpg?v=1 1600w" sizes="(max-width:960px) min(560px, 92vw), 420px" width="1600" height="900" alt="A woman reads a tablet at a sunlit counter beside a cheesecake, tarts and cake boxes" fetchpriority="high"></figure>
   </div>
@@ -625,7 +626,7 @@ async function confirm(request, url, env) {
     return html(messagePage({
       title: 'Confirm your subscription',
       heading: 'One click to confirm',
-      body: `<p>Press the button to start getting ${esc(NAME)}: one email every Monday at 7am.</p><form method="post" action="/updates/confirm/"><input type="hidden" name="t" value="${esc(token)}"><button class="vb vb-p" type="submit">Confirm my subscription</button></form>`,
+      body: `<p>Press the button to start getting ${esc(NAME)}: one email every Monday at 8am.</p><form method="post" action="/updates/confirm/"><input type="hidden" name="t" value="${esc(token)}"><button class="vb vb-p" type="submit">Confirm my subscription</button></form>`,
     }), 200, NOINDEX);
   }
 
@@ -646,7 +647,7 @@ async function confirm(request, url, env) {
   return html(messagePage({
     title: 'Subscribed',
     heading: "You're in",
-    body: `<p>${esc(NAME)} will reach you on Monday mornings at 7am. Every email has a one-click unsubscribe link.</p><p><a class="vb vb-t" href="/updates/">See past issues</a></p>`,
+    body: `<p>${esc(NAME)} will reach you on Monday mornings at 8am. Every email has a one-click unsubscribe link.</p><p><a class="vb vb-t" href="/updates/">See past issues</a></p>`,
     extra: `<script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'newsletter_confirm'});</script>`,
   }), 200, NOINDEX);
 }
@@ -793,7 +794,7 @@ async function markStarted(env) {
     'Someone other than you has confirmed their subscription, so the email is switched on:',
     '',
     `- Friday ${dayMonth(friday)}: the drafting task writes the issue for Monday ${dayMonthYear(monday)}, and you get an email when it's ready.`,
-    `- Monday ${dayMonth(monday)} at 07:00: once you've approved it, it goes to everyone who confirmed, as well as onto the website.`,
+    `- Monday ${dayMonth(monday)} at 08:00: once you've approved it, it goes to everyone who confirmed, as well as onto the website.`,
     '',
     ADMIN_LINK,
   ]);
@@ -870,9 +871,9 @@ export async function scheduled(controller, env) {
     }
   };
   // Monday first, so the issue is published before Monday's post links to it. Friday and Sunday only on their
-  // afternoon runs: the daily 07:00 UTC run fires on those days too.
-  if (now.weekday === 'Mon' && now.hour === 7) await run('Monday send', () => mondayRun(env, now.date));
-  if (now.hour === 7 || now.hour === 8) await run('LinkedIn post', () => socialRun(env, now));
+  // afternoon runs: the morning runs fire on those days too.
+  if (now.weekday === 'Mon' && now.hour === SEND_HOUR) await run('Monday send', () => mondayRun(env, now.date));
+  if (now.hour === SEND_HOUR) await run('LinkedIn post', () => socialRun(env, now));
   if (now.weekday === 'Fri' && now.hour >= 12) await run('Friday note', () => fridayNote(env, nextMonday(now.date)));
   if (now.weekday === 'Sun' && now.hour >= 12) await run('Sunday reminder', () => sundayNote(env, nextMonday(now.date)));
 }
@@ -886,10 +887,10 @@ async function mondayRun(env, date) {
   if (!c) return note(env, 'nothing sent today', [`There was no draft for ${longDate(date)}, so nothing went out.`]);
   if (state.status === 'sent') return;
   if (state.status !== 'approved') return note(env, 'not sent: not approved', [`"${c.title}" was not approved, so it did not go out this morning.`, '', `If you want it out today: approve it, then press "Send now" at ${ADMIN_LINK}`]);
-  const r = await sendIssue(env, date, 'Monday 07:00 send');
+  const r = await sendIssue(env, date, 'Monday 08:00 send');
   if (!r.ok) return note(env, 'not sent', [`"${c.title}" did not go out: ${r.error}`, '', `Fix it, then press "Send now" at ${ADMIN_LINK}`]);
   const n = await counts(env);
-  return note(env, r.webOnly ? 'published' : 'sent', [`"${c.title}" ${r.webOnly ? 'is on the website now. No email: the email starts when the first subscriber confirms.' : `went out at 07:00 to the mailing list (${n.confirmed} confirmed sign-ups on record).`}`, '', `Page: ${SITE}/updates/${date}/`, await socialLine(env, date)]);
+  return note(env, r.webOnly ? 'published' : 'sent', [`"${c.title}" ${r.webOnly ? 'is on the website now. No email: the email starts when the first subscriber confirms.' : `went out at 08:00 to the mailing list (${n.confirmed} confirmed sign-ups on record).`}`, '', `Page: ${SITE}/updates/${date}/`, await socialLine(env, date)]);
 }
 
 async function fridayNote(env, monday) {
@@ -901,7 +902,7 @@ async function fridayNote(env, monday) {
     problems.length ? `\nIt has problems to fix before it can be approved:\n- ${problems.join('\n- ')}` : null,
     '',
     `Review it, send yourself a test and approve it at ${ADMIN_LINK}`,
-    (await emailOn(env)) ? 'It goes out at 07:00 on Monday only if you approve it.' : 'Once approved it goes on the website at 07:00 on Monday. No email yet: that starts when the first subscriber confirms.',
+    (await emailOn(env)) ? 'It goes out at 08:00 on Monday only if you approve it.' : 'Once approved it goes on the website at 08:00 on Monday. No email yet: that starts when the first subscriber confirms.',
     await socialLine(env, monday),
   ]);
 }
@@ -910,7 +911,7 @@ async function sundayNote(env, monday) {
   const c = await getIssue(env, monday);
   const state = await getState(env, monday);
   if (!c || state.status === 'approved' || state.status === 'sent') return;
-  return note(env, 'waiting for your approval', [`"${c.title}" ${(await emailOn(env)) ? 'goes out' : 'goes on the website'} at 07:00 tomorrow only if you approve it.`, '', ADMIN_LINK]);
+  return note(env, 'waiting for your approval', [`"${c.title}" ${(await emailOn(env)) ? 'goes out' : 'goes on the website'} at 08:00 tomorrow only if you approve it.`, '', ADMIN_LINK]);
 }
 
 /* ---------------- the LinkedIn series ---------------- */
@@ -928,12 +929,12 @@ async function sundayNote(env, monday) {
 // "Brief card · LinkedIn"), Marked up ("Brief card · Marked up": the drawn screen of the change with its markings,
 // uploaded as brief/social-pictures/<Monday>/<day>.png) and Cheat sheet ("Brief card · Cheat sheet"). Copper on
 // Monday, then Paper and Ink in turn. The picture Lewis approves is the one that posts (brief/social-cards/<Monday>/<day>.png).
-// A post can be approved once the issue is approved; it goes out at the 07:00 UTC run on its day (linkedin.js), only
+// A post can be approved once the issue is approved; it goes out at the 08:00 London run on its day (linkedin.js), only
 // once the issue is published, and an edit after approval cancels it. State per post, by day:
 // brief/social-state/<Monday>.json. Lewis can also post one straight away, or post it by hand and mark it posted.
 
 const TONES = ['copper', 'paper', 'ink', 'paper', 'ink'];
-const RUN_UTC = 7; // the daily cron that posts ("0 7 * * *" in wrangler.jsonc): 07:00 GMT, 08:00 BST
+const SEND_HOUR = 8; // the London hour of the Monday send and the daily LinkedIn post, all year (crons 07:00 and 08:00 UTC)
 const wordCount = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const seriesKey = date => `brief/social/${date}.json`;
 const socialStateKey = date => `brief/social-state/${date}.json`;
@@ -969,7 +970,7 @@ export function checkSeries(s, date) {
     // Lewis, 4 Dec 2026: the blog says The Monday Brief, social posts say the Brief, and every post invites people to
     // get it by email, linked to the sign-up page
     if (/monday brief/i.test(JSON.stringify(x))) p.push(`${n}: call it the Brief in posts and on cards (The Monday Brief is the blog's name).`);
-    if (text.trim() && !SIGNUP_LINK.test(text)) p.push(`${n}: end with the line inviting people to get the Brief by email every Monday at 7am, linked to ${SITE}/updates/.`);
+    if (text.trim() && !SIGNUP_LINK.test(text)) p.push(`${n}: end with the line inviting people to get the Brief by email every Monday at 8am, linked to ${SITE}/updates/.`);
     const c = x.card && typeof x.card === 'object' ? x.card : {};
     if (!/^\S{1,2}$/.test(String(c.token || '').trim())) p.push(`${n}: the card's "token" should be one or two characters.`);
     if (!c.stack || String(c.stack).length > 28) p.push(`${n}: the card's "stack" is missing or longer than 28 characters.`);
@@ -1012,7 +1013,7 @@ function altOf(x, layout) {
 function layoutsOf(x, hasPicture) { const c = (x && x.card) || {}; return LAYOUTS.filter(k => k === 'type' || (k === 'marked' && c.marked && hasPicture) || (k === 'sheet' && c.sheet)); }
 async function hasPicture(env, date, day) { return !!(await env.BLOBS.get(pictureKey(date, day))); }
 const findPost = (s, day) => (s && Array.isArray(s.posts) ? s.posts.find(x => x && x.day === day) : null) || null;
-const beforeRun = (day, today) => day > today || (day === today && new Date().getUTCHours() < RUN_UTC);
+const beforeRun = (day, today) => day > today || (day === today && londonNow().hour < SEND_HOUR);
 
 // The posts are written from the issue: they can be approved once it is approved (and unchanged), and post once it is out.
 async function issueGate(env, date) {
@@ -1050,7 +1051,7 @@ async function socialView(env, today) {
       canPostNow: !problems.length && gate.published && status !== 'posted' && status !== 'posting',
     });
   }
-  return { date, number: s.number, problems, stale: !!(s.issueHash && gate.hash && s.issueHash !== gate.hash), issue: { approved: gate.approved, published: gate.published }, posts, linkedin, runUtc: RUN_UTC };
+  return { date, number: s.number, problems, stale: !!(s.issueHash && gate.hash && s.issueHash !== gate.hash), issue: { approved: gate.approved, published: gate.published }, posts, linkedin, runHour: SEND_HOUR };
 }
 
 function pngFrom(b64) {
@@ -1145,7 +1146,7 @@ async function linkedinReminder(env) {
   ]);
 }
 
-// The daily 07:00 UTC run: today's post, if Lewis approved it and nothing has changed since.
+// The daily 08:00 London run: today's post, if Lewis approved it and nothing has changed since.
 async function socialRun(env, now) {
   const today = now.date, date = mondayOf(today);
   await linkedinReminder(env).catch(err => console.error('linkedin reminder', err && err.message));
@@ -1310,7 +1311,7 @@ export async function briefAdmin(request, path, env, email, headers) {
     return json({ ok: true });
   }
   if (action === 'send-now') {
-    if (date > today) return json({ error: `This issue is for ${longDate(date)}. It goes out at 07:00 that day.` }, 409);
+    if (date > today) return json({ error: `This issue is for ${longDate(date)}. It goes out at 08:00 that day.` }, 409);
     const r = await sendIssue(env, date, email);
     if (!r.ok) return json({ error: r.error }, 502);
     return json({ ok: true });

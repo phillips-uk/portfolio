@@ -267,8 +267,8 @@ export default {
     return withSecurityHeaders(res);
   },
 
-  // Cron triggers (wrangler.jsonc): the Monday Brief send at 07:00 UK time, its daily LinkedIn post (07:00 UTC, every
-  // day) and Lewis's Friday and Sunday notes.
+  // Cron triggers (wrangler.jsonc): the Monday Brief send and its daily LinkedIn post at 08:00 UK time (the 07:00 or
+  // 08:00 UTC run, whichever is 08:00 in London) and Lewis's Friday and Sunday notes.
   async scheduled(controller, env, ctx) {
     globalThis.__phEnv = env; globalThis.__phCtx = ctx;
     // The daily 05:15 run is the Xero sync, the data shape check and the Search Console snapshot only: the Brief's Friday and Sunday notes must not fire on it
@@ -279,8 +279,8 @@ export default {
     if (controller.cron === '15 5 * * *') ctx.waitUntil(runShapeCheck(env, { by: 'daily' }).catch(err => console.error('shape check', err && err.message)));
     // the daily Search Console snapshot for the admin Overview's Google search panel (seo-snapshot.js; never throws)
     if (controller.cron === '15 5 * * *') ctx.waitUntil(runSeoSnapshot(env, { by: 'daily' }));
-    // Weekly tidy of the free tools' saved reports and counters, and old account sign-in links (Monday's early run only)
-    if (controller.cron === '0 6 * * MON') ctx.waitUntil(Promise.all([cleanupWebsiteChecks(env), cleanupAdsChecks(env), cleanupToolRates(env), cleanupAccounts(env)]).catch(err => console.error('tools cleanup', err && err.message)));
+    // Weekly tidy of the free tools' saved reports and counters, and old account sign-in links (Monday's 08:00 UTC run only)
+    if (controller.cron === '0 8 * * *' && new Date(controller.scheduledTime || Date.now()).getUTCDay() === 1) ctx.waitUntil(Promise.all([cleanupWebsiteChecks(env), cleanupAdsChecks(env), cleanupToolRates(env), cleanupAccounts(env)]).catch(err => console.error('tools cleanup', err && err.message)));
   },
 
   async queue(batch, env, ctx) {

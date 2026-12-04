@@ -119,7 +119,7 @@ function fixtures() {
   const wk = monday(0), plus = k => { const d = new Date(wk + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); };
   const liPost = (k, tone, token, stack, headline, line, text, extra = {}) => ({ day: plus(k), tone, railDay: k + 1, card: { token, stack, headline, line }, alt: token + '. ' + stack + '. ' + headline,
     text, comment: 'Example source: https://example.com/', status: 'ready', changed: false, approvedAt: null, postedAt: null, url: null, manual: false, error: null, commentError: null, canApprove: true, canPostNow: true, ...extra });
-  brief.social = { date: wk, number: 4, problems: [], stale: false, issue: { approved: true, published: true }, runUtc: 7,
+  brief.social = { date: wk, number: 4, problems: [], stale: false, issue: { approved: true, published: true }, runHour: 8,
     linkedin: { ready: false, connected: false },
     posts: [
       liPost(0, 'copper', '1', 'thing this week', 'Write down two example numbers from your example report.', 'An example line under the headline.', 'Check example reference ' + LONG_REF + ' this week.', { status: 'posted', postedAt: at(-2, 7), manual: true, canApprove: false, canPostNow: false }),

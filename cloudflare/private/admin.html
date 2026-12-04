@@ -1415,7 +1415,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
         </div>
         <div class="dash-cols">
           <div class="dash-col"><section class="dash-panel"><h2 class="dash-ph2">Issues <span class="dash-tag" id="br-pill">Loading</span></h2><div class="adm-scroll"><table class="adm-table stack"><thead><tr><th>Monday</th><th>Issue</th><th>Status</th><th class="mo"><span class="dash-sr">More</span></th></tr></thead><tbody id="br-rows"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div><p class="dash-fine" id="br-state"></p></section></div>
-          <div class="dash-col"><section class="dash-panel"><h2 class="dash-ph2">How a week works</h2><ol class="adm-steps"><li><b>Friday</b><p>Drafted here. You get an email at 16:00.</p></li><li><b>Before Monday</b><p>Preview, send yourself a test, then approve.</p></li><li><b>Monday 07:00</b><p>It goes out and the page goes live.</p></li></ol></section></div>
+          <div class="dash-col"><section class="dash-panel"><h2 class="dash-ph2">How a week works</h2><ol class="adm-steps"><li><b>Friday</b><p>Drafted here. You get an email at 16:00.</p></li><li><b>Before Monday</b><p>Preview, send yourself a test, then approve.</p></li><li><b>Monday 08:00</b><p>It goes out and the page goes live.</p></li></ol></section></div>
         </div>
         <!-- The week's LinkedIn posts (Figma page 18 "Panel · LinkedIn posts", tiles: page 15 "V5 Admin post tile", cards: page 25) -->
         <section class="dash-panel br-li" id="br-li" aria-labelledby="br-li-t" hidden>
@@ -4263,7 +4263,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function fail(err) { if (err && err.message !== 'Signed out') toast(err.message, true); }
   // Approve: always behind the centred confirm card; Send now also says it cannot be undone
   function approveIssue(i) {
-    var text = i.webOnly ? 'The page goes live on /updates/ now. It is not emailed to anyone.' : 'It goes to everyone who has confirmed, at 07:00 on ' + longDay(i.date) + '. You can withdraw it until then.';
+    var text = i.webOnly ? 'The page goes live on /updates/ now. It is not emailed to anyone.' : 'It goes to everyone who has confirmed, at 08:00 on ' + longDay(i.date) + '. You can withdraw it until then.';
     return ask('Approve "' + i.title + '"?', text, 'Not yet', i.webOnly ? 'Approve and publish' : 'Approve').then(function (yes) {
       if (!yes) return;
       return api('/admin/api/brief/' + i.date + '/approve', { method: 'POST', body: {} }).then(function () { toast(i.webOnly ? 'Published' : 'Approved for ' + longDay(i.date)); return loadBrief(); });
@@ -4285,7 +4285,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     $('br-conf-s').textContent = d.subscribers.others !== d.subscribers.confirmed ? d.subscribers.others + ' apart from you' : '';
     $('br-pub').textContent = d.issues.filter(function (i) { return i.publishedAt; }).length;
     $('br-state').textContent = d.startedAt
-      ? 'Email on since ' + fmt(d.startedAt) + ': approved issues go to subscribers at 07:00 on their Monday.'
+      ? 'Email on since ' + fmt(d.startedAt) + ': approved issues go to subscribers at 08:00 on their Monday.'
       : 'Email paused until someone other than you confirms a sign-up (' + d.subscribers.others + ' so far). Approved issues go on the website only. The email starts by itself, and you get an email when it does.';
     var waiting = d.issues.filter(function (i) { return i.status === 'draft' && !i.problems.length && i.date >= d.today; });
     $('b-brief').textContent = waiting.length || '';
@@ -4306,7 +4306,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     } else if (fix) {
       nx.className = 'dash-next'; $('br-next-t').textContent = 'The issue for ' + longDay(fix.date) + ' needs fixing'; $('br-next-s').textContent = fix.problems[0] + ' Ask a Claude session to edit the draft.';
     } else if (due) {
-      nx.className = 'dash-next is-clear'; $('br-next-t').textContent = 'Approved for ' + longDay(due.date); $('br-next-s').textContent = due.webOnly ? 'Published on the website.' : 'It goes out at 07:00 that Monday.';
+      nx.className = 'dash-next is-clear'; $('br-next-t').textContent = 'Approved for ' + longDay(due.date); $('br-next-s').textContent = due.webOnly ? 'Published on the website.' : 'It goes out at 08:00 that Monday.';
       if (due.changedSinceApproval) $('br-next-s').textContent = 'Changed since you approved it: approve again.';
       na.appendChild(btn('Withdraw', '', function () { withdrawIssue(due); }));
     } else {
@@ -4325,7 +4325,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       var ready = i.status === 'draft' && !i.problems.length && i.date >= d.today;
       var st = ready ? ['Ready', 'brand'] : BR_STATUS[i.status] || [i.status, 'plain'];
       var td3 = el('td'); td3.appendChild(tag(st[0], st[1]));
-      var when = i.status === 'sent' ? (i.webOnly ? 'Published ' : 'Sent ') + fmt(i.sentAt, true) : i.status === 'approved' ? (i.webOnly ? 'Published' : 'Goes out ' + longDay(i.date) + ', 07:00') : '';
+      var when = i.status === 'sent' ? (i.webOnly ? 'Published ' : 'Sent ') + fmt(i.sentAt, true) : i.status === 'approved' ? (i.webOnly ? 'Published' : 'Goes out ' + longDay(i.date) + ', 08:00') : '';
       if (when) td3.appendChild(el('span', 'dash-fine', ' ' + when));
       tr.appendChild(td3);
       var td4 = el('td', 'mo');
@@ -4545,9 +4545,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     });
   }
   function liDay(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
-  // the London time of the morning run on a day: 07:00 in winter, 08:00 in summer
-  function liTime(day, runUtc) { return new Date(day + 'T' + ('0' + runUtc).slice(-2) + ':00:00Z').toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }); }
-  function liWhen(day, runUtc) { return new Date(day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + liTime(day, runUtc); }
+  // the London time of the morning run (brief.js SEND_HOUR): 08:00 all year
+  function liTime(day, hour) { return ('0' + (hour || 8)).slice(-2) + ':00'; }
+  function liWhen(day, hour) { return new Date(day + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + liTime(day, hour); }
   function liExcerpt(t) {
     var one = String(t || '').replace(/\s+/g, ' ').trim(), m = one.match(/^.*?[.!?](\s|$)/);
     one = (m ? m[0] : one).trim();
@@ -4559,15 +4559,15 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   }
   function liPath(s, p, action) { return '/admin/api/brief/' + s.date + '/social/' + p.day + '/' + action; }
   function liApprove(p, s) {
-    return ask('Approve the ' + liDay(p.day) + ' post?', 'It goes out from your LinkedIn profile at ' + liTime(p.day, s.runUtc) + ' on ' + longDay(p.day) + ', with its card. You can withdraw it until then.', 'Not yet', 'Approve').then(function (yes) {
+    return ask('Approve the ' + liDay(p.day) + ' post?', 'It goes out from your LinkedIn profile at ' + liTime(p.day, s.runHour) + ' on ' + longDay(p.day) + ', with its card. You can withdraw it until then.', 'Not yet', 'Approve').then(function (yes) {
       if (!yes) return;
       return liPng(p, s).then(function (png) { return api(liPath(s, p, 'approve'), { method: 'POST', body: { png: png } }); })
-        .then(function () { toast('Approved for ' + liWhen(p.day, s.runUtc)); return loadBrief(); });
+        .then(function () { toast('Approved for ' + liWhen(p.day, s.runHour)); return loadBrief(); });
     }).catch(fail);
   }
   function liApproveAll(s) {
     var list = s.posts.filter(function (p) { return p.canApprove; });
-    return ask('Approve ' + plural(list.length, 'post', 'posts') + '?', 'Each goes out from your LinkedIn profile at about ' + liTime(list[0].day, s.runUtc) + ' on its day, with its card. You can withdraw any of them until then.', 'Not yet', 'Approve all').then(function (yes) {
+    return ask('Approve ' + plural(list.length, 'post', 'posts') + '?', 'Each goes out from your LinkedIn profile at about ' + liTime(list[0].day, s.runHour) + ' on its day, with its card. You can withdraw any of them until then.', 'Not yet', 'Approve all').then(function (yes) {
       if (!yes) return;
       return list.reduce(function (chain, p) {
         return chain.then(function () { return liPng(p, s).then(function (png) { return api(liPath(s, p, 'approve'), { method: 'POST', body: { png: png } }); }); });
@@ -4637,7 +4637,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     if (p.status === 'posted') return ['Posted', 'quiet'];
     if (!live) return !s.issue.approved || s.problems.length ? ['Draft', 'plain'] : p.day < state.brief.today ? ['Not posted', 'plain'] : ['Ready', 'brand'];
     if (p.status === 'posting') return ['Posting', 'solid'];
-    if (p.status === 'approved') return p.changed ? ['Changed', 'brand'] : [liWhen(p.day, s.runUtc), 'solid'];
+    if (p.status === 'approved') return p.changed ? ['Changed', 'brand'] : [liWhen(p.day, s.runHour), 'solid'];
     if (p.status === 'failed') return ['Not sent', 'brand'];
     if (!s.issue.approved || s.problems.length) return ['Draft', 'plain'];
     return p.canApprove ? ['Ready', 'brand'] : ['Not posted', 'plain'];
@@ -4674,7 +4674,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     if (s.error) { $('br-li-t').textContent = 'LinkedIn posts'; tg.textContent = ''; note.textContent = ''; prob.hidden = false; prob.textContent = s.error; liDots(); return; }
     $('br-li-t').textContent = 'LinkedIn posts · No. ' + s.number;
     var li = s.linkedin || {}, live = !!(li.ready && li.connected);
-    var at = liTime(d.today, s.runUtc);
+    var at = liTime(d.today, s.runHour);
     if (!li.ready) {
       tg.className = 'dash-tag quiet'; tg.textContent = 'Posting by hand';
       note.textContent = 'Copy the text, download the image and post it on LinkedIn yourself. Then mark it as posted from its menu.';

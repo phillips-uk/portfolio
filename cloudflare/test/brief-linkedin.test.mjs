@@ -55,7 +55,7 @@ assert.equal(st.connected, true); assert.equal(st.name, 'Example Person');
 const MON = '2026-12-07', TUE = '2026-12-08';
 const issue = { date: MON, title: 'Example issue', summary: 'Example.', items: [{ platform: 'SEO', title: 'Example', new: 'a', means: 'b', affects: 'c', aware: 'd', sources: [{ label: 'Example', url: 'https://example.com/' }] }] };
 store.set(`brief/issues/${MON}.json`, JSON.stringify(issue));
-const post = (day, token) => ({ day, text: 'Example post (one) for ' + day + '.\n\nGet the Brief in your inbox every Monday at 7am:\nhttps://www.phillips-uk.com/updates/\n\n#SEO #Example', comment: 'Source: https://example.com/', card: { token, stack: 'example stack', headline: 'An example headline for the card.', line: 'An example line.' } });
+const post = (day, token) => ({ day, text: 'Example post (one) for ' + day + '.\n\nGet the Brief in your inbox every Monday at 8am:\nhttps://www.phillips-uk.com/updates/\n\n#SEO #Example', comment: 'Source: https://example.com/', card: { token, stack: 'example stack', headline: 'An example headline for the card.', line: 'An example line.' } });
 const series = { date: MON, number: 4, posts: [post(MON, '1'), post(TUE, '15')] };
 // Tuesday also has words for the other two layouts: Marked up (its picture comes later) and Cheat sheet
 series.posts[1].card.marked = { headline: 'An example change, marked up.', source: 'Example blog, 1 Dec 2026' };
@@ -112,15 +112,21 @@ view = await (await admin('/admin/api/brief')).json();
 assert.equal(view.social.posts[1].status, 'approved'); assert.equal(view.social.posts[1].layout, 'marked', 'approving keeps the card chosen');
 assert.equal((await admin(`/admin/api/brief/${MON}/social/${TUE}/layout`, { layout: 'sheet' })).status, 409, 'the card is fixed once approved');
 
-// 5. Monday 07:00 London (GMT): the issue goes out, then Monday's post would, but it isn't approved: nothing posts
-const before = calls.length;
+// 5. Monday 07:00 London (GMT) is too early: nothing goes out
 await scheduled({ cron: '0 7 * * *', scheduledTime: Date.parse('2026-12-07T07:00:00Z') }, env);
+assert.notEqual((JSON.parse(store.get(`brief/state/${MON}.json`) || '{}')).status, 'sent', 'not at 07:00');
+// Monday 08:00 London (GMT): the issue goes out, then Monday's post would, but it isn't approved: nothing posts
+const before = calls.length;
+await scheduled({ cron: '0 8 * * *', scheduledTime: Date.parse('2026-12-07T08:00:00Z') }, env);
 assert.ok(!calls.slice(before).some(c => c.url.endsWith('/rest/posts')), 'an unapproved post never goes out');
 assert.equal(JSON.parse(store.get(`brief/state/${MON}.json`)).status, 'sent');
 
-// 6. Tuesday 07:00: the approved post goes out with its card, then the first comment
-const t0 = calls.length;
+// 6. Tuesday 07:00 London posts nothing; 08:00: the approved post goes out with its card, then the first comment
+const tEarly = calls.length;
 await scheduled({ cron: '0 7 * * *', scheduledTime: Date.parse('2026-12-08T07:00:00Z') }, env);
+assert.ok(!calls.slice(tEarly).some(c => c.url.endsWith('/rest/posts')), 'not at 07:00');
+const t0 = calls.length;
+await scheduled({ cron: '0 8 * * *', scheduledTime: Date.parse('2026-12-08T08:00:00Z') }, env);
 const made = calls.slice(t0);
 const postCall = made.find(c => c.url.endsWith('/rest/posts'));
 assert.ok(postCall, 'the post was made');
@@ -137,21 +143,21 @@ assert.equal(s2.posts[TUE].status, 'posted'); assert.equal(s2.posts[TUE].url, 'h
 
 // 7. the same run again posts nothing more
 const t1 = calls.length;
-await scheduled({ cron: '0 7 * * *', scheduledTime: Date.parse('2026-12-08T07:00:00Z') }, env);
+await scheduled({ cron: '0 8 * * *', scheduledTime: Date.parse('2026-12-08T08:00:00Z') }, env);
 assert.ok(!calls.slice(t1).some(c => c.url.endsWith('/rest/posts')), 'never twice');
 
 // 8. an edit after approval stops the post and tells Lewis
 store.set(`brief/social-state/${MON}.json`, JSON.stringify({ posts: { [MON]: { status: 'approved', hash: 'old' } } }));
 store.set(`brief/social-cards/${MON}/${MON}.png`, new Uint8Array(2000));
 const t2 = calls.length;
-await scheduled({ cron: '0 7 * * *', scheduledTime: Date.parse('2026-12-07T07:30:00Z') }, env);
+await scheduled({ cron: '0 8 * * *', scheduledTime: Date.parse('2026-12-07T08:30:00Z') }, env);
 assert.ok(!calls.slice(t2).some(c => c.url.endsWith('/rest/posts')), 'a changed post does not go out');
 s2 = JSON.parse(store.get(`brief/social-state/${MON}.json`));
 assert.equal(s2.posts[MON].status, 'failed');
 
-// 9. Friday's 07:00 run doesn't send Friday's 16:00 note
+// 9. Friday's 08:00 run doesn't send Friday's 16:00 note
 const t3 = calls.length;
-await scheduled({ cron: '0 7 * * *', scheduledTime: Date.parse('2026-12-11T07:00:00Z') }, env);
+await scheduled({ cron: '0 8 * * *', scheduledTime: Date.parse('2026-12-11T08:00:00Z') }, env);
 assert.ok(!calls.slice(t3).some(c => c.url.includes('api.resend.com') && /ready for review|no draft yet/.test(String(c.body))), 'no Friday note in the morning');
 
 globalThis.Date = RealDate; Date.now = realNow;
