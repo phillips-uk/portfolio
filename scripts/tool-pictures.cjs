@@ -117,7 +117,7 @@ P['shops-products'] = () => { const X = PAD, W = RIGHT - PAD, y = 184;
   const body = big('£225') + sub('spent on 5 products with no sales')
     + `<rect class="tp-track" x="${X}" y="${y}" width="${W}" height="22" rx="11"/><rect class="tp-barbad" x="${X}" y="${y}" width="${r1(W * 0.18)}" height="22" rx="11"/>`
     + T(X, y + 40, 17, 'tp-badt', '18% of product spend') + T(RIGHT, y + 40, 17, 'tp-m', 'All products', 'end');
-  return frame('Spend by product', body, 'Sales from them', 'None in 30 days', 'tp-badt',
+  return frame('Example: spend by product', body, 'Sales from them', 'None in 30 days', 'tp-badt',
     'Example: 5 of a made-up candle shop’s products spent £225 in 30 days with no sales, 18% of its product spend'); };
 P['shops-brand'] = () => { const cx = 116, cy = 196, R = 82, w = 24, rm = R - w / 2, a1 = -90 + 360 * 0.22, lx = 236;
   const body = `<circle class="tp-ringtrack" cx="${cx}" cy="${cy}" r="${rm}" stroke-width="${w}" fill="none"/>` + arc(cx, cy, rm, -90, a1, 'tp-good', w)

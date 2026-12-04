@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GA4 Imports and Smart Bidding: What to Fix | Phillips.</title>
-<meta name="description" content="GA4 imports can distort Smart Bidding if they duplicate native tags or you bid on engagement alongside purchases. See how to set up Google Ads.">
+<meta name="description" content="GA4 imports can distort Smart Bidding if they duplicate Google Ads tags or mix engagement with purchases. Check what your campaigns bid on.">
 <link rel="canonical" href="https://www.phillips-uk.com/guides/ga4-imports-break-smart-bidding/">
 <meta property="og:title" content="Why GA4 Imports Can Break Smart Bidding | Phillips.">
 <meta property="og:image" content="https://www.phillips-uk.com/images/og-image.png?v=2">
@@ -31,7 +31,7 @@
     "url": "https://www.phillips-uk.com"
   },
   "datePublished": "2026-05-27",
-  "dateModified": "2026-11-21",
+  "dateModified": "2026-12-04",
   "url": "https://www.phillips-uk.com/guides/ga4-imports-break-smart-bidding/"
 }
 </script>
@@ -60,7 +60,7 @@
     {
       "@type": "HowToStep",
       "name": "Enable Enhanced Conversions",
-      "text": "Go to Goals → Settings and turn on Enhanced conversions, then finish the setup in Google Tag Manager. Configure GTM to collect eligible customer data, such as an email address. GTM hashes the data using SHA-256 before sending it."
+      "text": "Go to Goals → Conversions → Settings and turn on Enhanced conversions, then finish the setup in Google Tag Manager. Configure GTM to collect eligible customer data, such as an email address. GTM hashes the data using SHA-256 before sending it."
     }
   ]
 }
@@ -75,7 +75,7 @@
       "name": "What does Action optimisation mean in Google Ads?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Action optimisation sets a conversion action to Primary action or Secondary action. Primary actions count in Conversions and guide bidding when the campaign uses their standard goal through account-default or campaign-specific settings. Secondary actions normally appear in All conversions. A campaign using a custom goal bids towards every action in that goal, including Secondary actions."
+        "text": "It sets a conversion action to Primary or Secondary. Primary actions appear in Conversions and guide bidding when the campaign uses their standard goal. Secondary actions usually appear in All conversions, but a custom goal can include them in bidding."
       }
     },
     {
@@ -83,7 +83,7 @@
       "name": "Will making GA4 imports Secondary hurt my conversion reporting?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The import continues to record and remains visible in All conversions. For standard goals, the action drops out of the Conversions column and Smart Bidding stops bidding towards it. If a campaign uses a custom goal that includes the import, remove it from that goal too if you want bidding to stop using it."
+        "text": "It changes where the import shows, not whether it records: it stays in All conversions. For standard goals, it drops out of the Conversions column and Smart Bidding stops using it. If a campaign’s custom goal includes it, remove it from that goal too."
       }
     },
     {
@@ -104,7 +104,7 @@
     },
     {
       "@type": "Question",
-      "name": "My GA4 conversion count is much higher than my actual orders. Why?",
+      "name": "Why does Google Ads show more conversions than I have orders?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "Check whether the Google Ads total includes engagement events such as view_item, add_to_cart or begin_checkout, or counts the same purchase through two sources. Go to Goals → Conversions → Summary and check the totals by conversion action. If the campaign is meant to drive purchases, use one reliable purchase action for bidding and keep engagement events out of its bidding goals."
@@ -235,7 +235,7 @@
     <div class="vh-text">
       <h1 class="v-h1">Why GA4 Imports Can Break Smart Bidding</h1>
       <p class="v-lede">Smart Bidding can use conversions from GA4 or a native Google Ads tag. Problems arise when the campaign counts the same purchase twice, bids towards engagement events you only wanted to report on, or relies on an action that poorly measures the outcome you want.</p>
-      <div class="v-actions"><a class="vb vb-p" href="/google-ads-audit">Check my Google Ads</a></div><p class="v-fine vbyline">Lewis Phillips · 27 May 2026 · Updated 21 Nov 2026 · 11 min read</p>
+      <div class="v-actions"><a class="vb vb-p" href="/google-ads-audit">Check my Google Ads</a></div><p class="v-fine vbyline">Lewis Phillips · 27 May 2026 · Updated 4 Dec 2026 · 11 min read</p>
     </div>
     <figure class="vh-photo"><img src="/images/industry/guide-ga4.jpg?v=1" srcset="/images/industry/guide-ga4-800.jpg?v=1 800w, /images/industry/guide-ga4.jpg?v=1 1600w" sizes="(max-width:960px) 92vw, 420px" width="1600" height="1150" alt="A person writes in a notebook beside a laptop showing a line chart and a printed bar chart" fetchpriority="high"></figure>
     </div>
@@ -246,15 +246,15 @@
     <div class="vp solo" data-v5>
       <div class="vp-text">
         <h2 class="v-h2">Quick answer</h2>
-        <p class="v-body">Use one bidding action per outcome. A <strong>native Google Ads purchase or lead tag</strong> is usually the better Primary action because it records the event directly in Google Ads’ measurement path. If a GA4 import tracks the same outcome, set it to <strong>Secondary action</strong> for reporting and keep it out of custom goals used for bidding.</p>
+        <p class="v-body">Use one bidding action per outcome. I’d usually make the <strong>native Google Ads purchase or lead tag</strong> Primary because it records the event directly in Google Ads. If a GA4 import tracks the same outcome, make it <strong>Secondary</strong> for reporting and keep it out of custom goals used for bidding.</p>
       </div>
     </div>
   </div>
 </section>
 <section class="v-sec tight vguide" data-reading>
   <div class="v-wrap vread">
-    <h2 class="v-h2">What Smart Bidding actually trains on</h2>
-    <p>Smart Bidding (Target CPA, Target ROAS, Maximise Conversions, Maximise Conversion Value) learns by identifying patterns in the auction signals that preceded conversions. It needs conversions to learn from. The accuracy of those conversions as a signal is the most important variable in whether the algorithm performs.</p>
+    <h2 class="v-h2">Which conversions Smart Bidding uses</h2>
+    <p>Smart Bidding (Target CPA, Target ROAS, Maximise conversions, Maximise conversion value) learns by identifying patterns in the auction signals that preceded conversions. It needs conversions to learn from. If those conversions are inaccurate, it learns the wrong patterns.</p>
       <p>Under <strong>Action optimisation</strong>, Primary actions count in Conversions and guide bidding when the campaign uses their standard goal through account-default or campaign-specific settings. Secondary actions normally appear in All conversions. A campaign using a custom goal bids towards every action in that goal, including Secondary actions.</p>
       <p>Linking GA4 to Google Ads and choosing which events to use as conversion actions are separate steps. Actions created through the Analytics interface start as Secondary. Check or change their Action optimisation setting in Google Ads.</p>
     <figure class="vdiagram" data-drawing><div class="diagram-wrap">
@@ -289,7 +289,7 @@
 </section>
 <section class="v-sec tight vguide bg-stone" data-reading>
   <div class="v-wrap vread">
-    <h2 class="v-h2">Native tags vs GA4 imports: what the difference actually is</h2>
+    <h2 class="v-h2">How native tags and GA4 imports differ</h2>
     <p>Configure the native tag to fire when the purchase completes and send the transaction ID and order value with the event. Google Ads receives the conversion directly within its own measurement path and handles attribution to the earlier ad interaction separately.</p>
       <p>A GA4 conversion reaches Google Ads after GA4 collects and processes the event. The native tag avoids GA4’s attribution step and processing delays.</p>
       <p>Both Google Ads website conversions and GA4-based conversions can combine observed and modelled data. The totals can differ because the two sources collect and attribute events differently. Smart Bidding can use either source when the campaign bids towards that action.</p>
@@ -305,7 +305,7 @@
 <section class="v-sec tight vguide bg-stone" id="problem-1" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">01 GA4 import set as Primary with no native tag</h2>
-    <p>An action created through GA4 starts as Secondary. The configuration to check is where someone has made the import Primary and the campaign relies on it for purchase measurement.</p>
+    <p>This is the setup where someone has made the GA4 import Primary and the campaign relies on it to measure purchases.</p>
         <p>Check that the import records completed orders and passes the correct values. Compare the underlying purchase events with shop records and account for differences in attribution and reporting dates when reviewing Google Ads totals.</p>
         <p>If the campaign needs a more direct purchase measurement path, validate a native tag before switching the bidding goal.</p>
     <figure class="vdiagram" data-drawing><div class="cards-2col">
@@ -348,24 +348,24 @@
 </section>
 <section class="v-sec tight vguide" id="problem-2" data-reading>
   <div class="v-wrap vread">
-    <h2 class="v-h2">02 Both GA4 import and native tag set as Primary (double counting)</h2>
+    <h2 class="v-h2">02 GA4 import and native tag both Primary (double counting)</h2>
     <p>A native Google Ads action and a GA4 import can both record the same purchase. If both are Primary and their standard goal is in use, the same purchase can count twice. A custom goal can also cause duplication if it includes both actions.</p>
         <p>If both actions count the same purchase towards the campaign’s goals, reported conversions rise and reported CPA falls at the same spend. That can distort bidding.</p>
-        <p>Identifying this: compare the Conversions column in Google Ads against actual order volume in your ecommerce platform for the same date range. Some natural variance exists (cross-device journeys, different attribution windows), but in my experience, if Google Ads shows far more conversions than you have orders, it’s usually counting some of them twice. You can also check by looking at the Source column in your Conversions table: if you see both <code>Google Analytics</code> and <code>Website</code> for the same event category, both may be Primary.</p>
+        <p>Compare the Conversions column in Google Ads with orders in your shop for the same dates, allowing for attribution differences such as cross-device journeys and conversion windows. In my experience, if Google Ads shows far more conversions than you have orders, it’s usually counting some of them twice. Check each action’s source too: if a Google Analytics action and a website tag action record the same purchase, check whether both are Primary.</p>
   </div>
 </section>
 <section class="v-sec tight vguide bg-stone" id="problem-3" data-reading>
   <div class="v-wrap vread">
-    <h2 class="v-h2">03 Non-purchase events included as Primary conversions</h2>
-    <p>The hardest to catch. A campaign can bid towards imported engagement events (<code>view_item</code>, <code>add_to_cart</code>, <code>begin_checkout</code>) alongside purchases. If it does, the Conversions column mixes purchases with earlier steps. Count-based bidding works towards conversion volume, while value-based bidding can distinguish between actions by the values they report.</p>
+    <h2 class="v-h2">03 Engagement events set as Primary conversions</h2>
+    <p>If your campaign bids on <code>view_item</code>, <code>add_to_cart</code> or <code>begin_checkout</code> alongside purchases, the Conversions column mixes orders with earlier steps. Count-based bidding aims for conversion volume. Value-based bidding can distinguish between actions by the values they report.</p>
         <p>If the campaign bids towards <code>view_item</code> as well as purchases, product views can dominate the reported conversion count. Segment the report by conversion action to see the actual mix.</p>
         <p>Go to Goals → Conversions → Summary and check Action optimisation. Keep the actions that measure the outcomes the campaign is meant to drive. Set engagement actions you only want to report on to Secondary action and exclude them from custom goals used for bidding.</p>
   </div>
 </section>
 <section class="v-sec tight vguide" data-reading>
   <div class="v-wrap vread">
-    <h2 class="v-h2">How to diagnose the problem in your account</h2>
-    <p>The quickest way to identify which version you have is to audit the Conversions table directly. Navigate to <strong>Goals → Conversions → Summary</strong>. Check each action’s source and Action optimisation setting, then review which goals each campaign uses.</p>
+    <h2 class="v-h2">Check what each campaign bids on</h2>
+    <p>Open <strong>Goals → Conversions → Summary</strong>. Check each action’s source and Action optimisation setting, then check which goals each campaign uses.</p>
     <figure class="vdiagram" data-drawing><div class="diagram-wrap">
       <div class="diagram-label"><span class="eyebrow">Diagnostic reference</span></div>
       <div class="comp-table">
@@ -381,11 +381,11 @@
         </div>
         <div class="comp-row">
           <span class="comp-symptom">Both the native action and the GA4 action count towards the same campaign goal</span>
-          <span class="comp-cause">Duplicate counting: some conversions appearing twice in Smart Bidding target</span>
+          <span class="comp-cause">Duplicate counting: the same purchase can count twice for bidding</span>
           <span class="comp-fix">Use one action for bidding and keep the duplicate for reporting</span>
         </div>
         <div class="comp-row">
-          <span class="comp-symptom">Conversion column volume is much higher than actual order count</span>
+          <span class="comp-symptom">Conversions column is much higher than your order count</span>
           <span class="comp-cause">Browse or micro-conversion events (view_item, add_to_cart) set to Primary</span>
           <span class="comp-fix">Check the report by conversion action and remove reporting-only events from bidding goals</span>
         </div>
@@ -395,7 +395,7 @@
           <span class="comp-fix">Allow one to two conversion cycles and compare results with actual orders or qualified leads</span>
         </div>
         <div class="comp-row">
-          <span class="comp-symptom">Conversion column shows only one GA4 import and no other actions</span>
+          <span class="comp-symptom">Conversions column shows only one GA4 import</span>
           <span class="comp-cause">One GA4 action supplies the campaign’s reported conversions</span>
           <span class="comp-fix">Check purchase counts and values before deciding whether to switch</span>
         </div>
@@ -406,47 +406,47 @@
 <section class="v-sec tight vguide bg-stone" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">How to fix it</h2>
-    <p>Keep a reliable bidding action in place while making changes. If you need a replacement action, validate it before switching. Enhanced Conversions can improve measurement coverage.</p>
+    <p>Keep a reliable bidding action in place while you make these changes.</p>
   </div>
 </section>
 <section class="v-sec tight vguide" id="fix-1" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">01 Set duplicate GA4 imports to Secondary</h2>
     <p>Open <strong>Goals → Conversions → Summary</strong> in Google Ads. Select the duplicate GA4 action, choose <strong>Edit settings</strong> and set Action optimisation to Secondary action. Remove it from any custom goal where it would duplicate the bidding action you are keeping.</p>
-        <p>Do the same for events you only want to report on (<code>add_to_cart</code>, <code>view_item</code>, <code>begin_checkout</code>, <code>sign_up</code>). They still record and appear in All conversions. Check custom goals too, since they can include Secondary actions in bidding.</p>
-        <p><strong>Important:</strong> if the GA4 import is the campaign’s only bidding action and you plan to replace it, implement the native tag first (step 02) and confirm it records correctly. Switch the campaign to the replacement action and move the duplicate import to Secondary as part of the same change.</p>
+        <p>Do the same for actions you only want to report on, such as <code>add_to_cart</code>, <code>view_item</code>, <code>begin_checkout</code> or <code>sign_up</code>. They still appear in All conversions. Remove them from custom goals used for bidding.</p>
+        <p>If the GA4 import is the campaign’s only bidding action, set up the native tag in step 02 and confirm it records correctly before switching. Switch the campaign to the new action and make the duplicate import Secondary in the same change.</p>
   </div>
 </section>
 <section class="v-sec tight vguide bg-stone" id="fix-2" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">02 Implement a native Google Ads conversion tag via GTM</h2>
-    <p>In Google Ads, open <strong>Goals → Conversions → Summary</strong>, select <strong>+ Create conversion action</strong>, then choose <strong>Conversions on a website</strong>. Set the category to Purchase, enter a conversion name, and set the value to use a variable (dynamic conversion value). Note the Conversion ID and Conversion Label that are generated.</p>
+    <p>In Google Ads, open <strong>Goals → Conversions → Summary</strong>, select <strong>+ Create conversion action</strong>, then choose <strong>Conversions on a website</strong>. Set the category to Purchase, enter a conversion name, and set the value to use a variable (dynamic conversion value). Then open the action’s tag setup, choose <strong>Use Google Tag Manager</strong> and copy the Conversion ID and Conversion Label.</p>
         <p>In GTM, create a new tag of type <strong>Google Ads Conversion Tracking</strong>. Enter the Conversion ID and Conversion Label from the step above. Set the Conversion Value to your transaction revenue data layer variable (e.g. <code>{{DLV - transaction_revenue}}</code>). Map Transaction ID to your unique order ID variable. Set the tag to fire when the purchase completes.</p>
-        <p>Once published, the tag sends the transaction ID and value when the purchase completes. Google Ads handles attribution to the earlier ad interaction separately. Set Action optimisation to Primary action and include its standard goal in the campaigns that should bid towards purchases.</p>
+        <p>Publish the container and check the action records correctly. Then set its Action optimisation to Primary action and include its standard goal in the campaigns that should bid towards purchases.</p>
         <p>For lead generation accounts, the same principle applies: optimise toward the deepest reliable macro-conversion available. A native form-submission tag is usually the right starting point. If CRM data is available and GCLID matching is reliable, a clean offline qualified-lead import can be a stronger Primary signal than a form-submit alone, because it reflects lead quality, not just lead volume. If a GA4 form-submit action duplicates the lead outcome you use for bidding, keep it Secondary for reporting and exclude it from any custom bidding goal.</p>
-        <p>For a step-by-step walkthrough of the full conversion tracking setup and common errors, see the conversion tracking fix guide.</p><p class="vgo-row"><a class="v-go" href="/guides/fix-google-ads-conversion-tracking/">Conversion tracking fix guide <span aria-hidden="true">→</span></a></p>
+        <p>For the seven most common tracking errors and how to fix each, see the conversion tracking fix guide.</p><p class="vgo-row"><a class="v-go" href="/guides/fix-google-ads-conversion-tracking/">Conversion tracking fix guide <span aria-hidden="true">→</span></a></p>
   </div>
 </section>
 <section class="v-sec tight vguide" id="fix-3" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">03 Enable Enhanced Conversions on the native tag</h2>
-    <p>Enhanced Conversions supplements the native tag by sending a hashed first-party data signal (typically a hashed email address from the purchase confirmation page) alongside the conversion event. When Google can match that hash to a signed-in Google account, it can attribute conversions that would otherwise be missed due to cookie restrictions, ITP, or iOS privacy controls.</p>
-        <p>Go to <strong>Goals → Settings</strong> and turn on Enhanced conversions, then finish the setup in Google Tag Manager. Configure GTM to collect eligible customer data, such as the customer’s email address. GTM hashes the data using SHA-256 before sending it.</p>
-        <p>Enhanced Conversions supplements the native tag and can improve attribution where cookies are restricted.</p>
+    <p>Enhanced Conversions supplements the native tag by sending a hashed first-party data signal (typically a hashed email address from the purchase confirmation page) alongside the conversion event. When Google can match that hash to a signed-in Google account, it can attribute conversions that cookie-based measurement might miss.</p>
+        <p>Go to <strong>Goals → Conversions → Settings</strong> and turn on Enhanced conversions, then finish the setup in Google Tag Manager. Configure GTM to collect eligible customer data, such as the customer’s email address. GTM hashes the data using SHA-256 before sending it.</p>
+        <p>Remove this paragraph (S44 already says it).</p>
   </div>
 </section>
 <section class="v-sec tight vguide bg-stone" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">What to expect after the fix</h2>
-    <p>Smart Bidding retrains when the conversion signal changes. After setting the GA4 import to Secondary and establishing the native tag as Primary, expect a learning phase. During this period, Smart Bidding is re-calibrating to the new signal: bids may fluctuate and conversion volume may look different from the previous baseline.</p>
-      <p>The Conversions column will likely report fewer conversions than before if you have removed micro-conversions from the Primary set. That is the number correcting to reflect actual purchases rather than a mix of purchases and engagement events. The All Conversions column will continue to show the full picture.</p>
+    <p>Expect a learning phase after you make the native tag Primary and the GA4 import Secondary. As Smart Bidding adjusts to the new signal, bids may fluctuate and conversion volume may differ from before.</p>
+      <p>If you take engagement actions out of bidding, the Conversions column will show fewer conversions: it now counts purchases rather than a mix of purchases and engagement events. Those engagement actions still appear in All conversions.</p>
       <p>Reported CPA or ROAS can shift when you change which actions count towards the campaign’s goals. Allow one to two conversion cycles for bidding to adjust and compare campaign reporting with actual orders or qualified leads before judging performance.</p>
     <figure class="vdiagram" data-drawing><div class="dark-callout-wrap">
       <div class="dark-callout">
         
         <h3>Consent Mode and the modelling gap</h3>
         <p>Where eligible, GA4 uses behavioural modelling to estimate otherwise unobservable user behaviour and key-event modelling to estimate attribution when it cannot observe the link directly. Google Ads can also model conversions to cover eligible gaps, including those related to consent or cross-device activity.</p>
-        <p>Consent affects what each source can observe directly and what it can model. For Google Ads bidding, the practical advantage of a native tag is that it records the event in Google Ads’ own measurement path and avoids GA4’s attribution and processing delays. Enhanced Conversions can improve measurement coverage where eligible first-party data is available. For more on tracking architecture and common gaps, the conversion tracking guide covers the full diagnostic.</p><p class="vgo-row"><a class="v-go" href="/guides/fix-google-ads-conversion-tracking/">Conversion tracking guide <span aria-hidden="true">→</span></a></p>
+        <p>Consent affects what each source can observe directly and what it can model. For Google Ads bidding, the practical advantage of a native tag is that it records the event in Google Ads’ own measurement path and avoids GA4’s attribution and processing delays. Enhanced Conversions can improve measurement coverage where eligible first-party data is available. The conversion tracking guide covers the seven most common tracking errors and their fixes.</p><p class="vgo-row"><a class="v-go" href="/guides/fix-google-ads-conversion-tracking/">Conversion tracking guide <span aria-hidden="true">→</span></a></p>
       </div>
     </div></figure>
   </div>
@@ -455,11 +455,11 @@
   <div class="v-wrap vq stack">
     <h2 class="v-h2" data-v5>Questions</h2>
     <div data-v5>
-      <details><summary>What does Action optimisation mean in Google Ads?</summary><p>Action optimisation sets a conversion action to Primary action or Secondary action. Primary actions count in Conversions and guide bidding when the campaign uses their standard goal through account-default or campaign-specific settings. Secondary actions normally appear in All conversions. A campaign using a custom goal bids towards every action in that goal, including Secondary actions.</p></details>
-      <details><summary>Will making GA4 imports Secondary hurt my conversion reporting?</summary><p>The import continues to record and remains visible in All conversions. For standard goals, the action drops out of the Conversions column and Smart Bidding stops bidding towards it. If a campaign uses a custom goal that includes the import, remove it from that goal too if you want bidding to stop using it.</p></details>
+      <details><summary>What does Action optimisation mean in Google Ads?</summary><p>It sets a conversion action to Primary or Secondary. Primary actions appear in Conversions and guide bidding when the campaign uses their standard goal. Secondary actions usually appear in All conversions, but a custom goal can include them in bidding.</p></details>
+      <details><summary>Will making GA4 imports Secondary hurt my conversion reporting?</summary><p>It changes where the import shows, not whether it records: it stays in All conversions. For standard goals, it drops out of the Conversions column and Smart Bidding stops using it. If a campaign’s custom goal includes it, remove it from that goal too.</p></details>
       <details><summary>How do I know if Smart Bidding is training on the right signal?</summary><p>Go to Goals → Conversions → Summary and check Action optimisation. Then check which goals the campaign uses, including any custom goal. Choose one reliable bidding action per outcome. If a native Google Ads tag and a GA4 import record the same purchase, usually bid towards the native action and keep the import for reporting.</p></details>
       <details><summary>What is Enhanced Conversions and do I need it?</summary><p>Enhanced Conversions supplements your Google Ads tag with eligible first-party data, such as a customer email address. Google Tag Manager hashes the data using SHA-256 before sending it. If Google can match the hash to a signed-in Google account, it can help attribute conversions that cookie-based measurement might miss. For most ecommerce accounts, it is worth enabling when setting up the native tag.</p></details>
-      <details><summary>My GA4 conversion count is much higher than my actual orders. Why?</summary><p>Check whether the Google Ads total includes engagement events such as <code>view_item</code>, <code>add_to_cart</code> or <code>begin_checkout</code>, or counts the same purchase through two sources. Go to Goals → Conversions → Summary and check the totals by conversion action. If the campaign is meant to drive purchases, use one reliable purchase action for bidding and keep engagement events out of its bidding goals.</p></details>
+      <details><summary>Why does Google Ads show more conversions than I have orders?</summary><p>Check whether the Google Ads total includes engagement events such as <code>view_item</code>, <code>add_to_cart</code> or <code>begin_checkout</code>, or counts the same purchase through two sources. Go to Goals → Conversions → Summary and check the totals by conversion action. If the campaign is meant to drive purchases, use one reliable purchase action for bidding and keep engagement events out of its bidding goals.</p></details>
     </div>
   </div>
 </section>

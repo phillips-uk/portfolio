@@ -21,7 +21,7 @@
   "headline": "Google Ads Conversion Tracking Not Working? How to Fix It",
   "description": "Google Ads conversions not showing, double-counting or stuck inactive? Every common cause covered, with step-by-step fixes for Enhanced Conversions, GA4 imports, Consent Mode v2, auto-tagging.",
   "author": {"@type": "Person", "name": "Lewis Phillips", "url": "https://www.phillips-uk.com"},
-  "datePublished": "2026-05-21", "dateModified": "2026-11-28",
+  "datePublished": "2026-05-21", "dateModified": "2026-12-04",
   "publisher": {"@type": "Organization", "name": "Phillips.", "url": "https://www.phillips-uk.com"}
 }
 </script>
@@ -46,22 +46,22 @@
     {
       "@type": "Question",
       "name": "Why is my Google Ads conversion tracking not working?",
-      "acceptedAnswer": {"@type": "Answer", "text": "The most common reasons: the tag is not installed or not firing on the right event, auto-tagging is disabled, duplicate conversion actions are both set as primary, Consent Mode v2 is blocking ad_storage for non-consenting users, or Enhanced Conversions is misconfigured. Start at Goals › Conversions › Summary and check status, then run Tag Assistant on the conversion page."}
+      "acceptedAnswer": {"@type": "Answer", "text": "The most common reasons: the tag is not installed or not firing on the right event, auto-tagging is disabled, duplicate conversion actions are both set as primary, Consent Mode v2 never updates to granted after users accept, or Enhanced Conversions is misconfigured. Start at Goals › Conversions › Summary and check status, then run Tag Assistant on the conversion page."}
     },
     {
       "@type": "Question",
       "name": "What does 'Inactive' mean in Google Ads conversions?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Inactive is one of the labels Google Ads uses when it can't see recent conversions from an action. The Summary page now shows Misconfigured when conversions have stopped recording because of a setup error or broken tag, and Awaiting conversions when none were recorded in the past seven days, which can simply mean the action is new, campaigns are paused or traffic is low. If it should be recording, the tag may not be installed, the trigger may not be firing, or the Conversion ID and Label may not match. Conversions may still be happening, but the 'Inactive' status indicates that tracking for this conversion action needs checking."}
+      "acceptedAnswer": {"@type": "Answer", "text": "Inactive, or Tag inactive, can mean Google Ads hasn't seen recent conversions from that action. Google's current status list uses Misconfigured when recording has stopped because of a setup error or broken tag, and Awaiting conversions when none were recorded in the past seven days, often because the action is new, campaigns are paused or traffic is low. If it should be recording, check that the tag is installed, the trigger fires and the Conversion ID and Label match."}
     },
     {
       "@type": "Question",
       "name": "Should I import GA4 conversions into Google Ads?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Yes. In most lead-generation accounts, use a GTM-deployed Google Ads Conversion Tag for Smart Bidding. If a GA4 import measures the same outcome, set its Action optimisation to Secondary action and keep it out of any custom goal used for bidding. Use the import to cross-check results and for reporting."}
+      "acceptedAnswer": {"@type": "Answer", "text": "Yes, for reporting and cross-checking results. For most lead-generation accounts, I’d use the GTM-deployed Google Ads Conversion Tag for Smart Bidding. If the GA4 import measures the same outcome, set Action optimisation to Secondary action and keep it out of any custom goal used for bidding."}
     },
     {
       "@type": "Question",
       "name": "How do I check if my Google Ads conversion tag is firing?",
-      "acceptedAnswer": {"@type": "Answer", "text": "Install Google Tag Assistant (free Chrome extension) and navigate to or trigger the conversion event. Tag Assistant shows every Google tag that fires in real time. For GTM-deployed tags, use GTM Preview Mode to walk through the full user journey and confirm the trigger fires at the right point."}
+      "acceptedAnswer": {"@type": "Answer", "text": "Open Google Tag Assistant, connect your site and trigger the conversion event: it updates with the tags and events that fire as you click through. Its free Chrome extension is optional but recommended. For GTM-deployed tags, use GTM Preview Mode to walk through the full user journey and confirm the trigger fires at the right point."}
     },
     {
       "@type": "Question",
@@ -287,7 +287,7 @@
     <div class="vh-text">
       <h1 class="v-h1">How to Fix Google Ads Conversion Tracking</h1>
       <p class="v-lede">Broken conversion tracking isn’t a reporting problem. Smart Bidding uses your conversion data as its primary signal: if the data is wrong, your bids are wrong. This guide covers every common cause, from basic installation issues to the architecture mistakes that silently degrade bidding performance.</p>
-      <div class="v-actions"><a class="vb vb-p" href="/google-ads-audit">Check my Google Ads</a></div><p class="v-fine vbyline">Lewis Phillips · 21 May 2026 · Updated 28 Nov 2026 · 12 min read</p>
+      <div class="v-actions"><a class="vb vb-p" href="/google-ads-audit">Check my Google Ads</a></div><p class="v-fine vbyline">Lewis Phillips · 21 May 2026 · Updated 4 Dec 2026 · 12 min read</p>
     </div>
     <figure class="vh-photo"><img class="focus-right" src="/images/industry/guide-tracking.jpg?v=1" srcset="/images/industry/guide-tracking-800.jpg?v=1 800w, /images/industry/guide-tracking.jpg?v=1 1600w" sizes="(max-width:960px) 92vw, 420px" width="1600" height="1067" alt="A man on a phone call makes notes beside his laptop at a wooden desk" fetchpriority="high"></figure>
     </div>
@@ -296,10 +296,10 @@
 
 <section class="v-sec tight vguide" data-reading>
   <div class="v-wrap vread">
-    <h2 class="v-h2">Why this matters more than people realise</h2>
+    <h2 class="v-h2">How tracking affects Smart Bidding</h2>
     <p>When Smart Bidding decides how much to bid for an auction, it draws on your historical conversion data. Every strategy (Target CPA, Target ROAS, Maximise Conversions) works from that same signal. If the data feeding it is incomplete, duplicated, or miscategorised, the algorithm optimises toward the wrong thing.</p>
       <p>You can have excellent ad copy, tight keyword lists, and a competitive budget, and still get bad results because the conversion data is broken. Most tracking failures are invisible: the account looks like it is working, conversions are being recorded, but the signal going into Smart Bidding is off.</p>
-      <p><strong>Fix conversion tracking first.</strong> Every other optimisation sits on top of it.</p>
+      <p><strong>Fix conversion tracking first.</strong> </p>
     <figure class="vdiagram" data-drawing><div class="symptoms-table">
       <div class="symptoms-eyebrow"><span class="eyebrow">Symptoms: find your issue fast</span></div>
       <div class="data-table">
@@ -331,12 +331,12 @@
         <div class="data-table-row cols-3sym">
           <span class="cell-title">Sudden drop after a site update</span>
           <span class="cell-body">GTM container not republished or trigger broken</span>
-          <span class="cell-action">GTM › Versions history</span>
+          <span class="cell-action">GTM › Versions</span>
         </div>
         <div class="data-table-row cols-3sym">
           <span class="cell-title">Status shows “Needs attention”</span>
-          <span class="cell-body">Enhanced Conversions error or consent conflict</span>
-          <span class="cell-action">Goals › Conversions › Diagnostics</span>
+          <span class="cell-body">Missing or badly formatted user data</span>
+          <span class="cell-action">Summary › Diagnostics tab</span>
         </div>
       </div>
     </div></figure>
@@ -345,7 +345,7 @@
 <section class="v-sec tight vguide bg-stone" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">The 7 most common conversion tracking issues</h2>
-    <p>Each of these has a different root cause and a different fix. Identify which applies before making changes. Working through them randomly wastes time and makes it harder to know what actually resolved the problem.</p>
+    <p>Each has its own cause and fix. Match your symptom to the right one before changing anything, so you know which change fixed it.</p>
     <figure class="vdiagram" data-drawing><div class="priority-grid">
       <div class="priority-col">
         <div class="priority-col-header">
@@ -408,22 +408,22 @@
 <section class="v-sec tight vguide" id="issue-1" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">01 Conversion action is misconfigured, inactive or shows ‘Needs attention’</h2>
-    <p>Usually the first warning you see. <strong>Misconfigured</strong> means conversions have stopped recording entirely, usually because of a setup error or a broken tag. <strong>Needs attention</strong> means conversions are still recording, but there’s a problem to fix, often an Enhanced Conversions error or a consent mode conflict. <strong>Awaiting conversions</strong> means Google Ads hasn’t recorded any conversions in the past seven days: the action may be new, your campaigns may be paused or traffic may be low. Some screens still say <strong>Inactive</strong>.</p>
-        <p><strong>Fix:</strong> Run Tag Assistant on the conversion page to confirm whether the tag fires at all. If the tag fires but the status doesn’t change, check that the Conversion ID and Label in the tag exactly match the values in your Google Ads conversion action: a single character difference causes a silent mismatch. For Needs attention errors, go to <strong>Goals › Conversions › Diagnostics</strong> and Google will flag the specific field. Common causes: a phone number not in E.164 format (<code>+44xxxxxxxxxx</code>), or <code>user_data</code> being passed before the consent tag fires.</p>
+    <p>Usually the first warning you see. <strong>Misconfigured</strong> means conversions have stopped recording entirely, usually because of a setup error or a broken tag. <strong>Needs attention</strong> means there are issues to fix, but conversions haven’t stopped recording: hover over the status to see what Google flags. <strong>Awaiting conversions</strong> means Google Ads hasn’t recorded any conversions in the past seven days: the action may be new, your campaigns may be paused or traffic may be low. Some Google help pages still use the older labels <strong>Tag inactive</strong> and <strong>Unverified</strong>.</p>
+        <p><strong>Fix:</strong> Run Tag Assistant on the conversion page to confirm whether the tag fires at all. If the tag fires but the status doesn’t change, check that the Conversion ID and Label in the tag exactly match the values in your Google Ads conversion action: a single character difference causes a silent mismatch. For Needs attention, open the <strong>Diagnostics</strong> tab in <strong>Goals › Conversions › Summary</strong>. Its alerts name the problem, such as missing user-provided data or phone numbers without a country code.</p>
   </div>
 </section>
 <section class="v-sec tight vguide bg-stone" id="issue-2" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">02 Duplicate conversion counting</h2>
-    <p>The most widespread misconfiguration in Google Ads accounts. It happens when two sources are both tracking the same conversion and both are set as primary. The common version: a GTM-deployed Google Ads Conversion Tag <em>and</em> a GA4-imported conversion action both set to Primary action under Action optimisation for the same event. If the campaign bids towards both, conversions they both record are counted twice.</p>
-        <p>Impact goes beyond inflated reporting. Smart Bidding receives a corrupted signal: it thinks conversions are happening more frequently than they are, at a lower CPA than is real. Performance looks better than it is until you compare against actual revenue or CRM data.</p>
+    <p>One of the most common misconfigurations I find in Google Ads accounts. It happens when two sources are both tracking the same conversion and both are set as primary. The common version: a GTM-deployed Google Ads Conversion Tag <em>and</em> a GA4-imported conversion action both set to Primary action under Action optimisation for the same event. If the campaign bids towards both, conversions they both record are counted twice.</p>
+        <p>This affects bidding as well as reporting: Smart Bidding sees more conversions, at a lower CPA, than are real. Compare the figures with your revenue or CRM data.</p>
         <p><strong>Fix:</strong> Open every conversion action and identify any pairs tracking the same event from different sources. Set Action optimisation for the duplicate GA4 import to <strong>Secondary action</strong> and exclude it from any custom goal used for bidding. Keep the GTM-deployed Google Ads Conversion Tag set to Primary action. Re-run this check every time you add a new conversion source.</p>
   </div>
 </section>
 <section class="v-sec tight vguide" id="issue-3" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">03 GA4 conversions imported as primary</h2>
-    <p>A subtle issue that most guides don’t cover. Importing GA4 conversions into Google Ads is useful: it gives you GA4’s attribution model as a reference point. For most lead-generation accounts, though, a native Google Ads conversion tag belongs in the primary slot, with GA4 imports kept secondary for reporting and validation.</p>
+    <p>Import GA4 conversions as a reference for reporting and validation. In most lead-generation accounts, I’d use the Google Ads conversion tag as the primary action and keep the GA4 import secondary.</p>
         <p>Two reasons. First, GA4 and Google Ads can attribute the same conversion differently because they use different reporting models, lookback settings and event processing paths. Bidding against a GA4-attributed metric means Smart Bidding works from data that doesn’t always match how Google Ads measures performance. Second, GA4 import latency means conversions can appear in reports with a delay, so the algorithm operates on incomplete recent data.</p>
     <figure class="vdiagram" data-drawing><div class="arch-diagram">
       <div class="arch-diagram-eyebrow">What good looks like</div>
@@ -469,8 +469,8 @@
 </section>
 <section class="v-sec tight vguide bg-stone" id="issue-4" data-reading>
   <div class="v-wrap vread">
-    <h2 class="v-h2">04 Conversion tag firing on page load instead of the actual conversion</h2>
-    <p>Happens most often when an account is set up quickly. A conversion tag gets attached to a Page View trigger on the thank-you URL, which sounds correct, but Page View triggers fire on every visit to that page: direct navigation, link previews, page refreshes all trigger it. Conversion rates of 20–40% in Search campaigns are usually the symptom.</p>
+    <h2 class="v-h2">04 Conversion tag fires on page load</h2>
+    <p>I see this most in accounts set up in a hurry. A conversion tag gets attached to a Page View trigger on the thank-you URL, which sounds correct, but a Page View trigger fires every time that page loads, including direct visits and refreshes. In my experience, a Search conversion rate of 20 to 40% is the usual symptom.</p>
     <figure class="vdiagram" data-drawing><div class="trigger-grid">
       <!-- Bad column -->
       <div class="trigger-col" style="border:1px solid var(--bad-line);">
@@ -492,7 +492,7 @@
                 <span class="trigger-step-num" style="border-color:var(--bad);color:var(--bad);">2</span>
                 <span class="trigger-step-line" style="background:var(--bad-line);"></span>
               </div>
-              <div class="trigger-step-text" style="padding-bottom:18px;">Fires on every visit: direct nav, refreshes, link previews</div>
+              <div class="trigger-step-text" style="padding-bottom:18px;">Fires on every page load: direct visits, refreshes</div>
             </div>
             <div class="trigger-step">
               <div class="trigger-step-indicator">
@@ -502,7 +502,7 @@
             </div>
           </div>
         </div>
-        <div class="trigger-foot">Conversion rate of 20–40%? This is why.</div>
+        <div class="trigger-foot">Conversion rate of 20 to 40%? This is usually why.</div>
       </div>
       <!-- Good column -->
       <div class="trigger-col" style="border:1px solid var(--ok-line);">
@@ -524,7 +524,7 @@
                 <span class="trigger-step-num" style="border-color:var(--ok);color:var(--ok);">2</span>
                 <span class="trigger-step-line" style="background:var(--ok-line);"></span>
               </div>
-              <div class="trigger-step-text" style="padding-bottom:18px;">Fires only on real submission: one event, one conversion</div>
+              <div class="trigger-step-text" style="padding-bottom:18px;">Fires only on a successful submit, once per lead</div>
             </div>
             <div class="trigger-step">
               <div class="trigger-step-indicator">
@@ -537,13 +537,13 @@
         <div class="trigger-foot">Use GTM Preview Mode to confirm exactly once on submit.</div>
       </div>
     </div></figure>
-    <p><strong>Fix:</strong> In GTM, use a <strong>Form Submission trigger</strong> on the specific form, or a <strong>Custom Event trigger</strong> firing on a dataLayer event pushed by your form confirmation logic. For Shopify, check the current checkout setup before relying on GTM: the Google &amp; YouTube app or Customer Events approach is usually safer than legacy GTM snippets on checkout pages. Test in Preview Mode: submit once, confirm the trigger fires exactly once on submission.</p>
+    <p><strong>Fix:</strong> In GTM, use a <strong>Form Submission trigger</strong> on the specific form with Check Validation ticked, so it fires only on successful submissions, or a <strong>Custom Event trigger</strong> firing on a dataLayer event pushed by your form confirmation logic. For Shopify, check the current checkout setup before relying on GTM: the Google &amp; YouTube app or Customer Events approach is usually safer than legacy GTM snippets on checkout pages. Test in Preview Mode: submit once, confirm the trigger fires exactly once on submission.</p>
   </div>
 </section>
 <section class="v-sec tight vguide" id="issue-5" data-reading>
   <div class="v-wrap vread">
-    <h2 class="v-h2">05 Enhanced Conversions not enabled or misconfigured</h2>
-    <p>Standard browser-side conversion tracking misses a growing share of conversions to ad blockers, iOS ITP, and cookie consent restrictions. Enhanced Conversions recovers a portion by sending hashed customer data alongside the conversion signal, which Google matches to signed-in Google accounts.</p>
+    <h2 class="v-h2">05 Enhanced Conversions setup issues</h2>
+    <p>Browser-side conversion tracking can miss conversions where browsers such as Safari restrict cookies. Enhanced Conversions improves measurement by sending hashed customer data alongside the conversion signal, which Google matches to signed-in Google accounts.</p>
         <p>The common misconfiguration: the Google Ads Conversion Tag is set to <strong>Automatic</strong> user data collection, which scrapes email addresses from the DOM. It can pick up email addresses and phone numbers shown on the page, but you don’t control which field it reads, so test what it captures. The more reliable approach is <strong>Code mode</strong>: push a structured <code>user_data</code> object to the dataLayer at the point of conversion, and read it via a Data Layer Variable.</p>
     <figure class="vdiagram" data-drawing><div class="code-block">
       <div class="code-block-inner">
@@ -559,18 +559,18 @@
   'event':     'conversion_form_submit',
   'user_data': {
     'email':        formEmail,        // raw: Google hashes it
-    'phone_number': formPhone         // E.164: +447911123456
+    'phone_number': formPhone         // E.164: +447700900123
   }
 });</code></pre>
       </div>
     </div></figure>
-    <p><strong>Fix:</strong> Capture email and phone from the form at submission and push a structured <code>user_data</code> object to the dataLayer. Phone numbers must be E.164 (UK numbers starting with 07 become +447). After 7 days, check the Enhanced Conversions Diagnostics in Google Ads to confirm user-provided data is being received and match quality is healthy.</p>
+    <p><strong>Fix:</strong> Capture email and phone from the form at submission and push a structured <code>user_data</code> object to the dataLayer. Phone numbers must be E.164 (UK numbers starting with 07 become +447). About 48 hours after setup, open the conversion action’s <strong>Diagnostics</strong> tab to confirm user-provided data is arriving and the match rate is healthy.</p>
   </div>
 </section>
 <section class="v-sec tight vguide bg-stone" id="issue-6" data-reading>
   <div class="v-wrap vread">
-    <h2 class="v-h2">06 Consent Mode v2 silently blocking conversions</h2>
-    <p>The hardest issue to diagnose because there’s no error. For advertisers in EEA/UK, Consent Mode v2 is now core to Google Ads measurement. Configured correctly, it signals consent state to Google tags so they can behave appropriately for each user. Configured incorrectly, remarketing and attribution signals can be restricted, conversion modelling degraded, and data blocked silently for users who haven’t consented.</p>
+    <h2 class="v-h2">06 Consent Mode v2 blocking conversions</h2>
+    <p>Often the hardest issue to diagnose. For advertisers in EEA/UK, Consent Mode v2 is now core to Google Ads measurement. Configured correctly, it signals consent state to Google tags so they can behave appropriately for each user. Configured incorrectly, remarketing and attribution signals can be restricted, conversion modelling degraded, and data blocked silently for users who haven’t consented.</p>
         <p>The failure mode: the Consent Mode default state tag is missing, fires too late, or sets the wrong consent types. Tags that require <code>ad_storage</code> fire before consent is granted on page load, then the consent signal never updates to granted even after the user accepts. If the conversion tag fires in that state, the conversion can be lost.</p>
     <figure class="vdiagram" data-drawing><div class="consent-timeline">
       <div class="consent-timeline-eyebrow">Correct firing order</div>
@@ -594,7 +594,8 @@
           <div class="consent-step-content">
             <div class="consent-step-title">Default state set</div>
             <div class="consent-step-desc mono">ad_storage = denied
-ad_user_data = denied</div>
+ad_user_data = denied
+ad_personalization = denied</div>
           </div>
         </div>
         <div class="consent-step">
@@ -625,7 +626,8 @@ ad_user_data = denied</div>
           <div class="consent-step-content">
             <div class="consent-step-title">State updated</div>
             <div class="consent-step-desc mono">ad_storage = granted
-ad_user_data = granted</div>
+ad_user_data = granted
+ad_personalization = granted</div>
           </div>
         </div>
         <div class="consent-step">
@@ -639,23 +641,23 @@ ad_user_data = granted</div>
         </div>
       </div>
       <div class="consent-warning">
-        If steps 1–2 happen <em style="color:var(--brand-text);font-style:italic;">after</em> step 3, Google tags run before consent is known, and a conversion can be lost even if the user accepts.
+        If steps 1 and 2 happen <em style="color:var(--brand-text);font-style:italic;">after</em> step 3, Google tags run before consent is known, and the consent defaults won’t work.
       </div>
     </div></figure>
-    <p><strong>Fix:</strong> Your Consent Mode default state tag must fire <strong>before any other Google tag</strong> on every page. Set it to fire on Consent Initialization, with <code>ad_storage</code> and <code>ad_user_data</code> denied by default. When the user accepts, your CMP must send an update through its Tag Manager template or <code>gtag('consent', 'update')</code>. Verify in Tag Assistant that consent state shows granted before the conversion tag fires.</p>
+    <p><strong>Fix:</strong> Your Consent Mode default state tag must fire <strong>before any other Google tag</strong> on every page. Set it to fire on Consent Initialization, with <code>ad_storage</code>, <code>ad_user_data</code> and <code>ad_personalization</code> denied by default. When the user accepts, your CMP must send an update through its Tag Manager template or <code>gtag('consent', 'update')</code>. In Tag Assistant’s Consent tab, check that consent shows granted before the conversion tag fires.</p>
   </div>
 </section>
 <section class="v-sec tight vguide" id="issue-7" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">07 Auto-tagging disabled</h2>
-    <p>Without auto-tagging, Google Ads doesn’t append a GCLID parameter to landing page URLs. GCLID is how Google Ads connects an ad click to a subsequent conversion. Disable it and click-based attribution stops working entirely. Most often turned off accidentally after a URL rewrite, or by a developer who thought the parameters were tracking spam.</p>
-        <p><strong>Fix:</strong> Google Ads: <strong>Admin › Account settings › Auto-tagging</strong>. Toggle it on. If your website strips URL parameters (some CMSs do this), make sure it keeps the GCLID parameter, and check that any redirects carry it through to the final landing page.</p>
+    <p>Without auto-tagging, Google Ads doesn’t add the GCLID parameter that connects an ad click to a later conversion. Turn it off and some browsers can’t track conversions at all, and offline conversion imports and GA4 imports, which require it, break. In my experience it’s most often switched off by accident after a URL rewrite, or by a developer who thought the parameters were tracking spam.</p>
+        <p><strong>Fix:</strong> In Google Ads, go to <strong>Admin › Account settings › Auto-tagging</strong> and turn it on. Then check that your site and any redirects keep the GCLID all the way to the final landing page.</p>
   </div>
 </section>
 <section class="v-sec tight vguide bg-stone" data-reading>
   <div class="v-wrap vread">
-    <h2 class="v-h2">What correct setup looks like in 2026</h2>
-    <p>A clean account has one primary conversion action per conversion type, fired directly by a GTM-deployed Google Ads Conversion Tag. GA4-imported equivalents sit alongside it as secondary actions. Here’s what that looks like for a typical lead-generation account:</p>
+    <h2 class="v-h2">What a correct lead-generation setup looks like</h2>
+    <p>In a clean lead-generation account, a GTM-deployed Google Ads Conversion Tag fires one primary action per conversion type, and GA4 imports of the same events sit alongside it as secondary actions. Here’s what that looks like:</p>
     <figure class="vdiagram" data-drawing><div class="best-table">
       <div class="best-table-head">
         <span>Conversion event</span>
@@ -702,7 +704,7 @@ ad_user_data = granted</div>
 <section class="v-sec tight vguide" data-reading>
   <div class="v-wrap vread">
     <h2 class="v-h2">How to verify it’s working</h2>
-    <p>Making a change and waiting for data is slow and unreliable. Use these three methods to confirm tracking is working immediately after any fix.</p>
+    <p>Don’t wait for conversion data to tell you a fix worked. Run these three checks after each change.</p>
     <figure class="vdiagram" data-drawing><div class="verify-grid">
       <div class="verify-card">
         <div class="verify-icon">TA</div>
@@ -713,7 +715,7 @@ ad_user_data = granted</div>
         </div>
         <div class="verify-row">
           <div class="verify-row-label">Shows</div>
-          <div class="verify-row-value">Every Google tag firing in real time, in sequence</div>
+          <div class="verify-row-value">Tags and events that fire as you click through</div>
         </div>
         <div class="verify-row">
           <div class="verify-row-label">Look for</div>
@@ -745,20 +747,20 @@ ad_user_data = granted</div>
         </div>
         <div class="verify-row">
           <div class="verify-row-label">Shows</div>
-          <div class="verify-row-value">Automated Google checks: tag presence, auto-tagging, EC match rate, consent status</div>
+          <div class="verify-row-value">Google’s checks: user data alerts, EC match rate, consent mode status</div>
         </div>
         <div class="verify-row">
           <div class="verify-row-label">Look for</div>
-          <div class="verify-row-value amber">No flags. Updates within 24 hours of any change</div>
+          <div class="verify-row-value amber">No alerts. Allow 48 hours or more after changes</div>
         </div>
       </div>
     </div></figure>
     <figure class="vdiagram" data-drawing><div class="dark-callout-wrap">
       <div class="dark-callout">
         
-        <h3>Since June 2026, Enhanced Conversions for web and leads share a single on/off setting.</h3>
-        <p>Since April 2026, Google Ads accepts user-provided data from website tags, Data Manager and API connections at the same time.</p>
-        <p>In practice: if you have EC enabled for web and are also sending data through Data Manager or an API integration, Google will now combine those signals. Check your Diagnostics report to confirm data is arriving correctly from each source and match quality is healthy.</p>
+        <h3>Enhanced Conversions for web and leads are moving to one on/off switch from June 2026.</h3>
+        <p>From April 2026, Google Ads accepts user-provided data from website tags, Data Manager and API connections at the same time.</p>
+        <p>In practice: if you have EC on for web and also send data through Data Manager or an API integration, Google Ads can now accept both. Check the conversion action’s Diagnostics tab to confirm data is arriving and the match rate is healthy.</p>
       </div>
     </div></figure>
   </div>
@@ -767,10 +769,10 @@ ad_user_data = granted</div>
   <div class="v-wrap vq stack">
     <h2 class="v-h2" data-v5>Questions</h2>
     <div data-v5>
-      <details><summary>Why is my Google Ads conversion tracking not working?</summary><p>The most common reasons: the tag is not installed or not firing on the right event, auto-tagging is disabled, duplicate conversion actions are both set as primary, Consent Mode v2 is blocking ad_storage for non-consenting users, or Enhanced Conversions is misconfigured. Start at Goals › Conversions › Summary and check status, then run Tag Assistant on the conversion page.</p></details>
-      <details><summary>What does ‘Inactive’ mean in Google Ads conversions?</summary><p>Inactive is one of the labels Google Ads uses when it can’t see recent conversions from an action. The Summary page now shows Misconfigured when conversions have stopped recording because of a setup error or broken tag, and Awaiting conversions when none were recorded in the past seven days, which can simply mean the action is new, campaigns are paused or traffic is low. If it should be recording, the tag may not be installed, the trigger may not be firing, or the Conversion ID and Label may not match. Conversions may still be happening, but the ‘Inactive’ status indicates that tracking for this conversion action needs checking.</p></details>
-      <details><summary>Should I import GA4 conversions into Google Ads?</summary><p>Yes. In most lead-generation accounts, use a GTM-deployed Google Ads Conversion Tag for Smart Bidding. If a GA4 import measures the same outcome, set its Action optimisation to Secondary action and keep it out of any custom goal used for bidding. Use the import to cross-check results and for reporting.</p></details>
-      <details><summary>How do I check if my Google Ads conversion tag is firing?</summary><p>Install Google Tag Assistant (free Chrome extension) and navigate to or trigger the conversion event. Tag Assistant shows every Google tag that fires in real time. For GTM-deployed tags, use GTM Preview Mode to walk through the full user journey and confirm the trigger fires at the right point.</p></details>
+      <details><summary>Why is my Google Ads conversion tracking not working?</summary><p>The most common reasons: the tag is not installed or not firing on the right event, auto-tagging is disabled, duplicate conversion actions are both set as primary, Consent Mode v2 never updates to granted after users accept, or Enhanced Conversions is misconfigured. Start at Goals › Conversions › Summary and check status, then run Tag Assistant on the conversion page.</p></details>
+      <details><summary>What does ‘Inactive’ mean in Google Ads conversions?</summary><p>Inactive, or Tag inactive, can mean Google Ads hasn’t seen recent conversions from that action. Google’s current status list uses Misconfigured when recording has stopped because of a setup error or broken tag, and Awaiting conversions when none were recorded in the past seven days, often because the action is new, campaigns are paused or traffic is low. If it should be recording, check that the tag is installed, the trigger fires and the Conversion ID and Label match.</p></details>
+      <details><summary>Should I import GA4 conversions into Google Ads?</summary><p>Yes, for reporting and cross-checking results. For most lead-generation accounts, I’d use the GTM-deployed Google Ads Conversion Tag for Smart Bidding. If the GA4 import measures the same outcome, set Action optimisation to Secondary action and keep it out of any custom goal used for bidding.</p></details>
+      <details><summary>How do I check if my Google Ads conversion tag is firing?</summary><p>Open Google Tag Assistant, connect your site and trigger the conversion event: it updates with the tags and events that fire as you click through. Its free Chrome extension is optional but recommended. For GTM-deployed tags, use GTM Preview Mode to walk through the full user journey and confirm the trigger fires at the right point.</p></details>
       <details><summary>What is the difference between primary and secondary conversions?</summary><p>Under Action optimisation, Primary actions guide Smart Bidding when the campaign uses their standard goal. Secondary actions are available for reporting. A campaign using a custom goal bids towards all actions in that goal, including Secondary actions. If a campaign uses duplicate, miscategorised or low-quality conversion actions for bidding, Smart Bidding can optimise for outcomes that don’t reflect your business goals.</p></details>
       <nav class="vguides vkeep" aria-label="Related guides"><a class="v-go" href="/guides/ga4-imports-break-smart-bidding/">Why GA4 imports break Smart Bidding <span aria-hidden="true">→</span></a><a class="v-go" href="/guides/improve-google-ads-quality-score/">Google Ads Quality Score Low? How to Improve It <span aria-hidden="true">→</span></a></nav>
     </div>
