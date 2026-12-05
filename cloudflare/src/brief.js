@@ -16,6 +16,7 @@
 // An issue is emailed only after Lewis approves it in /admin, and only once.
 import pageShell from '../private/brief-page.html';
 import { linkedinStatus, publishPost, disconnectLinkedin, connectionRecord, markReminded } from './linkedin.js';
+import { BRANDS, renderEnquiryEmail, renderEmailShell, emailStyles } from './enquiry-email.js';
 
 export const NAME = 'The Monday Brief';
 const SITE = 'https://www.phillips-uk.com';
@@ -24,7 +25,7 @@ const REPLY_TO = 'lewis@phillips-uk.com';
 const NOTE_FROM = 'Phillips. website <website@phillips-uk.com>';
 const NOTE_TO = 'lewis@phillips-uk.com';
 const INDEXNOW_KEY = 'c16543d0048f2c95ad3738e0c5b0a2a7';
-const LEGAL = 'Phillips. is a trading name of PHILLIPSGROUPUK LIMITED, a company registered in England and Wales (company number 17567515). Registered office: 124-128 City Road, London, EC1V 2NX.';
+const LEGAL = BRANDS.phillips.legal;
 
 // Cron triggers (wrangler.jsonc), told apart by the London day and hour, not by the cron string:
 // 07:00 and 08:00 UTC run every day and only the one that is 08:00 in London (SEND_HOUR) does the morning's work, in BST
@@ -141,9 +142,19 @@ async function sendEmail(env, msg) {
   return resend(env, 'POST', '/emails', msg);
 }
 
-async function note(env, subject, lines) {
-  const text = lines.filter(l => l != null).join('\n');
-  const r = await sendEmail(env, { from: NOTE_FROM, to: [NOTE_TO], subject: `${NAME}: ${subject}`, text });
+// Notices to Lewis, on the site's email template (Figma "PX Email · Monday Brief notice" and "· LinkedIn notice";
+// wording: Copy Desk ui-site-emails, approved 5 Dec 2026). e: kind, title, fields, message, messageLabel, primary,
+// secondary, note. The button defaults to the Brief admin.
+const LONDON_DATE = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric' });
+const LONDON_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const BRIEF_KIND = 'Monday Brief';
+async function note(env, subject, e) {
+  const now = new Date();
+  const { html, text } = renderEnquiryEmail({ ...BRANDS.phillips, label: null }, {
+    kind: BRIEF_KIND, fields: [], message: null, messageQuiet: true, primary: { label: 'Open Brief admin', href: ADMIN_LINK }, ...e,
+    footer: `Sent by phillips-uk.com on ${LONDON_DATE.format(now)} at ${LONDON_TIME.format(now)}.`,
+  });
+  const r = await sendEmail(env, { from: NOTE_FROM, to: [NOTE_TO], subject: `${NAME}: ${subject}`, html, text });
   if (!r.ok) console.error('brief note failed', r.error);
 }
 
@@ -220,7 +231,7 @@ export const PARTS = [
   ['new', "What's new"],
   ['means', 'What it means'],
   ['affects', 'What it could affect in your account'],
-  ['aware', 'What to be aware of'],
+  ['aware', 'What to watch for'],
 ];
 
 // Checks an issue file before it is shown or sent. Returns a list of problems (empty when it is fine).
@@ -386,7 +397,7 @@ export function issueMain(c, { preview = false } = {}) {
     <h1 class="brief-h1">${esc(c.title)}</h1>
     <p class="brief-meta">${esc(longDate(c.date))}${covers ? ' &middot; Covers ' + esc(covers) : ''} &middot; By Lewis Phillips</p>
     <div class="brief-summary">${blocksHtml(c.summary)}</div>
-    ${c.oneThing ? `<div class="brief-one"><h2>If you only do one thing this week</h2>${blocksHtml(c.oneThing)}</div>` : ''}
+    ${c.oneThing ? `<div class="brief-one"><h2>One thing to do this week</h2>${blocksHtml(c.oneThing)}</div>` : ''}
     <nav class="brief-toc" aria-label="In this issue"><h2>In this issue</h2><ol>${c.items.map((it, i) => `<li><a href="#item-${i + 1}"><span class="brief-toc-p">${esc(it.platform)}</span><span class="brief-toc-t">${esc(it.title)}${it.impact === 'action' ? ' <em class="brief-toc-act">Action needed</em>' : ''}</span></a></li>`).join('')}</ol></nav>
   </div>
 </section>
@@ -542,28 +553,20 @@ function signupReply(form, request, ok, status, message) {
   return new Response(JSON.stringify(ok ? { ok: true } : { ok: false, error: message }), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }
 
+// Figma "PX Email · Monday Brief confirm"; wording: Copy Desk ui-site-emails, approved 5 Dec 2026.
 function confirmEmail(link) {
-  const text = [
-    `You asked to get ${NAME} from Phillips.`,
-    '',
-    `It's one email every Monday morning: what changed last week in ${PLATFORMS}, and what it means for your account.`,
-    '',
-    'Confirm your subscription:',
-    link,
-    '',
-    `The link works for ${TOKEN_DAYS} days. If you didn't ask for this, ignore this email and you won't hear from me.`,
-    '',
-    'Lewis Phillips',
-    'Phillips. · Marketing consultant, Ely',
-    '',
-    LEGAL,
-  ].join('\n');
-  const html = emailFrame(`<p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#985830">${esc(NAME)}</p>
-<h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;color:#1A1A1A">Confirm your subscription</h1>
-<p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:#1A1A1A">You asked to get ${esc(NAME)} from Phillips. It's one email every Monday morning: what changed last week in ${esc(PLATFORMS)}, and what it means for your account.</p>
-<p style="margin:24px 0"><a href="${esc(link)}" style="display:inline-block;background:#985830;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 22px;border-radius:4px">Confirm my subscription</a></p>
-<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#6B6B6B">The link works for ${TOKEN_DAYS} days. If you didn't ask for this, ignore this email and you won't hear from me.</p>
-<p style="margin:20px 0 0;font-size:15px;line-height:1.5;color:#1A1A1A">Lewis Phillips<br><span style="color:#6B6B6B">Phillips. &middot; Marketing consultant, Ely</span></p>`, `<p style="margin:0;font-size:11px;line-height:1.55;color:#8A8A8A">${esc(LEGAL)}</p>`, 'Confirm your subscription to ' + NAME);
+  const { html, text } = renderEnquiryEmail({ ...BRANDS.phillips, label: null }, {
+    kind: NAME,
+    title: 'Confirm your subscription',
+    preheader: `Confirm your email to get ${NAME}.`,
+    fields: [['Link works for', `${TOKEN_DAYS} days`, null, true]],
+    messageLabel: 'What you’ll get',
+    message: `Every Monday morning I cover what changed last week in ${PLATFORMS} and what it means for your account.`,
+    messageQuiet: true,
+    primary: { label: 'Confirm my subscription', href: link },
+    note: 'If you didn’t sign up, ignore this email and you won’t hear from me.',
+    footer: `Sent by phillips-uk.com because this address was signed up to ${NAME}. ${LEGAL}`,
+  });
   return { subject: `Confirm your subscription to ${NAME}`, html, text };
 }
 
@@ -654,48 +657,52 @@ async function confirm(request, url, env) {
 
 /* ---------------- email issue ---------------- */
 
-function emailFrame(inner, after, preheader) {
-  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(NAME)}</title></head>
-<body style="margin:0;padding:0;background:#FDF6EE;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#1A1A1A">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader || '')}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF6EE"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #E8D8C4;border-radius:8px">
-<tr><td style="padding:28px 32px">${inner}</td></tr>
-</table>
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px"><tr><td style="padding:18px 8px 0">${after}</td></tr></table>
-</td></tr></table>
-</body></html>`;
+// An issue's text in the email: paragraphs and "- " lists, 12px apart, with nothing above the first or below the last.
+function emailBlocks(text, pStyle) {
+  const out = [];
+  String(text || '').replace(/\r\n?/g, '\n').trim().split(/\n{2,}/).forEach(chunk => {
+    const lines = chunk.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return;
+    const top = out.length ? 12 : 0;
+    if (lines.every(l => l.startsWith('- '))) {
+      out.push(`<ul style="margin:${top}px 0 0;padding-left:20px">` + lines.map((l, i) => `<li class="px-p" style="${pStyle};margin:${i ? 6 : 0}px 0 0">${esc(l.slice(2))}</li>`).join('') + '</ul>');
+    } else {
+      out.push(`<p class="px-p" style="${pStyle};margin:${top}px 0 0">${esc(lines.join(' '))}</p>`);
+    }
+  });
+  return out.join('');
 }
 
-const P = 'margin:0 0 12px;font-size:15px;line-height:1.6;color:#1A1A1A';
-const LI = 'margin:0 0 6px;font-size:15px;line-height:1.55;color:#1A1A1A';
-
+// The issue on the site's email template (Figma "PX Email · Monday Brief issue"; fixed wording: Copy Desk
+// ui-site-emails, approved 5 Dec 2026). Resend fills in the one-click unsubscribe link in a broadcast.
 export function issueEmail(c, { unsubscribe = '{{{RESEND_UNSUBSCRIBE_URL}}}', test = false } = {}) {
+  const b = { ...BRANDS.phillips, label: null };
+  const S = emailStyles(b);
   const web = `${SITE}/updates/${c.date}/`;
   const covers = coversText(c.covers);
   const subject = `${test ? '[Test] ' : ''}${NAME}: ${c.title}`;
-  const items = c.items.map((it, i) => `<tr><td style="padding:24px 0 4px;border-top:1px solid #F0E5D2">
-<p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#985830">${esc(it.platform)}${it.announced ? ' &middot; ' + esc(dayMonthYear(it.announced)) : ''}</p>
-<h2 style="margin:0 0 14px;font-size:20px;line-height:1.25;color:#1A1A1A">${i + 1}. ${esc(it.title)}</h2>
-${PARTS.map(([k, label]) => `<p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6B6B">${esc(label)}</p>${blocksHtml(it[k], P, LI)}`).join('\n')}
-<p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:#6B6B6B">${(it.sources || []).length > 1 ? 'Sources' : 'Source'}: ${(it.sources || []).map(s => `<a href="${esc(s.url)}" style="color:#985830">${esc(s.label)}</a>`).join(', ')}</p>
-</td></tr>`).join('');
-
-  const inner = `<p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#985830">${esc(NAME)} &middot; ${esc(dayMonthYear(c.date))}</p>
-<h1 style="margin:0 0 12px;font-size:26px;line-height:1.2;color:#1A1A1A">${esc(c.title)}</h1>
-${covers ? `<p style="margin:0 0 14px;font-size:13px;color:#6B6B6B">Covers ${esc(covers)}</p>` : ''}
-${blocksHtml(c.summary, P, LI)}
-${c.oneThing ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 16px;background:#FDF6EE;border:1px solid #E8D8C4;border-radius:6px"><tr><td style="padding:16px 18px"><p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#985830">If you only do one thing this week</p>${blocksHtml(c.oneThing, 'margin:0;font-size:15px;line-height:1.6;color:#1A1A1A', LI)}</td></tr></table>` : ''}
-<p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B6B6B">In this issue</p>
-<ol style="margin:0 0 20px;padding-left:20px">${c.items.map(it => `<li style="${LI}"><b>${esc(it.platform)}:</b> ${esc(it.title)}</li>`).join('')}</ol>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${items}</table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:24px 0 0;border-top:1px solid #F0E5D2">
-<p style="${P}"><b>Ask me a question.</b> If you want to know what any of this means for your account, reply to this email.</p>
-<p style="margin:0;font-size:15px;line-height:1.5;color:#1A1A1A">Lewis Phillips<br><span style="color:#6B6B6B">Phillips. &middot; Marketing consultant, Ely</span></p>
-</td></tr></table>`;
-
-  const after = `<p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:#6B6B6B">You're getting this because you signed up to ${esc(NAME)} at phillips-uk.com and confirmed your email address. <a href="${esc(unsubscribe)}" style="color:#6B6B6B">Unsubscribe</a> &middot; <a href="${esc(web)}" style="color:#6B6B6B">Read on the web</a> &middot; <a href="${SITE}/privacy/" style="color:#6B6B6B">Privacy</a></p>
-<p style="margin:0;font-size:11px;line-height:1.55;color:#8A8A8A">${esc(LEGAL)}</p>`;
+  const ruled = inner => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="${S.rule};padding-top:24px;font-family:${S.font}">${inner}</td></tr></table>`;
+  const item = (it, i) => ruled(`<p style="${S.kind};margin-bottom:6px">${esc(it.platform)}${it.announced ? ' &middot; ' + esc(dayMonthYear(it.announced)) : ''}</p>
+<h2 class="px-h2" style="${S.h2}">${i + 1}. ${esc(it.title)}</h2>
+${PARTS.map(([k, label]) => `<p style="${S.label};margin-top:14px">${esc(label)}</p>${emailBlocks(it[k], S.p)}`).join('\n')}
+<p style="${S.small};margin-top:14px">${(it.sources || []).length > 1 ? 'Sources' : 'Source'}: ${(it.sources || []).map(s => `<a href="${esc(s.url)}" style="${S.link}">${esc(s.label)}</a>`).join(', ')}</p>`);
+  const quiet = `color:${b.muted};text-decoration:underline`;
+  const html = renderEmailShell(b, {
+    title: c.title,
+    preheader: String(c.summary || '').replace(/\s+/g, ' ').slice(0, 110),
+    blocks: [
+      `<p style="${S.kind}">${esc(NAME)} &middot; ${esc(dayMonthYear(c.date))}</p><h1 class="px-h1" style="${S.h1}">${esc(c.title)}</h1>`,
+      covers ? `<p style="${S.small}">Covers ${esc(covers)}</p>` : null,
+      emailBlocks(c.summary, S.p),
+      c.oneThing ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${S.box}"><tr><td class="px-msg" style="padding:20px 24px;font-family:${S.font}"><p style="${S.label};margin-bottom:8px">One thing to do this week</p>${emailBlocks(c.oneThing, S.p)}</td></tr></table>` : null,
+      `<p style="${S.label};margin-bottom:8px">In this issue</p><ol style="margin:0;padding-left:20px">${c.items.map((it, i) => `<li class="px-p" style="${S.p};margin:${i ? 6 : 0}px 0 0"><b>${esc(it.platform)}:</b> ${esc(it.title)}</li>`).join('')}</ol>`,
+      ...c.items.map(item),
+      ruled(`<p class="px-p" style="${S.p}">Reply to ask me what any of this means for your account.</p>
+<p class="px-p" style="${S.p};margin-top:12px">Lewis Phillips<br><span style="color:${b.muted}">Phillips. &middot; Marketing consultant, Ely</span></p>`),
+    ],
+    footerHtml: `You signed up for ${esc(NAME)} at phillips-uk.com and confirmed your email address.<br>` +
+      `<a href="${esc(unsubscribe)}" style="${quiet}">Unsubscribe</a> &middot; <a href="${esc(web)}" style="${quiet}">Read on the web</a> &middot; <a href="${SITE}/privacy/" style="${quiet}">Privacy</a><br>${esc(LEGAL)}`,
+  });
 
   const text = [
     `${NAME.toUpperCase()} · ${dayMonthYear(c.date)}`,
@@ -703,7 +710,7 @@ ${c.oneThing ? `<table role="presentation" width="100%" cellpadding="0" cellspac
     covers ? `Covers ${covers}` : null,
     '',
     blocksText(c.summary),
-    c.oneThing ? '\nIF YOU ONLY DO ONE THING THIS WEEK\n' + blocksText(c.oneThing) : null,
+    c.oneThing ? '\nONE THING TO DO THIS WEEK\n' + blocksText(c.oneThing) : null,
     '',
     'IN THIS ISSUE',
     ...c.items.map((it, i) => `${i + 1}. ${it.platform}: ${it.title}`),
@@ -718,19 +725,20 @@ ${c.oneThing ? `<table role="presentation" width="100%" cellpadding="0" cellspac
     ]),
     '',
     '------------------------------',
-    'Ask me a question: if you want to know what any of this means for your account, reply to this email.',
+    'Reply to ask me what any of this means for your account.',
     '',
     'Lewis Phillips',
     'Phillips. · Marketing consultant, Ely',
     '',
-    `Read on the web: ${web}`,
+    `You signed up for ${NAME} at phillips-uk.com and confirmed your email address.`,
     `Unsubscribe: ${unsubscribe}`,
+    `Read on the web: ${web}`,
     `Privacy: ${SITE}/privacy/`,
     '',
     LEGAL,
   ].filter(l => l !== null).join('\n');
 
-  return { subject, html: emailFrame(inner, after, String(c.summary || '').replace(/\s+/g, ' ').slice(0, 140)), text };
+  return { subject, html, text };
 }
 
 /* ---------------- publish and send ---------------- */
@@ -790,14 +798,14 @@ async function markStarted(env) {
   let friday = now.date;
   while (utcDate(friday).getUTCDay() !== 5 || (friday === now.date && now.hour >= 13)) friday = addDays(friday, 1);
   const monday = addDays(friday, 3);
-  await note(env, 'your first subscriber, the email starts now', [
-    'Someone other than you has confirmed their subscription, so the email is switched on:',
-    '',
-    `- Friday ${dayMonth(friday)}: the drafting task writes the issue for Monday ${dayMonthYear(monday)}, and you get an email when it's ready.`,
-    `- Monday ${dayMonth(monday)} at 08:00: once you've approved it, it goes to everyone who confirmed, as well as onto the website.`,
-    '',
-    ADMIN_LINK,
-  ]);
+  await note(env, 'your first subscriber, the email starts now', {
+    title: 'First subscriber confirmed',
+    fields: [
+      [`Friday ${dayMonth(friday)}`, `The drafting task writes the issue for Monday ${dayMonthYear(monday)} and emails you when it’s ready.`, null, true],
+      [`Monday ${dayMonth(monday)}`, 'Once approved, the issue goes to confirmed subscribers and onto the website at 08:00 London time.', null, true],
+    ],
+    messageLabel: null, message: 'Someone other than you confirmed, so email sending is on.',
+  });
 }
 
 // Sends (or, for a web-only issue, just publishes) an approved issue. Writes "sending" before calling Resend, so a
@@ -867,7 +875,7 @@ export async function scheduled(controller, env) {
   const run = async (what, fn) => {
     try { await fn(); } catch (err) {
       console.error('brief scheduled', what, err && err.stack);
-      await note(env, 'something went wrong', [`The ${what} (${controller.cron} run) failed: ${err && err.message}`, '', 'Check the Worker logs in Cloudflare.']);
+      await note(env, 'something went wrong', { title: 'Scheduled run failed', fields: [['Task', what, null, true], ['Schedule', controller.cron, null, true], ['Error', String(err && err.message), null, true]], note: 'Check the Worker logs in Cloudflare.' });
     }
   };
   // Monday first, so the issue is published before Monday's post links to it. Friday and Sunday only on their
@@ -884,34 +892,42 @@ async function mondayRun(env, date) {
   await cleanup(env).catch(err => console.error('brief cleanup', err && err.message));
   const c = await getIssue(env, date);
   const state = await getState(env, date);
-  if (!c) return note(env, 'nothing sent today', [`There was no draft for ${longDate(date)}, so nothing went out.`]);
+  if (!c) return note(env, 'nothing sent today', { title: 'No issue sent today', fields: [['Issue date', dayMonthYear(date), null, true]], note: 'There was no draft for this issue.' });
   if (state.status === 'sent') return;
-  if (state.status !== 'approved') return note(env, 'not sent: not approved', [`"${c.title}" was not approved, so it did not go out this morning.`, '', `If you want it out today: approve it, then press "Send now" at ${ADMIN_LINK}`]);
+  if (state.status !== 'approved') return note(env, 'not sent: not approved', { title: 'Issue held for approval', fields: [['Issue', c.title, null, true]], messageLabel: null, message: 'The issue didn’t go out this morning because it wasn’t approved. To send it today, approve it and select “Send now”.', primary: { label: 'Review issue', href: ADMIN_LINK } });
   const r = await sendIssue(env, date, 'Monday 08:00 send');
-  if (!r.ok) return note(env, 'not sent', [`"${c.title}" did not go out: ${r.error}`, '', `Fix it, then press "Send now" at ${ADMIN_LINK}`]);
+  if (!r.ok) return note(env, 'not sent', { title: 'Issue send failed', fields: [['Issue', c.title, null, true], ['Error', String(r.error), null, true]], note: 'Fix the error, then select “Send now”.' });
   const n = await counts(env);
-  return note(env, r.webOnly ? 'published' : 'sent', [`"${c.title}" ${r.webOnly ? 'is on the website now. No email: the email starts when the first subscriber confirms.' : `went out at 08:00 to the mailing list (${n.confirmed} confirmed sign-ups on record).`}`, '', `Page: ${SITE}/updates/${date}/`, await socialLine(env, date)]);
+  const linkedin = ['LinkedIn', await socialLine(env, date), null, true];
+  const read = { label: 'Read on the web', href: `${SITE}/updates/${date}/` };
+  if (r.webOnly) return note(env, 'published', { title: 'Issue published on the website', fields: [['Issue', c.title, null, true], linkedin], secondary: read, note: 'Email starts when the first subscriber confirms.' });
+  return note(env, 'sent', { title: 'Issue sent', fields: [['Issue', c.title, null, true], ['Sent', '08:00 London time', null, true], ['Confirmed sign-ups', `${n.confirmed} on record`, null, true], linkedin], secondary: read });
 }
 
 async function fridayNote(env, monday) {
   const c = await getIssue(env, monday);
-  if (!c) return note(env, `no draft yet for ${dayMonth(monday)}`, [`There's no draft for Monday ${dayMonthYear(monday)} yet. The Friday drafting task may not have run (the Mac needs to be awake).`, '', 'Start it from a Claude session in the vault: "draft this week\'s Monday Brief".']);
+  if (!c) return note(env, `no draft yet for ${dayMonth(monday)}`, { title: 'No draft for Monday', fields: [['Issue date', dayMonthYear(monday), null, true]], messageLabel: null, message: 'The drafting task runs at 13:00 on Fridays and may have missed this run. The Mac needs to be awake. In a Claude session in the vault, ask "draft this week\'s Monday Brief".' });
   const problems = checkIssue(c, monday);
-  return note(env, `ready for review: ${c.title}`, [
-    `The draft for Monday ${dayMonthYear(monday)} is ready: "${c.title}" (${c.items.length} item${c.items.length === 1 ? '' : 's'}).`,
-    problems.length ? `\nIt has problems to fix before it can be approved:\n- ${problems.join('\n- ')}` : null,
-    '',
-    `Review it, send yourself a test and approve it at ${ADMIN_LINK}`,
-    (await emailOn(env)) ? 'It goes out at 08:00 on Monday only if you approve it.' : 'Once approved it goes on the website at 08:00 on Monday. No email yet: that starts when the first subscriber confirms.',
-    await socialLine(env, monday),
-  ]);
+  return note(env, `ready for review: ${c.title}`, {
+    title: 'Draft ready for review',
+    fields: [
+      ['Issue', c.title, null, true],
+      ['Monday', dayMonthYear(monday), null, true],
+      ['Items', String(c.items.length), null, true],
+      problems.length ? ['Fix before approval', problems.join(' '), null, true] : null,
+      ['LinkedIn', await socialLine(env, monday), null, true],
+    ].filter(Boolean),
+    messageLabel: null,
+    message: 'Review the draft, send yourself a test and approve it. ' + ((await emailOn(env)) ? 'It goes out Monday at 08:00 London time only if approved.' : 'Once approved, it goes on the website Monday at 08:00 London time. Email starts when the first subscriber confirms.'),
+    primary: { label: 'Review draft', href: ADMIN_LINK },
+  });
 }
 
 async function sundayNote(env, monday) {
   const c = await getIssue(env, monday);
   const state = await getState(env, monday);
   if (!c || state.status === 'approved' || state.status === 'sent') return;
-  return note(env, 'waiting for your approval', [`"${c.title}" ${(await emailOn(env)) ? 'goes out' : 'goes on the website'} at 08:00 tomorrow only if you approve it.`, '', ADMIN_LINK]);
+  return note(env, 'waiting for your approval', { title: 'Issue awaiting approval', fields: [['Issue', c.title, null, true]], note: `It ${(await emailOn(env)) ? 'goes out' : 'goes on the website'} tomorrow at 08:00 London time only if approved.`, primary: { label: 'Review issue', href: ADMIN_LINK } });
 }
 
 /* ---------------- the LinkedIn series ---------------- */
@@ -1140,10 +1156,9 @@ async function linkedinReminder(env) {
   const left = Date.parse(c.expiresAt) - Date.now();
   if (left > 7 * 864e5) return;
   await markReminded(env);
-  await note(env, left > 0 ? 'connect LinkedIn again this week' : 'LinkedIn is no longer connected', [
-    left > 0 ? `The LinkedIn connection for the daily posts ends on ${dayMonthYear(c.expiresAt.slice(0, 10))}. Connect it again before then at ${ADMIN_LINK} ("Connect LinkedIn").` : `The LinkedIn connection has ended, so approved posts can't go out. Connect it again at ${ADMIN_LINK}.`,
-    '', 'LinkedIn allows 60 days at a time.',
-  ]);
+  await note(env, left > 0 ? 'connect LinkedIn again this week' : 'LinkedIn is no longer connected', left > 0
+    ? { kind: 'LinkedIn', title: 'Reconnect LinkedIn this week', fields: [['Connection ends', dayMonthYear(c.expiresAt.slice(0, 10)), null, true]], messageLabel: null, message: 'Select “Connect LinkedIn” before the connection for daily posts ends. LinkedIn allows 60 days at a time.' }
+    : { kind: 'LinkedIn', title: 'LinkedIn connection expired', messageLabel: null, message: 'Approved posts can’t go out until you reconnect LinkedIn. LinkedIn allows 60 days at a time.' });
 }
 
 // The daily 08:00 London run: today's post, if Lewis approved it and nothing has changed since.
@@ -1159,26 +1174,26 @@ async function socialRun(env, now) {
   const fail = async why => {
     st.posts[today] = { ...r, status: 'failed', error: why, errorAt: new Date().toISOString() };
     await putSocialState(env, date, st);
-    return note(env, 'LinkedIn post not sent', [`Today's LinkedIn post did not go out: ${why}`, '', `Post it from ${ADMIN_LINK} ("Post now"), or by hand.`]);
+    return note(env, 'LinkedIn post not sent', { kind: 'LinkedIn', title: 'LinkedIn post blocked', fields: [['Reason', why, null, true]], note: 'Use “Post now” in Brief admin or post by hand.' });
   };
   const hash = await postHash(s, x);
-  if (r.hash !== hash) return fail('it changed after you approved it. Read it again first.');
-  if (checkSeries(s, date).length) return fail('the posts file has problems to fix.');
-  if (!(await issueGate(env, date)).published) return fail('the issue is not published, and the post links to it.');
+  if (r.hash !== hash) return fail('The post changed after approval. Read it again first.');
+  if (checkSeries(s, date).length) return fail('The posts file has problems to fix.');
+  if (!(await issueGate(env, date)).published) return fail('The post links to an unpublished issue.');
   const card = await env.BLOBS.get(cardKey(date, today));
-  if (!card) return fail('its card picture is missing.');
+  if (!card) return fail('The post’s card image is missing.');
   const out = await postOne(env, date, x, st, 'morning run', await card.arrayBuffer(), hash);
-  if (!out.ok) return note(env, 'LinkedIn post not sent', [`Today's LinkedIn post did not go out: ${out.error}`, '', `Try "Post now" at ${ADMIN_LINK}, or post it by hand.`]);
-  if (out.commentError) return note(env, 'LinkedIn post: add the first comment', [`Today's post is up (${out.url}), but the first comment did not go on: ${out.commentError}`, '', 'Add it by hand:', x.comment]);
+  if (!out.ok) return note(env, 'LinkedIn post not sent', { kind: 'LinkedIn', title: 'LinkedIn post failed', fields: [['Error', String(out.error), null, true]], note: 'Try “Post now” in Brief admin or post by hand.' });
+  if (out.commentError) return note(env, 'LinkedIn post: add the first comment', { kind: 'LinkedIn', title: 'Add the first comment', fields: [['Error', String(out.commentError), null, true]], messageLabel: 'First comment to add by hand', message: x.comment, messageQuiet: false, secondary: out.url ? { label: 'Open LinkedIn post', href: out.url } : undefined, note: 'The post is live.' });
 }
 
-// One line on the week's posts for Lewis's notes.
+// The LinkedIn row in Lewis's notices: the week's posts.
 async function socialLine(env, date) {
   const s = await getSeries(env, date);
-  if (!s || !Array.isArray(s.posts) || !s.posts.length) return 'LinkedIn: no posts for this week yet.';
+  if (!s || !Array.isArray(s.posts) || !s.posts.length) return 'No posts for this week yet.';
   const st = await getSocialState(env, date);
   const n = s.posts.filter(x => x && ['approved', 'posting', 'posted'].includes((st.posts[x.day] || {}).status)).length;
-  return n === s.posts.length ? `LinkedIn: all ${n} posts are approved.` : `LinkedIn: ${n} of ${s.posts.length} posts approved. Approve them under the issue at ${ADMIN_LINK}`;
+  return n === s.posts.length ? `All ${n} posts approved.` : `${n} of ${s.posts.length} posts approved. Approve the rest under the issue.`;
 }
 
 /* ---------------- routing ---------------- */

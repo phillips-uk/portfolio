@@ -1,31 +1,37 @@
-// enquiry-email.js: the branded email the "Ask me a question" form sends to Lewis (16 Nov 2026).
-// Copied from the shared layout every Phillips Group site uses for its contact form email (same structure, each in its
-// own brand). Only the Phillips. entry is kept here; it matches The Monday Brief's email frame: cream page, white card,
-// amber. Inline styles and tables only, because Gmail ignores most CSS and never loads SVG or web fonts. The logo tile
-// is /email/phillips-tile.png on this site.
+// enquiry-email.js: the branded layout for every email phillips-uk.com sends (16 Nov 2026; rebuilt 5 Dec 2026 to match
+// the V5 email frames in Figma, page "07 Emails", "PX Email · …" at 600 and 375). A white card on paper: the logo, a
+// label and title, rows, a message box, the button and a note, then the footer under the card. Inline styles and
+// tables, because Gmail ignores most CSS and never loads SVG or web fonts. One <style> block only stacks the rows and
+// narrows the padding on a phone; a client that drops it shows the 600 layout. The logo tile is
+// /email/phillips-tile.png on this site.
 //
 //   renderEnquiryEmail(BRANDS.phillips, {
-//     kind:      eyebrow over the title, e.g. 'Website question'
+//     kind:      label over the title, e.g. 'Contact form'
 //     title:     e.g. 'New question from Joe Bloggs'
 //     preheader: inbox preview line (defaults to the first 110 characters of the message)
 //     fields:    [[label, value, href?, quiet?], ...]  values are escaped here; href makes the value a link; quiet marks
 //                a value the site writes itself (see quietLinks), otherwise a value is the visitor's (see visitorLinks)
-//     messageLabel, message   (message null: no message box, e.g. the free tools' lead email)
+//     messageLabel, message   (message null: no message box; messageLabel null: a box with no label)
+//     messageQuiet: true when the site wrote the message (quietLinks instead of visitorLinks)
 //     primary:   { label, href }   the main button
 //     secondary: { label, href }   optional text link beside it
 //     note:      one line under the button
-//     footer:    where and when it was sent, and what is kept
+//     footer:    where and when it was sent, and what is kept (under the card)
 //   }) -> { html, text }
+//
+//   renderEmailShell(b, { title, preheader, blocks, footerHtml }) -> html: the same card and footer around other
+//   content (The Monday Brief's issue email, brief.js), with emailStyles(b) for its type.
 
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+const FONT = "Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 
 export const BRANDS = {
   phillips: {
-    // Matches The Monday Brief's email frame: cream page, white card, amber
+    // V5 (Figma 07 Emails): paper page, white card, ink text, amber accent
     name: 'Phillips.', site: 'phillips-uk.com', www: true, tile: 'https://www.phillips-uk.com/email/phillips-tile.png',
-    page: '#FDF6EE', header: '#FFFFFF', headerText: '#1A1A1A', headerMuted: '#985830', headerRule: true,
-    accent: '#985830', button: '#985830', buttonText: '#FFFFFF', tint: '#FDF6EE', line: '#E8D8C4', text: '#1A1A1A', muted: '#77706A',
+    page: '#F6F4EE', header: '#FFFFFF', headerText: '#14191F', headerMuted: '#985830', headerRule: true,
+    accent: '#985830', button: '#985830', buttonText: '#FFFFFF', tint: '#F6F4EE', line: '#E2DFD5', text: '#14191F', muted: '#6E746C',
+    legal: 'Phillips. is a trading name of PHILLIPSGROUPUK LIMITED, a company registered in England and Wales (company number 17567515). Registered office: 124-128 City Road, London, EC1V 2NX.',
   },
 };
 
@@ -84,66 +90,90 @@ function visitorLinks(s, color) {
 }
 
 function brandBlock(b) {
-  if (b.logo) {
-    return `<img src="${esc(b.logo.src)}" width="${b.logo.width}" height="${b.logo.height}" alt="${esc(b.name)}" style="display:block;border:0;outline:none;height:auto;max-width:100%">` +
-      (b.label === null ? '' : `<p style="margin:10px 0 0;font-family:${FONT};font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${b.headerMuted}">${esc(b.label || 'Website contact form')}</p>`);
-  }
+  const name = b.name.endsWith('.') ? esc(b.name.slice(0, -1)) + `<span style="color:${b.accent}">.</span>` : esc(b.name);
+  const label = b.label === null ? '' : `<p style="margin:2px 0 0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${b.headerMuted}">${esc(b.label || 'Website contact form')}</p>`;
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>` +
-    `<td style="vertical-align:middle"><img src="${esc(b.tile)}" width="40" height="40" alt="" style="display:block;border:0;outline:none;border-radius:10px"></td>` +
-    `<td style="vertical-align:middle;padding-left:12px;font-family:${FONT}">` +
-    `<p style="margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em;color:${b.headerText}">${esc(b.name)}</p>` +
-    (b.label === null ? '' : `<p style="margin:2px 0 0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${b.headerMuted}">${esc(b.label || 'Website contact form')}</p>`) +
-    `</td></tr></table>`;
+    `<td style="vertical-align:middle"><img src="${esc(b.tile)}" width="32" height="32" alt="" style="display:block;border:0;outline:none;border-radius:8px"></td>` +
+    `<td style="vertical-align:middle;padding-left:10px;font-family:${FONT}">` +
+    `<p style="margin:0;font-size:18px;line-height:1.2;font-weight:700;letter-spacing:-.035em;color:${b.headerText}">${name}</p>${label}</td></tr></table>`;
 }
 
-export function renderEnquiryBody(b, e) {
-  const rows = e.fields.map(([label, value, href, quiet], i) => {
-    const top = i === 0 ? '' : `border-top:1px solid ${b.line};`;
-    const val = href ? `<a href="${esc(href)}" style="color:${b.accent};text-decoration:underline">${esc(value)}</a>`
-      : quiet ? quietLinks(value, b.text, b) : visitorLinks(value, b.accent);
-    return `<tr><td width="34%" style="${top}padding:10px 12px 10px 0;vertical-align:top;font-family:${FONT};font-size:13px;color:${b.muted}">${esc(label)}</td>` +
-      `<td style="${top}padding:10px 0;vertical-align:top;font-family:${FONT};font-size:15px;line-height:1.45;color:${b.text}">${val}</td></tr>`;
-  }).join('');
-  const message = e.message == null ? '' : visitorLinks(e.message, b.accent);
-  const secondary = e.secondary
-    ? `<td style="padding-left:18px;vertical-align:middle;font-family:${FONT};font-size:14px"><a href="${esc(e.secondary.href)}" style="color:${b.accent};text-decoration:underline">${esc(e.secondary.label)}</a></td>`
-    : '';
-  const pre = e.preheader || String(e.message == null ? e.title : e.message).replace(/\s+/g, ' ').slice(0, 110);
-  return `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${esc(pre)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${b.page}"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid ${b.line};border-radius:14px;border-collapse:separate">
-<tr><td style="background:${b.header};border-radius:14px 14px 0 0;padding:20px 28px;${b.headerRule ? `border-bottom:1px solid ${b.line};` : ''}">${brandBlock(b)}</td></tr>
-<tr><td style="padding:28px 28px 0;font-family:${FONT}">
-<p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${b.accent}">${esc(e.kind)}</p>
-<h1 style="margin:0 0 18px;font-family:${FONT};font-size:24px;line-height:1.25;font-weight:800;letter-spacing:-.01em;color:${b.text}">${esc(e.title)}</h1>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table>
-</td></tr>
-${e.message == null ? '' : `<tr><td style="padding:18px 28px 0">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${b.tint};border:1px solid ${b.line};border-radius:10px;border-collapse:separate"><tr><td style="padding:18px 20px;font-family:${FONT}">
-<p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${b.muted}">${esc(e.messageLabel || 'Message')}</p>
-<p style="margin:0;font-size:16px;line-height:1.6;color:${b.text}">${message}</p>
-</td></tr></table>
-</td></tr>
-`}<tr><td style="padding:24px 28px 26px">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="background:${b.button};border-radius:999px"><a href="${esc(e.primary.href)}" style="display:inline-block;padding:13px 24px;font-family:${FONT};font-size:15px;font-weight:700;color:${b.buttonText};text-decoration:none;border-radius:999px">${esc(e.primary.label)}</a></td>${secondary}
-</tr></table>
-${e.note ? `<p style="margin:14px 0 0;font-family:${FONT};font-size:13px;line-height:1.5;color:${b.muted}">${quietLinks(e.note, b.muted, b)}</p>` : ''}
-</td></tr>
-<tr><td style="padding:16px 28px 20px;border-top:1px solid ${b.line};font-family:${FONT};font-size:12px;line-height:1.6;color:${b.muted}">${quietLinks(e.footer, b.muted, b)}</td></tr>
+// The V5 email type (Figma 07 Emails). Classes are for the phone rules in MOBILE.
+export function emailStyles(b) {
+  return {
+    font: FONT,
+    kind: `margin:0 0 8px;font-family:${FONT};font-size:12px;line-height:1.35;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${b.accent}`,
+    h1: `margin:0;font-family:${FONT};font-size:28px;line-height:1.2;font-weight:800;color:${b.text}`,
+    h2: `margin:0;font-family:${FONT};font-size:24px;line-height:1.2;font-weight:800;color:${b.text}`,
+    p: `margin:0;font-family:${FONT};font-size:16px;line-height:1.5;color:${b.text}`,
+    label: `margin:0 0 4px;font-family:${FONT};font-size:14px;line-height:1.5;color:${b.muted}`,
+    small: `margin:0;font-family:${FONT};font-size:14px;line-height:1.5;color:${b.muted}`,
+    box: `background:${b.tint};border-radius:20px;border-collapse:separate`,
+    link: `color:${b.accent};text-decoration:underline`,
+    rule: `border-top:1px solid ${b.line}`,
+  };
+}
+
+const MOBILE = '<style>@media only screen and (max-width:480px){' +
+  '.px-wrap{padding:16px 16px 0!important}.px-hd{padding:24px 24px 20px!important}.px-bd{padding:24px 24px 28px!important}' +
+  '.px-ft{padding:24px 24px 32px!important}.px-gap{padding-top:16px!important}.px-h1{font-size:24px!important}' +
+  '.px-h2{font-size:20px!important}.px-p{font-size:15px!important}.px-msg{padding:20px!important}.px-mt{font-size:16px!important}' +
+  '.px-l{display:block!important;width:auto!important;padding:12px 0 0!important;border-bottom:0!important}' +
+  '.px-v{display:block!important;padding:4px 0 12px!important;font-size:16px!important}' +
+  '.px-btn{display:inline-block!important}.px-sec{display:block!important;padding:14px 0 0!important}}</style>';
+
+// The card and footer around any list of blocks (each an HTML string; null ones are skipped), 20px apart (16 on a phone).
+export function renderEmailShell(b, { title, preheader, blocks, footerHtml }) {
+  const rows = blocks.filter(Boolean).map((h, i) => `<tr><td${i ? ' class="px-gap" style="padding-top:20px"' : ''}>${h}</td></tr>`).join('');
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(title)}</title>${MOBILE}</head>` +
+    `<body style="margin:0;padding:0;background:${b.page}">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${b.page}"><tr><td align="center" class="px-wrap" style="padding:40px 12px 0">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#FFFFFF;border:1px solid ${b.line};border-radius:20px;border-collapse:separate">
+<tr><td class="px-hd" style="background:${b.header};border-radius:20px 20px 0 0;padding:32px 40px 24px;${b.headerRule ? `border-bottom:1px solid ${b.line};` : ''}">${brandBlock(b)}</td></tr>
+<tr><td class="px-bd" style="padding:32px 40px 40px;font-family:${FONT}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr>
 </table>
-<p style="margin:14px 0 0;font-family:${FONT};font-size:11px;color:${b.muted}">${esc(b.name)} &middot; ${quietLinks(b.site, b.muted, b)}</p>
-</td></tr></table>`;
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px"><tr><td class="px-ft" style="padding:24px 40px 32px;font-family:${FONT};font-size:13px;line-height:1.5;color:${b.muted}">
+<p style="margin:0">${footerHtml}</p>
+<p style="margin:12px 0 0">${esc(b.name)} &middot; ${quietLinks(b.site, b.muted, b)}</p>
+</td></tr></table>
+</td></tr></table>
+</body></html>`;
 }
 
 export function renderEnquiryEmail(b, e) {
-  const html = `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(e.title)}</title></head>` +
-    `<body style="margin:0;padding:0;background:${b.page}">${renderEnquiryBody(b, e)}</body></html>`;
+  const S = emailStyles(b);
+  const cell = 'vertical-align:top;border-bottom:1px solid ' + b.line;
+  const rows = e.fields.map(([label, value, href, quiet]) => {
+    const val = href ? `<a href="${esc(href)}" style="${S.link}">${esc(value)}</a>`
+      : quiet ? quietLinks(value, b.text, b) : visitorLinks(value, b.accent);
+    return `<tr><td class="px-l" width="140" style="${cell};width:140px;padding:12px 16px 12px 0;font-family:${FONT};font-size:14px;line-height:1.5;color:${b.muted}">${esc(label)}</td>` +
+      `<td class="px-v" style="${cell};padding:12px 0;font-family:${FONT};font-size:17px;line-height:1.5;font-weight:500;color:${b.text}">${val}</td></tr>`;
+  }).join('');
+  const secondary = e.secondary
+    ? `<td class="px-sec" style="padding-left:18px;vertical-align:middle;font-family:${FONT};font-size:14px;line-height:1.5"><a href="${esc(e.secondary.href)}" style="${S.link}">${esc(e.secondary.label)}</a></td>`
+    : '';
+  const pre = e.preheader || String(e.message == null ? e.title : e.message).replace(/\s+/g, ' ').slice(0, 110);
+  const html = renderEmailShell(b, {
+    title: e.title,
+    preheader: pre,
+    blocks: [
+      `<p style="${S.kind}">${esc(e.kind)}</p><h1 class="px-h1" style="${S.h1}">${esc(e.title)}</h1>`,
+      rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${S.rule}">${rows}</table>` : null,
+      e.message == null ? null : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="${S.box}"><tr><td class="px-msg" style="padding:20px 24px;font-family:${FONT}">` +
+        (e.messageLabel === null ? '' : `<p style="${S.label};margin-bottom:8px">${esc(e.messageLabel || 'Message')}</p>`) +
+        `<p class="px-mt" style="margin:0;font-size:17px;line-height:1.5;color:${b.text}">${e.messageQuiet ? quietLinks(e.message, b.text, b) : visitorLinks(e.message, b.accent)}</p></td></tr></table>`,
+      `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px"><tr>` +
+        `<td class="px-btn" style="background:${b.button};border-radius:999px"><a href="${esc(e.primary.href)}" style="display:inline-block;padding:15px 28px;font-family:${FONT};font-size:17px;line-height:18px;font-weight:600;color:${b.buttonText};text-decoration:none;border-radius:999px">${esc(e.primary.label)}</a></td>${secondary}</tr></table>`,
+      e.note ? `<p style="${S.small}">${quietLinks(e.note, b.muted, b)}</p>` : null,
+    ],
+    footerHtml: quietLinks(e.footer, b.muted, b),
+  });
   const text = [
     `${b.name}: ${e.kind}`, '', e.title, '',
-    ...e.fields.map(([l, v]) => `${l}: ${v}`), '',
-    ...(e.message == null ? [] : [`${e.messageLabel || 'Message'}:`, e.message, '']),
+    ...e.fields.map(([l, v]) => `${l}: ${v}`), e.fields.length ? '' : null,
+    ...(e.message == null ? [] : [e.messageLabel === null ? null : `${e.messageLabel || 'Message'}:`, e.message, '']),
     `${e.primary.label}: ${e.primary.href}`,
     e.secondary ? `${e.secondary.label}: ${e.secondary.href}` : null,
     e.note || null, '', e.footer,

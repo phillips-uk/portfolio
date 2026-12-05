@@ -136,17 +136,19 @@ export async function sendEmail(env, { to, subject, text, html }) {
   }
 }
 
+// Figma "PX Email · Sign in"; wording: Copy Desk ui-site-emails, approved 5 Dec 2026.
 function signInEmail(link) {
-  return renderEnquiryEmail({ ...BRANDS.phillips, label: 'Your account' }, {
+  return renderEnquiryEmail({ ...BRANDS.phillips, label: null }, {
     kind: 'Your account',
     title: 'Sign in to Phillips.',
-    preheader: 'Your sign-in link for phillips-uk.com. It works once, for 20 minutes.',
+    preheader: `Use this link once within ${LINK_MINUTES} minutes to sign in to phillips-uk.com.`,
     fields: [['Link works for', `${LINK_MINUTES} minutes, once`, null, true]],
     messageLabel: 'Why you got this',
     message: 'A sign-in link was requested for phillips-uk.com using this email address. If you didn’t request it, you can ignore this email.',
+    messageQuiet: true,
     primary: { label: 'Sign in', href: link },
-    note: 'The button takes you to phillips-uk.com. Select Sign in there to finish.',
-    footer: 'Sent by phillips-uk.com because a sign-in link was asked for. Phillips. is a trading name of PHILLIPSGROUPUK LIMITED, registered in England and Wales.',
+    note: 'On phillips-uk.com, select Sign in to finish.',
+    footer: 'Sent by phillips-uk.com because a sign-in link was asked for. ' + BRANDS.phillips.legal,
   });
 }
 

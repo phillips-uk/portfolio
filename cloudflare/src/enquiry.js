@@ -75,8 +75,8 @@ const mailto = (email, subject) => 'mailto:' + mailtoAddress(email) + (subject ?
 const LONDON_DATE = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric' });
 const LONDON_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
-// The branded email (cloudflare/src/enquiry-email.js, the layout shared by every Phillips Group site), with a plain
-// text version alongside. Every visitor value is escaped by the renderer.
+// The branded email (cloudflare/src/enquiry-email.js; Figma "PX Email · Contact form", wording: Copy Desk
+// ui-site-emails, approved 5 Dec 2026), with a plain text version alongside. Every visitor value is escaped by the renderer.
 export function enquiryEmail(q, { cardId, at }) {
   const subject = `Website question from ${q.name}`;
   const first = q.name.split(/\s+/)[0] || q.name;
@@ -91,16 +91,16 @@ export function enquiryEmail(q, { cardId, at }) {
     q.business ? ['Business or website', q.business, WEBSITE.test(q.business) ? (/^https?:\/\//i.test(q.business) ? '' : 'https://') + q.business : undefined] : null,
     ['Sent from', sentFrom, undefined, true],
   ].filter(Boolean);
-  const { html, text } = renderEnquiryEmail(BRANDS.phillips, {
-    kind: 'Website question',
+  const { html, text } = renderEnquiryEmail({ ...BRANDS.phillips, label: null }, {
+    kind: 'Contact form',
     title: `New question from ${q.name}`,
     fields,
     message: q.message,
     primary: { label: `Reply to ${first}`, href: mailto(q.email, 'Re: ' + subject) },
     secondary: { label: cardId ? 'Open the Lead card' : 'Open the board', href: board },
-    note: `Or press Reply: it goes straight to ${q.email}.`,
+    note: `Or press Reply to email ${q.email}.`,
     footer: `Sent from the contact form at ${sentFrom} on ${LONDON_DATE.format(when)} at ${LONDON_TIME.format(when)}. It passed the spam checks. ` +
-      (cardId ? 'Also saved on the board under Prospects, Lead.' : 'Saved, but it could not be added to the board, so add the Lead card by hand.'),
+      (cardId ? 'Also saved on the board under Prospects, Lead.' : 'Add the Lead card by hand: it couldn’t be saved to the board.'),
   });
   return { subject, html, text };
 }
