@@ -14,108 +14,123 @@
 .brief-w { max-width: var(--maxw, 1240px); margin: 0 auto; padding: 0 var(--gutter, 24px); }
 .brief-w > * { max-width: 760px; }
 .brief-w > .brief-center { max-width: 560px; }
-.brief-hero:not(.brief-hero-top) .brief-w, .brief-body .brief-w, .brief-cta .brief-w { max-width: calc(760px + 2 * var(--gutter, 24px)); }
-.brief-hero-top .vh-photo img { object-position: 62% 50%; }   /* she stands right of centre */
-@media (min-width: 961px) {
-  .brief-hero-top .brief-w { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 504px; padding-right: calc(var(--gutter, 24px) + 524px); }
-  .brief-hero-top .vh-photo { position: absolute; top: 0; right: calc(var(--gutter, 24px) + 24px); width: 420px; }
-}
-@media (max-width: 960px) {
-  .brief-hero-top .vh-photo { max-width: 560px; margin: 48px 16px 16px 0; }
-}
+.brief-hero:not(.brief-hero-top) .brief-w, .brief-body .brief-w { max-width: calc(760px + 2 * var(--gutter, 24px)); }
+/* the sign-up hero on /updates/ is the v5 hero grid since 5 Dec 2026 (Figma PX Brief · Archive): text, then the photo
+   beside it on a computer and under it on tablets and phones, as the issue page's hero; 20 between headline, lede and form */
+.brief-hero-top .brief-lede { margin: 20px 0; }
+.brief-hero-top .brief-signup .v-fine .v-go { margin-top: 0; }   /* the privacy link sits 12 under the fine print, as in the frame */
 @media (max-width: 760px) {
-  .brief-hero-top .vh-photo { margin: 40px 12px 12px 0; }
+  .brief-w { padding: 0 20px; }   /* the v5 wrap's phone gutter */
 }
 
-/* Hero and issue header (the deeper hero on the cream background) */
+/* The archive's sign-up hero and the confirm and unsubscribe pages (the issue page has the v5 deeper hero since 5 Dec 2026) */
 .brief-hero { padding: 48px 0 88px; background: var(--bg); }
 /* the sign-up hero on /updates/ is the v5 hero (.vh, 30 Nov 2026): v5.css gives its padding at each width (88/104, 56/72,
-   36/40), and the body below it the section spacing, as scripts/check-v5-system.cjs measures */
+   36/40) and, since 5 Dec 2026, its headline (.v-h1: 60, 40 on tablets, 34 on phones); the body below it gets the section
+   spacing, as scripts/check-v5-system.cjs measures */
 .brief-hero-top + .brief-body { padding: 120px 0; }
-.brief-h1 { margin: 0; font: 800 clamp(34px, 4.3vw, 60px)/1.04 var(--display); letter-spacing: -.025em; color: var(--text); text-wrap: balance; }
 .brief-h2 { margin: 0 0 16px; font: 800 clamp(28px, 3.4vw, 48px)/1.06 var(--display); letter-spacing: -.02em; color: var(--text); }
-.brief-lede { margin: 24px 0 40px; font: 400 clamp(18px, 1.5vw, 21px)/1.45 var(--body); color: var(--text-2); }
-.brief-meta { margin: 20px 0 0; font: 400 14px/1.5 var(--body); color: var(--text-2); }
-.brief-summary { margin: 32px 0 0; }
-.brief-summary p { margin: 0 0 16px; font: 400 19px/1.55 var(--body); color: var(--text); }
-.brief-one { margin: 32px 0 0; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--e1); }
-.brief-one h2 { margin: 0 0 8px; font: 700 19px/1.3 var(--display); letter-spacing: -.01em; color: var(--text); }
-.brief-one p { margin: 0; font: 400 17px/1.55 var(--body); color: var(--text-2); }
+.brief-lede { margin: 0; font: 400 clamp(18px, 1.5vw, 21px)/1.45 var(--body); color: var(--text-2); }
 
-/* In this issue */
-.brief-toc { margin: 48px 0 0; }
-.brief-toc h2 { margin: 0 0 12px; font: 700 19px/1.3 var(--display); letter-spacing: -.01em; color: var(--text); }
-.brief-toc ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); counter-reset: toc; }
-.brief-toc li { border-bottom: 1px solid var(--line); counter-increment: toc; }
-.brief-toc a { display: grid; grid-template-columns: 32px minmax(0, 1fr); grid-template-areas: "n t" "n p"; gap: 4px 12px; padding: 16px 0; text-decoration: none; color: var(--text); }
-.brief-toc a::before { grid-area: n; content: counter(toc, decimal-leading-zero); font: 700 15px/1.45 var(--body); color: var(--brand); }
-.brief-toc-t { grid-area: t; min-width: 0; font: 600 17px/1.4 var(--body); }
-.brief-toc-p { grid-area: p; font: 400 14px/1.4 var(--body); color: var(--text-2); }
+/* The issue page (Figma "PX Brief · Issue" at 1440, 768 and 375, 5 Dec 2026). The hero is the guides' v5 deeper hero
+   (.vh.vd-hero: breadcrumb, headline, the date line as its lede, "Get the Brief", the Brief photo); the changes are one
+   760 column in a white section (.v-sec: 120, 96, 64); the sign-up is the guides' Brief section on cream (#brief). Colours
+   are the palette only: a change's platform colour (--pc) is used in its drawing and nowhere else. */
+.brief-photo img { object-position: 62% 50%; }   /* she stands right of centre */
+.brief-col { display: flex; flex-direction: column; gap: 72px; max-width: 760px; margin: 0 auto; }
+.brief-intro { display: flex; flex-direction: column; gap: 48px; }
+.brief-lead { display: flex; flex-direction: column; gap: 32px; }
+.brief-summary p { margin: 0 0 16px; font: 400 19px/30px var(--body); color: var(--text); }
+.brief-summary p:last-child { margin-bottom: 0; }
+.brief-one { padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--e1); }
+.brief-one h2 { margin: 0 0 8px; font: 700 19px/25px var(--display); letter-spacing: -.01em; color: var(--text); }
+.brief-one p { margin: 0; font: 400 17px/26px var(--body); color: var(--text-2); }
+
+/* In this issue: number, title (with "Action needed" at the end of its line), platform */
+.brief-toc h2 { margin: 0 0 12px; font: 700 19px/25px var(--display); letter-spacing: -.01em; color: var(--text); }
+.brief-toc ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.brief-toc li { border-bottom: 1px solid var(--line); }
+.brief-toc a { display: flex; align-items: flex-start; gap: 12px; padding: 16px 0; text-decoration: none; color: var(--text); }
+.brief-toc-n { flex: none; min-width: 20px; font: 700 15px/22px var(--body); color: var(--brand); }
+.brief-toc-x { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.brief-toc-line { display: flex; align-items: center; gap: 8px; }
+.brief-toc-t { flex: 1; min-width: 0; font: 600 17px/24px var(--body); }
+.brief-toc-p { font: 400 14px/20px var(--body); color: var(--text-2); }
 .brief-toc a:hover .brief-toc-t { color: var(--brand); }
-.brief-toc-act { justify-self: start; font: 600 13px/1.4 var(--body); color: var(--brand-ink); background: var(--brand); border-radius: var(--r-pill); padding: 2px 10px; }
+.brief-toc-act { flex: none; font: normal 600 13px/19px var(--body); color: var(--brand-ink); background: var(--brand); border-radius: var(--r-pill); padding: 2px 10px; }
 
-/* The issue body: one card per change */
-.brief-body { padding: 72px 0 120px; background: var(--surface); }
-.brief-body .brief-how { margin-top: 8px; }
-.brief-item { margin: 0 0 40px; scroll-margin-top: 24px; }
-.brief-item > h2 { margin: 0 0 20px; font: 800 22px/1.25 var(--display); letter-spacing: -.01em; color: var(--text); }
-.brief-part { margin: 0 0 20px; }
-.brief-part h3 { margin: 0 0 6px; font: 700 17px/1.3 var(--display); color: var(--text); }
-.brief-part p, .brief-part li { margin: 0 0 10px; font: 400 17px/1.6 var(--body); color: var(--text-2); }
-.brief-part ul { margin: 0 0 10px; padding-left: 22px; }
+/* The changes: one card each, then how it's written, then the ask */
+.brief-items { display: flex; flex-direction: column; gap: 40px; }
+.brief-how { margin: 0; font: 400 14px/22px var(--body); color: var(--text-2); }
+.brief-ask { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.brief-ask p { margin: 0; font: 400 15px/23px var(--body); color: var(--text-2); }
+.brief-ask .v-go, .brief-feed .v-go { margin-top: 0; }
 .brief-src { margin: 8px 0 0; font: 400 14px/1.5 var(--body); color: var(--text-2); }
 .brief-src a { color: var(--text); font-weight: 600; }
-.brief-how { margin: 0 0 32px; font: 400 14px/1.6 var(--body); color: var(--text-2); }
 
-.bi { --pc: var(--brand); margin: 0 0 40px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--e1); scroll-margin-top: 24px; }
-.brief-body .brief-item.bi { padding: 0; border-bottom: 1px solid var(--line); }
-.bi-head { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 24px; align-items: center; padding: 32px 32px 24px; background: linear-gradient(180deg, color-mix(in oklab, var(--pc) 6%, var(--surface)), var(--surface)); }
-.bi-headtext { display: flex; flex-direction: column; }
-.bi h2 { margin: 0; font: 800 22px/1.25 var(--display); letter-spacing: -.01em; color: var(--text); }
-.bi-meta { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; }
-.bi-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
-.bi-num { font: 700 14px/1.4 var(--body); color: var(--brand-ink); background: var(--pc); border-radius: var(--r-pill); padding: 2px 10px; }
-.bi-plat { font: 600 14px/1.4 var(--body); color: var(--pc); }
-.bi-chip { font: 600 14px/1.3 var(--body); color: var(--text-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 5px 12px; }
-.bi-chip-date { color: var(--text); border-color: var(--pc); }
+.bi { --pc: var(--brand); overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; scroll-margin-top: 24px; }
+.bi-head { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 24px; align-items: center; padding: 32px 32px 24px; }
+.bi-headtext { display: flex; flex-direction: column; gap: 12px; }
+.bi h2 { margin: 0; font: 800 22px/28px var(--display); letter-spacing: -.01em; color: var(--text); }
+.bi-meta { display: flex; align-items: center; gap: 10px; margin: 0; }
+.bi-num { font: 700 14px/20px var(--body); color: var(--surface); background: var(--text); border-radius: var(--r-pill); padding: 2px 10px; }
+.bi-plat { font: 600 14px/20px var(--body); color: var(--text-2); }
+.bi-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.bi-chip { font: 600 14px/18px var(--body); color: var(--text-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 5px 12px; }
 .bi-impact.bi-action { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
-.bi-impact.bi-watch { background: var(--brand-wash); border-color: var(--brand-line); color: var(--brand-hover); }
-.bi-impact.bi-info { background: var(--info-wash); border-color: var(--info-line); color: var(--info); }
-.bi-art { display: flex; align-items: center; justify-content: center; aspect-ratio: 17 / 12; padding: 10px; color: var(--pc); background: color-mix(in oklab, var(--pc) 9%, var(--surface)); border-radius: 20px; }
+.bi-impact.bi-watch { background: var(--brand-wash); border-color: var(--brand); color: var(--brand); }
+.bi-impact.bi-info { background: var(--bg); border-color: var(--line-2); color: var(--text-2); }
+/* the drawing: the platform's colour on a wash of it (the one place --pc is used) */
+.bi-art { display: flex; align-items: center; justify-content: center; aspect-ratio: 19 / 14; padding: 10px; color: var(--pc); background: color-mix(in oklab, var(--pc) 9%, var(--surface)); border-radius: 20px; }
 .bi-art-svg { width: 100%; height: auto; stroke-width: 3; }
-.bi-tldr { margin: 0; padding: 20px 32px; font: 400 17px/1.55 var(--body); color: var(--text); background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.bi-tldr b { color: var(--text); font-weight: 700; margin-right: 6px; }
+.bi-tldr { margin: 0; padding: 20px 32px; font: 400 17px/26px var(--body); color: var(--text); background: var(--bg); }
+.bi-tldr b { color: var(--text); font-weight: 700; }
+/* the four parts: a 2 by 2 grid with 1px lines; each is a <details> that only folds on phones (brief-issue.js) */
 .bi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); }
-.bi-tile { position: relative; padding: 24px 28px 14px; background: var(--surface); }
-.bi-tile h3 { display: flex; align-items: center; min-height: 28px; margin: 0 0 10px; padding-left: 40px; font: 700 17px/1.3 var(--display); letter-spacing: -.01em; color: var(--text); }
-.bi-ico { position: absolute; left: 28px; top: 24px; width: 28px; height: 28px; padding: 5px; border-radius: var(--r-pill); color: var(--pc); background: color-mix(in oklab, var(--pc) 11%, var(--surface)); stroke-width: 1.8; }
-.bi-tile p, .bi-tile li { margin: 0 0 10px; font: 400 15px/1.6 var(--body); color: var(--text-2); }
+.bi-tile { padding: 24px 28px; background: var(--surface); }
+.bi-tile > summary { display: flex; align-items: center; gap: 12px; list-style: none; cursor: default; }
+.bi-tile > summary::-webkit-details-marker { display: none; }
+.bi-tile h3 { margin: 0; font: 700 17px/22px var(--display); letter-spacing: -.01em; color: var(--text); }
+.bi-ico { flex: none; width: 28px; height: 28px; padding: 5px; border-radius: var(--r-pill); color: var(--text-2); background: var(--bg); stroke-width: 1.8; }
+.bi-tile-body { margin-top: 10px; }
+.bi-tile p, .bi-tile li { margin: 0 0 10px; font: 400 15px/24px var(--body); color: var(--text-2); }
 .bi-tile ul { margin: 0 0 10px; padding-left: 18px; }
-.bi-tile li::marker { color: var(--pc); }
-.bi-tile-aware { background: var(--attn-wash); }
-.bi-tile-aware .bi-ico { color: var(--brand-hover); background: color-mix(in oklab, var(--attn-dot) 22%, var(--surface)); }
-.bi-src { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; margin: 0; padding: 16px 32px 20px; font: 400 14px/1.5 var(--body); color: var(--text-2); border-top: 1px solid var(--line); }
+.bi-tile li { margin-bottom: 0; }   /* a list reads as one block, as in the frame */
+.bi-tile-body > :last-child, .bi-tile-body > ul:last-child > li:last-child { margin-bottom: 0; }
+.bi-tile-aware { background: var(--brand-wash); }
+.bi-tile-aware .bi-ico { color: var(--brand); background: var(--surface); }
+.bi-src { display: block; margin: 0; padding: 16px 32px 20px; font: 400 14px/21px var(--body); color: var(--text-2); border-top: 1px solid var(--line); }
 .bi-src a { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
 .bi-src a:hover { text-decoration-color: var(--brand); }
+.bi-src a + a { margin-left: 12px; }   /* the source line flows as text, as in the frame; a second source follows the first */
 
-/* The archive (/updates/) */
+/* The sign-up at the end of an issue: the guides' Brief section (#brief), whose form fills its column there */
+.brief-end .brief-signup { max-width: none; }
+
+/* The archive (/updates/): one 760 column on white (Figma PX Brief · Archive, 5 Dec 2026) */
+.brief-body { background: var(--surface); }
 .brief-sec { margin: 0 0 20px; font: 800 22px/1.25 var(--display); letter-spacing: -.01em; color: var(--text); }
-.brief-latest + .brief-sec, .brief-empty + .brief-sec { margin-top: 64px; }
-.brief-latest { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; padding: 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--e1); color: var(--text); text-decoration: none; transition: border-color var(--d2), box-shadow var(--d2); }
-.brief-latest:hover { border-color: var(--brand); box-shadow: var(--e2); }
-.brief-latest b { font: 800 22px/1.25 var(--display); letter-spacing: -.01em; color: var(--text); }
-.brief-latest .brief-sum { font: 400 17px/1.55 var(--body); color: var(--text-2); }
-.brief-latest .brief-more { margin-top: 4px; font: 600 15px/1.4 var(--body); color: var(--text); }
+.brief-latest + .brief-sec, .brief-empty + .brief-sec { margin-top: 64px; }   /* the frame's 64 between groups */
+/* the latest card on the archive: .v5 .brief-body, so these win over v5.css's smaller card for the home page's Insights
+   (.v5 .brief-latest), which made it 19/15 with 24 padding here too until 5 Dec 2026 */
+.v5 .brief-body .brief-latest { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--e1); color: var(--text); text-decoration: none; transition: border-color var(--d2), box-shadow var(--d2); }
+.v5 .brief-body .brief-latest:hover { border-color: var(--brand); box-shadow: var(--e2); }
+.v5 .brief-body .brief-latest b { font: 800 22px/28px var(--display); letter-spacing: -.01em; color: var(--text); }
+.v5 .brief-body .brief-latest .brief-date { font: 400 14px/20px var(--body); color: var(--text-2); }
+.v5 .brief-body .brief-latest .brief-sum { font: 400 17px/26px var(--body); color: var(--text-2); }
+.v5 .brief-body .brief-latest .brief-more { margin: 0; font: 600 15px/21px var(--body); color: var(--text); }
 .brief-date { font: 400 14px/1.4 var(--body); color: var(--text-2); }
-.brief-list { list-style: none; margin: 0 0 40px; padding: 0; border-top: 1px solid var(--line); }
+.brief-list { list-style: none; margin: 0 0 64px; padding: 0; border-top: 1px solid var(--line); }
 .brief-list li { border-bottom: 1px solid var(--line); }
-.brief-list a { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 20px; padding: 20px 0; color: var(--text); text-decoration: none; }
+.brief-list a { display: grid; grid-template-columns: 180px minmax(0, 1fr); grid-template-areas: "d t" ". p"; gap: 4px 20px; padding: 20px 0; color: var(--text); text-decoration: none; }
+.brief-list a b { grid-area: t; }
+.brief-list .brief-date { grid-area: d; }
 .brief-list a b { font: 600 17px/1.4 var(--body); }
 .brief-list a:hover b { color: var(--brand); }
-.brief-list .brief-plat { grid-column: 2; font: 400 14px/1.4 var(--body); color: var(--text-2); }
+.brief-list .brief-plat { grid-area: p; font: 400 14px/1.4 var(--body); color: var(--text-2); }
 .brief-empty { margin: 0 0 32px; font: 400 17px/1.55 var(--body); color: var(--text-2); }
-.brief-feed { margin: 0 0 56px; }
-.brief-feed p { margin: 0; font: 400 15px/1.5 var(--body); color: var(--text-2); }
+.brief-feed { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
+.brief-feed p { margin: 0; font: 400 15px/23px var(--body); color: var(--text-2); }
 .brief-preview { padding: 10px 16px; font: 600 14px/1.4 var(--body); text-align: center; color: var(--ink-text, #fff); background: var(--ink); }
 
 /* The sign-up form the Worker writes: the v5 Brief part's markup, so v5.css draws the field, the button, the status line
@@ -128,54 +143,51 @@
 .brief-done span { font: 400 15px/1.55 var(--body); color: var(--text-2); }
 .brief-center .brief-done { margin: 0 auto; text-align: left; }
 
-/* The end of an issue, and the confirm and unsubscribe pages */
-.brief-cta { padding: 120px 0; background: var(--bg); }
+/* The confirm and unsubscribe pages */
 .brief-card { padding: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--e1); }
 .brief-card > h2 { margin: 0 0 8px; font: 800 32px/1.1 var(--display); letter-spacing: -.02em; color: var(--text); }
 .brief-card > p { margin: 0 0 24px; font: 400 17px/1.55 var(--body); color: var(--text-2); }
 .brief-center { max-width: 560px; margin: 0 auto; text-align: center; }
 .brief-center p { margin: 0 0 20px; font: 400 17px/1.55 var(--body); color: var(--text-2); }
 .brief-center form { margin: 8px 0 0; }
-.brief-ask { margin: 28px 0 0; text-align: center; }
-.brief-ask p { margin: 0; font: 400 15px/1.5 var(--body); color: var(--text-2); }
 .brief-msg { display: flex; align-items: center; min-height: calc(100vh - 64px - 200px); padding: 120px 0; background: var(--bg); }
 .brief-msg .brief-w { width: 100%; }
 
-@media (hover: hover) and (pointer: fine) {
-  .bi { transition: box-shadow .35s ease; }
-  .bi:hover { box-shadow: var(--e2); }
-}
 @media (max-width: 960px) {
   .brief-hero { padding: 40px 0 72px; }
   .brief-hero-top + .brief-body { padding: 96px 0; }
-  .brief-body { padding: 56px 0 96px; }
-  .brief-cta { padding: 96px 0; }
 }
 @media (max-width: 760px) {
   .brief-hero { padding: 32px 0 56px; }
   .brief-hero-top + .brief-body { padding: 64px 0; }
-  .brief-feed p, .v5 .brief-latest .brief-more { font-size: 16px; }   /* 15 is off the phone type scale (v5.css sets 15 for the Insights card) */
-  .brief-hero-top + .brief-body .brief-latest .brief-sum { display: none; }   /* phones: the latest issue is its title, date and link; its summary is a tap away (word budget, 30 Nov 2026) */
-  .brief-lede { margin: 16px 0 32px; }
-  .brief-summary p { font-size: 17px; }
-  .brief-body { padding: 48px 0 72px; }
-  .brief-cta { padding: 72px 0; }
+  /* the issue on a phone (PX Brief · Issue · 375) */
+  .brief-col { gap: 56px; }
+  .brief-items { gap: 32px; }
+  .brief-summary p { font-size: 17px; line-height: 26px; }
+  .brief-one p { font-size: 16px; line-height: 25px; }
+  .brief-toc-n { font-size: 14px; line-height: 20px; }
+  .brief-toc-t { font-size: 16px; line-height: 22px; }
+  .brief-ask p { font-size: 16px; line-height: 24px; }
+  .bi-head { grid-template-columns: minmax(0, 1fr) 72px; gap: 16px; align-items: start; padding: 24px 20px 20px; }
+  .bi h2 { font-size: 19px; line-height: 24px; }
+  .bi-art { padding: 6px; border-radius: 12px; }
+  .bi-tldr { padding: 16px 20px; font-size: 16px; line-height: 25px; }
+  .bi-grid { grid-template-columns: 1fr; }
+  .bi-tile { padding: 16px 20px; }
+  .bi-tile > summary { cursor: pointer; }
+  .bi-tile > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 5px 0 auto; border-right: 2px solid var(--text-2); border-bottom: 2px solid var(--text-2); transform: rotate(45deg); }
+  .bi-tile[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+  .bi-tile p, .bi-tile li { font-size: 16px; line-height: 25px; }
+  .bi-src { padding: 14px 20px 18px; }
+  /* the archive on a phone (PX Brief · Archive · 375): 48 between its groups, each row title, date, platforms */
+  .brief-feed p, .v5 .brief-body .brief-latest .brief-more { font-size: 16px; line-height: 24px; }   /* 15 is off the phone type scale (v5.css sets 15 for the Insights card) */
+  .v5 .brief-hero-top + .brief-body .brief-latest .brief-sum { display: none; }   /* phones: the latest issue is its title, date and link; its summary is a tap away (word budget, 30 Nov 2026) */
+  .brief-latest + .brief-sec, .brief-empty + .brief-sec { margin-top: 48px; }
+  .brief-list { margin-bottom: 48px; }
+  .brief-list a { grid-template-columns: 1fr; grid-template-areas: "t" "d" "p"; }
+  .v5 .brief-body .brief-latest { padding: 24px; }
+  .v5 .brief-body .brief-latest b, .brief-sec { font-size: 19px; line-height: 24px; }
   .brief-card { padding: 24px; }
   .brief-card > h2 { font-size: 28px; }
-  .brief-toc-t { font-size: 16px; }
-  .brief-list a { grid-template-columns: 1fr; }
-  .brief-list .brief-plat { grid-column: 1; }
-  .brief-latest { padding: 24px; }
-  .brief-latest b, .bi h2, .brief-sec, .brief-item > h2 { font-size: 19px; }
-  .bi-head { grid-template-columns: minmax(0, 1fr) 96px; gap: 16px; align-items: start; padding: 24px 20px 20px; }
-  .bi-art { padding: 6px; }
-  .bi-tldr { padding: 16px 20px; font-size: 16px; }
-  .bi-grid { grid-template-columns: 1fr; }
-  .bi-tile { padding: 20px 20px 10px; }
-  .bi-ico { left: 20px; top: 20px; }
-  .bi-src { padding: 14px 20px 18px; }
   .brief-msg { padding: 72px 0; }
-}
-@media (max-width: 420px) {
-  .bi-head { grid-template-columns: minmax(0, 1fr) 72px; }
 }

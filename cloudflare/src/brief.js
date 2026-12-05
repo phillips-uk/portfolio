@@ -274,9 +274,9 @@ const platformsOf = c => [...new Set((c.items || []).map(i => i.platform).filter
 // an arrow link after them, never inside the sentence.
 const go = (href, label) => `<a class="v-go" href="${href}">${label} <span aria-hidden="true">&rarr;</span></a>`;
 
-function signupForm(location, idSuffix) {
+function signupForm(location, idSuffix, labelledBy = '') {
   const id = 'brief-email-' + idSuffix;
-  return `<form class="brief-signup" action="/subscribe" method="post" data-location="${esc(location)}" novalidate>
+  return `<form class="brief-signup" action="/subscribe" method="post" data-location="${esc(location)}" novalidate${labelledBy ? ` aria-labelledby="${labelledBy}"` : ''}>
   <div class="brief-row"><div class="vfield field"><label for="${id}">Email</label><input id="${id}" name="email" type="email" autocomplete="email" inputmode="email" maxlength="160" required></div><button type="submit" class="vb vb-p brief-btn">Get the Brief</button></div>
   <label class="brief-trap" aria-hidden="true">Leave this empty <input name="company_url" tabindex="-1" autocomplete="off"></label>
   <p class="v-fine">${esc(CONSENT[CONSENT_NOW])}</p>
@@ -370,7 +370,9 @@ function itemHtml(it, i) {
     it.effective ? `<span class="bi-chip bi-chip-date">From ${esc(dayMonth(it.effective))}</span>` : '',
     IMPACT[it.impact] ? `<span class="bi-chip bi-impact bi-${esc(it.impact)}">${IMPACT[it.impact]}</span>` : '',
   ].join('');
-  const tiles = PARTS.map(([k, label]) => `<div class="bi-tile bi-tile-${k}">${svg(PART_ICON[k], '0 0 24 24', 'bi-ico')}<h3>${esc(label)}</h3>${blocksHtml(it[k])}</div>`).join('\n    ');
+  // Each part is a <details>, open for everyone: on phones brief-issue.js folds it behind its heading (Figma
+  // PX Brief · Issue · 375, 5 Dec 2026); on wider screens the four sit open in a 2 by 2 grid and don't fold.
+  const tiles = PARTS.map(([k, label]) => `<details class="bi-tile bi-tile-${k}" open><summary>${svg(PART_ICON[k], '0 0 24 24', 'bi-ico')}<h3>${esc(label)}</h3></summary><div class="bi-tile-body">${blocksHtml(it[k])}</div></details>`).join('\n    ');
   return `<article class="brief-item bi bi-${ps.key}" id="item-${i + 1}" style="--pc:${ps.colour}">
   <div class="bi-head">
     <div class="bi-headtext">
@@ -378,7 +380,7 @@ function itemHtml(it, i) {
       <p class="bi-meta"><span class="bi-num">${String(i + 1).padStart(2, '0')}</span><span class="bi-plat">${esc(it.platform)}</span></p>
       <div class="bi-chips">${chips}</div>
     </div>
-    <div class="bi-art">${svg(ART[artFor(it, ps.key)], '0 0 170 120', 'bi-art-svg')}</div>
+    <div class="bi-art" data-picture>${svg(ART[artFor(it, ps.key)], '0 0 170 120', 'bi-art-svg')}</div>
   </div>
   <p class="bi-tldr"><b>In short:</b> ${esc(it.tldr || firstSentence(it.new))}</p>
   <div class="bi-grid">
@@ -388,33 +390,56 @@ function itemHtml(it, i) {
 </article>`;
 }
 
+// The issue page (5 Dec 2026, Figma "PX Brief · Issue" at 1440, 768 and 375 on 05 Templates): the v5 deeper hero the
+// guides use (breadcrumb, headline, the date line as its lede, "Get the Brief" as its action, the Brief photo), then the
+// changes as one reading column (summary, the one thing, the contents, the five cards, how it's written, the ask), then
+// the guides' Brief sign-up section on cream.
+const BRIEF_PHOTO = `<figure class="vh-photo brief-photo"><img src="/images/industry/brief.jpg?v=1" srcset="/images/industry/brief-800.jpg?v=1 800w, /images/industry/brief.jpg?v=1 1600w" sizes="(max-width:960px) 92vw, 420px" width="1600" height="900" alt="A woman reads a tablet at a sunlit counter beside a cheesecake, tarts and cake boxes" fetchpriority="high"></figure>`;
+
 export function issueMain(c, { preview = false } = {}) {
   const covers = coversText(c.covers);
+  const toc = c.items.map((it, i) => `<li><a href="#item-${i + 1}"><span class="brief-toc-n">${String(i + 1).padStart(2, '0')}</span><span class="brief-toc-x"><span class="brief-toc-line"><span class="brief-toc-t">${esc(it.title)}</span>${it.impact === 'action' ? '<em class="brief-toc-act">Action needed</em>' : ''}</span><span class="brief-toc-p">${esc(it.platform)}</span></span></a></li>`).join('');
   return `${preview ? '<div class="brief-preview">Preview. Not published' + (c.webOnly ? ' (web only: this issue is not emailed)' : '') + '.</div>' : ''}
-<section class="brief-hero" data-hero>
-  <div class="brief-w">
+<header class="vh vd-hero brief-issue-hero">
+  <div class="v-wrap">
     <nav class="vd-crumb" aria-label="Breadcrumb"><a href="/updates/">${esc(NAME)}</a><span aria-hidden="true">/</span><span class="here">${esc(dayMonthYear(c.date))}</span></nav>
-    <h1 class="brief-h1">${esc(c.title)}</h1>
-    <p class="brief-meta">${esc(longDate(c.date))}${covers ? ' &middot; Covers ' + esc(covers) : ''} &middot; By Lewis Phillips</p>
-    <div class="brief-summary">${blocksHtml(c.summary)}</div>
-    ${c.oneThing ? `<div class="brief-one"><h2>One thing to do this week</h2>${blocksHtml(c.oneThing)}</div>` : ''}
-    <nav class="brief-toc" aria-label="In this issue"><h2>In this issue</h2><ol>${c.items.map((it, i) => `<li><a href="#item-${i + 1}"><span class="brief-toc-p">${esc(it.platform)}</span><span class="brief-toc-t">${esc(it.title)}${it.impact === 'action' ? ' <em class="brief-toc-act">Action needed</em>' : ''}</span></a></li>`).join('')}</ol></nav>
-  </div>
-</section>
-<section class="brief-body">
-  <div class="brief-w">
-    ${c.items.map(itemHtml).join('\n')}
-    <p class="brief-how">How this is written: each change comes from the platform's own announcement, linked under it. I read the source, then write what it means for a typical account. Your account may differ, so check before you change anything.</p>
-  </div>
-</section>
-<section class="brief-cta">
-  <div class="brief-w">
-    <div class="brief-card">
-      <h2>Get it by email every Monday</h2>
-      <p>One email at 8am. What changed last week and what it means for your account.</p>
-      ${signupForm('issue-end', 'end')}
+    <div class="vh-grid">
+    <div class="vh-text">
+      <h1 class="v-h1">${esc(c.title)}</h1>
+      <p class="v-lede">${esc(longDate(c.date))}${covers ? ' &middot; Covers ' + esc(covers) : ''} &middot; By Lewis Phillips</p>
+      <div class="v-actions"><a class="vb vb-p" href="#brief">Get the Brief</a></div>
     </div>
-    <div class="brief-ask"><p>Want to know what one of these means for your account?</p>${go('/#contact', 'Ask me a question')}</div>
+    ${BRIEF_PHOTO}
+    </div>
+  </div>
+</header>
+<section class="v-sec brief-read" id="changes" data-reading>
+  <div class="v-wrap">
+    <div class="brief-col">
+      <div class="brief-intro">
+        <div class="brief-lead">
+          <div class="brief-summary">${blocksHtml(c.summary)}</div>
+          ${c.oneThing ? `<div class="brief-one"><h2>One thing to do this week</h2>${blocksHtml(c.oneThing)}</div>` : ''}
+        </div>
+        <nav class="brief-toc" aria-label="In this issue"><h2>In this issue</h2><ol>${toc}</ol></nav>
+      </div>
+      <div class="brief-items">
+        ${c.items.map(itemHtml).join('\n')}
+        <p class="brief-how">How this is written: each change comes from the platform's own announcement, linked under it. I read the source, then write what it means for a typical account. Your account may differ, so check before you change anything.</p>
+      </div>
+      <div class="brief-ask"><p>Want to know what one of these means for your account?</p>${go('/#contact', 'Ask me a question')}</div>
+    </div>
+  </div>
+</section>
+<section class="v-sec bg-stone brief-end" id="brief">
+  <div class="v-wrap vf-grid">
+    <div data-v5>
+      <h2 class="v-h2" id="brief-title">Get it by email every Monday</h2>
+      <p class="v-body">One email at 8am. What changed last week and what it means for your account.</p>
+    </div>
+    <div data-v5>
+      ${signupForm('issue-end', 'end', 'brief-title')}
+    </div>
   </div>
 </section>`;
 }
@@ -450,22 +475,31 @@ export function issuePage(c, opts = {}) {
   });
 }
 
-function archivePage(index) {
+// The archive (Figma "PX Brief · Archive", 5 Dec 2026). The latest card shows the latest issue's first paragraph whole
+// (the index keeps only a 300-character cut, which ended mid-sentence), so the route passes that issue in. Each row in
+// the list is title, date, platforms: on a computer the date sits in its own column on the left, on a phone under the title.
+const firstPara = t => String(t || '').replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
+function archivePage(index, latestIssue = null) {
   const issues = index.issues || [];
   const latest = issues[0];
-  const list = issues.map(i => `<li><a href="/updates/${esc(i.date)}/"><span class="brief-date">${esc(dayMonthYear(i.date))}</span><b>${esc(i.title)}</b><span class="brief-plat">${esc((i.platforms || []).join(' · '))}</span></a></li>`).join('');
-  const main = `<section class="brief-hero brief-hero-top vh" data-hero>
-  <div class="brief-w">
-    <h1 class="brief-h1">What changed in marketing this week, and what it means for your account.</h1>
-    <p class="brief-lede">Every Monday at 8am, one short email on last week's changes to ${esc(PLATFORMS)}. For each change: what's new, what it means, what it could affect in your account and what to be aware of. Every item links to the platform's own announcement.</p>
-    ${signupForm('updates-hero', 'top')}
-    <figure class="vh-photo"><img src="/images/industry/brief.jpg?v=1" srcset="/images/industry/brief-800.jpg?v=1 800w, /images/industry/brief.jpg?v=1 1600w" sizes="(max-width:960px) min(560px, 92vw), 420px" width="1600" height="900" alt="A woman reads a tablet at a sunlit counter beside a cheesecake, tarts and cake boxes" fetchpriority="high"></figure>
+  const latestSum = (latestIssue && latest && latestIssue.date === latest.date && firstPara(latestIssue.summary)) || (latest && latest.summary) || '';
+  const list = issues.map(i => `<li><a href="/updates/${esc(i.date)}/"><b>${esc(i.title)}</b><span class="brief-date">${esc(dayMonthYear(i.date))}</span><span class="brief-plat">${esc((i.platforms || []).join(' · '))}</span></a></li>`).join('');
+  const main = `<header class="vh brief-hero-top" data-hero>
+  <div class="v-wrap">
+    <div class="vh-grid">
+    <div class="vh-text">
+      <h1 class="v-h1">What changed in marketing this week, and what it means for your account.</h1>
+      <p class="brief-lede">Every Monday at 8am, one short email on last week's changes to ${esc(PLATFORMS)}. For each change: what's new, what it means, what it could affect in your account and what to be aware of. Every item links to the platform's own announcement.</p>
+      ${signupForm('updates-hero', 'top')}
+    </div>
+    ${BRIEF_PHOTO}
+    </div>
   </div>
-</section>
+</header>
 <section class="brief-body">
   <div class="brief-w">
     ${latest ? `<h2 class="brief-sec">Latest issue</h2>
-    <a class="brief-latest" href="/updates/${esc(latest.date)}/"><b>${esc(latest.title)}</b><span class="brief-date">${esc(longDate(latest.date))}</span><span class="brief-sum">${esc(latest.summary)}</span><span class="brief-more">Read the issue &rarr;</span></a>
+    <a class="brief-latest" href="/updates/${esc(latest.date)}/"><b>${esc(latest.title)}</b><span class="brief-date">${esc(longDate(latest.date))}</span><span class="brief-sum">${esc(latestSum)}</span><span class="brief-more">Read the issue &rarr;</span></a>
     <h2 class="brief-sec">All issues</h2>
     <ol class="brief-list" data-list>${list}</ol>` : '<p class="brief-empty">The first issue is on its way. Sign up above and it will reach you on a Monday morning.</p>'}
     <div class="brief-feed"><p>Prefer a feed reader?</p>${go('/updates/feed.xml', 'RSS feed')}</div>
@@ -1213,7 +1247,11 @@ export async function brief(request, url, env) {
     return confirm(request, url, env);
   }
   if (method !== 'GET' && method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
-  if (path === '/updates/') return html(archivePage(await getIndex(env)));
+  if (path === '/updates/') {
+    const index = await getIndex(env);
+    const top = (index.issues || [])[0];
+    return html(archivePage(index, top ? await getIssue(env, top.date) : null));
+  }
   const m = path.match(/^\/updates\/(\d{4}-\d{2}-\d{2})(\/?)$/);
   if (m) {
     if (!m[2]) return Response.redirect(new URL(`/updates/${m[1]}/`, url).href, 301);
