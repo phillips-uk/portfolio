@@ -38,7 +38,7 @@ const field = (t, f) => t.fields.find(x => x.field === f);
 
 // 1. everything in shape: every table checked, nothing odd, kept in R2 with when it ran
 {
-  const BLOBS = r2({ 'admin/pipeline.json': JSON.stringify({ deals: [deal(1), deal(2, { stage: 'proposal sent', nextDate: '2026-12-01', email: 'a@example.com' })] }) });
+  const BLOBS = r2({ 'admin/pipeline.json': JSON.stringify({ deals: [deal(1), deal(2, { stage: 'proposal sent', nextDate: '2026-12-01', email: 'a@example.com', labels: ['l0a1b2c3d'], checklist: [{ id: 'k0a1b2c', text: 'Send the rate card', done: true }], archivedAt: '2026-12-05T10:00:00.000Z' })] }) });
   const ACCOUNTS_DB = d1({ accounts: [acct(1), acct(2)], checks: [check(1), check(2, { tool: 'ads', scores: null })] });
   const res = await runShapeCheck({ BLOBS, ACCOUNTS_DB });
   assert.ok(res.ranAt && res.tables.length === 3);
@@ -60,6 +60,9 @@ const field = (t, f) => t.fields.find(x => x.field === f);
     deal(6, { comments: 'call back' }),
     deal(7, { name: '' }),
     { ...deal(8), id: 'card-8' },
+    deal(9, { labels: 'Agency' }),
+    deal(10, { checklist: [{ text: '', done: false }] }),
+    deal(11, { archivedAt: 'yesterday' }),
   ];
   const BLOBS = r2({ 'admin/pipeline.json': JSON.stringify({ deals }) });
   const ACCOUNTS_DB = d1({
@@ -81,7 +84,10 @@ const field = (t, f) => t.fields.find(x => x.field === f);
   assert.equal(field(p, 'name').examples[0].name, 'A card with no name');
   assert.equal(field(p, 'id').count, 1);
   assert.equal(field(p, 'id').examples[0].href, '#prospects');   // a card the link can't open goes to the board
-  assert.equal(p.odd, 8);   // stage 1, fees 2, date 1, email 1, lists 1, name 1, id 1
+  assert.equal(field(p, 'labels').examples[0].found, 'text');
+  assert.equal(field(p, 'checklist').examples[0].found, 'a list with an odd item');
+  assert.equal(field(p, 'archivedAt').examples[0].found, '"yesterday"');
+  assert.equal(p.odd, 11);   // stage 1, fees 2, date 1, email 1, lists 1, name 1, id 1, labels 1, checklist 1, archived 1
   const a = byKey(res, 'accounts');
   assert.equal(field(a, 'email').count, 2);
   assert.deepEqual(field(a, 'email').examples.map(x => x.found), ['has capitals or spaces', 'not an email address']);

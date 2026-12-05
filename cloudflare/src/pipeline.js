@@ -11,6 +11,13 @@ const FILE_MAX = 20 * 1024 * 1024; // keep in step with FILE_MAX in cloudflare/p
 const MAX_FILES = 40;
 const MAX_COMMENTS = 300;
 const COMMENT_MAX = 4000;
+// Trello-style board parts (Lewis, 5 Dec 2026): labels shared across the board, a checklist and labels on each card,
+// and archive (a card leaves the board but keeps everything; only an archived card can be deleted for good).
+const MAX_LABELS = 30;
+const LABEL_MAX = 40;
+const MAX_CARD_LABELS = 10;
+const MAX_CHECKLIST = 50;
+const CHECK_MAX = 200;
 // Shown in the browser. Anything else downloads, so an uploaded web page or SVG never runs on this site.
 const INLINE = ['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'text/plain'];
 
@@ -82,10 +89,29 @@ function cleanFields(body) {
   }
   if ('pricing' in body) out.pricing = body.pricing === 'choose' ? 'choose' : 'all';
   if ('values' in body) out.values = cleanFees(body.values);
+  if ('checklist' in body) out.checklist = cleanChecklist(body.checklist);
   if (out.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)) throw new BadInput('That email address does not look right.');
   if (out.proposal && !/^https?:\/\/\S+$/i.test(out.proposal)) throw new BadInput('The proposal link has to start with https://');
   if ('name' in out && !out.name) throw new BadInput('Add the company or person.');
   return out;
+}
+
+// A card's checklist: up to 50 items, each one line of text and done or not.
+function cleanChecklist(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  return list.slice(0, MAX_CHECKLIST).map(v => ({
+    id: v && typeof v.id === 'string' && /^k[a-f0-9]{6}$/.test(v.id) && !seen.has(v.id) ? (seen.add(v.id), v.id) : 'k' + hex(3),
+    text: oneLine(v && v.text, CHECK_MAX),
+    done: !!(v && v.done),
+  })).filter(v => v.text);
+}
+
+// A card's labels: ids of the board's labels, each once, in the board's order.
+function cleanCardLabels(list, board) {
+  if (!Array.isArray(list)) return [];
+  const want = new Set(list.filter(v => typeof v === 'string'));
+  return (board || []).filter(l => want.has(l.id)).map(l => l.id).slice(0, MAX_CARD_LABELS);
 }
 
 function hex(bytes) {
@@ -129,7 +155,7 @@ async function withInvites(env, deals, invite) {
 async function listDeals(env, invite) {
   const [{ data }, { notes, syncedAt }] = await Promise.all([loadRecords(env), loadNotes(env)]);
   const deals = mergeDeals(data.deals, notes);
-  return { deals: await withInvites(env, deals, invite), syncedAt, savedAt: data.updatedAt || null };
+  return { deals: await withInvites(env, deals, invite), labels: labelsOf(data), syncedAt, savedAt: data.updatedAt || null };
 }
 
 async function createDeal(env, input, invite) {
@@ -178,6 +204,8 @@ async function cardById(env, id, invite) {
   return out.deals.find(d => d.id === id);
 }
 
+// Besides the fields: `labels` (label ids), `archived` (true or false) and `doneStep` (true records the next step as
+// done in the card's history, then clears the step and its date, stamped like any edit so the note follows).
 async function updateDeal(env, id, input, invite) {
   const fields = cleanFields(input);
   const rank = typeof input.rank === 'number' && isFinite(input.rank) ? input.rank : undefined;
@@ -185,7 +213,17 @@ async function updateDeal(env, id, input, invite) {
   const now = new Date().toISOString();
   const saved = await mutate(env, data => {
     const { rec, current } = recordFor(data, notes, id, now);
+    if ('labels' in input) fields.labels = cleanCardLabels(input.labels, data.labels);
+    if (input.doneStep === true) {
+      const step = String(current.nextStep || '').trim();
+      if (!step) throw new BadInput('This card has no next step to mark done.');
+      rec.history = Array.isArray(rec.history) ? rec.history : [];
+      rec.history.push({ at: now, done: step });
+      fields.nextStep = '';
+      fields.nextDate = '';
+    }
     apply(rec, current, fields, now);
+    if (typeof input.archived === 'boolean') rec.archivedAt = input.archived ? (rec.archivedAt || now) : '';
     if (rank !== undefined) rec.rank = rank;
     return rec.id;
   });
@@ -198,7 +236,8 @@ async function deleteDeal(env, id) {
   await mutate(env, data => {
     const rec = data.deals.find(d => d.id === id);
     if (!rec) throw new BadInput('That card is no longer on the board.');
-    if (rec.noteKey && linked.has(rec.noteKey)) throw new BadInput('This card comes from an Obsidian note. Move it to Lost instead, or delete the note.');
+    if (rec.noteKey && linked.has(rec.noteKey)) throw new BadInput('Linked to an Obsidian note, so it can only be archived.');
+    if (!rec.archivedAt) throw new BadInput('Archive the card first. Only an archived card can be deleted for good.');
     data.deals = data.deals.filter(d => d.id !== id);
   });
   await deleteStored(env, id);
@@ -390,8 +429,48 @@ async function getFile(env, id, fid, headers) {
   return new Response(obj.body, { headers: h });
 }
 
+/* ---------- labels, shared by every card on the board ---------- */
+
+function labelsOf(data) {
+  return Array.isArray(data.labels) ? data.labels.filter(l => l && typeof l.id === 'string' && typeof l.name === 'string') : [];
+}
+
+function cleanLabelName(name, list, except) {
+  const n = oneLine(name, LABEL_MAX);
+  if (!n) throw new BadInput('Type the label first.');
+  if (list.some(l => l.id !== except && l.name.toLowerCase() === n.toLowerCase())) throw new BadInput('"' + n + '" already exists. Try another name.');
+  return n;
+}
+
+const addLabel = (env, input) => mutate(env, data => {
+  const list = labelsOf(data);
+  if (list.length >= MAX_LABELS) throw new BadInput('The board holds as many labels as it can. Delete one first.');
+  const label = { id: 'l' + hex(4), name: cleanLabelName(input.name, list) };
+  data.labels = [...list, label];
+  return { label, labels: data.labels };
+});
+
+const renameLabel = (env, lid, input) => mutate(env, data => {
+  const list = labelsOf(data);
+  const label = list.find(l => l.id === lid);
+  if (!label) throw new BadInput('That label has been deleted.');
+  label.name = cleanLabelName(input.name, list, lid);
+  data.labels = list;
+  return { label, labels: list };
+});
+
+// Removes the label from the board and from every card; the cards stay.
+const deleteLabel = (env, lid) => mutate(env, data => {
+  const list = labelsOf(data);
+  if (!list.some(l => l.id === lid)) throw new BadInput('That label has been deleted.');
+  data.labels = list.filter(l => l.id !== lid);
+  for (const d of data.deals) if (Array.isArray(d.labels) && d.labels.includes(lid)) d.labels = d.labels.filter(x => x !== lid);
+  return { labels: data.labels };
+});
+
 // Routes under /admin/api/deals. `invite` turns an invite token into its public summary (or null); `who` is the
 // signed-in admin email, kept on comments and files.
+const LABEL_PATH = /^\/admin\/api\/deals\/labels(?:\/(l[a-f0-9]{8})(\/delete)?)?$/;
 const CARD_PATH = /^\/admin\/api\/deals\/([a-z]_[a-f0-9]{16})(?:\/(delete|comments|links|files)(?:\/([a-z][a-f0-9]{12,16})(\/delete)?)?)?$/;
 
 export async function deals(request, path, env, headers, invite, who) {
@@ -399,6 +478,14 @@ export async function deals(request, path, env, headers, invite, who) {
   try {
     if (path === '/admin/api/deals' && method === 'GET') return json(await listDeals(env, invite), 200, headers);
     if (path === '/admin/api/deals' && method === 'POST') return json(await createDeal(env, await body(request), invite), 201, headers);
+    const lm = path.match(LABEL_PATH);
+    if (lm) {
+      if (method !== 'POST') return json({ error: 'Not found' }, 404, headers);
+      const [, lid, del] = lm;
+      if (!lid) return json(await addLabel(env, await body(request)), 201, headers);
+      if (del) return json(await deleteLabel(env, lid), 200, headers);
+      return json(await renameLabel(env, lid, await body(request)), 200, headers);
+    }
     const m = path.match(CARD_PATH);
     if (!m) return json({ error: 'Not found' }, 404, headers);
     const [, id, part, sub, del] = m;

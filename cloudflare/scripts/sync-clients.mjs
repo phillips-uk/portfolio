@@ -393,7 +393,8 @@ function pipelineNote(deals) {
   out.splice(9, 0, `Open: ${open.length} deal${open.length === 1 ? '' : 's'}, ${gbp(totals.oneOff)} one-off and ${gbp(totals.monthly)} a month.`, '');
   return out.join('\n');
 }
-const pipelineText = pipelineNote(mergeDeals(records, index.prospects));
+// archived cards are off the board, so they are left out of 00_Pipeline too
+const pipelineText = pipelineNote(mergeDeals(records, index.prospects).filter(d => !d.archivedAt));
 
 if (dryRun) {
   console.log(JSON.stringify({ ...index, docs: Object.fromEntries(Object.entries(docs).map(([id, d]) => [id, { title: d.title, path: d.path, bytes: d.markdown.length }])) }, null, 2));

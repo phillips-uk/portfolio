@@ -63,6 +63,14 @@ const PROSPECT_FIELDS = [
     const bad = ['comments', 'files', 'history'].find(k => d[k] != null && !Array.isArray(d[k]));
     return bad ? bad + ' is ' + kind(d[bad]) : null;
   } },
+  // the Trello-style board (5 Dec 2026): labels (ids of the board's labels), a checklist, and when it was archived
+  { field: 'labels', label: 'Labels', expect: 'empty or a list of label IDs', test: d => d.labels == null || (Array.isArray(d.labels) && d.labels.every(x => typeof x === 'string' && /^l[a-f0-9]{8}$/.test(x))) ? null : Array.isArray(d.labels) ? 'a list with an odd ID' : kind(d.labels) },
+  { field: 'checklist', label: 'Checklist', expect: 'empty or a list of items, each with text', test: d => {
+    if (d.checklist == null) return null;
+    if (!Array.isArray(d.checklist)) return kind(d.checklist);
+    return d.checklist.every(x => x && typeof x === 'object' && !Array.isArray(x) && typeof x.text === 'string' && x.text.trim() && typeof x.done === 'boolean') ? null : 'a list with an odd item';
+  } },
+  { field: 'archivedAt', label: 'Archived', expect: 'empty or a date and time', test: d => d.archivedAt == null || d.archivedAt === '' || time(d.archivedAt) ? null : typeof d.archivedAt === 'string' ? quote(d.archivedAt) : kind(d.archivedAt) },
 ];
 const ACCOUNT_FIELDS = [
   { field: 'email', label: 'Email', expect: 'a lower-case email address', test: r => typeof r.email !== 'string' || !r.email ? 'empty' : r.email !== r.email.trim().toLowerCase() ? 'has capitals or spaces' : ACCOUNT_EMAIL.test(r.email) ? null : 'not an email address' },

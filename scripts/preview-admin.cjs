@@ -78,18 +78,21 @@ function fixtures() {
     revenue: { monthly: 1900, payers: 5, upcoming: 250, nextStart: day(9), invoicedMonth: 2150, paidYear: 19400, owed: 400, overdue: 0, openCount: 1 },
     xero: { ready: true, connected: true, tenantName: 'Example Group Ltd', connectedAt: at(-30), syncedAt: at(0, 5, 15), lastError: null, untagged: 0, contacts: [{ id: 'x1', name: 'Example Builders Ltd' }, { id: 'x2', name: 'Example Bakery Ltd' }, { id: 'x3', name: 'Example Dental Practice' }, { id: 'x4', name: LONG_CHOICE }] },
   };
+  // shared labels on the board (ids as the Worker makes them)
+  const LBL = [{ id: 'l1a2b3c4d', name: 'Referral' }, { id: 'l5e6f7a8b', name: 'Agency' }, { id: 'l9c0d1e2f', name: 'Ecommerce' }];
   const deal = (n, name, stage, o) => ({ id: 'd_' + id16(0x1000 + n), name, stage, rank: n, saved: true, values: [], pricing: 'all', comments: [], files: [], history: [{ to: 'Lead', at: at(-20) }], updatedAt: at(-3), ...o });
   const deals = [
-    deal(1, 'Example Cafe Ltd', 'Lead', { contact: 'Sam Example', role: 'Owner', email: LONG_EMAIL, nextStep: 'Call back', nextDate: day(2), values: [{ id: 'f1', label: 'Google Ads set-up', amount: 600, basis: 'one-off' }] }),
+    deal(1, 'Example Cafe Ltd', 'Lead', { contact: 'Sam Example', role: 'Owner', email: LONG_EMAIL, nextStep: 'Call back', nextDate: day(0), labels: [LBL[0].id], checklist: [{ id: 'k0a0b01', text: 'Send the rate card', done: true }, { id: 'k0a0b02', text: 'Book the call', done: false }, { id: 'k0a0b03', text: 'Check their Google Ads account', done: false }], values: [{ id: 'f1', label: 'Google Ads set-up', amount: 600, basis: 'one-off' }] }),
     deal(2, 'Example Gym Ltd', 'Lead', { contact: 'Alex Example', nextStep: 'Reply to their enquiry about ' + LONG_SITE + 'contact-us/', website: LONG_SITE, values: [{ id: 'f2', label: 'Website and local search', amount: 1100, basis: 'one-off' }], source: 'Website Check' }),
-    deal(3, 'Example Salon', 'Talking', { contact: 'Jo Example', nextStep: 'Meeting', nextDate: day(6), values: [{ id: 'f3', label: 'Local search', amount: 450, basis: 'monthly' }], comments: [{ id: 'c1', text: 'Wants to start in January. Their order ref is ' + LONG_REF, at: at(-4) }] }),
+    deal(3, 'Example Salon', 'Talking', { contact: 'Jo Example', nextStep: 'Meeting', nextDate: day(1), labels: [LBL[1].id, LBL[2].id], values: [{ id: 'f3', label: 'Local search', amount: 450, basis: 'monthly' }], comments: [{ id: 'c1', text: 'Wants to start in January. Their order ref is ' + LONG_REF, at: at(-4) }] }),
     deal(4, 'Example Vets Ltd', 'Talking', { contact: 'Pat Example', nextStep: 'Send the rate card', nextDate: day(-1), values: [{ id: 'f4', label: 'Google Ads', amount: 800, basis: 'monthly' }], rateCard: { views: 0, createdAt: at(-6), link: 'http://127.0.0.1/rate-card?invite=example' } }),
-    deal(5, 'Example Hotel Ltd', 'Proposal drafted', { contact: 'Chris Example', nextStep: 'Finish the draft', nextDate: day(4), values: [{ id: 'f5', label: 'Website rebuild', amount: 2400, basis: 'one-off' }], files: [{ id: 'fl1', kind: 'file', name: 'Brief.pdf', type: 'application/pdf', size: 240000, at: at(-5) }] }),
+    deal(5, 'Example Hotel Ltd', 'Proposal drafted', { contact: 'Chris Example', nextStep: 'Finish the draft', nextDate: day(4), updatedAt: at(-18), labels: [LBL[2].id], values: [{ id: 'f5', label: 'Website rebuild', amount: 2400, basis: 'one-off' }], files: [{ id: 'fl1', kind: 'file', name: 'Brief.pdf', type: 'application/pdf', size: 240000, at: at(-5) }] }),
     deal(6, 'Example Brewery Ltd', 'Proposal sent', { contact: 'Robin Example', email: 'robin@example.com', nextStep: 'Follow up', nextDate: day(-2), values: [{ id: 'f6', label: 'Shopping feed', amount: 700, basis: 'one-off' }], history: [{ to: 'Lead', at: at(-20) }, { from: 'Talking', to: 'Proposal sent', at: at(-3, 15, 40) }], updatedAt: at(-3, 15, 40) }),
     deal(7, 'Example Opticians', 'Proposal sent', { contact: '', email: LONG_EMAIL, nextStep: 'Waiting on their reply', values: [{ id: 'f7', label: 'Google Ads', amount: 900, basis: 'one-off' }] }),
     deal(8, 'Example Estate Agents', 'Refining proposal', { contact: 'Kim Example', nextStep: 'Revised proposal with the second option priced on its own, plus the tracking audit as a one-off; they want it before their board meets on Thursday so the figures can go in the pack', nextDate: day(7), values: [{ id: 'f8', label: 'Ads and tracking', amount: 1300, basis: 'one-off' }] }),
     deal(9, 'Example Kitchens Ltd', 'Won', { contact: 'Dee Example', values: [{ id: 'f9', label: 'Google Ads', amount: 500, basis: 'monthly' }] }),
     deal(10, 'Example Tutors', 'Lost', { contact: 'Mo Example', nextStep: 'Went with someone else' }),
+    deal(11, 'Example Printers Ltd', 'Talking', { contact: 'Lee Example', nextStep: 'Wait for the new year', archivedAt: at(-2), labels: [LBL[0].id] }),
   ];
   const inv = (n, name, pages, o) => {
     const token = 'tok' + id16(0x2000 + n);
@@ -171,7 +174,7 @@ function fixtures() {
     { key: 'checks', label: 'Saved checks', where: 'Checks kept with an account (D1)', unit: ['check', 'checks'], checked: false, rowsRead: 0,
       reason: 'the read failed after 0 rows, even in small pieces (query took too long)', last: { checkedAt: at(-1, 5, 15), odd: 0, rows: 112 } },
   ] };
-  return { clients, billing, deals, invites, brief, subscribers, weeks, site, desk, docs, shape };
+  return { labels: LBL, clients, billing, deals, invites, brief, subscribers, weeks, site, desk, docs, shape };
 }
 
 // The Overview's commercial view (cloudflare/src/home.js, ga4-live.js, seo-snapshot.js), in their shapes, marked
@@ -238,14 +241,32 @@ function server() {
       return json(res, i);
     }
     if (p === '/admin/api/site') return json(res, F.site);
-    if (p === '/admin/api/deals' && !post) return json(res, { deals: F.deals });
+    if (p === '/admin/api/deals' && !post) return json(res, { deals: F.deals, labels: F.labels });
+    // shared labels: add, rename, delete (deleting takes it off every card), as the Worker does
+    m = p.match(/^\/admin\/api\/deals\/labels(?:\/(l[a-f0-9]{8})(\/delete)?)?$/);
+    if (m && post) {
+      const b = await readBody(req), name = String(b.name || '').trim().slice(0, 40);
+      if (m[2]) { F.labels = F.labels.filter(l => l.id !== m[1]); F.deals.forEach(d => { if (d.labels) d.labels = d.labels.filter(x => x !== m[1]); }); return json(res, { labels: F.labels }); }
+      if (!name) return json(res, { error: 'Type the label first.' }, 400);
+      if (F.labels.some(l => l.id !== m[1] && l.name.toLowerCase() === name.toLowerCase())) return json(res, { error: '"' + name + '" already exists. Try another name.' }, 400);
+      if (m[1]) { const l = F.labels.find(x => x.id === m[1]); if (!l) return json(res, { error: 'That label has been deleted.' }, 404); l.name = name; return json(res, { label: l, labels: F.labels }); }
+      const l = { id: 'l' + Math.random().toString(16).slice(2, 10).padEnd(8, '0'), name }; F.labels.push(l); return json(res, { label: l, labels: F.labels }, 201);
+    }
     if (p === '/admin/api/deals' && post) { const b = await readBody(req); const d = { ...b, id: 'd_' + Date.now().toString(16).padEnd(16, '0').slice(0, 16), saved: true, comments: [], files: [], history: [{ to: b.stage, at: new Date().toISOString() }], updatedAt: new Date().toISOString() }; F.deals.push(d); return json(res, d); }
     m = p.match(/^\/admin\/api\/deals\/([^/]+)(\/.*)?$/);
     if (m && post) {
       const d = F.deals.find(x => x.id === m[1]); if (!d) return json(res, { error: 'That card is no longer on the board.' }, 404);
       const b = await readBody(req);
-      if (!m[2]) { if (b.stage && b.stage !== d.stage) d.history = (d.history || []).concat([{ from: d.stage, to: b.stage, at: new Date().toISOString() }]); Object.assign(d, b, { updatedAt: new Date().toISOString() }); }
-      else if (m[2] === '/delete') { F.deals.splice(F.deals.indexOf(d), 1); return json(res, { ok: true }); }
+      if (!m[2]) {
+        const now = new Date().toISOString();
+        if (b.doneStep) { if (!d.nextStep) return json(res, { error: 'This card has no next step to mark done.' }, 400); d.history = (d.history || []).concat([{ at: now, done: d.nextStep }]); d.nextStep = ''; d.nextDate = ''; }
+        if ('archived' in b) d.archivedAt = b.archived ? now : '';
+        if (b.labels) b.labels = F.labels.map(l => l.id).filter(id => b.labels.includes(id));
+        delete b.doneStep; delete b.archived;
+        if (b.stage && b.stage !== d.stage) d.history = (d.history || []).concat([{ from: d.stage, to: b.stage, at: now }]);
+        Object.assign(d, b, { updatedAt: now });
+      }
+      else if (m[2] === '/delete') { if (!d.archivedAt) return json(res, { error: 'Archive the card first. Only an archived card can be deleted for good.' }, 400); F.deals.splice(F.deals.indexOf(d), 1); return json(res, { ok: true }); }
       else if (m[2] === '/comments') d.comments = (d.comments || []).concat([{ id: 'c' + Date.now(), text: b.text, at: new Date().toISOString() }]);
       return json(res, d);
     }

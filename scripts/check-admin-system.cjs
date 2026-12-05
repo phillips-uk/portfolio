@@ -78,6 +78,14 @@ const SCREENS = [
   ['prospects', '', '', { h1: 'Prospects', see: ['Example Cafe Ltd', S.SITE], wide: [S.EMAIL] }],
   ['prospects', 'won tab', "document.querySelector('#p-tabs [data-t=won]').click()", { h1: 'Prospects', on: "document.getElementById('board').dataset.tab === 'won'", see: ['Example Kitchens Ltd'] }],   // phones show stage tabs instead, so the board says which tab is on
   ['prospects', 'card drawer', "document.querySelector('.adm-deal').click()", { h1: 'Prospects', layer: 'dw', see: ['Example Cafe Ltd', S.EMAIL] }],
+  // the Trello-style parts (5 Dec 2026): the card menu, the filter panel (a sheet on phones), the Archived tab and an
+  // archived card, the label picker, and the shortcuts list (desktop only: below 1024 there is no button for it)
+  ['prospects', 'card menu', "document.querySelector('.adm-deal-mn').click()", { h1: 'Prospects', on: TAB('.adm-deal-mn'), see: ['Open card', 'Move to', 'Mark next step done', 'Archive'] }],
+  ['prospects', 'filter panel', "document.getElementById('p-filter').click()", { h1: 'Prospects', on: TAB('#p-filter'), see: ['Filter cards', 'Referral', 'No changes for 14 days or more'] }],
+  ['prospects', 'archived tab', "document.querySelector('#p-tabs [data-t=archived]').click()", { h1: 'Prospects', on: "document.getElementById('board').dataset.tab === 'archived'", see: ['Example Printers Ltd'] }],
+  ['prospects', 'archived card drawer', "document.querySelector('#p-tabs [data-t=archived]').click(); document.querySelector('.adm-stage[data-stage=Archived] .adm-deal').click()", { h1: 'Prospects', layer: 'dw', see: ['Example Printers Ltd', 'This card is archived.', 'Restore card', 'Delete for good'] }],
+  ['prospects', 'label picker', "document.querySelector('.adm-deal').click(); document.getElementById('dw-lb-add').click()", { h1: 'Prospects', layer: 'dw', see: ['Example Cafe Ltd', 'Labels are shared across cards.', 'Ecommerce', '1 of 3'] }],
+  ['prospects', 'shortcuts', "innerWidth >= 1024 ? document.getElementById('p-keys').click() : 0", { h1: 'Prospects', on: "innerWidth < 1024 || !document.getElementById('p-keysdlg').hidden", see: ['Example Cafe Ltd'] }],
   ['products', '', '', { h1: 'Products', see: ['Search Desk'] }],
   ['links', '', '', { h1: 'Invite links', see: ['Example Dental Practice', S.CHOICE], wide: [S.REF] }],
   ['links', 'rows ticked', "document.querySelectorAll('#invites .adm-check')[0].click(); document.querySelectorAll('#invites .adm-check')[1].click()", { h1: 'Invite links', on: "document.getElementById('lk-bulk')", see: ['Example Dental Practice'] }],

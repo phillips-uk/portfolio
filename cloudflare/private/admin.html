@@ -604,6 +604,11 @@ button.adm-h:hover .adm-h-body b { color: var(--brand); }
 /* this admin's board (live check, 27 Nov 2026): a column is never under 240, so a long next step isn't squeezed into a
    narrow strip; below about 1530 the board scrolls sideways in its own space, faded on the side that has more */
 #board { grid-auto-columns: minmax(240px, 1fr); }
+@media (min-width: 620px) {
+  #board[data-tab="open"] { display: flex; align-items: flex-start; }
+  #board[data-tab="open"] > .adm-stage { flex: 1 0 240px; }
+  #board[data-tab="open"] > .adm-stage.collapsed { flex: 0 0 48px; align-self: stretch; }
+}
 #board.more-r { -webkit-mask-image: linear-gradient(to right, black calc(100% - 48px), transparent); mask-image: linear-gradient(to right, black calc(100% - 48px), transparent); }
 #board.more-l { -webkit-mask-image: linear-gradient(to left, black calc(100% - 48px), transparent); mask-image: linear-gradient(to left, black calc(100% - 48px), transparent); }
 #board.more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent); mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent); }
@@ -616,6 +621,23 @@ button.adm-h:hover .adm-h-body b { color: var(--brand); }
 .adm-stage-h b em { font: 600 13px/1.2 var(--body); font-style: normal; color: var(--muted); }
 .adm-stage-h small { font: 600 13px/1.2 var(--body); color: var(--text-2); }
 .adm-stage-h .dash-ib { width: 32px; height: 32px; margin: -4px -4px 0 0; }
+/* a stage's foot: Add a card, or the card composer (Enter adds, Esc closes) */
+.adm-addcard { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--text-2); font: 600 15px/1 var(--body); text-align: left; cursor: pointer; transition: background-color var(--d2); }
+.adm-addcard:hover { background: color-mix(in oklab, var(--sunk), #000 4%); }
+.adm-addcard .dash-i { width: 20px; height: 20px; }
+@media (max-width: 619.98px) { .adm-addcard { font-size: 14px; } }   /* 15 is off the phone scale; the kit's other 15px parts drop to 14 too */
+.adm-comp { display: flex; flex-direction: column; gap: 8px; }
+.adm-comp-r { display: flex; align-items: center; gap: 8px; }
+.adm-comp .hint.err { color: var(--text); }
+/* a folded stage: a 48 strip, its name read downwards, that still takes a dropped card */
+.adm-stage.collapsed { padding: 0; }
+.adm-strip { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 48px; min-height: 400px; height: 100%; padding: 12px 0; border: 0; border-radius: var(--r-nest); background: none; color: var(--text); cursor: pointer; }
+.adm-strip .dash-i { width: 20px; height: 20px; color: var(--icon); }
+.adm-strip span { writing-mode: vertical-rl; display: flex; align-items: center; gap: 8px; font: 600 15px/1 var(--body); white-space: nowrap; }
+.adm-strip em { font: 600 13px/1.2 var(--body); font-style: normal; color: var(--muted); }
+.adm-stage.collapsed .adm-stage-list { display: none; }
+.dash-i.flip { transform: scaleX(-1); }
+.dash-i.down { transform: rotate(90deg); }
 .adm-stage-list { display: flex; flex-direction: column; gap: 12px; min-height: 40px; }
 .adm-board.one .adm-stage-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .adm-stage-empty { padding: 12px 4px; font: 400 13px/1.5 var(--body); color: var(--muted); }
@@ -624,15 +646,24 @@ button.adm-h:hover .adm-h-body b { color: var(--brand); }
 .adm-deal:hover { border-color: var(--line-2); }
 .adm-deal > b { font: 600 15px/1.35 var(--body); color: var(--text); overflow-wrap: anywhere; }
 .adm-deal > p { font: 400 15px/1.45 var(--body); color: var(--text-2); overflow-wrap: anywhere; }
-.adm-deal-nx { display: flex; align-items: flex-start; gap: 8px; font: 400 13px/1.5 var(--body); color: var(--muted); }
+.adm-deal-nx { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; font: 400 13px/1.5 var(--body); color: var(--muted); }
+.adm-deal-nx > .adm-deal-nt { max-width: calc(100% - 24px); }
 /* a card shows the start of its contact line (2 lines) and next step (3 lines), ending in an ellipsis; the drawer has it all */
-.adm-deal > p, .adm-deal-nx > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; }
-.adm-deal-nx > span { -webkit-line-clamp: 3; line-clamp: 3; overflow-wrap: anywhere; }
+.adm-deal > p, .adm-deal-nx > .adm-deal-nt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; }
+.adm-deal-nx > .adm-deal-nt { -webkit-line-clamp: 3; line-clamp: 3; overflow-wrap: anywhere; flex: 0 1 auto; }
 /* words for a desk or a phone (Prospects): a phone can't drag a card to another stage, so it says to open the card */
 .on-phone { display: none; }
 .adm-deal-nx svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--muted); }
-.adm-deal-nx.due { color: var(--text); }
-.adm-deal-nx.due svg { color: var(--brand); }
+/* the Trello-style board (Lewis, 5 Dec 2026; Figma page 18, "Admin · P. Prospects board"): labels on top, a menu on
+   hover (always on touch and phones), a due tag, a checklist badge and a quiet line */
+.adm-deal > :first-child { padding-right: 28px; }
+.adm-deal-lb { display: flex; flex-wrap: wrap; gap: 4px; }
+.adm-deal .dash-tag { font-size: 13px; }
+.adm-deal-mn.dash-ib { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; opacity: 0; transition: opacity var(--d2), background-color var(--d2); }
+.adm-deal:hover .adm-deal-mn, .adm-deal:focus-within .adm-deal-mn, .adm-deal-mn[aria-expanded="true"] { opacity: 1; }
+@media (hover: none) { .adm-deal-mn.dash-ib { opacity: 1; } }
+.adm-deal-q { font: 400 13px/1.5 var(--body); color: var(--muted); }
+.adm-deal.ghost .adm-deal-mn { display: none; }
 .adm-deal-bt { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
 .adm-deal-bt > b { font: 600 15px/1 var(--body); color: var(--text); white-space: nowrap; }
 .adm-deal-bt > b.none { font-weight: 400; color: var(--muted); font-size: 13px; }
@@ -845,6 +876,94 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
   .on-desk { display: none; }
   .on-phone { display: inline; }
   #board.more-l, #board.more-r { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* Prospects: the filter chip and panel, the board line, the shortcuts button (Figma page 18) */
+.adm-fwrap { position: relative; flex: none; margin-bottom: 8px; }
+.adm-chip { display: inline-flex; align-items: center; gap: 6px; height: var(--dash-control); padding: 0 14px 0 18px; border: 1px solid var(--line-2); border-radius: var(--r-pill); background: var(--surface); color: var(--text); font: 400 15px/1 var(--body); white-space: nowrap; cursor: pointer; transition: border-color var(--d2), background-color var(--d2); }
+.adm-chip:hover { border-color: var(--brand); }
+.adm-chip.on { border-color: transparent; background: var(--brand-wash); color: var(--brand); }
+.adm-chip .dash-i { width: 20px; height: 20px; }
+.adm-chip .adm-chip-ic { display: none; }
+.adm-keysbtn.dash-ib { flex: none; margin-bottom: 8px; }
+.adm-fp.dash-menu { top: calc(100% + 8px); right: 0; width: 320px; padding: 24px; gap: 16px; border-radius: 20px; z-index: 40; }
+.adm-fp-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.adm-fp-h h2 { font: 700 19px/1.3 var(--display); letter-spacing: -.01em; color: var(--text); }
+.adm-fp-h .dash-ib { margin: -8px -8px -8px 0; }
+.adm-fp-g { display: flex; flex-direction: column; gap: 8px; }
+.adm-fp-g > small { font: 600 13px/1.2 var(--body); color: var(--muted); }
+.adm-fp .adm-chk, .adm-lp .adm-chk, .adm-ck .adm-chk { font-weight: 400; }
+.adm-fp .adm-chk input, .adm-lp .adm-chk input, .adm-ck .adm-chk input { width: 20px; height: 20px; }
+.adm-fp > .btn { align-self: flex-start; }
+.adm-fline { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; }
+.adm-fline[hidden] { display: none; }
+.adm-fline p { font: 400 15px/1.45 var(--body); color: var(--text-2); }
+@media (max-width: 1023.98px) { .adm-keysbtn.dash-ib { display: none; } }
+@media (max-width: 899.98px) { .adm-fwrap { order: -1; margin: 0; } .adm-tabrow .dash-search { width: auto; flex: 1 1 0; } }
+@media (max-width: 619.98px) {
+  .adm-chip { width: 48px; height: 48px; padding: 0; justify-content: center; }
+  .adm-chip > span, .adm-chip .down { display: none; }
+  .adm-chip .adm-chip-ic { display: block; }
+  .adm-fline p { font-size: 14px; }
+}
+/* menus: a card's (Open card, Move to and its stages, labels, date, done, Archive), a stage's and a label's; on phones
+   a sheet from the foot of the screen with the card's name on top */
+.adm-pop.dash-menu { position: fixed; z-index: 75; }
+.adm-pop .adm-sheet-t { display: none; }
+.dash-menu > button.on { background: var(--dash-stone); }
+.adm-scrim { position: fixed; inset: 0; z-index: 69; background: var(--scrim); }
+.adm-scrim[hidden] { display: none; }
+@media (max-width: 619.98px) {
+  .adm-pop.adm-sheet, .adm-fp.dash-menu { position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-height: 85vh; overflow-y: auto; padding: 24px 16px calc(16px + env(safe-area-inset-bottom)); border: 0; border-radius: 28px 28px 0 0; z-index: 70; }
+  .adm-fp.dash-menu { padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); }
+  .adm-pop.adm-sheet .adm-sheet-t { display: block; margin: 0 0 8px; padding: 0 12px; font: 700 17px/1.35 var(--display); letter-spacing: -.01em; color: var(--text); overflow-wrap: anywhere; }
+  .adm-pop.adm-sheet > button { min-height: 48px; font-size: 16px; }
+  .adm-sheet .adm-sub.dash-menu { position: static; min-width: 0; margin: 0 0 4px 32px; padding: 0; border: 0; box-shadow: none; }
+}
+/* keyboard shortcuts: a centred panel in two columns, each key as a keycap */
+.adm-keys { width: min(640px, 100%); padding: 28px; border-radius: 28px; background: var(--surface); box-shadow: var(--dash-shadow-card); display: flex; flex-direction: column; gap: 20px; }
+.adm-keys-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.adm-keys-h h2 { font: 700 19px/1.3 var(--display); letter-spacing: -.01em; color: var(--text); }
+.adm-keys-h .dash-ib { margin: -8px -8px -8px 0; }
+.adm-keys-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; }
+.adm-keys-g > div { display: flex; flex-direction: column; gap: 12px; }
+.adm-key { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 400 15px/1.45 var(--body); color: var(--text-2); }
+.adm-key > span:last-child { display: flex; gap: 4px; flex: none; }
+.adm-key kbd { min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); box-shadow: 0 1px 0 var(--line-2); font: 600 13px/22px var(--body); color: var(--text); text-align: center; }
+/* the toast's action (Undo) on ink, and its tick */
+.toast .dash-i { width: 20px; height: 20px; flex: none; }
+.toast-act { padding: 0; border: 0; background: none; color: var(--brand-on-ink); font: 600 15px/1.45 var(--body); cursor: pointer; white-space: nowrap; }
+.toast-act:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 619.98px) { .toast-act { font-size: 14px; } }
+/* the open card: In {stage} and its save line, labels and their picker, Done under the next step, the checklist */
+.adm-dw-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.adm-save { display: inline-flex; align-items: center; gap: 6px; }
+.adm-save[hidden] { display: none; }
+.adm-save .dash-i { width: 16px; height: 16px; }
+.adm-save .lnk { font-size: 13px; }
+.adm-arch .dash-i { width: 20px; height: 20px; color: var(--icon); }
+.adm-lbls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#dw-lb-sec { position: relative; }
+.adm-lp.dash-menu { top: calc(100% + 4px); left: 0; width: min(320px, 100%); padding: 16px; gap: 12px; z-index: 5; }
+.adm-lp-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+.adm-lp-row { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.adm-lp-row > .adm-chk { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.adm-lp-row .dash-ib { width: 32px; height: 32px; }
+.adm-lp-row input[type=text] { height: 40px; }
+.dash .adm-lp input[type=text] { height: 40px; font-size: 15px; }
+.adm-done { display: flex; flex-direction: column; gap: 8px; }
+.adm-done[hidden] { display: none; }
+.adm-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.adm-sec-h > h3 { font: 700 17px/1.35 var(--display); letter-spacing: -.01em; color: var(--text); }
+.adm-sec-h > span { font: 400 13px/1.5 var(--body); color: var(--muted); }
+.adm-ck { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.adm-ck:empty { display: none; }
+.adm-ck li { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.adm-ck li > .adm-chk { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.adm-ck li.done .adm-chk span { color: var(--muted); }
+@media (max-width: 619.98px) {
+  .adm-keys { padding: 24px 20px; }
+  .dash .adm-lp input[type=text] { font-size: 16px; }
 }
 
 /* the card editor: fees, comments, files, the record */
@@ -1122,8 +1241,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 
 /* Prospects: Open shows the five open stages side by side; Won and Lost show their one stage as a grid of cards */
 @media (min-width: 620px) {
-  #board[data-tab="open"] .adm-stage[data-stage="Won"], #board[data-tab="open"] .adm-stage[data-stage="Lost"],
-  #board[data-tab="won"] .adm-stage:not([data-stage="Won"]), #board[data-tab="lost"] .adm-stage:not([data-stage="Lost"]) { display: none; }
+  #board[data-tab="open"] .adm-stage[data-stage="Won"], #board[data-tab="open"] .adm-stage[data-stage="Lost"], #board:not([data-tab="archived"]) .adm-stage[data-stage="Archived"],
+  #board[data-tab="won"] .adm-stage:not([data-stage="Won"]), #board[data-tab="lost"] .adm-stage:not([data-stage="Lost"]), #board[data-tab="archived"] .adm-stage:not([data-stage="Archived"]) { display: none; }
   #board:not([data-tab="open"]) { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
   #board:not([data-tab="open"]) .adm-stage-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 }
@@ -1171,6 +1290,11 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   <symbol id="i-doc" viewBox="0 0 20 20"><path d="M15 5.83333L11.6667 2.5H5V17.5H15V5.83333ZM11.6667 2.5V5.83333H15M7.5 10H12.5M7.5 13.3333H12.5"/></symbol>
   <symbol id="i-pulse" viewBox="0 0 20 20"><path d="M2.5 10H5.83333L8.33333 4.16667L11.6667 15.8333L14.1667 10H17.5"/></symbol>
   <symbol id="i-key" viewBox="0 0 20 20"><path d="M9.08333 10.0833L16.6667 2.5M14.1667 5L16.25 7.08333M12.0833 7.08333L13.75 8.75M10 12.5C10 14.3409 8.50762 15.8333 6.66667 15.8333C4.82572 15.8333 3.33333 14.3409 3.33333 12.5C3.33333 10.6591 4.82572 9.16667 6.66667 9.16667C8.50762 9.16667 10 10.6591 10 12.5Z"/></symbol>
+  <symbol id="i-ext" viewBox="-2.5 -2.5 20 20"><path d="M14.2083 5.875V0.875H9.20833M14.2083 0.875L6.70833 8.375M12.5417 9.20833V13.375C12.5417 13.596 12.4539 13.808 12.2976 13.9643C12.1413 14.1205 11.9293 14.2083 11.7083 14.2083H1.70833C1.48732 14.2083 1.27536 14.1205 1.11908 13.9643C0.962798 13.808 0.875 13.596 0.875 13.375V3.375C0.875 3.15399 0.962798 2.94202 1.11908 2.78574C1.27536 2.62946 1.48732 2.54167 1.70833 2.54167H5.875"/></symbol>
+  <symbol id="i-cal" viewBox="-2.5 -2 20 20"><path d="M0.875 6.70833H14.2083M4.20833 0.875V4.20833M10.875 0.875V4.20833M0.875 3.375H14.2083V15.0417H0.875V3.375Z"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><path d="M3 8C3 7.46957 3.21071 6.96086 3.58579 6.58579C3.96086 6.21071 4.46957 6 5 6H19C19.5304 6 20.0391 6.21071 20.4142 6.58579C20.7893 6.96086 21 7.46957 21 8V16C21 16.5304 20.7893 17.0391 20.4142 17.4142C20.0391 17.7893 19.5304 18 19 18H5C4.46957 18 3.96086 17.7893 3.58579 17.4142C3.21071 17.0391 3 16.5304 3 16V8Z"/><path d="M7 10H8M11 10H13M16 10H17M8 14H16"/></symbol>
+  <symbol id="i-filter" viewBox="-2.5 -4.1 20 20"><path d="M0.875 0.875H14.2083M3.375 5.875H11.7083M5.875 10.875H9.20833"/></symbol>
+  <symbol id="i-info" viewBox="-1.6 -1.6 20 20"><path d="M8.375 7.54167V11.7083M8.375 5.04167V5.20833M8.375 0.875C12.5171 0.875 15.875 4.23286 15.875 8.375C15.875 12.5171 12.5171 15.875 8.375 15.875C4.23286 15.875 0.875 12.5171 0.875 8.375C0.875 4.23286 4.23286 0.875 8.375 0.875Z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 16 16"><path d="M8 4.66667V8L10 9.33333M14 8C14 11.3137 11.3137 14 8 14C4.68629 14 2 11.3137 2 8C2 4.68629 4.68629 2 8 2C11.3137 2 14 4.68629 14 8Z"/></symbol>
 </defs></svg>
 
@@ -1360,12 +1484,29 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 
       <!-- Prospects: the sales funnel -->
       <section data-pane="prospects" hidden>
-        <div class="ph"><div><h1>Prospects</h1><p class="lede">Your sales funnel. <span class="on-desk">Drag a card to the next stage, or open it to edit.</span><span class="on-phone">Open a card to edit it or change its stage.</span></p></div><div class="acts"><button type="button" class="btn primary" id="p-new">New lead</button></div></div>
+        <div class="ph"><div><h1>Prospects</h1><p class="lede">Your sales funnel. <span class="on-desk">Drag a card to the next stage, or open it to edit.</span><span class="on-phone">Open a card to edit it, or move it from its menu.</span></p></div><div class="acts"><button type="button" class="btn primary" id="p-new">New lead</button></div></div>
         <div class="adm-tabrow">
-          <div class="dash-tabs adm-opentabs" role="tablist" aria-label="Deals" id="p-tabs"><button type="button" role="tab" data-t="open" aria-selected="true">Open <em id="p-n-open"></em></button><button type="button" role="tab" data-t="won" aria-selected="false">Won <em id="p-n-won"></em></button><button type="button" role="tab" data-t="lost" aria-selected="false">Lost <em id="p-n-lost"></em></button></div>
+          <div class="dash-tabs adm-opentabs" role="tablist" aria-label="Deals" id="p-tabs"><button type="button" role="tab" data-t="open" aria-selected="true">Open <em id="p-n-open"></em></button><button type="button" role="tab" data-t="won" aria-selected="false">Won <em id="p-n-won"></em></button><button type="button" role="tab" data-t="lost" aria-selected="false">Lost <em id="p-n-lost"></em></button><button type="button" role="tab" data-t="archived" aria-selected="false">Archived <em id="p-n-arch"></em></button></div>
           <div class="dash-tabs adm-stagetabs" role="tablist" aria-label="Stage" id="p-stagetabs"></div>
           <div class="dash-search"><svg class="dash-i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="p-find" placeholder="Find a company or contact" aria-label="Find a company or contact" autocomplete="off"></div>
+          <div class="adm-fwrap">
+            <button type="button" class="adm-chip" id="p-filter" aria-expanded="false" aria-controls="p-fpanel" aria-label="Filter"><svg class="dash-i adm-chip-ic" aria-hidden="true"><use href="#i-filter"/></svg><span>Filter</span><svg class="dash-i down" aria-hidden="true"><use href="#i-chev"/></svg></button>
+            <div class="dash-menu adm-fp" id="p-fpanel" role="dialog" aria-labelledby="p-fp-t" hidden>
+              <div class="adm-fp-h"><h2 id="p-fp-t">Filter cards</h2><button type="button" class="dash-ib" id="p-fp-x" aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+              <div class="adm-fp-g"><small>Labels</small><div class="adm-fp-g" id="p-fp-labels"></div></div>
+              <div class="adm-fp-g"><small>Next step</small>
+                <label class="adm-chk"><input type="checkbox" data-next="late">Late</label>
+                <label class="adm-chk"><input type="checkbox" data-next="week">Due this week</label>
+                <label class="adm-chk"><input type="checkbox" data-next="nodate">No date</label>
+              </div>
+              <div class="adm-fp-g"><small>Activity</small><label class="adm-chk"><input type="checkbox" id="p-fp-quiet">No changes for 14 days or more</label></div>
+              <p class="hint">A card shows when it matches a choice in each section you use.</p>
+              <button type="button" class="btn" id="p-fp-clear">Clear filters</button>
+            </div>
+          </div>
+          <button type="button" class="dash-ib adm-keysbtn" id="p-keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg class="dash-i" aria-hidden="true"><use href="#i-keys"/></svg></button>
         </div>
+        <div class="adm-fline" id="p-fline" hidden><p id="p-fline-t"></p><button type="button" class="btn" id="p-fline-x">Clear filters</button></div>
         <div class="adm-board" id="board" data-tab="open"></div>
       </section>
 
@@ -1656,11 +1797,32 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   <div class="adm-dw-scrim" data-close></div>
   <aside class="adm-dw wide" role="dialog" aria-modal="true" aria-labelledby="dw-title">
     <header class="adm-dw-head">
-      <div><div><h2 id="dw-title">New lead</h2><p id="dw-kicker">New lead</p></div><button type="button" class="dash-ib" data-close aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <div><div><h2 id="dw-title">New lead</h2><p class="adm-dw-sub"><span id="dw-kicker">New lead</span><span class="adm-save" id="dw-saveline" role="status" hidden></span></p></div><button type="button" class="dash-ib" data-close aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
       <div class="adm-dw-links" id="dw-links"></div>
     </header>
     <form class="adm-dw-body" id="dw-form" autocomplete="off" novalidate>
-      <div class="adm-sec">
+      <div class="dash-notice adm-arch" id="dw-arch" hidden><svg class="dash-i" aria-hidden="true"><use href="#i-info"/></svg><p>This card is archived.</p></div>
+      <div class="adm-sec" id="dw-lb-sec">
+        <h3>Labels</h3>
+        <div class="adm-lbls" id="dw-labels"></div>
+      </div>
+      <div class="adm-sec" id="dw-st-sec">
+        <h3>Stage and next step</h3>
+        <label class="fld" for="dw-stage">Stage<select id="dw-stage"></select></label>
+        <label class="fld" for="dw-next">Next step<input type="text" id="dw-next" maxlength="200" placeholder="Send the proposal, book a call"></label>
+        <div class="adm-done" id="dw-done-row" hidden><label class="adm-chk"><input type="checkbox" id="dw-done">Done</label><p class="hint">Done records the step on the card, then clears the step and its date.</p></div>
+        <label class="fld" for="dw-date">Next step date<input type="date" id="dw-date"></label>
+        <div class="adm-g2">
+          <label class="fld" for="dw-proposal">Proposal link<input type="url" id="dw-proposal" maxlength="500" placeholder="https://"></label>
+          <label class="fld" for="dw-invite">Invite link<select id="dw-invite"></select></label>
+        </div>
+      </div>
+      <div class="adm-sec" id="dw-ck-sec">
+        <div class="adm-sec-h"><h3>Checklist</h3><span id="dw-ck-n"></span></div>
+        <ul class="adm-ck" id="dw-ck"></ul>
+        <input type="text" id="dw-ck-new" maxlength="200" placeholder="Add an item" aria-label="Add an item">
+      </div>
+      <div class="adm-sec" id="dw-co-sec">
         <h3>Company</h3>
         <div class="adm-g2">
           <label class="fld" for="dw-name"><span>Company or person <span class="req">*</span></span><input type="text" id="dw-name" maxlength="120" required></label>
@@ -1670,7 +1832,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
         </div>
         <datalist id="dw-sources"></datalist>
       </div>
-      <div class="adm-sec">
+      <div class="adm-sec" id="dw-ct-sec">
         <h3>Contact</h3>
         <div class="adm-g2">
           <label class="fld" for="dw-contact">Name<input type="text" id="dw-contact" maxlength="120"></label>
@@ -1679,11 +1841,11 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
           <label class="fld" for="dw-phone">Phone<input type="tel" id="dw-phone" maxlength="40" inputmode="tel"></label>
         </div>
       </div>
-      <div class="adm-sec">
+      <div class="adm-sec" id="dw-ab-sec">
         <h3>About the project</h3>
         <textarea id="dw-about" maxlength="6000" aria-label="About the project" placeholder="What they need, what they have now, budget and timings"></textarea>
       </div>
-      <div class="adm-sec">
+      <div class="adm-sec" id="dw-va-sec">
         <h3>Value</h3>
         <div class="adm-seg" id="dw-pricing" role="group" aria-label="How the fees work">
           <button type="button" data-v="all" aria-pressed="true">They pay all of these</button>
@@ -1701,16 +1863,6 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
           </select>
         </div>
         <div class="fee-total" id="dw-total"></div>
-      </div>
-      <div class="adm-sec">
-        <h3>Stage and next step</h3>
-        <div class="adm-g2">
-          <label class="fld" for="dw-stage">Stage<select id="dw-stage"></select></label>
-          <label class="fld" for="dw-date">Next step date<input type="date" id="dw-date"></label>
-          <label class="fld wide" for="dw-next">Next step<input type="text" id="dw-next" maxlength="200" placeholder="Send the proposal, book a call"></label>
-          <label class="fld" for="dw-proposal">Proposal link<input type="url" id="dw-proposal" maxlength="500" placeholder="https://"></label>
-          <label class="fld" for="dw-invite">Invite link<select id="dw-invite"></select></label>
-        </div>
       </div>
       <div class="adm-sec" id="dw-cm-sec">
         <h3>Comments</h3>
@@ -1742,11 +1894,12 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       </div>
     </form>
     <footer class="adm-dw-foot">
-      <button type="button" class="btn danger" id="dw-delete" hidden>Delete</button>
+      <button type="button" class="btn" id="dw-archive" hidden>Archive</button>
+      <button type="button" class="btn" id="dw-delete" hidden>Delete for good</button>
       <p class="msg" id="dw-msg"></p>
       <span class="grow"></span>
-      <button type="button" class="btn" data-close>Cancel</button>
-      <button type="button" class="btn primary" id="dw-save">Save</button>
+      <button type="button" class="btn" id="dw-close" data-close>Cancel</button>
+      <button type="button" class="btn primary" id="dw-save">Add to the funnel</button>
     </footer>
   </aside>
 </div>
@@ -1770,13 +1923,41 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   </div>
 </div>
 
+<!-- Prospects: keyboard shortcuts (desktop) -->
+<div class="scrim" id="p-keysdlg" hidden>
+  <div class="adm-keys" role="dialog" aria-modal="true" aria-labelledby="p-keys-t">
+    <div class="adm-keys-h"><h2 id="p-keys-t">Keyboard shortcuts</h2><button type="button" class="dash-ib" id="p-keys-x" aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="adm-keys-g">
+      <div>
+        <p class="adm-key"><span>Open card</span><span><kbd>Enter</kbd></span></p>
+        <p class="adm-key"><span>Move between cards</span><span><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></span></p>
+        <p class="adm-key"><span>Add card to this stage</span><span><kbd>N</kbd></span></p>
+        <p class="adm-key"><span>Card menu</span><span><kbd>E</kbd></span></p>
+        <p class="adm-key"><span>Edit labels</span><span><kbd>L</kbd></span></p>
+        <p class="adm-key"><span>Set next step date</span><span><kbd>D</kbd></span></p>
+        <p class="adm-key"><span>Move to the next or previous stage</span><span><kbd>.</kbd><kbd>,</kbd></span></p>
+      </div>
+      <div>
+        <p class="adm-key"><span>Archive</span><span><kbd>C</kbd></span></p>
+        <p class="adm-key"><span>Find</span><span><kbd>/</kbd></span></p>
+        <p class="adm-key"><span>Filter</span><span><kbd>F</kbd></span></p>
+        <p class="adm-key"><span>Clear filters</span><span><kbd>X</kbd></span></p>
+        <p class="adm-key"><span>Undo</span><span><kbd>Z</kbd></span></p>
+        <p class="adm-key"><span>Close</span><span><kbd>Esc</kbd></span></p>
+        <p class="adm-key"><span>Show these shortcuts</span><span><kbd>?</kbd></span></p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="adm-scrim" id="p-scrim" hidden></div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
   var CLIENT_ID = '339165209514-jn3kstpi7on9jtl160afc8el2j5a4h1m.apps.googleusercontent.com';
   var $ = function (id) { return document.getElementById(id); };
-  var state = { clients: [], prospects: [], invites: [], site: null, syncedAt: null };
+  var state = { clients: [], prospects: [], archived: [], labels: [], invites: [], site: null, syncedAt: null };
 
   /* ---------- helpers ---------- */
   function api(path, opts) {
@@ -2097,7 +2278,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       if (r[0]) { state.allClients = (r[0].clients || []).map(function (c) { c.name = String(c.name || '').replace(/^Client Profile:\s*/i, ''); return c; }); splitFormer(); state.syncedAt = r[0].syncedAt; state.metricsAt = r[0].metricsAt; state.period = r[0].metricsPeriod; }
       if (r[1]) { state.invites = r[1].invites || []; state.deskDemo = r[1].deskDemo || null; }
       if (r[2]) state.site = r[2];
-      if (r[3]) state.prospects = r[3].deals || [];
+      if (r[3]) { setDeals(r[3].deals); state.labels = r[3].labels || []; }
       else toast('The funnel did not load. Refresh to try again.', true);
       renderAll();
       if (pendingOpen) { var id = pendingOpen; pendingOpen = null; openDrawer(id); }
@@ -3183,14 +3364,30 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     clip: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 6.6 7.2 11a3 3 0 0 1-4.2-4.2l4.6-4.6a2 2 0 0 1 2.8 2.8L5.8 9.6a1 1 0 0 1-1.4-1.4l4-4"/></svg>',
     link: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6.8 9.2a2.8 2.8 0 0 0 4 0l2-2a2.8 2.8 0 0 0-4-4l-.9.9"/><path d="M9.2 6.8a2.8 2.8 0 0 0-4 0l-2 2a2.8 2.8 0 0 0 4 4l.9-.9"/></svg>'
   };
-  var pTab = 'open', pStage = 'Lead', findText = '', pendingOpen = null;   // the Open, Won or Lost tab; on phones one stage at a time
+  var pTab = 'open', pStage = 'Lead', findText = '', pendingOpen = null;   // the Open, Won, Lost or Archived tab; on phones one stage at a time
   var pStageChosen = false;   // phones: until a stage tab is tapped, show the first stage in the tab that has cards
-  try { pTab = { open: 1, won: 1, lost: 1 }[localStorage.getItem('ph_admin_ptab')] ? localStorage.getItem('ph_admin_ptab') : 'open'; } catch (e) { /* private window */ }
   var SHORT = { 'Proposal drafted': 'Drafted', 'Proposal sent': 'Sent', 'Refining proposal': 'Refining' };
+  // The Trello-style parts (Lewis, 5 Dec 2026; Figma page 18 "Admin · P. Prospects board"; words: Copy Desk
+  // ui-admin-prospects-board): stages folded into a strip, a composer at a stage's foot, the filter, Undo.
+  var folded = {};   // open stages folded into a strip, kept in this browser
+  try { (JSON.parse(localStorage.getItem('ph_admin_pfold') || '[]') || []).forEach(function (s) { folded[s] = 1; }); } catch (e) { /* ignore */ }
+  function saveFolds() { try { localStorage.setItem('ph_admin_pfold', JSON.stringify(Object.keys(folded))); } catch (e) { /* ignore */ } }
+  var flt = { labels: {}, next: {}, quiet: false };
+  var composeStage = null, composeText = '', composeErr = '';
+  var lastUndo = null, hoverId = null;
+  var QUIET_DAYS = 14;
 
   function isOpenStage(s) { return !/^(won|lost)$/i.test(s || ''); }
   function stageOf(s) { var t = String(s || '').toLowerCase(); for (var i = 0; i < STAGES.length; i++) if (STAGES[i].toLowerCase() === t) return STAGES[i]; return 'Lead'; }
-  function dealById(id) { return state.prospects.filter(function (d) { return d.id === id; })[0] || null; }
+  // Archived cards are kept apart, so the board, Overview and the counts leave them out.
+  function setDeals(list) {
+    list = list || [];
+    state.prospects = list.filter(function (d) { return !d.archivedAt; });
+    state.archived = list.filter(function (d) { return d.archivedAt; });
+  }
+  function dealById(id) { return state.prospects.concat(state.archived).filter(function (d) { return d.id === id; })[0] || null; }
+  function labelById(id) { return (state.labels || []).filter(function (l) { return l.id === id; })[0] || null; }
+  function cardLabels(d) { return (d.labels || []).map(labelById).filter(Boolean); }
   function gbp(v) { return '£' + Number(v || 0).toLocaleString('en-GB', { maximumFractionDigits: 2 }); }
   function gbpShort(v) {
     v = Number(v || 0);
@@ -3242,53 +3439,109 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     if (!findText) return true;
     return [d.name, d.contact, d.email, d.phone, d.role, d.source, d.markets, d.website].join(' ').toLowerCase().indexOf(findText) !== -1;
   }
-  function dueTone(d) { return d.nextDate && isOpenStage(d.stage) && daysSince(d.nextDate) >= 0 ? 'late' : ''; }
+  // Days from today to a date: -1 yesterday, 0 today, 1 tomorrow (by the calendar, not the clock).
+  function dayDiff(s) { var d = toDate(s); if (!d) return null; var a = new Date(), b = new Date(d); a.setHours(12, 0, 0, 0); b.setHours(12, 0, 0, 0); return Math.round((b - a) / 86400000); }
+  function dueTone(d) { return d.nextDate && isOpenStage(d.stage) && dayDiff(d.nextDate) <= 0 ? 'late' : ''; }
+  // F01 to F03: Late, Due today (both brand), Due tomorrow (quiet)
+  function dueTag(d) {
+    if (!d.nextDate || !isOpenStage(d.stage) || d.archivedAt) return null;
+    var n = dayDiff(d.nextDate);
+    return n < 0 ? { text: 'Late', cls: 'brand' } : n === 0 ? { text: 'Due today', cls: 'brand' } : n === 1 ? { text: 'Due tomorrow', cls: 'quiet' } : null;
+  }
+  // Quiet: an open card with no change for 14 days or more (the latest of the card, its note and when it was made)
+  function quietDays(d) {
+    if (!isOpenStage(d.stage) || d.archivedAt) return 0;
+    var last = [d.updatedAt, d.note && d.note.updated, d.createdAt].filter(Boolean).sort().pop();
+    var n = last ? daysSince(last) : 0;
+    return n >= QUIET_DAYS && n < 9999 ? n : 0;
+  }
+  function daysToSunday() { return (7 - new Date().getDay()) % 7; }
+  function fltCount() { return Object.keys(flt.labels).length + Object.keys(flt.next).length + (flt.quiet ? 1 : 0); }
+  // A card shows when it matches a ticked choice in each section used (P10).
+  function passesFilter(d) {
+    var ls = Object.keys(flt.labels), ns = Object.keys(flt.next);
+    if (ls.length && !(d.labels || []).some(function (id) { return flt.labels[id]; })) return false;
+    if (ns.length) {
+      var n = d.nextDate ? dayDiff(d.nextDate) : null, open = isOpenStage(d.stage);
+      var ok = (flt.next.late && open && n !== null && n < 0) || (flt.next.week && open && n !== null && n >= 0 && n <= daysToSunday()) || (flt.next.nodate && !d.nextDate);
+      if (!ok) return false;
+    }
+    if (flt.quiet && !quietDays(d)) return false;
+    return true;
+  }
+  function shows(d) { return matches(d) && passesFilter(d); }
+  function tabDeals() {
+    if (pTab === 'archived') return state.archived.slice();
+    return state.prospects.filter(function (d) { var s = stageOf(d.stage); return pTab === 'won' ? s === 'Won' : pTab === 'lost' ? s === 'Lost' : isOpenStage(s); });
+  }
+  function byArchived(a, b) { return String(b.archivedAt).localeCompare(String(a.archivedAt)); }
 
-  // The board: every stage is drawn; the Open, Won and Lost tabs (and on phones the stage tabs) choose what shows
+  // The board: every stage is drawn, plus Archived; the Open, Won, Lost and Archived tabs (and on phones the stage tabs) choose what shows
   function renderBoard() {
-    var board = $('board'), keep = board.scrollLeft; board.innerHTML = '';
+    var board = $('board'), keep = board.scrollLeft;
+    var ae = document.activeElement, focusCard = ae && ae.closest && ae.closest('#board .adm-deal'), focusId = focusCard ? focusCard.getAttribute('data-id') : null, compFocus = ae && ae.id === 'p-comp-in';
+    board.innerHTML = '';
     board.setAttribute('data-tab', pTab);
     var st = $('p-stagetabs'); st.innerHTML = '';
     if (!pStageChosen) pStage = firstStage();
-    STAGES.forEach(function (stage) {
-      var all = effRank(state.prospects.filter(function (d) { return stageOf(d.stage) === stage; }));
-      var items = all.filter(matches);
-      var col = el('div', 'adm-stage' + (stage === pStage ? ' cur' : '')); col.setAttribute('data-stage', stage);
-      var head = el('div', 'adm-stage-h'), hd = el('div'), nm = el('b', null, SHORT[stage] === 'Refining' ? 'Refining' : stage);
-      nm.appendChild(el('em', null, String(items.length))); hd.appendChild(nm);
-      var sum = valueLine(sumOf(items), true);
-      hd.appendChild(el('small', null, items.length ? (sum || 'No fees yet') : 'Nothing here'));
-      head.appendChild(hd);
-      var add = el('button', 'dash-ib'); add.type = 'button'; add.innerHTML = icon('plus'); add.setAttribute('aria-label', 'Add a card to ' + stage); add.title = 'Add a card here';
-      add.addEventListener('click', function () { openDrawer(null, stage); });
-      head.appendChild(add);
-      col.appendChild(head);
-      var list = el('div', 'adm-stage-list');
-      items.forEach(function (d) { list.appendChild(prospectCard(d)); });
-      if (!items.length) {
-        var empty = el('div', 'adm-stage-empty');
-        if (findText && all.length) empty.textContent = 'No matches';
-        else { empty.appendChild(el('span', 'on-desk', 'Drop a card here')); empty.appendChild(el('span', 'on-phone', 'No cards in this stage.')); }
-        list.appendChild(empty);
+    STAGES.concat(['Archived']).forEach(function (stage) {
+      var arch = stage === 'Archived';
+      var all = arch ? state.archived.slice().sort(byArchived) : effRank(state.prospects.filter(function (d) { return stageOf(d.stage) === stage; }));
+      var items = all.filter(shows);
+      var fold = !arch && pTab === 'open' && isOpenStage(stage) && folded[stage];
+      var col = el('div', 'adm-stage' + (stage === pStage ? ' cur' : '') + (fold ? ' collapsed' : '')); col.setAttribute('data-stage', stage);
+      if (fold) {
+        var strip = el('button', 'adm-strip'); strip.type = 'button';
+        strip.setAttribute('aria-label', 'Expand ' + stage + ', ' + plural(items.length, 'card', 'cards'));
+        strip.innerHTML = icon('chev');
+        var sn = el('span', null, stage); sn.appendChild(el('em', null, String(items.length))); strip.appendChild(sn);
+        strip.addEventListener('click', function () { delete folded[stage]; saveFolds(); renderBoard(); });
+        col.appendChild(strip);
+        col.appendChild(el('div', 'adm-stage-list'));
+      } else {
+        var head = el('div', 'adm-stage-h'), hd = el('div'), nm = el('b', null, SHORT[stage] === 'Refining' ? 'Refining' : stage);
+        nm.appendChild(el('em', null, String(items.length))); hd.appendChild(nm);
+        if (!arch) { var sum = valueLine(sumOf(items), true); hd.appendChild(el('small', null, items.length ? (sum || 'No fees yet') : 'Nothing here')); }
+        head.appendChild(hd);
+        if (!arch) {
+          var mb = el('button', 'dash-ib'); mb.type = 'button'; mb.innerHTML = icon('more'); mb.setAttribute('aria-label', stage + ' menu'); mb.setAttribute('aria-haspopup', 'menu'); mb.setAttribute('aria-expanded', 'false');
+          mb.addEventListener('click', function (e) { e.stopPropagation(); stageMenu(stage, mb); });
+          head.appendChild(mb);
+        }
+        col.appendChild(head);
+        var list = el('div', 'adm-stage-list');
+        items.forEach(function (d) { list.appendChild(prospectCard(d)); });
+        if (!items.length) {
+          var empty = el('div', 'adm-stage-empty');
+          if (arch && !all.length) empty.textContent = 'No archived cards.';
+          else if ((findText || fltCount()) && all.length) empty.textContent = 'No matches';
+          else { empty.appendChild(el('span', 'on-desk', 'Drop a card here')); empty.appendChild(el('span', 'on-phone', 'No cards in this stage.')); }
+          list.appendChild(empty);
+        }
+        col.appendChild(list);
+        if (!arch) col.appendChild(stageFoot(stage));
       }
-      col.appendChild(list);
       board.appendChild(col);
       var t = el('button', null, SHORT[stage] || stage); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', String(stage === pStage));
       t.appendChild(el('em', null, String(items.length)));
-      t.addEventListener('click', function () { pStage = stage; pStageChosen = true; pTab = stage === 'Won' ? 'won' : stage === 'Lost' ? 'lost' : 'open'; renderBoard(); });
+      t.addEventListener('click', function () { pStage = stage; pStageChosen = true; pTab = arch ? 'archived' : stage === 'Won' ? 'won' : stage === 'Lost' ? 'lost' : 'open'; renderBoard(); });
       st.appendChild(t);
     });
     $('p-tabs').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-t') === pTab)); });
     board.scrollLeft = keep;
     boardEdges();
     renderFunnelKpis();
+    renderFline();
+    if (compFocus) focusComposer();
+    else if (focusId) { var again = board.querySelector('.adm-deal[data-id="' + focusId + '"]'); if (again && again.offsetParent) again.focus({ preventScroll: true }); }
   }
   // the first stage of the current tab with cards (matching the search when there is one), else its first stage
   function firstStage() {
     if (pTab === 'won') return 'Won';
     if (pTab === 'lost') return 'Lost';
+    if (pTab === 'archived') return 'Archived';
     var open = STAGES.filter(isOpenStage);
-    return open.filter(function (stage) { return state.prospects.some(function (d) { return stageOf(d.stage) === stage && matches(d); }); })[0] || open[0];
+    return open.filter(function (stage) { return state.prospects.some(function (d) { return stageOf(d.stage) === stage && shows(d); }); })[0] || open[0];
   }
   // fade the side of the board that has more to scroll to
   function boardEdges() {
@@ -3297,60 +3550,344 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     b.classList.toggle('more-l', max > 1 && b.scrollLeft > 1);
     b.classList.toggle('more-r', max > 1 && b.scrollLeft < max - 1);
   }
-  $('board').addEventListener('scroll', boardEdges, { passive: true });
-  window.addEventListener('resize', boardEdges);
+  $('board').addEventListener('scroll', function () { boardEdges(); closePMenus(); }, { passive: true });
+  window.addEventListener('resize', function () { boardEdges(); if (!phone()) closePMenus(); });
   $('p-tabs').addEventListener('click', function (e) {
     var t = e.target.closest('button[data-t]'); if (!t) return;
     pTab = t.getAttribute('data-t'); pStageChosen = false;
-    try { localStorage.setItem('ph_admin_ptab', pTab); } catch (er) { /* ignore */ }
     renderBoard();
   });
-  // The tab counts: open deals, won and lost
+  // The tab counts: open deals, won, lost and archived
   function renderFunnelKpis() {
     var open = state.prospects.filter(function (d) { return isOpenStage(d.stage); });
     $('p-n-open').textContent = open.length || '';
     $('p-n-won').textContent = state.prospects.filter(function (d) { return stageOf(d.stage) === 'Won'; }).length || '';
     $('p-n-lost').textContent = state.prospects.filter(function (d) { return stageOf(d.stage) === 'Lost'; }).length || '';
+    $('p-n-arch').textContent = state.archived.length || '';
   }
-  // V5 Admin deal card: the company, who and what, the next step with its date, the value, and its comments and files
+  // B04 and B08: the chip says how many choices are ticked; the line says how many cards show
+  function renderFline() {
+    var n = fltCount(), chip = $('p-filter');
+    chip.querySelector('span').textContent = n ? 'Filter · ' + n : 'Filter';
+    chip.setAttribute('aria-label', n ? 'Filter · ' + n : 'Filter');
+    chip.classList.toggle('on', !!n);
+    $('p-fline').hidden = !n;
+    if (!n) return;
+    var all = tabDeals();
+    $('p-fline-t').textContent = 'Showing ' + all.filter(shows).length + ' of ' + plural(all.length, 'card', 'cards') + '.';
+  }
+  // V5 Admin deal card: labels, the company, who, the next step with its date and due tag, the value, its badges, quiet
   function prospectCard(d) {
+    var arch = !!d.archivedAt;
     var card = el('article', 'adm-deal'); card.setAttribute('data-id', d.id); card.tabIndex = 0; card.setAttribute('role', 'button');
     card.setAttribute('aria-label', d.name + ', ' + stageOf(d.stage) + ((d.comments || []).length ? ', ' + plural(d.comments.length, 'comment', 'comments') : '') + '. Open to edit.');
+    var labs = cardLabels(d);
+    if (labs.length) { var lr = el('div', 'adm-deal-lb'); labs.forEach(function (l) { lr.appendChild(el('span', 'dash-tag plain', l.name)); }); card.appendChild(lr); }
     card.appendChild(el('b', null, d.name || 'No name'));
     var who = [d.contact, d.role].filter(Boolean).join(', ');
     var cp = el('p', null, who || d.email || d.phone || 'No contact yet'); cp.title = cp.textContent; card.appendChild(cp);
-    var late = dueTone(d), nx = el('div', 'adm-deal-nx' + (late ? ' due' : ''));
+    var nx = el('div', 'adm-deal-nx');
     nx.innerHTML = icon('clock');
-    var nxt = el('span', null, (d.nextStep || 'No next step') + (d.nextDate ? (late ? ', due ' : ', ') + fmt(d.nextDate) : '')); nxt.title = nxt.textContent; nx.appendChild(nxt);
+    var nxt = el('span', 'adm-deal-nt', (d.nextStep || 'No next step') + (d.nextDate ? ', ' + fmt(d.nextDate) : '')); nxt.title = nxt.textContent; nx.appendChild(nxt);
+    var due = dueTag(d); if (due) nx.appendChild(el('span', 'dash-tag plain ' + due.cls, due.text));
     card.appendChild(nx);
     var bt = el('div', 'adm-deal-bt'), val = cardValue(d);
     bt.appendChild(el('b', val ? null : 'none', val || 'No value yet'));
-    var ic = el('span', 'adm-deal-ic'), nc = (d.comments || []).length, nf = (d.files || []).length;
+    var ic = el('span', 'adm-deal-ic'), nc = (d.comments || []).length, nf = (d.files || []).length, ck = d.checklist || [];
     if (d.rateCard) { var rv = el('span'); rv.innerHTML = icon('eye'); rv.appendChild(document.createTextNode(String(d.rateCard.views || 0))); rv.title = d.rateCard.views ? plural(d.rateCard.views, 'invite link view', 'invite link views') : 'Invite link not opened yet'; ic.appendChild(rv); }
+    if (ck.length) { var dn = ck.filter(function (k) { return k.done; }).length, cs0 = el('span'); cs0.innerHTML = icon('tick'); cs0.appendChild(document.createTextNode(dn + '/' + ck.length)); cs0.title = dn + ' of ' + ck.length + ' done'; ic.appendChild(cs0); }
     if (nc) { var cs = el('span'); cs.innerHTML = icon('comment'); cs.appendChild(document.createTextNode(String(nc))); var last = latestComment(d); cs.title = plural(nc, 'comment', 'comments') + (last ? '. Latest: ' + last.text.slice(0, 160) : ''); ic.appendChild(cs); }
     if (nf) { var fs = el('span'); fs.innerHTML = icon('clip'); fs.appendChild(document.createTextNode(String(nf))); fs.title = plural(nf, 'file or link', 'files and links'); ic.appendChild(fs); }
     if (d.note) { var nt = el('span'); nt.innerHTML = icon('doc'); nt.title = 'Linked to an Obsidian note'; ic.appendChild(nt); }
     bt.appendChild(ic); card.appendChild(bt);
-    card.addEventListener('pointerdown', onCardDown);
+    var q = quietDays(d); if (q) card.appendChild(el('div', 'adm-deal-q', 'Quiet ' + q + ' days'));
+    if (!arch) {
+      var mb = el('button', 'dash-ib adm-deal-mn'); mb.type = 'button'; mb.innerHTML = icon('more');
+      mb.setAttribute('aria-label', 'Card menu for ' + (d.name || 'this card')); mb.setAttribute('aria-haspopup', 'menu'); mb.setAttribute('aria-expanded', 'false');
+      mb.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      mb.addEventListener('click', function (e) { e.stopPropagation(); cardMenu(d.id, mb); });
+      card.appendChild(mb);
+      card.addEventListener('pointerdown', onCardDown);
+    } else card.style.cursor = 'pointer';
     card.addEventListener('click', function () { if (Date.now() - dragEndedAt < 350) return; openDrawer(d.id); });
-    card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(d.id); } });
+    card.addEventListener('keydown', function (e) { if (e.target !== card) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(d.id); } });
     card.addEventListener('contextmenu', function (e) { if (pend || drag) e.preventDefault(); });
+    card.addEventListener('mouseenter', function () { hoverId = d.id; });
+    card.addEventListener('mouseleave', function () { if (hoverId === d.id) hoverId = null; });
     return card;
   }
+
+  /* a stage's foot: Add a card opens the composer; Enter adds the card to the bottom of the stage and keeps it open */
+  function stageFoot(stage) {
+    var foot = el('div', 'adm-stage-f');
+    if (composeStage !== stage) {
+      var b = el('button', 'adm-addcard'); b.type = 'button'; b.innerHTML = icon('plus'); b.appendChild(document.createTextNode('Add a card'));
+      b.addEventListener('click', function () { openComposer(stage); });
+      foot.appendChild(b);
+      return foot;
+    }
+    var f = el('form', 'adm-comp'); f.noValidate = true;
+    var inp = el('input'); inp.type = 'text'; inp.id = 'p-comp-in'; inp.maxLength = 120; inp.placeholder = 'Company or person'; inp.setAttribute('aria-label', 'Company or person'); inp.autocomplete = 'off'; inp.value = composeText;
+    var row = el('div', 'adm-comp-r'), go = el('button', 'btn', 'Add card'); go.type = 'submit';
+    var x = el('button', 'dash-ib'); x.type = 'button'; x.innerHTML = icon('close'); x.setAttribute('aria-label', 'Stop adding cards');
+    row.appendChild(go); row.appendChild(x);
+    var hint = el('p', 'hint' + (composeErr ? ' err' : ''), composeErr || 'Enter adds. Esc closes.');
+    f.appendChild(inp); f.appendChild(row); f.appendChild(hint);
+    inp.addEventListener('input', function () { composeText = inp.value; if (composeErr) { composeErr = ''; hint.textContent = 'Enter adds. Esc closes.'; hint.className = 'hint'; } });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeComposer(); } });
+    x.addEventListener('click', closeComposer);
+    f.addEventListener('submit', function (e) { e.preventDefault(); quickAdd(stage); });
+    foot.appendChild(f);
+    return foot;
+  }
+  function openComposer(stage) {
+    if (folded[stage]) { delete folded[stage]; saveFolds(); }
+    if (pTab === 'archived' || (stage === 'Won' && pTab !== 'won') || (stage === 'Lost' && pTab !== 'lost') || (isOpenStage(stage) && pTab !== 'open')) { pTab = stage === 'Won' ? 'won' : stage === 'Lost' ? 'lost' : 'open'; }
+    pStage = stage; pStageChosen = true;
+    composeStage = stage; composeText = ''; composeErr = '';
+    renderBoard(); focusComposer();
+  }
+  function focusComposer() {
+    var i = $('p-comp-in'); if (!i) return;
+    i.focus({ preventScroll: true }); i.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    var n = i.value.length; i.setSelectionRange(n, n);
+  }
+  function closeComposer() { var stage = composeStage; composeStage = null; composeText = ''; composeErr = ''; renderBoard(); var b = $('board').querySelector('.adm-stage[data-stage="' + stage + '"] .adm-addcard'); if (b) b.focus({ preventScroll: true }); }
+  var adding = false;
+  function quickAdd(stage) {
+    var name = composeText.trim();
+    if (!name) { composeErr = 'Type a company or person first.'; renderBoard(); focusComposer(); return; }
+    if (adding) return;
+    adding = true;
+    var there = effRank(state.prospects.filter(function (x) { return stageOf(x.stage) === stage; }));
+    api('/admin/api/deals', { method: 'POST', body: { name: name, stage: stage, rank: there.length ? there[there.length - 1]._r + 1 : 0 } })
+      .then(function (saved) { composeText = ''; putDeal(saved.id, saved); afterChange(); focusComposer(); toast(saved.name + ' added to ' + stageOf(saved.stage)); })
+      .catch(function (err) { toast(errText(err), true); })
+      .then(function () { adding = false; });
+  }
+
+  /* menus: a card's, a stage's and a label's. Desktop: under the button; phones: a sheet with the name on top */
+  var menuOpen = null;
+  function phone() { return window.matchMedia('(max-width: 619.98px)').matches; }
+  function closePMenus() {
+    ['p-menu', 'p-submenu'].forEach(function (id) { var m = $(id); if (m) m.remove(); });
+    if (menuOpen && menuOpen.btn) menuOpen.btn.setAttribute('aria-expanded', 'false');
+    menuOpen = null;
+    if ($('p-fpanel').hidden) $('p-scrim').hidden = true;
+  }
+  function menuItem(it) {
+    var b = el('button'); b.type = 'button'; b.setAttribute('role', 'menuitem');
+    if (it.icon) b.innerHTML = icon(it.icon, it.iconCls);
+    b.appendChild(document.createTextNode(it.label));
+    if (it.disabled) b.disabled = true;
+    if (it.on) { b.classList.add('on'); b.setAttribute('aria-current', 'true'); }
+    b.addEventListener('click', function (e) { e.stopPropagation(); it.fn(b); });
+    return b;
+  }
+  function placeMenu(m, r, beside) {
+    var w = m.offsetWidth, h = m.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var left = beside ? r.right + 4 : r.left - 8, top = beside ? r.top - 8 : r.bottom + 4;
+    if (beside && left + w > vw - 8) left = r.left - w - 4;
+    if (top + h > vh - 8) top = Math.max(8, (beside ? r.bottom + 8 : r.top - 4) - h);
+    m.style.left = Math.max(8, Math.min(left, vw - w - 8)) + 'px'; m.style.top = top + 'px';
+  }
+  function openMenu(btn, items, title) {
+    closePMenus();
+    var m = el('div', 'dash-menu adm-pop'); m.id = 'p-menu'; m.setAttribute('role', 'menu');
+    if (title) { m.setAttribute('aria-label', title); m.appendChild(el('h2', 'adm-sheet-t', title)); }
+    items.forEach(function (it) { m.appendChild(menuItem(it)); });
+    document.body.appendChild(m);
+    menuOpen = { btn: btn };
+    btn.setAttribute('aria-expanded', 'true');
+    if (phone()) { m.classList.add('adm-sheet'); $('p-scrim').hidden = false; }
+    else placeMenu(m, btn.getBoundingClientRect());
+    var first = m.querySelector('button:not([disabled])'); if (first) first.focus({ preventScroll: true });
+    return m;
+  }
+  function cardMenu(id, btn) {
+    var d = dealById(id); if (!d) return;
+    if ($('p-menu') && menuOpen && menuOpen.btn === btn) { closePMenus(); return; }
+    openMenu(btn, [
+      { label: 'Open card', icon: 'ext', fn: function () { closePMenus(); openDrawer(d.id); } },
+      { label: 'Move to', icon: 'board', fn: function (b) { moveMenu(d, b); } },
+      { label: 'Edit labels', icon: 'tag', fn: function () { closePMenus(); openDrawer(d.id); setTimeout(openLabelPicker, 60); } },
+      { label: 'Set next step date', icon: 'cal', fn: function () { closePMenus(); openDrawer(d.id); setTimeout(focusDate, 60); } },
+      { label: 'Mark next step done', icon: 'tick', disabled: !String(d.nextStep || '').trim(), fn: function () { closePMenus(); markDone(d); } },
+      { label: 'Archive', icon: 'box', fn: function () { closePMenus(); archiveCard(d); } }
+    ], d.name);
+  }
+  function moveMenu(d, b) {
+    var old = $('p-submenu');
+    if (old) { old.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    var s = el('div', 'dash-menu adm-pop adm-sub'); s.id = 'p-submenu'; s.setAttribute('role', 'menu'); s.setAttribute('aria-label', 'Move to');
+    STAGES.forEach(function (stage) {
+      s.appendChild(menuItem({ label: stage, on: stageOf(d.stage) === stage, fn: function () { closePMenus(); if (stageOf(d.stage) !== stage) moveToStage(d, stage); } }));
+    });
+    b.setAttribute('aria-expanded', 'true');
+    if (phone()) b.parentNode.insertBefore(s, b.nextSibling);
+    else { document.body.appendChild(s); placeMenu(s, b.getBoundingClientRect(), true); }
+    s.querySelector('button').focus({ preventScroll: true });
+  }
+  function stageMenu(stage, btn) {
+    if ($('p-menu') && menuOpen && menuOpen.btn === btn) { closePMenus(); return; }
+    var items = [{ label: 'Add a card', icon: 'plus', fn: function () { closePMenus(); openComposer(stage); } }];
+    if (isOpenStage(stage) && pTab === 'open') items.push({ label: 'Collapse stage', icon: 'chev', iconCls: 'flip', fn: function () { closePMenus(); folded[stage] = 1; if (composeStage === stage) composeStage = null; saveFolds(); renderBoard(); } });
+    openMenu(btn, items, stage);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target;
+    if ($('p-menu') && !(t.closest && t.closest('#p-menu, #p-submenu'))) closePMenus();
+    if (!$('p-fpanel').hidden && !(t.closest && t.closest('.adm-fwrap'))) closeFilter();
+    if ($('dw-lp') && !(t.closest && t.closest('#dw-lp, #dw-lb-add, #p-menu, #p-submenu, #cf'))) closeLabelPicker();
+  });
+  $('p-scrim').addEventListener('click', function () { closePMenus(); closeFilter(); });
+
+  /* moving, marking done, archiving and restoring, with Undo */
+  function moveToStage(d, stage) {
+    var there = effRank(state.prospects.filter(function (x) { return stageOf(x.stage) === stage && x !== d; }));
+    moveDeal(d, stage, there.length ? there[0]._r - 1 : 0);
+  }
+  function shiftStage(d, dir) {
+    var i = STAGES.indexOf(stageOf(d.stage)) + dir;
+    if (d.archivedAt || i < 0 || i >= STAGES.length) return;
+    moveToStage(d, STAGES[i]);
+  }
+  function markDone(d) {
+    var step = String(d.nextStep || '').trim(); if (!step) return;
+    writeCard({ id: d.id }, { doneStep: true }).then(function () { toast('Done: ' + step); }).catch(function (err) { toast(errText(err), true); });
+  }
+  function archiveCard(d) {
+    var t = editing && editing.id === d.id ? cur : { id: d.id };
+    if (t === cur) autoSave();
+    writeCard(t, { archived: true }).then(function (saved) {
+      if (editing && editing.id === saved.id) closeDrawer(true);
+      toast(saved.name + ' archived.', false, { label: 'Undo', fn: function () { restoreCard(saved); } });
+    }).catch(function (err) { toast(errText(err), true); });
+  }
+  function restoreCard(d) {
+    var t = editing && editing.id === d.id ? cur : { id: d.id };
+    writeCard(t, { archived: false }).then(function (saved) {
+      if (editing && editing.id === saved.id) closeDrawer(true);
+      toast(saved.name + ' is back in ' + stageOf(saved.stage) + '.');
+    }).catch(function (err) { toast(errText(err), true); });
+  }
+
+  /* the filter panel (P01 to P10): a sheet on phones */
+  function renderFilterLabels() {
+    var box = $('p-fp-labels'); box.innerHTML = '';
+    Object.keys(flt.labels).forEach(function (id) { if (!labelById(id)) delete flt.labels[id]; });
+    if (!(state.labels || []).length) { box.appendChild(el('p', 'hint', 'No labels yet. Add one on a card.')); return; }
+    state.labels.forEach(function (l) {
+      var lab = el('label', 'adm-chk'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!flt.labels[l.id];
+      cb.addEventListener('change', function () { if (cb.checked) flt.labels[l.id] = 1; else delete flt.labels[l.id]; pStageChosen = false; renderBoard(); });
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(l.name)); box.appendChild(lab);
+    });
+  }
+  function syncFilterPanel() {
+    renderFilterLabels();
+    $('p-fpanel').querySelectorAll('[data-next]').forEach(function (cb) { cb.checked = !!flt.next[cb.getAttribute('data-next')]; });
+    $('p-fp-quiet').checked = flt.quiet;
+  }
+  function openFilter() {
+    closePMenus(); syncFilterPanel();
+    $('p-fpanel').hidden = false; $('p-filter').setAttribute('aria-expanded', 'true');
+    if (phone()) $('p-scrim').hidden = false;
+    var first = $('p-fpanel').querySelector('input'); if (first) first.focus({ preventScroll: true });
+  }
+  function closeFilter() { if ($('p-fpanel').hidden) return; $('p-fpanel').hidden = true; $('p-filter').setAttribute('aria-expanded', 'false'); if (!$('p-menu')) $('p-scrim').hidden = true; }
+  function clearFilters() { flt = { labels: {}, next: {}, quiet: false }; pStageChosen = false; if (!$('p-fpanel').hidden) syncFilterPanel(); renderBoard(); }
+  $('p-filter').addEventListener('click', function () { if ($('p-fpanel').hidden) openFilter(); else closeFilter(); });
+  $('p-fp-x').addEventListener('click', function () { closeFilter(); $('p-filter').focus(); });
+  $('p-fp-clear').addEventListener('click', clearFilters);
+  $('p-fline-x').addEventListener('click', clearFilters);
+  $('p-fpanel').querySelectorAll('[data-next]').forEach(function (cb) { cb.addEventListener('change', function () { var k = cb.getAttribute('data-next'); if (cb.checked) flt.next[k] = 1; else delete flt.next[k]; pStageChosen = false; renderBoard(); }); });
+  $('p-fp-quiet').addEventListener('change', function () { flt.quiet = this.checked; pStageChosen = false; renderBoard(); });
+
+  /* keyboard shortcuts on the board (desktop; ? shows them) */
+  function openKeys() { $('p-keysdlg').hidden = false; setTimeout(function () { $('p-keys-x').focus(); }, 30); }
+  function closeKeys() { $('p-keysdlg').hidden = true; }
+  $('p-keys').addEventListener('click', openKeys);
+  $('p-keys-x').addEventListener('click', function () { closeKeys(); $('p-keys').focus(); });
+  $('p-keysdlg').addEventListener('click', function (e) { if (e.target === this) closeKeys(); });
+  function onProspects() { var p = document.querySelector('[data-pane="prospects"]'); return !!(p && !p.hidden); }
+  function typing(t) { return !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))); }
+  function currentCard() {
+    var a = document.activeElement, c = a && a.closest && a.closest('#board .adm-deal');
+    return c || (hoverId ? $('board').querySelector('.adm-deal[data-id="' + hoverId + '"]') : null);
+  }
+  function visibleCols() { return Array.prototype.filter.call($('board').querySelectorAll('.adm-stage'), function (c) { return c.offsetParent !== null && !c.classList.contains('collapsed'); }); }
+  function moveFocus(card, k) {
+    var cols = visibleCols(), cardsOf = function (c) { return Array.prototype.slice.call(c.querySelectorAll('.adm-deal')); }, next = null;
+    if (!card) { var firstList = cols.map(cardsOf).filter(function (l) { return l.length; })[0]; next = firstList ? firstList[0] : null; }
+    else {
+      var col = card.closest('.adm-stage'), list = cardsOf(col), i = list.indexOf(card), ci = cols.indexOf(col);
+      if (cols.length === 1 && (k === 'ArrowLeft' || k === 'ArrowRight')) next = list[i + (k === 'ArrowLeft' ? -1 : 1)];
+      else if (k === 'ArrowDown') next = list[i + 1];
+      else if (k === 'ArrowUp') next = list[i - 1];
+      else {
+        var step = k === 'ArrowLeft' ? -1 : 1;
+        for (var j = ci + step; j >= 0 && j < cols.length; j += step) { var l = cardsOf(cols[j]); if (l.length) { next = l[Math.min(i, l.length - 1)]; break; } }
+      }
+    }
+    if (next) { next.focus({ preventScroll: true }); next.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  }
+  function undoLast() { if (!lastUndo) return; var u = lastUndo; lastUndo = null; $('toast').className = 'toast'; u.fn(); }
+  // Esc closes the innermost thing open first: a menu, the label picker, the filter, the shortcuts, an Add a card box
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !$('cf').hidden) return;
+    if ($('p-menu')) { e.preventDefault(); e.stopPropagation(); var b = menuOpen && menuOpen.btn; closePMenus(); if (b && document.contains(b)) b.focus(); return; }
+    if ($('dw-lp')) { e.preventDefault(); e.stopPropagation(); closeLabelPicker(); var a = $('dw-lb-add'); if (a) a.focus(); return; }
+    if (!$('p-fpanel').hidden) { e.preventDefault(); e.stopPropagation(); closeFilter(); $('p-filter').focus(); return; }
+    if (!$('p-keysdlg').hidden) { e.preventDefault(); e.stopPropagation(); closeKeys(); $('p-keys').focus(); return; }
+    if (composeStage && $('dw').hidden && onProspects()) { e.preventDefault(); e.stopPropagation(); closeComposer(); }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || drag) return;
+    if (!onProspects() || !$('dw').hidden || !$('cf').hidden || !$('p-keysdlg').hidden || $('p-menu')) return;
+    if (typing(e.target)) return;
+    var k = e.key, card = currentCard(), d = card ? dealById(card.getAttribute('data-id')) : null, live = d && !d.archivedAt;
+    if (/^Arrow(Up|Down|Left|Right)$/.test(k)) { e.preventDefault(); moveFocus(document.activeElement && document.activeElement.closest && document.activeElement.closest('#board .adm-deal'), k); return; }
+    var key = k.length === 1 ? k.toLowerCase() : k, done = true;
+    if (key === '?') openKeys();
+    else if (key === '/') $('p-find').focus();
+    else if (key === 'f') { if ($('p-fpanel').hidden) openFilter(); else closeFilter(); }
+    else if (key === 'x') { if (fltCount()) clearFilters(); }
+    else if (key === 'z') undoLast();
+    else if (key === 'n') openComposer(live ? stageOf(d.stage) : pTab === 'won' ? 'Won' : pTab === 'lost' ? 'Lost' : (phone() && pStage !== 'Archived' ? pStage : 'Lead'));
+    else if (key === 'e' && live) cardMenu(d.id, card.querySelector('.adm-deal-mn'));
+    else if (key === 'l' && d) { openDrawer(d.id); setTimeout(openLabelPicker, 60); }
+    else if (key === 'd' && d) { openDrawer(d.id); setTimeout(focusDate, 60); }
+    else if ((key === '.' || key === ',') && live) shiftStage(d, key === '.' ? 1 : -1);
+    else if (key === 'c' && live) archiveCard(d);
+    else done = false;
+    if (done) e.preventDefault();
+  });
 
   $('p-find').addEventListener('input', function () { findText = this.value.trim().toLowerCase(); renderBoard(); });
   $('p-new').addEventListener('click', function () { openDrawer(null, 'Lead'); });
   $('o-new').addEventListener('click', function () { openDrawer(null, 'Lead'); });
 
+  // A toast; with an action (Undo) it carries a tick and stays 6 seconds, and Z does the same.
   var toastTimer = null;
-  function toast(text, bad) {
-    var t = $('toast'); t.textContent = text; t.className = 'toast show' + (bad ? ' bad' : '');
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = 'toast' + (bad ? ' bad' : ''); }, bad ? 4200 : 2200);
+  function toast(text, bad, act) {
+    var t = $('toast'); t.innerHTML = '';
+    if (act) t.insertAdjacentHTML('beforeend', icon('tick'));
+    t.appendChild(el('span', null, text));
+    if (act) {
+      var b = el('button', 'toast-act', act.label); b.type = 'button';
+      b.addEventListener('click', function () { t.className = 'toast'; lastUndo = null; act.fn(); });
+      t.appendChild(b); lastUndo = act;
+    } else if (!bad) lastUndo = null;
+    t.className = 'toast show' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = 'toast' + (bad ? ' bad' : ''); }, act ? 6000 : bad ? 4200 : 2200);
   }
-  // Swap a deal in the list (a note card gets a new id the first time it is saved).
+  // Swap a deal in (a note card gets a new id the first time it is saved); an archived card goes to its own list.
   function putDeal(oldId, deal) {
-    var i = -1; state.prospects.forEach(function (d, k) { if (d.id === oldId || d.id === deal.id) i = k; });
-    if (i === -1) state.prospects.push(deal); else state.prospects[i] = deal;
+    var from = null, at = -1;
+    [state.prospects, state.archived].forEach(function (list) { list.forEach(function (d, k) { if (d.id === oldId || d.id === deal.id) { from = list; at = k; } }); });
+    var to = deal.archivedAt ? state.archived : state.prospects;
+    if (from === to) to[at] = deal;
+    else { if (from) from.splice(at, 1); to.push(deal); }
   }
   function afterChange() { renderBoard(); renderOverview(); countWaiting(); }
 
@@ -3406,12 +3943,15 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function hitTest() {
     var target = document.elementFromPoint(drag.x, drag.y);
     var zone = target && target.closest && target.closest('#drops [data-drop]');
-    drag.drop = zone && !zone.hidden ? zone.getAttribute('data-drop') : null;
+    // a folded stage takes the card at its top, like Won and Lost at the foot
+    var strip = !zone && target && target.closest && target.closest('.adm-stage.collapsed');
+    drag.drop = zone && !zone.hidden ? zone.getAttribute('data-drop') : strip ? strip.getAttribute('data-stage') : null;
     $('drops').querySelectorAll('[data-drop]').forEach(function (z) { z.classList.toggle('over', z === zone); });
     document.querySelectorAll('.adm-stage.over').forEach(function (c) { c.classList.remove('over'); });
+    if (strip) strip.classList.add('over');
     if (drag.drop) return;
     var col = target && target.closest && target.closest('.adm-stage');
-    if (!col) return;
+    if (!col || col.getAttribute('data-stage') === 'Archived') return;
     col.classList.add('over');
     var list = col.querySelector('.adm-stage-list');
     var cards = Array.prototype.filter.call(list.querySelectorAll('.adm-deal'), function (c) { return !c.classList.contains('lifted'); });
@@ -3451,7 +3991,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var d = dealById(g.id);
     var stage = null, rank = null;
     if (commit && d && g.drop) {
-      // dropped on Won or Lost: to the top of that stage
+      // dropped on Won or Lost, or on a folded stage: to the top of that stage
       stage = g.drop;
       var there = effRank(state.prospects.filter(function (x) { return stageOf(x.stage) === g.drop && x !== d; }));
       rank = there.length ? there[0]._r - 1 : 0;
@@ -3469,15 +4009,18 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     if (!stage) { renderBoard(); return; }
     moveDeal(d, stage, rank);
   }
-  function moveDeal(d, stage, rank) {
-    var before = { stage: d.stage, rank: d.rank };
-    var moved = stage !== stageOf(d.stage);
+  // A07 / A08: "Moved to {stage}." with Undo, which puts the card back where it was (that move has no Undo of its own).
+  function moveDeal(d, stage, rank, isUndo) {
+    var before = { stage: stageOf(d.stage), rank: d.rank, r: d._r };
+    var moved = stage !== before.stage;
     d.stage = stage; d.rank = rank;
     afterChange();
-    api('/admin/api/deals/' + encodeURIComponent(d.id), { method: 'POST', body: { stage: stage, rank: rank } })
+    writeCard({ id: d.id }, { stage: stage, rank: rank })
       .then(function (saved) {
-        putDeal(d.id, saved); afterChange();
-        if (moved) toast(d.name + ' moved to ' + stage + (stage === 'Won' && d.note ? '. Make its client folder in Obsidian when the work starts.' : ''));
+        if (!moved) return;
+        var text = 'Moved to ' + stage + '.' + (stage === 'Won' && d.note ? ' Make its client folder in Obsidian when the work starts.' : '');
+        if (isUndo) { toast(text); return; }
+        toast(text, false, { label: 'Undo', fn: function () { var x = dealById(saved.id); if (x && !x.archivedAt) moveDeal(x, before.stage, typeof before.rank === 'number' ? before.rank : before.r, true); } });
       })
       .catch(function (err) { d.stage = before.stage; d.rank = before.rank; afterChange(); toast(err.message === 'Signed out' ? 'Signed out. Sign in and try again.' : 'Not moved: ' + err.message, true); });
   }
@@ -3512,7 +4055,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   var FIELD_IDS = { name: 'dw-name', website: 'dw-website', source: 'dw-source', markets: 'dw-markets', contact: 'dw-contact', role: 'dw-role', email: 'dw-email', phone: 'dw-phone', about: 'dw-about', stage: 'dw-stage', nextDate: 'dw-date', nextStep: 'dw-next', proposal: 'dw-proposal', invite: 'dw-invite' };
   function pricing() { return $('dw-pricing').querySelector('[aria-pressed="true"]').getAttribute('data-v'); }
   function setPricing(v) { $('dw-pricing').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v ? 'true' : 'false'); }); $('dw-fees').classList.toggle('choose', v === 'choose'); }
-  $('dw-pricing').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; setPricing(b.getAttribute('data-v')); drawFees(); });
+  $('dw-pricing').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; setPricing(b.getAttribute('data-v')); drawFees(); scheduleSave(0); });
   function newFeeId() { return 'f' + Math.random().toString(36).slice(2, 9); }
   function drawFees() {
     var box = $('dw-fees'); box.innerHTML = '';
@@ -3533,7 +4076,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       basis.addEventListener('change', function () { f.basis = basis.value; qtyLook(); feeTotal(); });
       qty.addEventListener('input', function () { f.qty = Number(qty.value) || null; feeTotal(); });
       var x = el('button', 'icon-btn x'); x.type = 'button'; x.innerHTML = PICO.x; x.setAttribute('aria-label', 'Remove this fee'); x.title = 'Remove';
-      x.addEventListener('click', function () { fees.splice(fees.indexOf(f), 1); drawFees(); });
+      x.addEventListener('click', function () { fees.splice(fees.indexOf(f), 1); drawFees(); scheduleSave(0); });
       [exp, label, money, basis, qtyBox, x].forEach(function (n) { row.appendChild(n); });
       box.appendChild(row);
     });
@@ -3557,7 +4100,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   $('dw-preset').addEventListener('change', function () {
     var p = PRESETS[this.value]; this.value = '';
     if (!p) return;
-    fees.push({ id: newFeeId(), label: p.label, amount: p.amount, basis: p.basis, qty: p.qty || null, expected: false }); drawFees();
+    fees.push({ id: newFeeId(), label: p.label, amount: p.amount, basis: p.basis, qty: p.qty || null, expected: false }); drawFees(); scheduleSave(0);
   });
   function formValues() {
     var out = {};
@@ -3566,18 +4109,90 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     out.values = fees.filter(function (f) { return (f.label || '').trim() || Number(f.amount) > 0; }).map(function (f) { return { id: f.id, label: (f.label || '').trim(), amount: Number(f.amount) || 0, basis: f.basis || 'one-off', qty: Number(f.qty) || null, expected: !!f.expected }; });
     return out;
   }
+  // The open card saves each change as it is made (Lewis, 5 Dec 2026): the line under the name says Saving…, Saved, or
+  // Not saved with the reason and Try again. A new card is still added with its button. Writes to a card go one at a
+  // time, in order; `cur` holds the open card's id, which changes when a note card is saved for the first time.
+  var SEC_CARD = ['dw-lb-sec', 'dw-st-sec', 'dw-ck-sec', 'dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
+  var SEC_NEW = ['dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-st-sec', 'dw-lb-sec', 'dw-ck-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
+  var cur = { id: null }, drawerRun = 0, saveTimer = null, saveState = '', writing = Promise.resolve(), queued = 0;
+  function enqueue(fn) { var p = writing.then(fn, fn); writing = p.then(function () {}, function () {}); return p; }
+  function writeCard(t, body) {
+    queued++;
+    return enqueue(function () {
+      return api(cardPath({ id: t.id }), { method: 'POST', body: typeof body === 'function' ? body() : body })
+        .then(function (saved) { var was = t.id; t.id = saved.id; queued--; cardSaved(was, saved); return saved; }, function (err) { queued--; throw err; });
+    });
+  }
+  var extraFailed = false;   // labels or the checklist did not save: Try again sends them again
+  function settled() { if (editing) saveLine(saveTimer || queued ? 'saving' : 'saved'); }
+  function failed(run, err) { if (run === drawerRun && editing) saveLine('fail', errText(err)); else toast('Not saved. ' + errText(err), true); }
+  function retrySave() {
+    autoSave();
+    if (!extraFailed || !editing) return;
+    extraFailed = false;
+    var run = drawerRun; saveLine('saving');
+    writeCard(cur, function () { return { labels: editing ? editing.labels || [] : [], checklist: editing ? checklistBody(editing) : [] }; })
+      .then(function () { if (run === drawerRun) settled(); }, function (err) { extraFailed = true; failed(run, err); });
+  }
+  function checklistBody(d) { return (d.checklist || []).map(function (k) { return { id: k.id, text: k.text, done: !!k.done }; }); }
+  function saveLine(st, reason) {
+    var s = $('dw-saveline'); s.innerHTML = ''; saveState = st || '';
+    s.hidden = !st;
+    if (st === 'saving') s.textContent = 'Saving…';
+    else if (st === 'saved') { s.innerHTML = icon('tick'); s.appendChild(document.createTextNode('Saved')); }
+    else if (st === 'fail') {
+      s.appendChild(document.createTextNode('Not saved. ' + reason));
+      var b = el('button', 'lnk', 'Try again'); b.type = 'button'; b.addEventListener('click', retrySave); s.appendChild(b);
+    }
+  }
+  function invalid(v) {
+    if (!v.name) return { msg: 'Add the company or person.', id: 'dw-name' };
+    if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return { msg: 'That email address does not look right.', id: 'dw-email' };
+    if (v.proposal && !/^https?:\/\//i.test(v.proposal)) return { msg: 'The proposal link has to start with https://', id: 'dw-proposal' };
+    return null;
+  }
+  // The fields changed since the last save (fees and how they work go together).
+  function fieldChanges() {
+    var v = formValues(), last = JSON.parse(snapshot || '{}'), out = {};
+    Object.keys(FIELD_IDS).forEach(function (f) { if (v[f] !== last[f]) out[f] = v[f]; });
+    if (v.pricing !== last.pricing || JSON.stringify(v.values) !== JSON.stringify(last.values)) { out.pricing = v.pricing; out.values = v.values; }
+    return { v: v, out: out, any: Object.keys(out).length > 0 };
+  }
+  function scheduleSave(ms) { if (!editing) return; clearTimeout(saveTimer); if (saveState !== 'fail') saveLine('saving'); saveTimer = setTimeout(function () { saveTimer = null; autoSave(); }, ms == null ? 900 : ms); }
+  function autoSave() {
+    clearTimeout(saveTimer); saveTimer = null;
+    if (!editing) return Promise.resolve(true);
+    var c = fieldChanges();
+    if (!c.any) { if (!(saveState === 'fail' && extraFailed)) settled(); return Promise.resolve(true); }
+    var bad = invalid(c.v);
+    if (bad) { saveLine('fail', bad.msg); return Promise.resolve(false); }
+    var run = drawerRun, sent = JSON.stringify(c.v);
+    saveLine('saving');
+    return writeCard(cur, c.out).then(function () {
+      if (run === drawerRun) { snapshot = sent; settled(); }
+      return true;
+    }, function (err) { failed(run, err); return false; });
+  }
   function openDrawer(id, stage) {
     var d = id ? dealById(id) : null;
     if (id && !d) { toast('That card is no longer on the board.', true); return; }
-    editing = d;
+    if (editing) { autoSave(); closeDrawer(true); }
+    closePMenus(); closeLabelPicker();
+    editing = d; drawerRun++; cur = { id: d ? d.id : null }; extraFailed = false;
+    clearTimeout(saveTimer); saveTimer = null;
     sourceOptions(); inviteOptions(d ? d.invite : '');
     Object.keys(FIELD_IDS).forEach(function (f) { if (f !== 'invite') $(FIELD_IDS[f]).value = d ? (d[f] || '') : ''; });
     $('dw-stage').value = d ? stageOf(d.stage) : (stage || 'Lead');
     fees = d ? (d.values || []).map(function (v) { return { id: v.id || newFeeId(), label: v.label, amount: v.amount, basis: v.basis, qty: v.qty, expected: v.expected }; }) : [];
     setPricing(d && d.pricing === 'choose' ? 'choose' : 'all');
     drawFees();
-    $('dw-kicker').textContent = d ? stageOf(d.stage) : 'New ' + ((stage || 'Lead') === 'Lead' ? 'lead' : 'card in ' + stage);
+    var form = $('dw-form');
+    (d ? SEC_CARD : SEC_NEW).forEach(function (sid) { form.appendChild($(sid)); });
+    $('dw-lb-sec').hidden = $('dw-ck-sec').hidden = !d;
+    $('dw-ck-new').value = '';
+    $('dw-kicker').textContent = d ? '' : 'New ' + ((stage || 'Lead') === 'Lead' ? 'lead' : 'card in ' + stage);
     $('dw-title').textContent = d ? d.name : 'New lead';
+    saveLine(d && d.saved ? 'saved' : '');
     var links = $('dw-links'); links.innerHTML = '';
     if (d && d.note) {
       if (d.note.doc) links.appendChild(link(docLink(d.note.doc, 'p'), 'Read the note', 'btn sm'));
@@ -3604,81 +4219,271 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       ln.hidden = false; ln.innerHTML = '';
       ln.appendChild(document.createTextNode('Linked to the Obsidian note “' + (d.note.title || d.name) + '”. What you change here is copied into the note’s details at the next sync, within two hours, and changes made in the note come back the same way. The value, project notes, comments and files stay here (the sync lists them in 00_Pipeline); the rest of the note stays in Obsidian.'));
     } else ln.hidden = true;
-    var hist = $('dw-hist'); hist.innerHTML = '';
-    if (d) {
-      (d.history || []).slice().reverse().forEach(function (h) {
-        var li = el('li'); li.appendChild(el('span', null, h.from ? h.from + ' to ' + h.to : 'Added in ' + h.to)); li.appendChild(el('span', null, fmt(h.at, true))); hist.appendChild(li);
-      });
-      if (d.note && !d.saved) { var li = el('li'); li.appendChild(el('span', null, 'From the note, not changed here yet')); li.appendChild(el('span', null, d.note.updated ? fmt(d.note.updated) : '')); hist.appendChild(li); }
-    }
     $('dw-meta-sec').hidden = !d;
-    $('dw-delete').hidden = !(d && d.saved && !d.note);
-    $('dw-msg').textContent = '';
-    $('dw-save').disabled = false; $('dw-save').textContent = d ? 'Save' : 'Add to the funnel';
+    drawFoot();
     $('dw').hidden = false; document.body.style.overflow = 'hidden';
     $('dw-form').scrollTop = 0;
     snapshot = JSON.stringify(formValues());
-    setTimeout(function () { (d ? $('dw-save') : $('dw-name')).focus({ preventScroll: true }); }, 60);
+    syncDone();
+    setTimeout(function () { (d ? $('dw').querySelector('.adm-dw-head [data-close]') : $('dw-name')).focus({ preventScroll: true }); }, 60);
   }
   // A comment or link typed but not added yet, or a comment being edited.
   function draftOpen() { return !!($('dw-comment').value.trim() || $('dw-link-url').value.trim() || document.querySelector('#dw-comments .cm-edit')); }
+  // D23: ask only when a change has not saved (or can't), or a comment or link is not added yet; otherwise any change
+  // still waiting is saved as the card closes, and a failure then shows as a toast.
   function closeDrawer(force) {
-    var changed = JSON.stringify(formValues()) !== snapshot;
-    if (!force && (changed || draftOpen())) {
-      ask('Leave without saving?', changed ? 'The changes to this card have not been saved.' : 'Your comment or link has not been added yet.', 'Keep editing', changed ? 'Discard changes' : 'Discard it', false).then(function (yes) { if (yes) closeDrawer(true); });
-      return;
+    if (!force) {
+      if (editing) {
+        var c = fieldChanges();
+        if (c.any && (invalid(c.v) || saveState === 'fail')) { ask('Leave without saving?', 'The changes to this card have not been saved.', 'Keep editing', 'Discard changes', false).then(function (yes) { if (yes) closeDrawer(true); }); return; }
+        if (draftOpen()) { ask('Leave without saving?', 'Your comment or link has not been added yet.', 'Keep editing', 'Discard it', false).then(function (yes) { if (yes) closeDrawer(true); }); return; }
+        if (c.any) autoSave();
+      } else if (JSON.stringify(formValues()) !== snapshot) {
+        ask('Leave without saving?', 'The changes to this card have not been saved.', 'Keep editing', 'Discard changes', false).then(function (yes) { if (yes) closeDrawer(true); });
+        return;
+      }
     }
+    clearTimeout(saveTimer); saveTimer = null;
+    closeLabelPicker();
     $('dw').hidden = true; $('dw').querySelector('.adm-dw').classList.remove('drop'); document.body.style.overflow = ''; editing = null;
   }
   $('dw').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeDrawer(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('dw').hidden && $('cf').hidden) closeDrawer(false); });
-  $('dw-form').addEventListener('submit', function (e) { e.preventDefault(); save(); });
+  $('dw-form').addEventListener('submit', function (e) { e.preventDefault(); if (editing) autoSave(); else save(); });
+  // changes to the card's fields save by themselves: typing after a pause, a choice or a field left at once
+  function ownSave(t) { return !t.closest || t.closest('#dw-cm-sec, #dw-att-sec, #dw-ck-sec, #dw-lb-sec, #dw-done-row') || t.id === 'dw-preset'; }
+  $('dw-form').addEventListener('input', function (e) {
+    if (!editing || ownSave(e.target)) return;
+    if (e.target.id === 'dw-next') syncDone();
+    var t = e.target; scheduleSave(t.tagName === 'SELECT' || t.type === 'date' || t.type === 'radio' ? 0 : 900);
+  });
+  $('dw-form').addEventListener('change', function (e) { if (editing && !ownSave(e.target)) scheduleSave(0); });
   $('dw-save').addEventListener('click', save);
   function save() {
+    if (editing) { if (editing.archivedAt) restoreCard(editing); else autoSave(); return; }
     var v = formValues(), msg = $('dw-msg');
     msg.textContent = '';
-    if (!v.name) { msg.textContent = 'Add the company or person.'; $('dw-name').focus(); return; }
-    if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) { msg.textContent = 'That email address does not look right.'; $('dw-email').focus(); return; }
-    if (v.proposal && !/^https?:\/\//i.test(v.proposal)) { msg.textContent = 'The proposal link has to start with https://'; $('dw-proposal').focus(); return; }
-    var d = editing, btn = $('dw-save'); btn.disabled = true; btn.textContent = 'Saving…';
-    if (!d) {
-      var inStage = effRank(state.prospects.filter(function (x) { return stageOf(x.stage) === v.stage; }));
-      v.rank = inStage.length ? inStage[0]._r - 1 : 0;
-    }
-    var pending = d ? $('dw-comment').value.trim() : '';
-    api(d ? '/admin/api/deals/' + encodeURIComponent(d.id) : '/admin/api/deals', { method: 'POST', body: v })
-      .then(function (saved) {
-        putDeal(d ? d.id : saved.id, saved); afterChange();
-        // Save also adds a comment that was typed but not added yet.
-        if (!pending) return saved;
-        return api(cardPath(saved, '/comments'), { method: 'POST', body: { text: pending } }).then(function (s2) { putDeal(saved.id, s2); afterChange(); return s2; });
-      })
-      .then(function (saved) { closeDrawer(true); toast(d ? (pending ? 'Saved, with your comment' : 'Saved') : saved.name + ' added to ' + stageOf(saved.stage)); })
-      .catch(function (err) { msg.textContent = err.message; btn.disabled = false; btn.textContent = d ? 'Save' : 'Add to the funnel'; });
+    var bad = invalid(v);
+    if (bad) { msg.textContent = bad.msg; $(bad.id).focus(); return; }
+    var btn = $('dw-save'); btn.disabled = true; btn.textContent = 'Saving…';
+    var inStage = effRank(state.prospects.filter(function (x) { return stageOf(x.stage) === v.stage; }));
+    v.rank = inStage.length ? inStage[0]._r - 1 : 0;
+    api('/admin/api/deals', { method: 'POST', body: v })
+      .then(function (saved) { putDeal(saved.id, saved); afterChange(); closeDrawer(true); toast(saved.name + ' added to ' + stageOf(saved.stage)); })
+      .catch(function (err) { msg.textContent = err.message; btn.disabled = false; btn.textContent = 'Add to the funnel'; });
   }
+  $('dw-archive').addEventListener('click', function () {
+    var d = editing; if (!d) return;
+    var c = fieldChanges(), bad = c.any && invalid(c.v);
+    if (bad) { saveLine('fail', bad.msg); $(bad.id).focus(); return; }
+    archiveCard(d);
+  });
   $('dw-delete').addEventListener('click', function () {
     var d = editing; if (!d) return;
-    ask('Delete ' + d.name + '?', 'This removes the card, its contact details, fees, comments, files and history. It cannot be undone.' + (stageOf(d.stage) === 'Lost' ? '' : ' To keep a record, move it to Lost instead.'), 'Keep it', 'Delete', true).then(function (yes) {
+    ask('Delete ' + d.name + '?', 'This removes the card, its contact details, fees, comments, files and history. It cannot be undone.', 'Keep it', 'Delete for good', true).then(function (yes) {
       if (!yes) return;
-      api('/admin/api/deals/' + encodeURIComponent(d.id) + '/delete', { method: 'POST', body: {} })
-        .then(function () { state.prospects = state.prospects.filter(function (x) { return x.id !== d.id; }); afterChange(); closeDrawer(true); toast(d.name + ' deleted'); })
+      var t = cur;
+      enqueue(function () { return api(cardPath({ id: t.id }, '/delete'), { method: 'POST', body: {} }); })
+        .then(function () { state.archived = state.archived.filter(function (x) { return x.id !== t.id; }); state.prospects = state.prospects.filter(function (x) { return x.id !== t.id; }); afterChange(); closeDrawer(true); toast(d.name + ' deleted'); })
         .catch(function (err) { $('dw-msg').textContent = err.message; });
     });
   });
+  // D20 to D22: Done keeps the step in the card's record, then clears the step and its date
+  function syncDone() { $('dw-done-row').hidden = !editing || !$('dw-next').value.trim(); $('dw-done').checked = false; }
+  $('dw-done').addEventListener('change', function () {
+    var cb = this, step = $('dw-next').value.trim();
+    if (!cb.checked || !editing || !step) { cb.checked = false; return; }
+    var run = drawerRun;
+    autoSave();
+    saveLine('saving');
+    writeCard(cur, { doneStep: true }).then(function () {
+      if (run !== drawerRun) return;
+      $('dw-next').value = ''; $('dw-date').value = '';
+      var v = JSON.parse(snapshot); v.nextStep = ''; v.nextDate = ''; snapshot = JSON.stringify(v);
+      syncDone(); settled();
+      toast('Done: ' + step);
+    }).catch(function (err) { cb.checked = false; failed(run, err); });
+  });
+  function focusDate() {
+    var i = $('dw-date'); if ($('dw').hidden) return;
+    i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true });
+    try { if (i.showPicker) i.showPicker(); } catch (e) { /* needs a click in some browsers */ }
+  }
+
+  /* labels on the open card: tags, Add a label, and the picker (tick to add, a new label, rename or delete one) */
+  function drawLabels() {
+    var box = $('dw-labels'); box.innerHTML = '';
+    var d = editing; if (!d) return;
+    cardLabels(d).forEach(function (l) { box.appendChild(el('span', 'dash-tag plain', l.name)); });
+    var add = el('button', 'btn sm', 'Add a label'); add.type = 'button'; add.id = 'dw-lb-add';
+    add.setAttribute('aria-haspopup', 'dialog'); add.setAttribute('aria-expanded', String(!!$('dw-lp')));
+    add.addEventListener('click', function () { if ($('dw-lp')) closeLabelPicker(); else openLabelPicker(); });
+    box.appendChild(add);
+  }
+  function openLabelPicker() {
+    if (!editing || $('dw').hidden) return;
+    closeLabelPicker(); closePMenus();
+    var p = el('div', 'dash-menu adm-lp'); p.id = 'dw-lp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Labels');
+    var list = el('div', 'adm-lp-list'); p.appendChild(list);
+    var inp = el('input'); inp.type = 'text'; inp.maxLength = 40; inp.placeholder = 'New label'; inp.setAttribute('aria-label', 'New label'); inp.autocomplete = 'off';
+    p.appendChild(inp);
+    p.appendChild(el('p', 'hint', 'Labels are shared across cards.'));
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); createLabel(inp); } });
+    $('dw-lb-sec').appendChild(p);
+    drawPicker();
+    var add = $('dw-lb-add'); if (add) add.setAttribute('aria-expanded', 'true');
+    p.scrollIntoView({ block: 'nearest' });
+    setTimeout(function () { (list.querySelector('input') || inp).focus({ preventScroll: true }); }, 0);
+  }
+  function closeLabelPicker() { var p = $('dw-lp'); if (p) p.remove(); var add = $('dw-lb-add'); if (add) add.setAttribute('aria-expanded', 'false'); }
+  function drawPicker() {
+    var p = $('dw-lp'); if (!p || !editing) return;
+    if (p.querySelector('.adm-lp-row > input')) return;   // a rename is being typed
+    var list = p.querySelector('.adm-lp-list'), was = document.activeElement, keep = list.contains(was) ? was.getAttribute('data-l') : null;
+    list.innerHTML = '';
+    var on = {}; (editing.labels || []).forEach(function (id) { on[id] = 1; });
+    (state.labels || []).forEach(function (l) {
+      var row = el('div', 'adm-lp-row'), lab = el('label', 'adm-chk'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!on[l.id];
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(l.name)); cb.setAttribute('data-l', l.id);
+      cb.addEventListener('change', function () { toggleLabel(l.id, cb.checked); });
+      var more = el('button', 'dash-ib'); more.type = 'button'; more.innerHTML = icon('more'); more.setAttribute('aria-label', l.name + ' menu'); more.setAttribute('aria-haspopup', 'menu'); more.setAttribute('aria-expanded', 'false');
+      more.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if ($('p-menu') && menuOpen && menuOpen.btn === more) { closePMenus(); return; }
+        openMenu(more, [
+          { label: 'Rename label', fn: function () { closePMenus(); renameRow(row, l); } },
+          { label: 'Delete label', fn: function () { closePMenus(); removeLabel(l); } }
+        ], l.name);
+      });
+      row.appendChild(lab); row.appendChild(more); list.appendChild(row);
+      if (keep === l.id) cb.focus({ preventScroll: true });
+    });
+  }
+  function labelsChanged(list) {
+    state.labels = list || [];
+    var ids = {}; state.labels.forEach(function (l) { ids[l.id] = 1; });
+    state.prospects.concat(state.archived).forEach(function (d) { if (d.labels) d.labels = d.labels.filter(function (id) { return ids[id]; }); });
+    drawLabels(); drawPicker(); renderFilterLabels(); afterChange();
+  }
+  function createLabel(inp) {
+    var name = inp.value.trim(); if (!name) { inp.focus(); return; }
+    api('/admin/api/deals/labels', { method: 'POST', body: { name: name } })
+      .then(function (res) { inp.value = ''; labelsChanged(res.labels); toggleLabel(res.label.id, true); inp.focus(); })
+      .catch(function (err) { toast(errText(err), true); });
+  }
+  function renameRow(row, l) {
+    row.innerHTML = '';
+    var inp = el('input'); inp.type = 'text'; inp.maxLength = 40; inp.value = l.name; inp.setAttribute('aria-label', 'Rename label');
+    row.appendChild(inp); inp.focus(); inp.select();
+    var gone = false;
+    function go() {
+      if (gone) return; gone = true;
+      var v = inp.value.trim();
+      if (!v || v === l.name) { drawPicker(); return; }
+      api('/admin/api/deals/labels/' + l.id, { method: 'POST', body: { name: v } })
+        .then(function (res) { labelsChanged(res.labels); })
+        .catch(function (err) { toast(errText(err), true); drawPicker(); });
+    }
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); go(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); gone = true; drawPicker(); }
+    });
+    inp.addEventListener('blur', go);
+  }
+  function removeLabel(l) {
+    var n = state.prospects.concat(state.archived).filter(function (d) { return (d.labels || []).indexOf(l.id) !== -1; }).length;
+    ask('Delete "' + l.name + '"?', 'Removes it from ' + plural(n, 'card', 'cards') + '. The cards stay.', 'Keep it', 'Delete label', true).then(function (yes) {
+      if (!yes) return;
+      api('/admin/api/deals/labels/' + l.id + '/delete', { method: 'POST', body: {} })
+        .then(function (res) { delete flt.labels[l.id]; labelsChanged(res.labels); })
+        .catch(function (err) { toast(errText(err), true); });
+    });
+  }
+  function toggleLabel(id, on) {
+    var d = editing; if (!d) return;
+    var want = (d.labels || []).filter(function (x) { return x !== id; }); if (on) want.push(id);
+    d.labels = state.labels.map(function (l) { return l.id; }).filter(function (x) { return want.indexOf(x) !== -1; });
+    drawLabels(); afterChange();
+    var run = drawerRun;
+    saveLine('saving');
+    writeCard(cur, function () { return { labels: ((editing && editing.id === cur.id ? editing : d).labels) || [] }; })
+      .then(function () { if (run === drawerRun) settled(); }, function (err) { extraFailed = true; failed(run, err); });
+  }
+
+  /* the checklist (D16 to D19): tick, remove, Enter adds an item */
+  function drawChecklist() {
+    var box = $('dw-ck'), was = document.activeElement, keep = box.contains(was) ? was.getAttribute('data-k') : null;
+    box.innerHTML = '';
+    var d = editing, list = (d && d.checklist) || [];
+    var dn = list.filter(function (k) { return k.done; }).length;
+    $('dw-ck-n').textContent = list.length ? dn + ' of ' + list.length : '';
+    list.forEach(function (k) {
+      var li = el('li', k.done ? 'done' : ''), lab = el('label', 'adm-chk'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !!k.done;
+      lab.appendChild(cb); lab.appendChild(el('span', null, k.text)); cb.setAttribute('data-k', k.id);
+      cb.addEventListener('change', function () { k.done = cb.checked; saveChecklist(); });
+      var x = el('button', 'icon-btn x'); x.type = 'button'; x.innerHTML = PICO.x; x.setAttribute('aria-label', 'Remove ' + k.text); x.title = 'Remove';
+      x.addEventListener('click', function () { d.checklist = (d.checklist || []).filter(function (o) { return o !== k; }); saveChecklist(); });
+      li.appendChild(lab); li.appendChild(x); box.appendChild(li);
+      if (keep === k.id) cb.focus({ preventScroll: true });
+    });
+  }
+  function saveChecklist() {
+    var d = editing; if (!d) return;
+    drawChecklist(); afterChange();
+    var run = drawerRun;
+    saveLine('saving');
+    writeCard(cur, function () { return { checklist: checklistBody(editing && editing.id === cur.id ? editing : d) }; })
+      .then(function () { if (run === drawerRun) settled(); }, function (err) { extraFailed = true; failed(run, err); });
+  }
+  function newItemId() { var a = new Uint8Array(3); crypto.getRandomValues(a); return 'k' + Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  $('dw-ck-new').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    var v = this.value.trim(), d = editing; if (!v || !d) return;
+    if ((d.checklist || []).length >= 50) { toast('This checklist holds as many items as it can.', true); return; }
+    d.checklist = (d.checklist || []).concat([{ id: newItemId(), text: v.slice(0, 200), done: false }]);
+    this.value = '';
+    saveChecklist();
+  });
+  function drawHistory() {
+    var hist = $('dw-hist'); hist.innerHTML = '';
+    var d = editing; if (!d) return;
+    (d.history || []).slice().reverse().forEach(function (h) {
+      var li = el('li'); li.appendChild(el('span', null, h.done ? 'Done: ' + h.done : h.from ? h.from + ' to ' + h.to : 'Added in ' + h.to)); li.appendChild(el('span', null, fmt(h.at, true))); hist.appendChild(li);
+    });
+    if (d.note && !d.saved) { var li = el('li'); li.appendChild(el('span', null, 'From the note, not changed here yet')); li.appendChild(el('span', null, d.note.updated ? fmt(d.note.updated) : '')); hist.appendChild(li); }
+  }
+
+  // The foot and the head line follow the card: a new card is added with its button; an open card has Archive and Close;
+  // an archived one has Delete for good (not for a note card) and Restore card.
+  function drawFoot() {
+    var d = editing, arch = !!(d && d.archivedAt);
+    $('dw-arch').hidden = !arch;
+    if (d) $('dw-kicker').textContent = 'In ' + stageOf(d.stage);
+    $('dw-archive').hidden = !d || arch;
+    $('dw-delete').hidden = !(arch && !d.note);
+    $('dw-msg').textContent = arch && d.note ? 'Linked to an Obsidian note, so it can only be archived.' : '';
+    $('dw-close').textContent = d ? 'Close' : 'Cancel'; $('dw-close').hidden = arch;
+    $('dw-save').hidden = !!d && !arch; $('dw-save').disabled = false; $('dw-save').textContent = arch ? 'Restore card' : 'Add to the funnel';
+  }
+  // The card came back from the server: swap it in, keep the form as typed, redraw its parts. While more writes to the
+  // open card are on their way, keep what is on screen and take only the saved id (a note card gets one on its first save).
+  function cardSaved(forId, saved) {
+    if (!saved) return;
+    if (cur.id === forId) cur.id = saved.id;
+    var open = editing && editing.id === forId;
+    if (open && queued > 0) { editing.id = saved.id; editing.saved = true; if (saved.noteKey) editing.noteKey = saved.noteKey; return; }
+    putDeal(forId, saved);
+    if (open) { editing = saved; drawCardExtras(); }
+    afterChange();
+  }
+  function drawCardExtras() { drawComments(); drawFiles(); drawJump(); drawLabels(); drawPicker(); drawChecklist(); drawHistory(); drawFoot(); }
 
   /* comments and files on the open card: these save at once, apart from the form */
   function cardPath(d, rest) { return '/admin/api/deals/' + encodeURIComponent(d.id) + (rest || ''); }
   function errText(err) { return err && err.message === 'Signed out' ? 'Signed out. Sign in and try again.' : (err && err.message) || 'Something went wrong. Try again.'; }
   function newestFirst(list) { return (list || []).slice().sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; }); }
   function latestComment(d) { return newestFirst(d.comments)[0] || null; }
-  // The card came back from the server: swap it in, keep the form as typed, redraw the comments and files.
-  function cardSaved(forId, saved) {
-    if (!saved) return;
-    putDeal(forId, saved);
-    if (editing && editing.id === forId) { editing = saved; drawCardExtras(); }
-    afterChange();
-  }
-  function drawCardExtras() { drawComments(); drawFiles(); drawJump(); }
   function drawJump() {
     var j = $('dw-jump'); if (!j || !editing) return;
     var nc = (editing.comments || []).length, nf = (editing.files || []).length;
