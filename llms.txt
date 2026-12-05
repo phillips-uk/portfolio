@@ -41,8 +41,8 @@ Lewis gives these away with nothing asked in return, and builds the same kind of
 ## Guides
 
 - [Google Ads Conversion Tracking Not Working? How to Fix It](https://www.phillips-uk.com/guides/fix-google-ads-conversion-tracking/)
-- [Why GA4 Imports Can Break Smart Bidding](https://www.phillips-uk.com/guides/ga4-imports-break-smart-bidding/)
-- [Google Ads Quality Score Low? How to Improve It](https://www.phillips-uk.com/guides/improve-google-ads-quality-score/)
+- [GA4 Imports and Smart Bidding: What to Fix](https://www.phillips-uk.com/guides/ga4-imports-break-smart-bidding/)
+- [How to Improve Google Ads Quality Score](https://www.phillips-uk.com/guides/improve-google-ads-quality-score/)
 - [Google Ads Bidding Strategy: Which to Use and When](https://www.phillips-uk.com/guides/google-ads-bidding-strategy/)
 - [Target CPA With Few Conversions: How to Tell If It's Working](https://www.phillips-uk.com/guides/target-cpa-few-conversions/)
 - [Google Ads Audit Checklist: 9 Areas to Check, in Order](https://www.phillips-uk.com/guides/google-ads-audit-checklist/)
