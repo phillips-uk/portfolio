@@ -394,7 +394,7 @@ function itemHtml(it, i) {
 // guides use (breadcrumb, headline, the date line as its lede, "Get the Brief" as its action, the Brief photo), then the
 // changes as one reading column (summary, the one thing, the contents, the five cards, how it's written, the ask), then
 // the guides' Brief sign-up section on cream.
-const BRIEF_PHOTO = `<figure class="vh-photo brief-photo"><img src="/images/industry/brief.jpg?v=1" srcset="/images/industry/brief-800.jpg?v=1 800w, /images/industry/brief.jpg?v=1 1600w" sizes="(max-width:960px) 92vw, 420px" width="1600" height="900" alt="A woman reads a tablet at a sunlit counter beside a cheesecake, tarts and cake boxes" fetchpriority="high"></figure>`;
+const BRIEF_PHOTO = `<figure class="vh-photo wide brief-photo"><img src="/images/industry/brief.jpg?v=1" srcset="/images/industry/brief-800.jpg?v=1 800w, /images/industry/brief.jpg?v=1 1600w" sizes="(max-width:960px) 92vw, 420px" width="1600" height="900" alt="A woman reads a tablet at a sunlit counter beside a cheesecake, tarts and cake boxes" fetchpriority="high"></figure>`;
 
 export function issueMain(c, { preview = false } = {}) {
   const covers = coversText(c.covers);

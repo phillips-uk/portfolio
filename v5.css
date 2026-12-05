@@ -1702,3 +1702,33 @@ html:has(body.v5){scroll-padding-top:92px}
   .v5 .vways.three .vway-n { grid-row: 1 / span 2; line-height: 1; }
   .v5 .vways.three .vway > :not(.vway-n) { grid-column: 2; margin: 0; }
 }
+
+/* Shared parts matched to Figma (Lewis, 5 Dec 2026: "Yes, match Figma"; the " · 1440", " · 768" and " · 375" frames on
+   05 Templates · Phillips.: Service pages, Industries, Guides, Hub · Free checks, Form and Report · Google Ads Check, and
+   PX Brief · Issue and · Archive).
+   1. Deeper hero headline (.vd-hero, .vh.bg-brand): 52 on desktop, 40 on tablets (every " · 768" frame), 34 on phones.
+   2. Hero lede: runs the full width of its text column, as in every frame (764 beside a photo, 1240 alone); no 48ch or 60ch cap.
+   3. Hero photo on tablets: 720 x 400 on deeper heroes and on .vh-photo.wide (Free checks hub, the Brief); the homepage,
+      About, Work and 404 keep 720 x 450.
+   4. The Brief sign-up section (#brief: the end of every guide, the guides hub and each Brief issue): heading column 520,
+      the form 624, 96 apart; the field full width with "Get the Brief" below it at its own width (phones too), 16 apart; the
+      note 15/1.45 in --text-2 (14 on tablets and phones); stacked 32 apart on tablets and phones. The archive hero keeps
+      its field-and-button row. */
+.v5 .vh.bg-brand .v-h1, .v5 .vd-hero .v-h1 { font-size: clamp(40px, 3.62vw, 52px); }
+.v5 .v-lede, .v5 .vh.tool-hero .v-lede { max-width: none; }
+.v5 #brief > .vf-grid { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); }
+.v5 #brief .brief-row { flex-direction: column; align-items: flex-start; gap: 16px; }
+.v5 #brief .brief-row .vfield { flex: none; align-self: stretch; }
+.v5 #brief .brief-row .vb { width: auto; }
+.v5 #brief .brief-signup .v-fine { margin-top: 16px; font: 400 15px/1.45 var(--body); color: var(--text-2); }
+.v5 #brief .brief-signup .v-go { margin-top: 0; }   /* the privacy link sits 16 below the note, as in PX Brief · Issue */
+@media (min-width: 761px) and (max-width: 960px) {
+  .v5 .vd-hero .vh-photo img, .v5 .vh-photo.wide img { aspect-ratio: 720 / 400; }
+}
+@media (max-width: 960px) {
+  .v5 #brief > .vf-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .v5 #brief .brief-signup .v-fine { font-size: 14px; }
+}
+@media (max-width: 760px) {
+  .v5 .vh.bg-brand .v-h1, .v5 .vd-hero .v-h1 { font-size: 34px; }
+}
