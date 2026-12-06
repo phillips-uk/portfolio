@@ -664,10 +664,11 @@ button.adm-h:hover .adm-h-body b { color: var(--brand); }
 @media (hover: none) { .adm-deal-mn.dash-ib { opacity: 1; } }
 .adm-deal-q { font: 400 13px/1.5 var(--body); color: var(--muted); }
 .adm-deal.ghost .adm-deal-mn { display: none; }
-.adm-deal-bt { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
+/* the value and badges share a row; when they don't fit (a long value, every badge on) the badges drop under the value (Figma: V5 Admin deal card, Bottom wraps; 6 Dec 2026) */
+.adm-deal-bt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
 .adm-deal-bt > b { font: 600 15px/1 var(--body); color: var(--text); white-space: nowrap; }
 .adm-deal-bt > b.none { font-weight: 400; color: var(--muted); font-size: 13px; }
-.adm-deal-ic { display: flex; align-items: center; gap: 10px; font: 600 13px/1.2 var(--body); color: var(--muted); }
+.adm-deal-ic { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; font: 600 13px/1.2 var(--body); color: var(--muted); }
 .adm-deal-ic span { display: inline-flex; align-items: center; gap: 4px; }
 .adm-deal-ic svg { width: 16px; height: 16px; }
 .adm-deal.lifted { opacity: .35; }
