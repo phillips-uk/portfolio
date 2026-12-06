@@ -1533,7 +1533,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       <!-- Invite links -->
       <section data-pane="links" hidden>
         <div class="ph"><div><h1>Invite links</h1><p class="lede">Private links to the rate card, the Search Desk demo and prototypes. Each works only between its dates.</p></div>
-          <div class="acts"><div class="adm-more"><button type="button" class="btn" data-menu="lk-prev" aria-expanded="false">Preview</button><div class="dash-menu" id="lk-prev" hidden><a href="/rate-card" target="_blank" rel="noopener">Rate card</a><a href="/search-desk" target="_blank" rel="noopener">Search Desk demo</a><a href="/the-loft" target="_blank" rel="noopener">The Loft</a><a href="/monument" target="_blank" rel="noopener">Monument</a></div></div><button type="button" class="btn primary" id="lk-new">New link</button></div></div>
+          <div class="acts"><div class="adm-more"><button type="button" class="btn" data-menu="lk-prev" aria-expanded="false">Preview</button><div class="dash-menu" id="lk-prev" hidden><a href="/rate-card" target="_blank" rel="noopener">Rate card</a><a href="/search-desk" target="_blank" rel="noopener">Search Desk demo</a><a href="/the-loft" target="_blank" rel="noopener">The Loft</a><a href="/monument" target="_blank" rel="noopener">Monument</a><a href="/expansion-website" target="_blank" rel="noopener">Expansion</a></div></div><button type="button" class="btn primary" id="lk-new">New link</button></div></div>
         <div class="dash-notice" id="desk-notice"><p>Search Desk demo links: <b id="desk-pill">Loading</b><button type="button" class="ph-i" aria-expanded="false" aria-controls="desk-status" aria-label="About demo links"></button></p><a class="dash-go" href="/desk#admin" target="_blank" rel="noopener">Share links</a></div>
         <p class="ph-note" id="desk-status" hidden></p>
         <div class="dash-notice brand made" id="made" hidden><p>New link made and copied.</p><button type="button" class="btn sm" id="made-copy">Copy link</button><code id="made-link"></code></div>
@@ -1769,7 +1769,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     <form class="adm-dw-body" id="create" autocomplete="off">
       <label class="fld" for="f-name">Who it’s for<input type="text" id="f-name" maxlength="80" placeholder="Company or person" required></label>
       <label class="fld" for="f-note">Private note<input type="text" id="f-note" maxlength="200" placeholder="Who introduced them, what they asked for"></label>
-      <label class="fld" for="f-pages">Opens<select id="f-pages"><option value="rate-card" selected>Rate card</option><option value="search-desk">Search Desk demo</option><option value="rate-card,search-desk">Rate card and Search Desk</option><option value="the-loft">The Loft prototype</option></select></label>
+      <label class="fld" for="f-pages">Opens<select id="f-pages"><option value="rate-card" selected>Rate card</option><option value="search-desk">Search Desk demo</option><option value="rate-card,search-desk">Rate card and Search Desk</option><option value="the-loft">The Loft prototype</option><option value="expansion-website">Expansion website demo</option></select></label>
       <div class="adm-g2"><label class="fld" for="f-from">Live from<input type="date" id="f-from"></label><label class="fld" for="f-until">Live until<input type="date" id="f-until" title="Leave empty to keep it live"></label></div>
       <p class="msg" id="create-msg"></p>
     </form>
@@ -2777,7 +2777,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     // Latest activity: V5 Admin change rows
     var events = [];
     state.clients.forEach(function (c) { (c.sections || []).forEach(function (s) { (s.items || []).slice(0, 1).forEach(function (it) { events.push({ at: it.date, who: c.name, text: c.name + ': ' + it.title, href: it.doc ? docLink(it.doc, c.slug) : it.link }); }); }); });
-    state.invites.forEach(function (i) { if (i.lastViewedAt) events.push({ at: i.lastViewedAt, who: i.name, text: i.name + ' opened ' + (i.pages.length > 1 ? 'an invite link' : ({ 'search-desk': 'the Search Desk demo', 'the-loft': 'The Loft prototype', 'monument': 'the Monument website draft' })[i.pages[0]] || 'the rate card'), href: '#links' }); });
+    state.invites.forEach(function (i) { if (i.lastViewedAt) events.push({ at: i.lastViewedAt, who: i.name, text: i.name + ' opened ' + (i.pages.length > 1 ? 'an invite link' : ({ 'search-desk': 'the Search Desk demo', 'the-loft': 'The Loft prototype', 'monument': 'the Monument website draft', 'expansion-website': 'the Expansion website demo' })[i.pages[0]] || 'the rate card'), href: '#links' }); });
     state.prospects.forEach(function (p) {
       var noteAt = p.note && p.note.updated || '', cardAt = p.updatedAt || '', last = (p.history || [])[(p.history || []).length - 1];
       var moveAt = last && last.from && last.at ? last.at : '';
@@ -4670,8 +4670,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   }
 
   /* ---------- rate card links ---------- */
-  var PAGE_NAME = { 'rate-card': 'Rate card', 'search-desk': 'Search Desk demo', 'the-loft': 'The Loft', 'monument': 'Monument website draft', 'monument-calculators': 'Monument calculators' };
-  var PAGE_COPY = { 'rate-card': 'rate card', 'search-desk': 'Search Desk', 'the-loft': 'The Loft', 'monument': 'Monument', 'monument-calculators': 'Monument calculators' };
+  var PAGE_NAME = { 'rate-card': 'Rate card', 'search-desk': 'Search Desk demo', 'the-loft': 'The Loft', 'monument': 'Monument website draft', 'monument-calculators': 'Monument calculators', 'expansion-website': 'Expansion website demo' };
+  var PAGE_COPY = { 'rate-card': 'rate card', 'search-desk': 'Search Desk', 'the-loft': 'The Loft', 'monument': 'Monument', 'monument-calculators': 'Monument calculators', 'expansion-website': 'Expansion website demo' };
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function isoDay(s) { return s ? ymd(new Date(s)) : ''; }
   function liveText(inv) {
@@ -4826,7 +4826,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var ab = $('lk-archive'); ab.textContent = inv.archived ? 'Restore' : 'Archive'; ab.disabled = false;
     var sw = $('lk-switch'); sw.hidden = inv.state === 'expired'; sw.textContent = inv.state === 'revoked' ? 'Switch on' : 'Switch off'; sw.disabled = false;
   }
-  var PAGES_PATH = { 'rate-card': '/rate-card', 'search-desk': '/search-desk', 'the-loft': '/the-loft', 'monument': '/monument', 'monument-calculators': '/monument/calculators' };
+  var PAGES_PATH = { 'rate-card': '/rate-card', 'search-desk': '/search-desk', 'the-loft': '/the-loft', 'monument': '/monument', 'monument-calculators': '/monument/calculators', 'expansion-website': '/expansion-website' };
   // The link's side drawer: its dates (dates=true puts the cursor there, for "Extend"), then who opened it
   function openLink(token, dates) {
     var inv = state.invites.filter(function (i) { return i.token === token; })[0];

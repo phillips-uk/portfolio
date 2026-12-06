@@ -24,8 +24,13 @@ export const PAGES = {
   // Monument's draft moved to the site platform on 29 Nov 2026 (~/Projects/site-platform, sites/monument): /monument and
   // everything under it redirect there (worker.js). The key stays so Ben's existing invite still lists as Monument in the admin.
   'monument': { path: '/monument', moved: 'https://monument-site.lewisdp87-9cd.workers.dev', title: 'Monument website draft (moved)' },
+  // Expansion (Clive): the website demo. The site platform's expansion-demo Worker serves it through the EXPANSION_SITE
+  // binding (its MountedSite entrypoint), here under this address, so the address bar stays on phillips-uk.com (Lewis,
+  // 6 Dec 2026). Every path below it goes there too (mountedSite below) and opens with the same invite.
+  'expansion-website': { path: '/expansion-website', mount: 'EXPANSION_SITE', cookie: 'ph_ex', title: 'The Expansion website demo' },
 };
 const BY_PATH = Object.fromEntries(Object.entries(PAGES).map(([key, p]) => [p.path, key]));
+const MOUNTS = Object.entries(PAGES).filter(([, p]) => p.mount);
 const VISITOR = 'ph_vid'; // retired 22 Nov 2026: only ever cleared now
 const TOKEN = /^[A-Za-z0-9._-]{8,80}$/;
 const PREFIX = 'rate-card-invites/';
@@ -357,9 +362,88 @@ export function isRateCardPath(path) {
   return Object.prototype.hasOwnProperty.call(BY_PATH, path);
 }
 
+// The page an invite shows when it doesn't open this page: not live yet (with the day it opens), or by invitation
+// (missing, expired, switched off, or made for other pages).
+function lockedPage(page, invite, state, access) {
+  const early = state === 'scheduled' && invitePages(invite).includes(access);
+  const opens = early ? new Date(invite.startsAt).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) : '';
+  return noticePage({
+    heading: early ? 'This link opens soon.' : 'This page is by invitation.',
+    body: early ? `${page.title} opens on ${opens}. Come back then, or ask if you need it sooner.` : `${page.title} is shared by link. If your link has stopped working or you would like a copy, ask and I'll send a new one.`,
+    after: askFor(),
+  });
+}
+
+// A site served by another Worker under its own address here (a page with `mount`): the key of the page whose
+// address this is, or is under, or null.
+export function mountedKey(pathname) {
+  const hit = MOUNTS.find(([, p]) => pathname === p.path || pathname.startsWith(p.path + '/'));
+  return hit ? hit[0] : null;
+}
+
+// The open of a page: a GET for the document itself, not its pictures, scripts or form posts. Link previews send no
+// Sec-Fetch-Dest, so they count here and are kept apart as previews by recordView.
+function isPageOpen(request, res) {
+  const dest = request.headers.get('Sec-Fetch-Dest');
+  return request.method === 'GET' && res.status === 200 && (!dest || dest === 'document')
+    && (res.headers.get('Content-Type') || '').includes('text/html');
+}
+
+// Every request under a mounted page's address goes to its Worker through the service binding, with the address
+// unchanged apart from the invite token. The site gets only its own cookies (names starting sp_), never the admin's or
+// the invite's, and x-ph-invite says whether this visitor may see it: "ok" with an invite that is live and opens this
+// page (or Lewis signed in to /admin), otherwise "none". The site keeps its own pages closed without "ok", answering
+// 403 with x-sp-gate: closed, and this shows the invite's locked page instead; its open paths (email pictures, the
+// weekly email's switch-off link) answer anyway. Its answers pass through as they are: no Google tags or cookie banner
+// (the site counts its own visits, without cookies), only this site's invite cookie when the link carried the token.
+// Each page open by an invite counts as a view, as on the other invite pages; Lewis's own visits never do.
+export async function mountedSite(request, url, env, ctx, key) {
+  const page = PAGES[key];
+  const fromUrl = url.searchParams.get('invite');
+  const token = fromUrl || readCookie(request, page.cookie);
+  const invite = token ? await getInvite(env, token) : null;
+  const state = inviteState(invite);
+  const isAdmin = !!(await adminEmail(request, env));
+  const opens = state === 'active' && invitePages(invite).includes(key);
+
+  const to = new URL(url.href);
+  if (to.searchParams.has('invite')) to.searchParams.delete('invite');
+  const headers = new Headers(request.headers);
+  const siteCookies = (request.headers.get('Cookie') || '').split(';').map(c => c.trim()).filter(c => c.startsWith('sp_'));
+  if (siteCookies.length) headers.set('Cookie', siteCookies.join('; '));
+  else headers.delete('Cookie');
+  headers.delete('x-ph-invite');
+  headers.set('x-ph-invite', opens || isAdmin ? 'ok' : 'none');
+  const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
+  const forward = new Request(to.href, {
+    method: request.method, headers, body: hasBody ? request.body : null, redirect: 'manual', duplex: 'half', cf: request.cf,
+  });
+
+  const site = env[page.mount];
+  let res = null;
+  try { if (site) res = await site.fetch(forward); }
+  catch (err) { console.error(key + ' site failed', err && err.message); }
+  if (!res) return new Response(lockedPage(page, invite, state, key), { status: 503, headers: PRIVATE_HEADERS });
+  if (res.status === 403 && res.headers.get('x-sp-gate') === 'closed') {
+    if (res.body) res.body.cancel().catch(() => {});
+    return new Response(lockedPage(page, invite, state, key), { status: 403, headers: PRIVATE_HEADERS });
+  }
+  if (!opens || isAdmin) return res;
+
+  if (isPageOpen(request, res)) {
+    const viewId = randomId(9);
+    ctx.waitUntil(recordView(env, token, null, request, key, viewId).catch(err => console.error(key + ' view log failed', err && err.message)));
+  }
+  if (!fromUrl || res.status === 101) return res;
+  const out = new Response(res.body, res);
+  out.headers.append('Set-Cookie', `${page.cookie}=${encodeURIComponent(token)}; Path=${page.path}; Max-Age=${365 * 86400}; HttpOnly; Secure; SameSite=Lax`);
+  return out;
+}
+
 export async function rateCard(request, url, env, ctx) {
   const key = BY_PATH[url.pathname.replace(/\/+$/, '')];
   const page = PAGES[key];
+  if (page.mount) return mountedSite(request, url, env, ctx, key);
   const PATH = page.cookiePath || page.path;
   const ACCESS = page.access || key;
   // Lewis signed in to /admin sees the page without it counting as a view. For the Search Desk demo he goes straight
@@ -378,14 +462,7 @@ export async function rateCard(request, url, env, ctx) {
   const invite = await getInvite(env, token);
   const state = inviteState(invite);
   if (state !== 'active' || !invitePages(invite).includes(ACCESS)) {
-    const early = state === 'scheduled' && invitePages(invite).includes(ACCESS);
-    const opens = early ? new Date(invite.startsAt).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' }) : '';
-    const locked = noticePage({
-      heading: early ? 'This link opens soon.' : 'This page is by invitation.',
-      body: early ? `${page.title} opens on ${opens}. Come back then, or ask if you need it sooner.` : `${page.title} is shared by link. If your link has stopped working or you would like a copy, ask and I'll send a new one.`,
-      after: askFor(),
-    });
-    return new Response(locked, { status: 403, headers: PRIVATE_HEADERS });
+    return new Response(lockedPage(page, invite, state, ACCESS), { status: 403, headers: PRIVATE_HEADERS });
   }
 
   // No visitor cookie since 22 Nov 2026 (Lewis: drop it): ph_vid used to tell repeat visits apart, which isn't needed

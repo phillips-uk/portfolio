@@ -28,7 +28,11 @@
     { "binding": "DESK", "service": "search-desk" },
     { "binding": "DESK_LINKS", "service": "search-desk", "entrypoint": "DemoLinks" },
     // Search Desk's Account health for clients linked on their Billing card, read only (cloudflare/src/desk-clients.js)
-    { "binding": "DESK_CLIENTS", "service": "search-desk", "entrypoint": "ClientDesk" }
+    { "binding": "DESK_CLIENTS", "service": "search-desk", "entrypoint": "ClientDesk" },
+    // The Expansion website demo (~/Developer/site-platform, sites/expansion), served at /expansion-website by invite
+    // (rate-card.js, mountedSite). MountedSite is reachable only through this binding, never over HTTP. expansion-demo
+    // must be deployed with that entrypoint before this Worker is.
+    { "binding": "EXPANSION_SITE", "service": "expansion-demo", "entrypoint": "MountedSite" }
   ],
   "r2_buckets": [
     { "binding": "BLOBS", "bucket_name": "phillips-blobs" }

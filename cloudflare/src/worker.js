@@ -2,7 +2,7 @@
 // netlify/functions/*.js handlers unchanged through the adapter (same approach as Before You Pay).
 import { syncXero } from './client-billing.js';
 import { toEvent, fromResult } from './netlify-adapter.js';
-import { isRateCardPath, rateCard, invitePing, PAGES } from './rate-card.js';
+import { isRateCardPath, rateCard, invitePing, PAGES, mountedKey, mountedSite } from './rate-card.js';
 import { isSupplierCheckPath, supplierCheck } from './supplier-check.js';
 import { isAdminPath, admin } from './admin.js';
 import { enquiry } from './enquiry.js';
@@ -148,6 +148,11 @@ async function route(request, env, ctx) {
 
   // Search Desk, the product: its own Worker (search-desk), reached through a service binding
   if ((url.pathname === '/desk' || url.pathname.startsWith('/desk/')) && env.DESK) return env.DESK.fetch(request);
+
+  // Prospect sites from the site platform, under their own address here and opened by invite (rate-card.js, `mount`):
+  // /expansion-website and everything under it goes to the expansion-demo Worker (EXPANSION_SITE), as it is (no GTM).
+  const mounted = mountedKey(url.pathname);
+  if (mounted) return mountedSite(request, url, env, ctx, mounted);
 
   const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
 
