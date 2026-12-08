@@ -5,6 +5,7 @@
 // as such), the Search Console snapshot (the property, the reason access is refused, the last good snapshot kept, the
 // Overview's part) and our own records (enquiries by time, free checks and Xero payments by day). Nothing is sent anywhere.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { fromGa, ga4Answer, sourcesAnswer, channelOf, periods, LEADS, UK_ONLY } from '../src/ga4-live.js';
 import { googlePart, totals, runSeoSnapshot, getSeo, SNAPSHOT_KEY, RUN_KEY, refused } from '../src/seo-snapshot.js';
@@ -28,6 +29,7 @@ const KEY = JSON.stringify({ client_email: 'example-dashboard@example-project.ia
 
 // Google, made up. 28 Nov 2026, 14:xx in London (GMT).
 const NOW = Date.parse('2026-11-28T14:20:00Z');
+const queryLimits = [];
 let gaFail = { src: false, core: false, hour: false }, scMode = 'ok', lastHour = '14';
 const asked = [], tokenAsks = [];
 const rowsOf = list => ({ rows: list.map(r => ({ dimensionValues: r.slice(0, -1).map(value => ({ value })), metricValues: [{ value: String(r[r.length - 1]) }] })) });
@@ -65,6 +67,7 @@ globalThis.fetch = async (url, opts = {}) => {
     const b = JSON.parse(opts.body);
     assert.equal(b.dataState, 'final');
     if (b.dimensions[0] === 'date') return json(200, { rows: Array.from({ length: 20 }, (_, i) => ({ keys: [new Date(Date.parse('2026-11-06') + i * 864e5).toISOString().slice(0, 10)], clicks: i < 13 ? 2 : 4, impressions: 100, position: i < 13 ? 20 : 15 })) });
+    if (b.dimensions[0] === 'query') queryLimits.push(b.rowLimit);
     if (b.dimensions[0] === 'query') return json(200, { rows: [{ keys: ['marketing consultant ely'], clicks: 6, impressions: 80, position: 3.44 }] });
     return json(200, { rows: [{ keys: ['https://www.phillips-uk.com/'], clicks: 9, impressions: 200, position: 8.1 }] });
   }
@@ -195,6 +198,7 @@ assert.deepEqual(sourcesAnswer(null, null, null), { channels: null, pages: null,
   const { snapshot } = await getSeo(e);
   assert.equal(snapshot.daily.length, 20);
   assert.deepEqual(snapshot.top.queries, [{ key: 'marketing consultant ely', clicks: 6, impressions: 80, position: 3.4 }]);
+  assert.deepEqual(queryLimits, [25], 'the top searches ask for 25 rows, with clicks, times shown and position, in the one call a day');
   assert.deepEqual([snapshot.top.from, snapshot.top.to], ['2026-11-19', '2026-11-25']);
   assert.equal(snapshot.sitemaps[0].errors, 0);
   // the Overview's part: the last 7 days with data against the 7 before; one day for Today
@@ -204,6 +208,10 @@ assert.deepEqual(sourcesAnswer(null, null, null), { channels: null, pages: null,
   assert.deepEqual([d.days, d.clicks, d.prev], [1, 4, 4]);
   assert.equal(googlePart(snapshot, '30d').prev, null, 'not enough days before: no comparison');
   assert.equal(googlePart(null, '7d'), null);
+  // the Overview's table gets up to 25 searches, each with its times shown and position (ten show, then Show all); the pages stay five
+  const many = { ...snapshot, top: { ...snapshot.top, queries: Array.from({ length: 30 }, (_, i) => ({ key: 'q' + i, clicks: 30 - i, impressions: 100 + i, position: 3 })), pages: Array.from({ length: 8 }, (_, i) => ({ key: 'p' + i, clicks: 1, impressions: 1, position: 1 })) } };
+  const gm = googlePart(many, '7d');
+  assert.equal(gm.top.queries.length, 25); assert.deepEqual(gm.top.queries[0], { key: 'q0', clicks: 30, impressions: 100, position: 3 }); assert.equal(gm.top.pages.length, 5);
   assert.deepEqual(totals([{ clicks: 1, impressions: 10, position: 2 }, { clicks: 3, impressions: 30, position: 6 }]), { clicks: 4, impressions: 40, position: 5 });
   // 8. a failed run keeps the last good snapshot and says why, with the step that fixes it
   scMode = 'off';
@@ -276,3 +284,25 @@ assert.deepEqual(sourcesAnswer(null, null, null), { channels: null, pages: null,
 }
 
 console.log('PASS commercial view: GA4 (people, today to the same hour Google has counted, unpadded hours, sources with AI assistants, landing pages, leads on named events, UK only, parts fail alone, once a minute, not connected), Search Console snapshot (Domain property, refusals explained, last good kept, the Overview part) and own records (enquiries, free checks, Xero payments)');
+
+// ---------- the admin's sortable tables (cloudflare/private/admin.html) ----------
+// 12. the sort helpers as the page runs them: most clicks first, ties to times shown then the name, nothing-to-show last whichever way,
+// a second press flips, another head starts highest first (Average position lowest first)
+{
+  const html = readFileSync(new URL('../private/admin.html', import.meta.url), 'utf8');
+  const grab = name => { const m = html.match(new RegExp('  function ' + name + '\\([^\\n]*\\n(?:    [^\\n]*\\n)*?  \\}\\n|  function ' + name + '\\([^\\n]*\\}\\n')); assert.ok(m, name + ' is in the admin page'); return m[0]; };
+  const { admSorted, admSortNext } = new Function(grab('admSorted') + grab('admSortNext') + 'return { admSorted, admSortNext };')();
+  const rows = [{ key: 'b', clicks: 2, impressions: 10, position: 5 }, { key: 'a', clicks: 2, impressions: 10, position: null }, { key: 'c', clicks: 2, impressions: 30, position: 2 }, { key: 'd', clicks: 9, impressions: 1, position: 8 }, { key: 'e', clicks: 0, impressions: 5, position: 1 }];
+  assert.deepEqual(admSorted(rows, 'clicks', 'desc', 'impressions', 'key').map(r => r.key), ['d', 'c', 'a', 'b', 'e'], 'most clicks first, ties to times shown, then the name');
+  assert.deepEqual(admSorted(rows, 'clicks', 'asc', 'impressions', 'key').map(r => r.key), ['e', 'c', 'a', 'b', 'd'], 'lowest first flips the order, ties still to times shown');
+  assert.deepEqual(admSorted(rows, 'position', 'asc', 'impressions', 'key').map(r => r.key), ['e', 'c', 'b', 'd', 'a'], 'average position, best first, a missing figure last');
+  assert.deepEqual(admSorted(rows, 'position', 'desc', 'impressions', 'key').map(r => r.key), ['d', 'b', 'c', 'e', 'a'], 'a missing figure stays last the other way too');
+  const st = { key: 'clicks', dir: 'desc' };
+  admSortNext(st, 'clicks'); assert.deepEqual([st.key, st.dir], ['clicks', 'asc'], 'a second press flips');
+  admSortNext(st, 'impressions'); assert.deepEqual([st.key, st.dir], ['impressions', 'desc'], 'another head starts highest first');
+  admSortNext(st, 'position', 'asc'); assert.deepEqual([st.key, st.dir], ['position', 'asc'], 'Average position starts lowest first');
+  // the markup rules the page keeps: a real button in the th, aria-sort, "Unavailable" for a screen reader, ten rows then Show all
+  assert.match(html, /createElement\('button'|el\('button', 'adm-sort'/); assert.match(html, /setAttribute\('aria-sort'/); assert.match(html, /'Unavailable'/);
+  assert.match(html, /var OV_TOP = 10/); assert.match(html, /'Show all'/); assert.match(html, /'Show fewer'/);
+}
+console.log('PASS admin tables: the sort order, ties and missing figures, the heads and Show all; Search Console asks for 25 searches');

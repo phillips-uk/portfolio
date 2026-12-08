@@ -513,6 +513,30 @@ a.dash-stat:hover { border-color: var(--line-2); }
 .adm-narrow { display: none; }
 @media (max-width: 899.98px) { .adm-wide { display: none; } .adm-narrow { display: flex; } }
 @media (max-width: 619.98px) { .adm-scroll { margin: 0 calc(-1 * var(--dash-panel-pad-phone)); padding: 0 var(--dash-panel-pad-phone); } .adm-table td { font-size: 14px; } .adm-table td.lead b { font-size: 14px; } }
+/* sortable heads (the group's organic tables): the label is a button, the arrow shows only on the sorted column, so heads keep their width */
+.adm-table th .adm-sort { position: relative; display: inline-block; margin: 0; padding: 2px 0; border: 0; border-radius: 4px; background: none; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
+.adm-table th .adm-sort:hover, .adm-table th .adm-sort.on { color: var(--text); }
+.adm-table th .adm-sort:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.adm-sort-i { position: absolute; left: -14px; top: 50%; margin-top: -2px; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--brand); opacity: 0; pointer-events: none; }
+.adm-sort.on .adm-sort-i { opacity: 1; } .adm-sort.on .adm-sort-i.asc { border-top: 0; border-bottom: 5px solid var(--brand); }
+.adm-table td.r.n { font-weight: 400; color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
+.adm-sorted { min-width: 0; container-type: inline-size; }
+.adm-sorted-in { display: flex; flex-direction: column; gap: 16px; }
+.adm-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* a table of one name and several figures (admTable stack) lays out stacked wherever its own panel is narrow, on a phone or in a half-width panel
+   on a desktop: the name takes a line and the figures sit under their heads, so the name is never squeezed */
+@container (max-width: 599.98px) {
+  .adm-table.adm-stack thead tr, .adm-table.adm-stack tbody tr { display: grid; grid-template-columns: repeat(var(--fig, 4), minmax(0, 1fr)); border-bottom: 1px solid var(--line-soft); }
+  .adm-table.adm-stack thead tr { border-bottom: 1px solid var(--line); }
+  .adm-table.adm-stack tbody tr:last-child { border-bottom: 0; }
+  .adm-table.adm-stack th, .adm-table.adm-stack td { padding: 4px 4px 12px; border: 0; white-space: normal; }
+  .adm-table.adm-stack th { padding-top: 12px; padding-bottom: 8px; font-size: 13px; line-height: 1.25; }
+  .adm-table.adm-stack th:first-child { display: none; }
+  .adm-table.adm-stack th .adm-sort { white-space: normal; }
+  .adm-table.adm-stack td.lead { grid-column: 1 / -1; padding: 12px 0 4px; }
+  .adm-table.adm-stack td:last-child, .adm-table.adm-stack th:last-child { padding-right: 0; }
+  .adm-table.adm-stack td.r, .adm-table.adm-stack td.num { font-size: 14px; }
+}
 /* a table that stacks into cards below 900, each cell under its own label */
 @media (max-width: 899.98px) {
   .adm-table.stack thead { display: none; }
@@ -2625,6 +2649,55 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 
   // Google search, from the daily Search Console snapshot (never asked on a page load), dated because it runs behind
   function oFact(dl, k, v, sub) { var d = el('div'), dd = el('dd', null, v); if (sub) dd.appendChild(el('small', null, sub)); d.appendChild(el('dt', null, k)); d.appendChild(dd); dl.appendChild(d); }
+  // The sortable tables (the group's organic tables, as Search Desk's admin): most clicks and most visits first. A table draws itself
+  // again in place, so the head you used keeps its focus, and the choice survives the minute refresh.
+  var OV_TOP = 10, OV_SORT = { q: { key: 'clicks', dir: 'desc', all: false }, p: { key: 'now', dir: 'desc' } };
+  // a figure that doesn't exist: a dash for the eye, "Unavailable" for a screen reader
+  function ovNone() { var w = el('span'); w.appendChild(el('span', null, '–')).setAttribute('aria-hidden', 'true'); w.appendChild(el('span', 'adm-vh', 'Unavailable')); return w; }
+  function ovFig(v, plain) { return v == null ? ovNone() : plain ? String(v) : num(v); }
+  // a column is [label, class, sortKey, firstDirection]; o.sort is { key, dir, on(key) }. The label is a real button inside the th
+  // (keyboard and screen reader), the th carries aria-sort, and only the sorted column shows its arrow, so heads never change width.
+  function admColHead(c, sort) {
+    var h = el('th', c[1] || null);
+    if (!c[2] || !sort) { h.textContent = c[0]; return h; }
+    var on = sort.key === c[2], b = el('button', 'adm-sort' + (on ? ' on' : '')); b.type = 'button'; b.setAttribute('data-sort', c[2]);
+    b.appendChild(document.createTextNode(c[0])); b.appendChild(el('i', 'adm-sort-i' + (on && sort.dir === 'asc' ? ' asc' : '')));
+    var nm = 'Sort by ' + c[0].toLowerCase() + ', ' + ((on ? sort.dir === 'desc' : c[3] === 'asc') ? 'lowest' : 'highest') + ' first'; b.setAttribute('aria-label', nm); b.title = nm;
+    b.addEventListener('click', function () { sort.on(c[2]); });
+    h.setAttribute('aria-sort', on ? (sort.dir === 'desc' ? 'descending' : 'ascending') : 'none'); h.appendChild(b); return h;
+  }
+  // rows by a figure (nothing-to-show last, whichever way), ties to a second figure, then the name, so the order is steady
+  function admSorted(list, key, dir, tie, name) {
+    var sg = dir === 'asc' ? 1 : -1;
+    return list.slice().sort(function (a, b) {
+      var x = a[key], y = b[key]; if (x == null && y == null) x = y = 0; else if (x == null) return 1; else if (y == null) return -1;
+      return x !== y ? (x < y ? -1 : 1) * sg : ((b[tie] || 0) - (a[tie] || 0)) || String(a[name]).localeCompare(String(b[name]));
+    });
+  }
+  // one press on a head: the same column flips, another starts with its own first direction
+  function admSortNext(st, key, first) { if (st.key === key) st.dir = st.dir === 'desc' ? 'asc' : 'desc'; else { st.key = key; st.dir = first || 'desc'; } }
+  // rows are { name, sub, cells: [[class, text or node, title]] }; o.stack lays the figures under their heads on phones
+  function admTable(cols, rows, o) {
+    var sc = el('div', 'adm-scroll'), t = el('table', 'adm-table' + (o.stack ? ' adm-stack' : '')), hr = el('tr'), tb = el('tbody');
+    cols.forEach(function (c) { hr.appendChild(admColHead(c, o.sort)); }); t.appendChild(el('thead')).appendChild(hr);
+    t.style.setProperty('--fig', String(cols.length - 1));
+    rows.forEach(function (r) {
+      var tr = el('tr'), td = el('td', 'lead'); td.appendChild(el('b', null, r.name)); if (r.sub) td.appendChild(el('span', null, r.sub)); tr.appendChild(td);
+      r.cells.forEach(function (c) { var d = el('td', c[0]); if (c[1] && typeof c[1] === 'object') d.appendChild(c[1]); else d.textContent = c[1]; if (c[2]) d.title = c[2]; tr.appendChild(d); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); sc.appendChild(t); return sc;
+  }
+  function ovTable(st, build) {
+    var holder = el('div', 'adm-sorted');
+    function draw(focus) {
+      st.on = function (key) { admSortNext(st, key, key === 'position' ? 'asc' : 'desc'); draw('[data-sort="' + key + '"]'); };
+      st.toggle = function () { st.all = !st.all; draw('.adm-qs-more'); };
+      holder.textContent = ''; holder.appendChild(build(st));
+      var f = focus ? holder.querySelector(focus) : null; if (f) f.focus();
+    }
+    draw(); return holder;
+  }
   function drawSearch() {
     var box = $('o-search'), h = homeOk();
     if (!state.home) return emptyLine(box, 'Loading…');
@@ -2639,35 +2712,32 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     oFact(dl, 'Average position', s.position == null ? '–' : String(s.position), d == null ? '' : !d ? 'The same as ' + before : (d > 0 ? 'Better' : 'Worse') + ' than ' + s.prevPosition + ' ' + before);
     oFact(dl, 'Click rate', s.impressions ? (Math.round(1000 * s.clicks / s.impressions) / 10) + '%' : '–');
     box.appendChild(dl);
-    var qs = (s.top && s.top.queries) || [];
-    if (qs.length) {
-      var sc = el('div', 'adm-scroll'), t = el('table', 'adm-table');
-      t.innerHTML = '<thead><tr><th>Top searches</th><th class="r">Clicks</th></tr></thead>';
-      var tb = el('tbody');
-      qs.forEach(function (q) { var tr = el('tr'), td = el('td', 'lead'); td.appendChild(el('b', null, q.key)); td.appendChild(el('span', null, 'Average position ' + q.position)); tr.appendChild(td); tr.appendChild(el('td', 'num', num(q.clicks))); tb.appendChild(tr); });
-      t.appendChild(tb); sc.appendChild(t); box.appendChild(sc);
-    }
+    var qs = ((s.top && s.top.queries) || []).map(function (q) { return { key: q.key, clicks: q.clicks, impressions: q.impressions, rate: q.impressions ? q.clicks / q.impressions : null, position: q.position }; });
+    if (qs.length) box.appendChild(ovTable(OV_SORT.q, function (st) {
+      var rows = admSorted(qs, st.key, st.dir, 'impressions', 'key'), shown = st.all ? rows : rows.slice(0, OV_TOP), wrap = el('div', 'adm-sorted-in');
+      wrap.appendChild(admTable([['Search'], ['Clicks', 'r', 'clicks'], ['Times shown', 'r n', 'impressions'], ['Click rate', 'r n', 'rate'], ['Average position', 'r n', 'position', 'asc']],
+        shown.map(function (q) { return { name: q.key, cells: [['num', ovFig(q.clicks)], ['r n', ovFig(q.impressions)], ['r n', q.rate == null ? ovNone() : (Math.round(1000 * q.rate) / 10) + '%'], ['r n', ovFig(q.position, true)]] }; }),
+        { stack: true, sort: { key: st.key, dir: st.dir, on: st.on } }));
+      if (rows.length > OV_TOP) wrap.appendChild(btn(st.all ? 'Show fewer' : 'Show all', 'ghost sm adm-qs-more', st.toggle));
+      return wrap;
+    }));
     var span = s.days > 1 ? scDay(s.from) + ' to ' + scDay(s.asOf) : scDay(s.asOf), topSpan = qs.length ? scDay(s.top.from) + ' to ' + scDay(s.top.to) : '';
     box.appendChild(el('p', 'dash-fine', 'Data covers ' + span + (topSpan && topSpan !== span ? ', top searches ' + topSpan : '') + '. Search Console runs 2 to 3 days behind.' + (run && !run.ok ? ' The last snapshot failed. Settings says why.' : '')));
   }
 
-  // Pages people land on: the top eight, how each moved and what it brought in one two-line cell, visits on the right
+  // Pages people land on: the top eight, how each moved under its name, then visits and leads, each head a sort button
   function drawLanding() {
     var box = $('o-landing'), g = state.ga4;
     if (gaState() !== 'ok') return emptyLine(box, gaWords());
     if (!g.pages) return emptyLine(box, 'Google Analytics is not available right now.');
     if (!g.pages.length) return emptyLine(box, 'No visits counted ' + RANGE_IN[range] + '.');
     box.innerHTML = '';
-    var sc = el('div', 'adm-scroll'), t = el('table', 'adm-table'), tb = el('tbody');
-    t.innerHTML = '<thead><tr><th>Page</th><th class="r">Visits</th></tr></thead>';
-    g.pages.forEach(function (p) {
-      var tr = el('tr'), td = el('td', 'lead');
-      td.appendChild(el('b', null, pageName(p.path)));
-      var sub = [shift(p.now, p.prev, false, gaBefore()), leadsText(p.leads)].filter(Boolean).join('. ');
-      if (sub) td.appendChild(el('span', null, sub));
-      tr.appendChild(td); tr.appendChild(el('td', 'num', num(p.now))); tb.appendChild(tr);
-    });
-    t.appendChild(tb); sc.appendChild(t); box.appendChild(sc);
+    var pgs = g.pages.map(function (p) { return { path: p.path, now: p.now, prev: p.prev, leads: p.leads ? (p.leads.enquiries || 0) + (p.leads.checks || 0) : null, detail: leadsText(p.leads) }; });
+    box.appendChild(ovTable(OV_SORT.p, function (st) {
+      return admTable([['Page'], ['Visits', 'r', 'now'], ['Leads', 'r n', 'leads']], admSorted(pgs, st.key, st.dir, st.key === 'now' ? 'leads' : 'now', 'path').map(function (p) {
+        return { name: pageName(p.path), sub: shift(p.now, p.prev, false, gaBefore()), cells: [['num', ovFig(p.now)], ['r n', ovFig(p.leads), p.detail]] };
+      }), { sort: { key: st.key, dir: st.dir, on: st.on } });
+    }));
   }
 
   function drawCommercial() {

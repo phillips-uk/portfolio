@@ -9,7 +9,7 @@
 // is missing the job says which step is missing, with Google's own reason.
 //
 // What is kept (R2 admin/seo/snapshot.json): clicks, times shown and average position a day for the last 90 days, the top
-// ten searches and pages for the last 7 days with data, and the sitemaps with their status. A failed run keeps the last
+// 25 searches and top ten pages for the last 7 days with data (clicks, times shown and average position each), and the sitemaps with their status. A failed run keeps the last
 // good snapshot and records the failure (admin/seo/last-run.json), so the page shows a dated figure and says the job failed.
 import { googleToken, serviceAccount, SCOPES } from './google-auth.js';
 
@@ -61,7 +61,7 @@ export async function take(env, now = Date.now()) {
   const last7 = { startDate: asOf ? daysBefore(asOf, 6) : ymd(new Date(now - 7 * 86400000)), endDate: asOf || end };
   const [pages, queries, maps] = await Promise.all([
     query({ ...last7, dimensions: ['page'], rowLimit: 10 }),
-    query({ ...last7, dimensions: ['query'], rowLimit: 10 }),
+    query({ ...last7, dimensions: ['query'], rowLimit: 25 }),
     google(`${api}/sitemaps`, token).catch(() => null),
   ]);
   const top = rows => rows.map(r => ({ key: r.keys[0], clicks: r.clicks || 0, impressions: r.impressions || 0, position: round1(r.position || 0) }));
@@ -108,7 +108,7 @@ export function totals(days) {
 }
 
 // The Overview's Google search part for a time filter: the snapshot's last n days with data against the n before (one day
-// for Today and Yesterday, as Search Console runs 2 to 3 days behind), and the top five searches and pages (always its
+// for Today and Yesterday, as Search Console runs 2 to 3 days behind), and the top 25 searches and top five pages (always its
 // last 7 days). null when there is no snapshot yet.
 export function googlePart(snapshot, range) {
   const all = snapshot && Array.isArray(snapshot.daily) ? snapshot.daily : [];
@@ -121,7 +121,7 @@ export function googlePart(snapshot, range) {
     days: n, asOf: all[all.length - 1].date, from: last[0].date,
     clicks: t.clicks, prev: b ? b.clicks : null, impressions: t.impressions, prevImpressions: b ? b.impressions : null,
     position: t.position, prevPosition: b ? b.position : null,
-    top: { from: top.from || null, to: top.to || null, queries: (top.queries || []).slice(0, 5), pages: (top.pages || []).slice(0, 5) },
+    top: { from: top.from || null, to: top.to || null, queries: (top.queries || []).slice(0, 25), pages: (top.pages || []).slice(0, 5) },
     takenAt: snapshot.takenAt, property: snapshot.property,
   };
 }

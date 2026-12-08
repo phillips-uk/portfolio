@@ -104,3 +104,14 @@ Each page family to its v5 template (Figma frames at 1440, 768 and 375):
 4. `node scripts/check-v5-system.cjs` (copied from the pilot when the build starts): every v5 page at 1440, 768 and 375, no findings.
 5. The Figma audit (`.design/figma-audit.js`) on "05 Templates · Phillips.", no findings (25 Nov 2026: 30 frames, none).
 6. The repo's own tests (`node cloudflare/src/ads-check/rules.test.mjs`, the ads-check flow and Google sign-in tests) and the local Worker: the form sends with the Turnstile test keys, `generate_lead` fires with no personal data, the Brief sign-up, both tools to a report (on test data only: a real run calls paid APIs), the consent banner.
+
+## Admin Overview: sortable Google search and landing page tables (8 Dec 2026, Lewis: same as Search Desk in every group admin)
+
+Drawn on "18 Admin · Phillips. (draft)" as "Admin · P. Overview · Google search tables, sortable (draft 8 Dec 2026)" (node `1675:21018`), a copy of Search Desk's frame (`1612:4893`, page "22 Admin · Search Desk") in the Phillips. brand mode with made-up Phillips. sample text. All fills bound to tokens, type 13, 14 and 15 only. The frame is checked by hand like Search Desk's, since the admin audit reads full screens only. Words: Search Desk's own, kept word for word (Copy Desk file `ui-admin-search-tables`).
+
+| Figma | Code (`cloudflare/private/admin.html`) | Notes |
+|---|---|---|
+| Sort head (idle, hover, desc, asc, focus) | `admColHead()`, `.adm-sort`, `.adm-sort-i` | A real `button` in the `th`, `aria-sort` on the th, `aria-label` and `title` say what the next press does ("Sort by clicks, highest first"). The arrow shows only on the sorted column. |
+| Top searches | `drawSearch()` through `admTable()` and `ovTable()` | Search, Clicks, Times shown, Click rate, Average position. Clicks highest first by default, ties to Times shown, then the name. Ten rows, then Show all / Show fewer (up to 25). The Worker's snapshot (`cloudflare/src/seo-snapshot.js`) asks Search Console for 25 searches, each with clicks, times shown and position, still one call a day. A missing figure is a dash for the eye and "Unavailable" for a screen reader (`ovNone()`). |
+| Pages people land on | `drawLanding()` through `admTable()` | Page (with how it moved), Visits, Leads (enquiries plus free checks; the enquiry and check split is its tooltip). Visits highest first by default, ties to Leads. |
+| Stacked table (375 frame) | `.adm-stack` in an `@container (max-width: 599.98px)` rule on `.adm-sorted` | The name takes a line, the figures sit under their heads. It applies wherever the panel itself is narrow: phones, and the half-width Google search panel on a desktop. Differs from Search Desk, whose panel is wide enough at 1440 (the Figma frame's 1440 drawing is the wide case). |
