@@ -303,6 +303,10 @@ console.log('PASS commercial view: GA4 (people, today to the same hour Google ha
   admSortNext(st, 'position', 'asc'); assert.deepEqual([st.key, st.dir], ['position', 'asc'], 'Average position starts lowest first');
   // the markup rules the page keeps: a real button in the th, aria-sort, "Unavailable" for a screen reader, ten rows then Show all
   assert.match(html, /createElement\('button'|el\('button', 'adm-sort'/); assert.match(html, /setAttribute\('aria-sort'/); assert.match(html, /'Unavailable'/);
+  // the Overview's layout as drawn in Figma: Sources and Pages side by side, Google search full width below them
+  assert.ok(html.indexOf('id="o-sources"') < html.indexOf('id="o-landing"') && html.indexOf('id="o-landing"') < html.indexOf('id="o-search"'), 'Sources, Pages people land on, then Google search');
+  assert.match(html, /@media \(min-width: 900px\) \{ #o-search \.dash-facts/, 'the four facts in two columns in the full-width panel');
+  assert.match(html, /e\.detail === 0/, 'focus goes back to a head only after a keyboard press');
   assert.match(html, /var OV_TOP = 10/); assert.match(html, /'Show all'/); assert.match(html, /'Show fewer'/);
 }
 console.log('PASS admin tables: the sort order, ties and missing figures, the heads and Show all; Search Console asks for 25 searches');

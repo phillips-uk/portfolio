@@ -347,6 +347,8 @@ a.dash-stat:hover { border-color: var(--line-2); }
 .dash-facts dd { margin: 0; padding-top: 3px; font: 600 15px/1.25 var(--body); color: var(--text); overflow-wrap: anywhere; }
 .dash-facts dd small { display: block; margin-top: 4px; font: 400 13px/1.5 var(--body); color: var(--muted); }
 .dash-facts dd small:empty { display: none; }
+/* the Google search panel is full width on the Overview: its four facts sit in two columns (Figma "Admin · P. Overview · Google search and Pages") */
+@media (min-width: 900px) { #o-search .dash-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; } }
 @media (max-width: 619.98px) { .dash-facts > div { grid-template-columns: 130px minmax(0, 1fr); } .dash-facts dt, .dash-facts dd { font-size: 14px; } }
 
 /* V5 Dash notice: a quiet line, its action as an arrow link */
@@ -1430,9 +1432,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
         </section>
         <div class="dash-cols adm-two">
           <section class="dash-panel"><h2 class="dash-ph2">Where visits came from</h2><div id="o-sources"><p class="dash-rows-empty">Loading…</p></div></section>
-          <section class="dash-panel"><h2 class="dash-ph2">Google search</h2><div class="ov-stack" id="o-search"><p class="dash-rows-empty">Loading…</p></div></section>
+          <section class="dash-panel"><h2 class="dash-ph2">Pages people land on</h2><div id="o-landing"><p class="dash-rows-empty">Loading…</p></div></section>
         </div>
-        <section class="dash-panel"><h2 class="dash-ph2">Pages people land on</h2><div id="o-landing"><p class="dash-rows-empty">Loading…</p></div></section>
+        <section class="dash-panel"><h2 class="dash-ph2">Google search</h2><div class="ov-stack" id="o-search"><p class="dash-rows-empty">Loading…</p></div></section>
         <div class="dash-cols">
           <div class="dash-col">
             <section class="dash-panel"><h2 class="dash-ph2">Latest activity</h2><div class="adm-chs" id="activity"></div></section>
@@ -2663,7 +2665,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var on = sort.key === c[2], b = el('button', 'adm-sort' + (on ? ' on' : '')); b.type = 'button'; b.setAttribute('data-sort', c[2]);
     b.appendChild(document.createTextNode(c[0])); b.appendChild(el('i', 'adm-sort-i' + (on && sort.dir === 'asc' ? ' asc' : '')));
     var nm = 'Sort by ' + c[0].toLowerCase() + ', ' + ((on ? sort.dir === 'desc' : c[3] === 'asc') ? 'lowest' : 'highest') + ' first'; b.setAttribute('aria-label', nm); b.title = nm;
-    b.addEventListener('click', function () { sort.on(c[2]); });
+    b.addEventListener('click', function (e) { sort.on(c[2], e.detail === 0); });
     h.setAttribute('aria-sort', on ? (sort.dir === 'desc' ? 'descending' : 'ascending') : 'none'); h.appendChild(b); return h;
   }
   // rows by a figure (nothing-to-show last, whichever way), ties to a second figure, then the name, so the order is steady
@@ -2691,8 +2693,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function ovTable(st, build) {
     var holder = el('div', 'adm-sorted');
     function draw(focus) {
-      st.on = function (key) { admSortNext(st, key, key === 'position' ? 'asc' : 'desc'); draw('[data-sort="' + key + '"]'); };
-      st.toggle = function () { st.all = !st.all; draw('.adm-qs-more'); };
+      // the table is drawn again, so a keyboard press hands focus back to the same control; a mouse click leaves no ring behind
+      st.on = function (key, kb) { admSortNext(st, key, key === 'position' ? 'asc' : 'desc'); draw(kb ? '[data-sort="' + key + '"]' : null); };
+      st.toggle = function (e) { st.all = !st.all; draw(e && e.detail === 0 ? '.adm-qs-more' : null); };
       holder.textContent = ''; holder.appendChild(build(st));
       var f = focus ? holder.querySelector(focus) : null; if (f) f.focus();
     }
