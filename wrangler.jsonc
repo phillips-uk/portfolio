@@ -32,7 +32,11 @@
     // The Expansion website demo (~/Developer/site-platform, sites/expansion), served at /expansion-website by invite
     // (rate-card.js, mountedSite). MountedSite is reachable only through this binding, never over HTTP. expansion-demo
     // must be deployed with that entrypoint before this Worker is.
-    { "binding": "EXPANSION_SITE", "service": "expansion-demo", "entrypoint": "MountedSite" }
+    { "binding": "EXPANSION_SITE", "service": "expansion-demo", "entrypoint": "MountedSite" },
+    // phillips-uk.com's 27 word pages, /office and /_p/ (cloudflare/src/front-door.js, 10 Dec 2026): the Site Platform's
+    // phillips-site Worker (~/Developer/site-platform, sites/phillips), entrypoint FrontSite, reachable only through this
+    // binding. phillips-site must be deployed before this Worker is. Off switch: FRONT_DOOR in front-door.js.
+    { "binding": "PHILLIPS_SITE", "service": "phillips-site", "entrypoint": "FrontSite" }
   ],
   "r2_buckets": [
     { "binding": "BLOBS", "bucket_name": "phillips-blobs" }

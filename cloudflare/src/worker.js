@@ -17,6 +17,7 @@ import { isAdsCheckPath, adsCheck, cleanupAdsChecks, keepAdsReport } from './goo
 import { isSignInPath, googleSignIn } from './google-signin.js';
 import { cleanupToolRates } from './tools-gate.js';
 import { CONSENT_HEAD, CONSENT_TAG, consentChoice } from './consent.js';
+import { frontDoor } from './front-door.js';
 
 const loaders = {
   'audit-share':                () => import('../../netlify/functions/audit-share.js'),
@@ -153,6 +154,14 @@ async function route(request, env, ctx) {
   // /expansion-website and everything under it goes to the expansion-demo Worker (EXPANSION_SITE), as it is (no GTM).
   const mounted = mountedKey(url.pathname);
   if (mounted) return mountedSite(request, url, env, ctx, mounted);
+
+  // The 27 word pages, /office and /_p/ from the Site Platform's phillips-site Worker (cloudflare/src/front-door.js), with
+  // GTM and the consent banner added here as on every page. Off, or if the platform can't answer a page: today's files.
+  const front = await frontDoor(request, url, env, {
+    tag: withGtm,
+    finish: res => (url.pathname.replace(/\/$/, '') === '/guides' ? withLatestIssue(res, env) : res),
+  });
+  if (front) return front;
 
   const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
 
