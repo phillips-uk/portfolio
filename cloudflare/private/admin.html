@@ -1791,7 +1791,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
             <div class="dash-stat"><b id="tu-web">–</b><span>Website Checks this week</span><small id="tu-web-s"></small></div>
             <div class="dash-stat"><b id="tu-ads">–</b><span>Google Ads Checks this week</span><small id="tu-ads-s"></small></div>
             <div class="dash-stat"><b id="tu-cards">–</b><span>Lead cards this week</span><small id="tu-cards-s"></small></div>
-            <div class="dash-stat"><b id="s-30">–</b><span>Audits, last 30 days</span><small id="s-30-s"></small></div>
+            <div class="dash-stat"><b id="s-30">–</b><span>Reports, last 30 days</span><small id="s-30-s"></small></div>
           </div>
           <section class="dash-panel pr-sec">
             <div class="pr-side"><h2>Free checks <button type="button" class="ph-i" aria-expanded="false" aria-controls="tu-about" aria-label="How this works"></button></h2><p>Checks visitors finished, last eight weeks.</p><p class="ph-note" id="tu-about" hidden>Your own runs aren't counted. A Lead card is made when a visitor leaves their details after a check. Refused means the check never ran: crawlers, failed spam checks, too many tries from one connection, or the free-use limits.</p></div>
@@ -1817,8 +1817,14 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
           </div>
           <div class="se-tp" data-tp="audits" hidden>
           <section class="dash-panel pr-sec">
-            <div class="pr-side"><h2>Landing page audits</h2><p>The older audit tool, kept for its reports.</p><p class="dash-fine" id="sa-stats">–</p></div>
-            <div class="pr-try"><ul class="dash-rows" id="audits"><li class="dash-rows-empty">Loading…</li></ul><button type="button" class="btn" id="sa-more" hidden>Show all</button></div>
+            <div class="pr-side"><h2>Reports</h2><p>Every Website Check and Google Ads Check report, newest first. Each is kept 30 days, or longer when saved to an account.</p><p class="dash-fine" id="cr-stats">–</p></div>
+            <div class="pr-try">
+              <div class="adm-seg" id="cr-seg" role="group" aria-label="Show"><button type="button" data-t="all" aria-pressed="true">All</button><button type="button" data-t="web" aria-pressed="false">Website Check</button><button type="button" data-t="ads" aria-pressed="false">Google Ads Check</button></div>
+              <ul class="dash-rows" id="cr-list"><li class="dash-rows-empty">Loading…</li></ul><button type="button" class="btn" id="cr-more" hidden>Show all</button>
+              <details class="pr-fold"><summary><span class="pr-sub">Old landing page audits</span><span class="pr-sum" id="sa-stats">–</span></summary>
+                <ul class="dash-rows" id="audits"><li class="dash-rows-empty">Loading…</li></ul><button type="button" class="btn" id="sa-more" hidden>Show all</button>
+              </details>
+            </div>
           </section>
           </div>
         </div>
@@ -5785,14 +5791,40 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     });
   }
 
+  // Reports from the two free checks (admin.js checkReports): filter by tool, ten at a time
+  var CR_SHOW = 10, crAll = false, crTool = 'all';
+  var CR_TOOL = { web: { name: 'Website Check', icon: 'globe' }, ads: { name: 'Google Ads Check', icon: 'search' } };
+  function renderCheckReports(c) {
+    var list = $('cr-list'), more = $('cr-more');
+    list.innerHTML = '';
+    if (!c) { list.appendChild(el('li', 'dash-rows-empty', 'Couldn’t load the reports. Refresh to try again.')); more.hidden = true; return; }
+    $('s-30').textContent = c.last30;
+    $('s-30-s').textContent = c.last7 + ' in the last 7 days';
+    var mine = c.reports.filter(function (r) { return r.preview; }).length;
+    $('cr-stats').textContent = plural(c.reports.length, 'report', 'reports') + ' saved · ' + mine + ' your own';
+    Array.prototype.forEach.call($('cr-seg').querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.t === crTool));
+      b.onclick = function () { crTool = b.dataset.t; crAll = false; renderCheckReports(c); };
+    });
+    var rows = c.reports.filter(function (r) { return crTool === 'all' || r.tool === crTool; });
+    if (!rows.length) { list.appendChild(el('li', 'dash-rows-empty', 'No reports in the last 30 days.')); more.hidden = true; return; }
+    rows.slice(0, crAll ? rows.length : CR_SHOW).forEach(function (r) {
+      var t = CR_TOOL[r.tool] || CR_TOOL.web;
+      var sub = [t.name, r.fixes != null ? plural(r.fixes, 'fix', 'fixes') : '', r.preview ? 'Your own run' : '', r.kept ? 'Saved to an account' : ''].filter(Boolean).join(' · ');
+      list.appendChild(listRow({ icon: t.icon, title: r.name, sub: sub, meta: fmt(r.at), act: (function () { var a = link(r.url, 'Report', 'btn sm'); a.target = '_blank'; a.rel = 'noopener'; return a; })() }));
+    });
+    more.hidden = rows.length <= CR_SHOW;
+    more.textContent = crAll ? 'Show fewer' : 'Show all ' + rows.length;
+    more.onclick = function () { crAll = !crAll; renderCheckReports(c); };
+  }
+
   var SA_SHOW = 5, saAll = false;
   function renderSite() {
     renderToolUsage();
     var list = $('audits'), more = $('sa-more');
-    if (!state.site) { list.innerHTML = ''; list.appendChild(el('li', 'dash-rows-empty', 'Couldn’t load the audits. Refresh to try again.')); more.hidden = true; return; }
+    if (!state.site) { renderCheckReports(null); list.innerHTML = ''; list.appendChild(el('li', 'dash-rows-empty', 'Couldn’t load the audits. Refresh to try again.')); more.hidden = true; return; }
     var d = state.site;
-    $('s-30').textContent = d.audits.last30;
-    $('s-30-s').textContent = d.audits.total + ' since launch';
+    renderCheckReports(d.checks);
     $('sa-stats').textContent = d.audits.last7 + ' in 7 days · ' + d.audits.last30 + ' in 30 · ' + d.audits.total + ' in all';
     list.innerHTML = '';
     if (!d.recent.length) { list.appendChild(el('li', 'dash-rows-empty', 'No audits yet.')); more.hidden = true; return; }

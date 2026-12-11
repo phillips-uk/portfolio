@@ -208,6 +208,73 @@ async function siteSummary(env) {
   return {
     audits: { total: keys.length, last7: keys.filter(k => day(k) >= since(7)).length, last30: keys.filter(k => day(k) >= since(30)).length },
     recent,
+    checks: await checkReports(env),
+  };
+}
+
+// Every saved report from the two free checks, newest first, for /admin#site.
+// Reports live 30 days (reports/), or longer when kept with a visitor's account (kept/).
+// Since 11 Dec 2026 each report carries its summary in R2 custom metadata (name, preview, fixes);
+// older ones are opened to read it, the newest READ_OLD only, so the list stays quick.
+const CHECK_TOOLS = [
+  { tool: 'ads', prefix: 'tools/google-ads-check/', url: id => `/google-ads-audit/r/${id}`, name: r => r.accountName },
+  { tool: 'web', prefix: 'tools/website-check/', url: id => `/website-check/r/${id}`, name: r => r.domain },
+];
+const READ_OLD = 40;
+
+async function listAll(env, prefix) {
+  const out = [];
+  let cursor;
+  do {
+    const page = await env.BLOBS.list({ prefix, cursor, include: ['customMetadata'] });
+    out.push(...page.objects);
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  return out;
+}
+
+export async function checkReports(env) {
+  const byId = new Map();
+  for (const t of CHECK_TOOLS) {
+    for (const sub of ['reports/', 'kept/']) {
+      for (const o of await listAll(env, t.prefix + sub)) {
+        const id = o.key.split('/').pop().replace(/\.json$/, '');
+        if (!/^[a-f0-9]{32}$/.test(id)) continue;
+        const seen = byId.get(id);
+        if (seen) { seen.kept = seen.kept || sub === 'kept/'; continue; }
+        const m = o.customMetadata || {};
+        byId.set(id, {
+          tool: t.tool, id, key: o.key, at: new Date(o.uploaded).toISOString(), url: t.url(id), kept: sub === 'kept/',
+          name: m.name || '', preview: m.preview === '1', fixes: m.fixes != null && m.fixes !== '' ? Number(m.fixes) : null,
+          _t: t, _full: m.fixes != null && m.fixes !== '',
+        });
+      }
+    }
+  }
+  const list = [...byId.values()].sort((a, b) => (a.at < b.at ? 1 : -1));
+  // Older reports have no summary in their metadata: open the newest of them to read it
+  const toRead = list.filter(r => !r._full).slice(0, READ_OLD);
+  for (let i = 0; i < toRead.length; i += 8) {
+    await Promise.all(toRead.slice(i, i + 8).map(async r => {
+      try {
+        const obj = await env.BLOBS.get(r.key);
+        if (!obj) return;
+        const rep = await obj.json();
+        r.name = r._t.name(rep) || r.name;
+        r.preview = !!rep.preview;
+        r.fixes = Array.isArray(rep.weaknesses) ? rep.weaknesses.length : null;
+        if (rep.checkedAt) r.at = rep.checkedAt;
+      } catch { /* leave the row as listed */ }
+    }));
+  }
+  const since = d => new Date(Date.now() - d * 86400000).toISOString();
+  return {
+    last7: list.filter(r => r.at >= since(7)).length,
+    last30: list.filter(r => r.at >= since(30)).length,
+    reports: list.map(({ tool, id, at, url, kept, name, preview, fixes }) => ({
+      tool, id, at, url, kept, preview, fixes,
+      name: name || (tool === 'ads' ? 'Google Ads account' : 'Website'),
+    })),
   };
 }
 

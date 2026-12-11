@@ -160,11 +160,11 @@ export async function buildReport(readEnv, env, m, customerId, access, pricing, 
     target: result.target, yardstick: result.yardstick, brand: opts.brand || null,
     quote: q, pricingVersion: pricing.version || 0, operations: m.ops, queryRows: data.__diag, preview: !!access.admin, route,
   };
-  await put(env, PREFIX + 'reports/' + id + '.json', report, { name: report.accountName.slice(0, 100) });
+  await put(env, PREFIX + 'reports/' + id + '.json', report, { name: report.accountName.slice(0, 100), preview: report.preview ? '1' : '0', fixes: String(report.weaknesses.length) });
   // Kept with the visitor's account when signed in (Accounts Plan step 2): a copy outside the clean-up and a dashboard line
   if (opts.accountId) {
     try {
-      await put(env, PREFIX + 'kept/' + id + '.json', report, { name: report.accountName.slice(0, 100) });
+      await put(env, PREFIX + 'kept/' + id + '.json', report, { name: report.accountName.slice(0, 100), preview: report.preview ? '1' : '0', fixes: String(report.weaknesses.length) });
       await saveCheck(env, opts.accountId, { id, tool: 'ads', domain: report.accountName, checkedAt: report.checkedAt, fixes: report.weaknesses.length });
     } catch (err) { console.warn('ads-check: keep for account', err && err.message); }
   }
@@ -213,7 +213,7 @@ export async function keepAdsReport(env, id) {
   let r = await getJson(env, PREFIX + 'reports/' + id + '.json');
   if (!r || Date.now() - Date.parse(r.checkedAt) > REPORT_DAYS * 86400000) r = await getJson(env, PREFIX + 'kept/' + id + '.json');
   if (!r) return null;
-  await put(env, PREFIX + 'kept/' + id + '.json', r, { name: String(r.accountName || '').slice(0, 100) });
+  await put(env, PREFIX + 'kept/' + id + '.json', r, { name: String(r.accountName || '').slice(0, 100), preview: r.preview ? '1' : '0', fixes: String((r.weaknesses || []).length) });
   return { id, tool: 'ads', domain: r.accountName, checkedAt: r.checkedAt, fixes: (r.weaknesses || []).length };
 }
 

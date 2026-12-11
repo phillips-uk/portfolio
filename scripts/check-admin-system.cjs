@@ -101,7 +101,7 @@ const SCREENS = [
   ['pricing', '', '', { h1: 'Pricing', see: [S.CHOICE] }],
   ['site', '', '', { h1: 'Site', see: ['Home', 'Web design'] }],
   ['site', 'free checks tab', "document.querySelector('#s-tabs [data-t=checks]').click()", { h1: 'Site', on: TAB('#s-tabs [data-t=checks]'), see: ['Shortcuts'] }],
-  ['site', 'audits tab', "document.querySelector('#s-tabs [data-t=audits]').click()", { h1: 'Site', on: TAB('#s-tabs [data-t=audits]'), see: [S.DOMAIN] }],
+  ['site', 'audits tab', "document.querySelector('#s-tabs [data-t=audits]').click()", { h1: 'Site', on: TAB('#s-tabs [data-t=audits]'), see: ['Reports', 'Old landing page audits'] }],
   ['sitepage/', '', '', { h1: 'Home', see: ['Top of the page', 'Footer (all pages)'] }],
   ['sitepage/', 'part open', "document.querySelector('.se-card').click()", { h1: 'Home|Top of the page', on: "!document.getElementById('se-panel').hidden", see: ['Line under the heading', 'Save'] }],
   ['sitepage/', 'in Google open', "document.querySelectorAll('.se-card')[3].click()", { h1: 'Home|In Google', on: "!document.getElementById('se-panel').hidden", see: ['Page title', 'Description'] }],

@@ -156,7 +156,13 @@ function fixtures() {
     { domain: LONG_DOMAIN, score: 72, band: 'good', keyword: 'mot ely', auditedAt: at(-1), report: '/r/example1' },
     { domain: 'example-florist.co.uk', score: 58, band: 'fair', keyword: 'florist cambridge', auditedAt: at(-3), report: '/r/example2' },
     { domain: 'example-cafe.co.uk', score: 81, band: 'good', keyword: '', auditedAt: at(-6), report: null },
-  ] };
+  ], checks: { last7: 3, last30: 5, reports: [
+    { tool: 'ads', id: 'a'.repeat(32), at: at(-1), url: '/google-ads-audit/r/' + 'a'.repeat(32), kept: false, preview: true, fixes: 7, name: 'Example Auctions Ltd' },
+    { tool: 'web', id: 'b'.repeat(32), at: at(-2), url: '/website-check/r/' + 'b'.repeat(32), kept: true, preview: false, fixes: 4, name: LONG_DOMAIN },
+    { tool: 'web', id: 'c'.repeat(32), at: at(-4), url: '/website-check/r/' + 'c'.repeat(32), kept: false, preview: false, fixes: 9, name: 'example-florist.co.uk' },
+    { tool: 'ads', id: 'd'.repeat(32), at: at(-9), url: '/google-ads-audit/r/' + 'd'.repeat(32), kept: false, preview: false, fixes: 3, name: 'Example Builders' },
+    { tool: 'web', id: 'e'.repeat(32), at: at(-20), url: '/website-check/r/' + 'e'.repeat(32), kept: false, preview: false, fixes: null, name: 'example-cafe.co.uk' },
+  ] } };
   const desk = { ready: true, companies: [{ id: 'ws_example01', name: 'Example Builders Ltd' }, { id: 'ws_example02', name: 'Example Bakery Ltd' }, { id: 'ws_example03', name: LONG_CHOICE }], health: { ws_example01: { id: 'ws_example01', currency: 'GBP', dataOk: true, dates: { from: day(-7), to: day(-1) }, link: 'https://www.phillips-uk.com/desk/', last30: { spend: 4800, conversions: 124, value: null },
     findings: [{ daily: true, head: 'Search terms to add as negatives', campaign: 'Search, Builders', money: 120, per: 'a month' }, { daily: true, head: 'Budget runs out before 3pm', campaign: 'Search, Extensions', money: 80, per: 'a week' }], summary: { count: 2, money: 200 } } } };
   const docs = {};
