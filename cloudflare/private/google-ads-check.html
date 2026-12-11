@@ -39,12 +39,12 @@
   "@type": "FAQPage",
   "mainEntity": [
     { "@type": "Question", "name": "Is the Google Ads Check free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, for small and medium businesses: one free check per Google Ads account every 30 days. Agencies checking clients' accounts can ask me about a paid audit." } },
-    { "@type": "Question", "name": "Can you change anything in my account?", "acceptedAnswer": { "@type": "Answer", "text": "The check itself only reads. If you sign in with Google, Google's permission screen says the app can see and change your Google Ads data, because Google offers no read-only version of that permission. The check uses it only to read, and forgets the sign-in as soon as the check runs. If you invite my manager account instead, the link is removed as soon as the check finishes. Nothing in your account changes unless you buy a fix and approve the exact list of changes first." } },
+    { "@type": "Question", "name": "Can you change anything in my account?", "acceptedAnswer": { "@type": "Answer", "text": "The check itself only reads. Google's permission screen says the app can see and change your Google Ads data, because Google offers no read-only version of that permission. The check uses it only to read, and forgets the sign-in as soon as the check runs. Nothing in your account changes unless you buy a fix and approve the exact list of changes first." } },
     { "@type": "Question", "name": "What does it look at?", "acceptedAnswer": { "@type": "Answer", "text": "Conversion tracking, campaign settings such as location targeting and networks, search terms and negatives, keywords and Quality Score, ads and assets, bidding and budgets, and Shopping and Performance Max where you run them. It also checks that your most used landing pages load, summarises the changes Google Ads reports for the last 28 days and shows up to 13 months of results." } },
     { "@type": "Question", "name": "What happens to my data?", "acceptedAnswer": { "@type": "Answer", "text": "The report is saved for 30 days so its link works, then deleted. I keep a scrambled version of the account ID to allow one free check every 30 days." } },
     { "@type": "Question", "name": "Does it use AI?", "acceptedAnswer": { "@type": "Answer", "text": "No, on purpose. Every result comes from fixed, written rules, the checks I'd run by hand. The same data always gets the same answer, every figure can be traced back to your account, and your account data never goes to an AI company." } },
     { "@type": "Question", "name": "Is this a Google Ads audit or a health check?", "acceptedAnswer": { "@type": "Answer", "text": "Both. It checks conversion tracking, campaign settings, search terms, keywords, ads, bidding and account structure. If you run Shopping or Performance Max campaigns, it checks those too. The report shows what's working, what needs attention and where to start." } },
-    { "@type": "Question", "name": "How long does it take, and do I need to sign up?", "acceptedAnswer": { "@type": "Answer", "text": "It takes a few minutes and there is nothing to sign up for. Sign in with Google, or invite my manager account read only from inside Google Ads." } },
+    { "@type": "Question", "name": "How long does it take, and do I need to sign up?", "acceptedAnswer": { "@type": "Answer", "text": "It takes a few minutes and there is nothing to sign up for. Sign in with Google and pick the account to check." } },
     { "@type": "Question", "name": "Can I check my account myself?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. My Google Ads audit checklist takes you through what I'd check, in the order I'd check it, and ends with how to decide what to fix first: https://www.phillips-uk.com/guides/google-ads-audit-checklist/" } }
   ]
 }
@@ -59,7 +59,7 @@
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preload" href="/fonts/manrope-latin-v20.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/v5.css?v=22">
-<link rel="stylesheet" href="/tools.css?v=38">
+<link rel="stylesheet" href="/tools.css?v=39">
 <link rel="stylesheet" href="/pictures.css?v=6">
 </head>
 <body class="v5" data-page="form">
@@ -80,27 +80,16 @@
     <p class="v-lede">Find out what's set up well, where you're wasting budget and what to tackle first. The check only reads your Google Ads account.</p>
     <div class="vtool">
       <div class="vtool-main">
-        <div class="vtool-choice" id="tool-choice" role="group" aria-label="How to start" hidden><button type="button" class="vchip" data-choice="google" aria-pressed="false">Sign in with Google</button><button type="button" class="vchip" data-choice="id" aria-pressed="true">Customer ID</button></div>
-        <div class="steps-card signin-card" id="step-google" hidden="">
+        <div class="steps-card signin-card" id="step-google">
       <a class="gsi-btn" id="gsi-btn" href="/tools/google-ads-check/oauth/start">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path></svg>
         <span>Sign in with Google</span>
       </a>
       <p class="hero-note">Sign in with the Google account you use for Google Ads, then pick the account to check. The check only reads it; the sign-in is forgotten as soon as the check runs.</p>
-      <p class="or-line"><span>or use your customer ID</span></p>
     </div>
         <div class="steps-card" id="step-pick" hidden="">
       <h2 class="step-h">Which account should I check?</h2>
       <div class="pick-list" id="pick-list"></div>
-      <p class="hero-note"><button type="button" class="linkish" id="pick-other">Use a different Google account</button> · <button type="button" class="linkish" id="pick-cancel">Use a customer ID instead</button></p>
-    </div>
-        <div class="steps-card" id="step-id">
-      <form class="check-form" id="id-form" novalidate="">
-        <label for="cid" style="position:absolute;left:-9999px">Your Google Ads customer ID</label>
-        <input type="text" id="cid" inputmode="numeric" autocomplete="off" placeholder="Customer ID, e.g. 123-456-7890" maxlength="12" required="">
-        <button type="submit">Start my check</button>
-      </form>
-      <p class="hero-note">Your customer ID is the 10-digit number at the top of Google Ads, next to the account name.</p>
       <details class="target-opt" id="target-opt">
         <summary>Add a target (optional)</summary>
         <div class="target-row">
@@ -110,25 +99,15 @@
         </div>
         <p class="hero-note">I'll judge campaigns, devices and budgets against your target. Leave it blank and I'll use your account's own average. The brand name is used to find searches for your name in Performance Max.</p>
       </details>
-    </div>
-        <div class="steps-card" id="step-invite" hidden="">
-      <h2 class="step-h">Invite my manager account, read only</h2>
-      <ol class="invite-steps">
-        <li>In Google Ads, open <a href="https://ads.google.com/aw/accountaccess/managers" target="_blank" rel="noopener">Admin, then Access and security, then Managers</a>.</li>
-        <li>Press the blue + button and enter <b class="mgr">495-618-4074</b>.</li>
-        <li>If Google asks for an access level, choose Read only. Then send the invitation.</li>
-      </ol>
-      <div class="btn-row"><button type="button" class="btn-filled" id="sent">I've sent it</button><button type="button" class="btn-outline" id="back">Change the customer ID</button></div>
-      <div class="check-ts" id="check-ts"></div>
-      <p class="hero-note">The check accepts the invitation, reads the account and removes the link straight away. Nothing in your account is changed.</p>
+      <p class="hero-note"><button type="button" class="linkish" id="pick-other">Use a different Google account</button></p>
     </div>
         <p class="check-status" id="check-status" role="status" aria-live="polite"></p>
         <ol class="progress" id="progress" hidden="">
-      <li>Accepting the invitation</li>
+      <li>Opening the account</li>
       <li>Reading campaigns, budgets and settings</li>
       <li>Reading conversions, search terms and keywords</li>
       <li>Reading ads and Shopping, checking landing pages</li>
-      <li>Checking the rules and removing the link</li>
+      <li>Checking the rules</li>
     </ol>
       </div>
       <aside class="vtool-get"><h2 class="v-h3">What you get</h2><p class="v-body">A report showing what’s working, what’s wasting budget and what to fix first. No sales call.</p></aside>
@@ -325,9 +304,9 @@
     <h2 class="v-h2" data-v5>Questions about the check.</h2>
     <div data-v5>
       <details><summary>Is this a Google Ads audit or a health check?</summary><p>Both. It checks conversion tracking, campaign settings, search terms, keywords, ads, bidding and account structure. If you run Shopping or Performance Max campaigns, it checks those too. The report shows what's working, what needs attention and where to start.</p></details>
-      <details><summary>How long does it take, and do I need to sign up?</summary><p>It takes a few minutes and there is nothing to sign up for. Sign in with Google, or invite my manager account read only from inside Google Ads.</p></details>
+      <details><summary>How long does it take, and do I need to sign up?</summary><p>It takes a few minutes and there is nothing to sign up for. Sign in with Google and pick the account to check.</p></details>
       <details><summary>Is the Google Ads Check free?</summary><p>Yes, for small and medium businesses: one free check per Google Ads account every 30 days. Agencies checking clients' accounts can ask me about a paid audit.</p></details>
-      <details><summary>Can you change anything in my account?</summary><p>The check itself only reads. If you sign in with Google, Google's permission screen says the app can see and change your Google Ads data, because Google offers no read-only version of that permission. The check uses it only to read, and forgets the sign-in as soon as the check runs. If you invite my manager account instead, the link is removed as soon as the check finishes. Nothing in your account changes unless you buy a fix and approve the exact list of changes first.</p></details>
+      <details><summary>Can you change anything in my account?</summary><p>The check itself only reads. Google's permission screen says the app can see and change your Google Ads data, because Google offers no read-only version of that permission. The check uses it only to read, and forgets the sign-in as soon as the check runs. Nothing in your account changes unless you buy a fix and approve the exact list of changes first.</p></details>
       <details><summary>What does it look at?</summary><p>Conversion tracking, campaign settings such as location targeting and networks, search terms and negatives, keywords and Quality Score, ads and assets, bidding and budgets, and Shopping and Performance Max where you run them. It also checks that your most used landing pages load, summarises the changes Google Ads reports for the last 28 days and shows up to 13 months of results.</p></details>
       <details><summary>What happens to my data?</summary><p>The report is saved for 30 days so its link works, then deleted. I keep a scrambled version of the account ID to allow one free check every 30 days.</p></details>
       <details><summary>Does it use AI?</summary><p>No, on purpose. Every result comes from fixed, written rules, the checks I'd run by hand. The same data always gets the same answer, every figure can be traced back to your account, and your account data never goes to an AI company.</p></details>
@@ -370,27 +349,9 @@
   </div>
 </footer><!-- /v5:footer -->
 <script src="/v5.js?v=5" defer></script>
-<script src="/tool-google-ads-check.js?v=31" defer></script>
+<script src="/tool-google-ads-check.js?v=32" defer></script>
 <script src="/tool-feedback.js?v=2" defer></script>
 <script src="/to-top.js?v=1" defer></script>
 <script src="/contact-form.js?v=2" defer></script>
-<script>
-// The tool panel's two ways in (Figma "V5 Tool panel"). tool-google-ads-check.js still shows and hides every step; while it
-// offers both Sign in with Google (#step-google) and the customer ID (#step-id), these chips pick which one is shown.
-(function () {
-  var box = document.getElementById('tool-choice'), panel = box.closest('.vtool'), g = document.getElementById('step-google'), id = document.getElementById('step-id');
-  var pick = 'id';
-  function sync() {
-    var both = !g.hidden && !id.hidden;
-    box.hidden = !both;
-    if (both) panel.setAttribute('data-choice', pick); else panel.removeAttribute('data-choice');
-    box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.choice === pick)); });
-  }
-  box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; pick = b.dataset.choice; sync(); });
-  new MutationObserver(sync).observe(g, { attributes: true, attributeFilter: ['hidden'] });
-  new MutationObserver(sync).observe(id, { attributes: true, attributeFilter: ['hidden'] });
-  sync();
-})();
-</script>
 </body>
 </html>

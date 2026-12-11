@@ -9,6 +9,17 @@
 
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
 
+// Bid strategies that do not bid on conversions (11 Dec 2026). Broad match needs conversion-based Smart Bidding to filter
+// searches, and Target impression share and Maximise clicks are automated but chase visibility or clicks, not results.
+// ENHANCED_CPC is in here because Google has turned it into plain manual CPC.
+const NOT_CONVERSION_BIDDING = new Set(['MANUAL_CPC', 'MANUAL_CPM', 'MANUAL_CPV', 'ENHANCED_CPC', 'TARGET_IMPRESSION_SHARE', 'TARGET_SPEND']);
+const BIDDING_LABEL = {
+  MANUAL_CPC: 'manual CPC', MANUAL_CPM: 'manual CPM', MANUAL_CPV: 'manual CPV', ENHANCED_CPC: 'enhanced CPC (now manual CPC)',
+  TARGET_IMPRESSION_SHARE: 'Target impression share', TARGET_SPEND: 'Maximise clicks',
+};
+const notSmart = (bidding) => NOT_CONVERSION_BIDDING.has(bidding);
+const biddingLabel = (bidding) => BIDDING_LABEL[bidding] || 'manual bids';
+
 const LINKS = {
   tracking: '/guides/fix-google-ads-conversion-tracking/',
   ga4: '/guides/ga4-imports-break-smart-bidding/',
@@ -156,6 +167,8 @@ function buildModel(data, ctx) {
         systemStatus: c.biddingStrategySystemStatus || null,
         targetCpa: fromMicros(c.maximizeConversions?.targetCpaMicros),
         contentNetwork: c.networkSettings?.targetContentNetwork === true,
+        // target_search_network is the Search Partners tick box (Google Search itself is target_google_search).
+        partners: c.networkSettings?.targetSearchNetwork === true,
         geoType: c.geoTargetTypeSetting?.positiveGeoTargetType || null,
         budgetId: c.campaignBudget || null,
         budget: fromMicros(r.campaignBudget?.amountMicros),
@@ -225,6 +238,9 @@ function buildModel(data, ctx) {
       type: ca.type || 'UNKNOWN',
       category: ca.category || null,
       primary,
+      // What Goals shows as Primary. primary (above) is whether Google counts it in Conversions, which can be false
+      // for a primary action whose goal the account does not bid on.
+      primarySetting: ca.primaryForGoal === true || (ca.primaryForGoal === undefined && primary),
       model: ca.attributionModelSettings?.attributionModel || null,
       allConversions: convTotals.get(ca.resourceName) || 0,
     };
@@ -344,6 +360,12 @@ function workload(m) {
 }
 
 // 1. Conversion foundation (audit.py check_conversions)
+const MAIN_RESULT = new Set(['PURCHASE', 'STORE_SALE', 'STORE_VISIT', 'SUBMIT_LEAD_FORM', 'PHONE_CALL_LEAD', 'IMPORTED_LEAD', 'QUALIFIED_LEAD',
+  'CONVERTED_LEAD', 'CONTACT', 'REQUEST_QUOTE', 'BOOK_APPOINTMENT', 'SIGNUP', 'DEFAULT', 'UNKNOWN']);
+const isMinorAction = (a) => a.category && !MAIN_RESULT.has(a.category);
+const allPrimaryRisk = (enabled) => enabled.length >= 3 && enabled.every((a) => a.primarySetting)
+  && (enabled.some(isMinorAction) || enabled.length >= 6);
+
 function ruleConversions(m, out) {
   if (!m.has('conversionActions')) return;
   const actions = m.conversionActions;
@@ -488,6 +510,28 @@ function ruleConversions(m, out) {
         priority: 'high',
         title: 'Your main goals are real enquiries or sales',
         detail: `No primary conversion action is a page view, basket add or other low-value action (${primary.length} checked).`,
+      });
+    }
+
+    // 1c-bis. Every conversion action set to primary (Lewis, 11 Dec 2026). Judged on the Primary setting in Goals, which is
+    // what the owner sees; Google may count fewer of them in Conversions when their goal is not one the account bids on.
+    // Three real primaries (a form, calls, a purchase) is normal, so it needs one action that is not an enquiry or sale
+    // (DEFAULT and unknown categories are given the benefit of the doubt), or six or more actions.
+    if (allPrimaryRisk(enabled)) {
+      const minor = enabled.filter(isMinorAction);
+      out.weak({
+        id: 'all-actions-primary',
+        category: 'tracking',
+        priority: 'high',
+        title: `All ${enabled.length} conversion actions are set to primary`,
+        detail: `Every conversion action in Goals is primary, including ${examples((minor.length ? minor : enabled).map((a) => a.name))}${minor.length ? `, which ${minor.length === 1 ? 'is not an enquiry or sale' : 'are not enquiries or sales'}` : ''}.${primary.length < enabled.length ? ` Google counts ${primary.length} of them in your Conversions column today.` : ''}`,
+        why: 'Primary tells Google what you are paying for. With everything primary, your conversions and cost per conversion treat a minor action the same as a real enquiry or sale.',
+        start: 'In Goals, keep only real enquiries or sales as primary and set the rest to secondary.',
+        startLink: LINKS.tracking,
+        fixType: 'tracking',
+        items: enabled.length,
+        itemLabel: 'conversion actions',
+        fromPrice: false,
       });
     }
 
@@ -677,15 +721,15 @@ function ruleCampaigns(m, out) {
   }
 
   // 2d. Manual CPC with 30+ conversions in 30 days (audit.py: Search and Display).
-  const manualReady = camps.filter((c) => c.bidding.includes('MANUAL_CPC') && c.conversions >= 30
+  const manualReady = camps.filter((c) => notSmart(c.bidding) && c.conversions >= 30
     && (c.channel === 'SEARCH' || c.channel === 'DISPLAY'));
   if (manualReady.length) {
     out.weak({
       id: 'manual-cpc-ready-for-smart-bidding',
       category: 'bidding',
       priority: 'medium',
-      title: `${plural(manualReady.length, 'campaign')} on manual bids with enough data for Smart Bidding`,
-      detail: `${examples(manualReady.map((c) => c.name))} recorded ${Math.round(manualReady.reduce((s, c) => s + c.conversions, 0))} conversions in 30 days but still ${manualReady.length === 1 ? 'uses' : 'use'} manual CPC.`,
+      title: `${plural(manualReady.length, 'campaign')} not on Smart Bidding with enough data for it`,
+      detail: `${examples(manualReady.map((c) => c.name))} recorded ${Math.round(manualReady.reduce((s, c) => s + c.conversions, 0))} conversions in 30 days but still ${manualReady.length === 1 ? 'uses' : 'use'} ${[...new Set(manualReady.map((c) => biddingLabel(c.bidding)))].join(' and ')}, which ${manualReady.length === 1 ? 'does' : 'do'} not bid on conversions.`,
       why: 'With 30 or more conversions a month, Smart Bidding can use signals in each auction that manual bids cannot see.',
       start: 'Move to Maximise conversions with a target CPA set a little above your current cost per conversion.',
       startLink: LINKS.bidding,
@@ -700,9 +744,48 @@ function ruleCampaigns(m, out) {
       category: 'bidding',
       priority: 'medium',
       title: 'Bidding suits your conversion volume',
-      detail: 'None of your campaigns with 30 or more conversions a month are still on manual bids.',
+      detail: 'Every campaign with 30 or more conversions a month bids on conversions with Smart Bidding.',
     });
   }
+}
+
+// 2e. The setup that lets the budget run unchecked (Lewis, 11 Dec 2026): a Search campaign spending on broad match with
+// bids that ignore conversions, plus at least one of Search Partners on, the Display Network on, or every conversion
+// action primary. Each is its own finding too; this one names the combination and leads the report and the plan.
+function ruleRiskySetup(m, out) {
+  if (!m.has('campaigns') || !m.has('keywords')) return;
+  const enabled = m.conversionActions.filter((a) => a.status === 'ENABLED');
+  const allPrimary = allPrimaryRisk(enabled);
+  const hits = m.campaigns.filter((c) => c.channel === 'SEARCH' && c.spend > 0 && notSmart(c.bidding)).map((c) => {
+    const broad = m.keywords.filter((k) => k.campaignId === c.id && k.matchType === 'BROAD' && k.cost > 0);
+    return { c, broad: broad.reduce((s, k) => s + k.cost, 0) };
+  }).filter((h) => h.broad > 0 && (h.c.partners || h.c.contentNetwork || allPrimary));
+  if (!hits.length) return;
+  const one = hits.length === 1 ? hits[0].c : null;
+  const nets = [hits.some((h) => h.c.partners) && 'Search Partners', hits.some((h) => h.c.contentNetwork) && 'the Display Network'].filter(Boolean);
+  const label = [...new Set(hits.map((h) => biddingLabel(h.c.bidding)))].join(' and ');
+  const parts = [`broad match on ${label}`];
+  if (nets.length) parts.push(`${nets.join(' and ')} switched on`);
+  if (allPrimary) parts.push(`all ${enabled.length} conversion actions set to primary`);
+  const list = parts.length === 3 ? `${parts[0]}, ${parts[1]} and ${parts[2]}` : parts.join(' and ');
+  const spend = hits.reduce((s, h) => s + h.c.spend, 0);
+  const share = m.totalSpend > 0 ? Math.round((spend / m.totalSpend) * 100) : null;
+  out.weak({
+    id: 'risky-setup',
+    category: 'settings',
+    priority: 'high',
+    lead: true,
+    title: one ? `High-risk setup in "${one.name}"` : `High-risk setup in ${plural(hits.length, 'campaign')}`,
+    detail: `${one ? `"${one.name}"` : examples(hits.map((h) => h.c.name))} ${one ? 'runs' : 'run'} ${list}.${share !== null ? ` That is ${share}% of your spend in the last 30 days.` : ''}`,
+    summary: `${one ? `"${one.name}"` : examples(hits.map((h) => h.c.name))} ${one ? 'runs' : 'run'} ${list}, so nothing filters where the budget goes.`,
+    why: 'Each setting is a risk on its own. Together, broad match finds loose searches, the bidding does not look at conversions to pull back, and the extra networks and goals blur what is working.',
+    start: 'Fix the setup before the detail: switch off Search Partners and the Display Network, keep only real enquiries or sales as primary, then move to Maximise conversions or change broad match keywords to phrase or exact.',
+    startLink: LINKS.bidding,
+    fixType: 'settings',
+    items: hits.length,
+    itemLabel: 'campaigns',
+    fromPrice: false,
+  });
 }
 
 // 3. Keywords (audit.py check_keywords)
@@ -777,8 +860,7 @@ function ruleKeywords(m, out) {
 
   // 3c. Broad match on manual bidding with spend. audit.py's manual set, plus
   // ENHANCED_CPC, which Google has turned into plain manual CPC.
-  const MANUAL = new Set(['MANUAL_CPC', 'MANUAL_CPM', 'MANUAL_CPV', 'TARGET_IMPRESSION_SHARE', 'ENHANCED_CPC']);
-  const broadManual = kws.filter((k) => k.matchType === 'BROAD' && MANUAL.has(k.bidding) && k.cost > 0);
+  const broadManual = kws.filter((k) => k.matchType === 'BROAD' && notSmart(k.bidding) && k.cost > 0);
   if (broadManual.length) {
     const camps = [...new Set(broadManual.map((k) => k.campaign))];
     const spend = broadManual.reduce((s, k) => s + k.cost, 0);
@@ -786,9 +868,9 @@ function ruleKeywords(m, out) {
       id: 'broad-match-manual-bidding',
       category: 'keywords',
       priority: 'high',
-      title: `Broad match on manual bids in ${plural(camps.length, 'campaign')}`,
-      detail: `${plural(broadManual.length, 'broad match keyword')} spent ${money(spend)} in 30 days on manual bidding, in ${examples(camps)}.`,
-      why: 'Broad match relies on Smart Bidding to filter out poor searches, and on manual bids nothing does that job.',
+      title: `Broad match without Smart Bidding in ${plural(camps.length, 'campaign')}`,
+      detail: `${plural(broadManual.length, 'broad match keyword')} spent ${money(spend)} in 30 days on ${[...new Set(broadManual.map((k) => biddingLabel(k.bidding)))].join(' and ')}, in ${examples(camps)}.`,
+      why: 'Broad match relies on Smart Bidding to filter out poor searches. Without bids based on conversions, nothing does that job.',
       start: 'Either move these campaigns to Smart Bidding, or change the keywords to phrase or exact match.',
       startLink: LINKS.bidding,
       fixType: 'bidding',
@@ -802,7 +884,7 @@ function ruleKeywords(m, out) {
       category: 'keywords',
       priority: 'high',
       title: 'Broad match is paired with Smart Bidding',
-      detail: 'No broad match keywords are spending on manual bids.',
+      detail: 'No broad match keywords are spending without conversion-based bidding.',
     });
   }
 
@@ -1470,6 +1552,8 @@ function ruleBidAdjustments(m, out) {
     adjusted.set(id, a);
   }
   const manual = search.filter((c) => c.bidding.includes('MANUAL') || c.bidding.includes('ENHANCED_CPC'));
+  // Target impression share and Maximise clicks are not manual, but they are not Smart Bidding either: no praise.
+  if (!manual.length && search.some((c) => notSmart(c.bidding))) return;
   const noDevice = search.filter((c) => !adjusted.get(c.id)?.device);
   const noSchedule = search.filter((c) => !adjusted.get(c.id)?.schedule);
 
@@ -2535,7 +2619,9 @@ export function actionPlan(weaknesses, quote, spend30) {
   // "Fix first" findings lead whatever the money (Lewis, 21 Nov 2026): a tracking fault makes every other figure,
   // including the money at stake, unreliable. Money then orders everything within each level.
   // Within those, tracking comes first (Lewis, 21 Nov 2026): every other figure depends on it.
-  const first = (p) => (weaknesses[p.i].priority === 'high' ? (weaknesses[p.i].category === 'tracking' ? 0 : 1) : 2);
+  // A "lead" finding (the risky setup, 11 Dec 2026) goes above even tracking: it names the settings that decide where
+  // the whole budget goes, tracking included.
+  const first = (p) => (weaknesses[p.i].lead ? -1 : weaknesses[p.i].priority === 'high' ? (weaknesses[p.i].category === 'tracking' ? 0 : 1) : 2);
   plan.sort((a, b) => first(a) - first(b) || IMPACT_RANK[a.impact] - IMPACT_RANK[b.impact] || (b.atStake || 0) - (a.atStake || 0) || (E[a.effort] ?? 1) - (E[b.effort] ?? 1) || a.i - b.i);
   // Findings can cover the same spend (a campaign off target and the mobile clicks inside it). Going down the list,
   // each campaign keeps the largest sum counted for it so far, and a later item only adds what goes past that: in one
@@ -2576,6 +2662,8 @@ function headline(m, facts, weaknesses, trend) {
       s.push(`In the last 30 days you spent ${m.money(facts.spend30)} and Google Ads recorded no conversions.`);
     }
   }
+  const lead = weaknesses.find((w) => w.lead);
+  if (lead) s.push(`The biggest risk is the setup: ${lead.summary}`);
   if (trend && trend.funnel && trend.funnel.lever && trend.funnel.lever.key) s.push(trend.funnel.lever.text);
   // The single biggest sum, not a total: findings can overlap (a campaign and its products), so adding them up would
   // count the same spend twice.
@@ -2683,6 +2771,7 @@ export function runRules(data = {}, ctx = {}) {
   ruleCampaigns(m, out);
   ruleSettings(m, out);
   ruleKeywords(m, out);
+  ruleRiskySetup(m, out);
   ruleSearchTerms(m, out);
   ruleAutomation(m, out);
   ruleAds(m, out);
@@ -2702,7 +2791,7 @@ export function runRules(data = {}, ctx = {}) {
   ruleCustomerMatch(m, out);
 
   // Stable sort: high, medium, low, keeping rule order within each.
-  weaknesses.sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);
+  weaknesses.sort((a, b) => (b.lead ? 1 : 0) - (a.lead ? 1 : 0) || PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]);
 
   const facts = buildFacts(m);
   const trend = trendTable(m);

@@ -68,22 +68,13 @@
   }
 
   // ---------- steps ----------
-  // Google sign-in: offered when the page says so (Lewis only until Google verifies the app; google-signin.js)
-  var signIn = document.body.getAttribute('data-signin') === '1';
+  // Google sign-in is the only way in since 11 Dec 2026 (Lewis): 'start' shows the sign-in button, 'pick' the accounts.
+  // The page is only served while sign-in is on (google-ads-check.js FLAGS.googleSignIn), so it is assumed.
+  var signIn = document.body.getAttribute('data-signin') !== '0';
   function step(name) {
-    $('step-id').hidden = name !== 'id';
-    $('step-invite').hidden = name !== 'invite';
-    $('step-google').hidden = !(signIn && name === 'id');
+    $('step-google').hidden = !(signIn && name === 'start');
     $('step-pick').hidden = name !== 'pick';
   }
-  $('id-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var v = $('cid').value.replace(/\D/g, '');
-    if (v.length !== 10) { say('Enter your 10-digit customer ID, like 123-456-7890.', true); return; }
-    cid = v; say(''); step('invite'); loadTurnstile();
-    track('ads_check_start');
-  });
-  $('back').addEventListener('click', function () { step('id'); say(''); $('cid').focus(); });
 
   var timers = [];
   function progress(on) {
@@ -97,31 +88,6 @@
     });
   }
 
-  $('sent').addEventListener('click', function () {
-    var btn = this;
-    btn.disabled = true;
-    say('Looking for your invitation…');
-    post('/tools/google-ads-check/link', { customerId: cid }).then(function (res) {
-      if (!res.ok) throw new Error(res.d.error || 'Something went wrong. Please try again.');
-      var st = res.d.status;
-      if (st === 'NONE') throw new Error('I can’t see the invitation from ' + shown(cid) + ' yet. It can take a minute to arrive: check it went to 495-618-4074, then press the button again.');
-      if (st === 'ACTIVE' && !preview) throw new Error('This account is already linked to my manager account, so I can’t run the free check on it. Ask me a question below instead.');
-      say(st === 'ACTIVE' && !demo ? 'Preview: this account is already linked, so the check reads it and leaves the link as it is.' : 'Invitation found. Running the check: this takes about half a minute.');
-      progress(true);
-      return withToken().then(function (t) { var o = targetInput(); o.customerId = cid; o.token = t; return post('/tools/google-ads-check/run', o); });
-    }).then(function (res) {
-      if (!res) return;
-      if (!res.ok || !res.d.report) {
-        track('ads_check_error', { error_type: res.status === 429 ? 'limit' : res.d.agency ? 'agency' : res.status === 409 ? 'link' : 'other' });
-        throw new Error(res.d.error || 'Something went wrong. Please try again.');
-      }
-      say('');
-      track('ads_check_complete', { weaknesses: res.d.report.weaknesses.length });
-      acct = res.d.account || null;
-      show(res.d.report, true);
-    }).catch(function (err) { say(err.message, true); })
-      .then(function () { btn.disabled = false; progress(false); token = ''; if (widget !== null && window.turnstile) turnstile.reset(widget); });
-  });
 
   // ---------- report ----------
   var current_money = null;
@@ -703,9 +669,9 @@
 
   // ---------- after Google sign-in: pick an account, run the check ----------
   var SIGNIN_MSG = {
-    cancelled: 'Google sign-in was cancelled. You can try again, or use your customer ID instead.',
+    cancelled: 'Google sign-in was cancelled. Press Sign in with Google to try again.',
     expired: 'That sign-in took too long. Please sign in again.',
-    failed: 'Google sign-in didn’t work this time. Please try again, or use your customer ID instead.',
+    failed: 'Google sign-in didn’t work this time. Please try again.',
     noscope: 'To check the account, tick the Google Ads permission on Google’s screen. Please sign in again.'
   };
   function signedIn() {
@@ -715,9 +681,9 @@
     fetch('/tools/google-ads-check/oauth/accounts', { credentials: 'same-origin' })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
-        if (!res.ok) { if (res.d.signin) step('id'); throw new Error(res.d.error || 'I couldn’t list your accounts.'); }
+        if (!res.ok) { if (res.d.signin) step('start'); throw new Error(res.d.error || 'I couldn’t list your accounts.'); }
         var accts = res.d.accounts || [];
-        if (!accts.length) { say('That Google account can’t open any Google Ads accounts. Try a different Google account, or use your customer ID.', true); return; }
+        if (!accts.length) { say('That Google account can’t open any Google Ads accounts. Try a different Google account.', true); return; }
         say(res.d.agency && !preview ? 'This login reaches many accounts. The free check is for one business at a time: for client accounts, ask me about a paid audit below.' : '');
         accts.forEach(function (a) {
           var b = el('button'); b.type = 'button';
@@ -736,10 +702,9 @@
     Array.prototype.forEach.call(document.querySelectorAll('#pick-list button'), function (x) { x.disabled = true; });
     track('ads_check_start', { connection: 'google' });
     say('Running the check: this takes about half a minute.');
-    var items = $('progress').querySelectorAll('li');
-    if (items[0]) items[0].textContent = 'Opening the account';
     progress(true);
-    post('/tools/google-ads-check/oauth/run', { customerId: a.id, via: a.via || '' }).then(function (res) {
+    var o = targetInput(); o.customerId = a.id; o.via = a.via || '';
+    post('/tools/google-ads-check/oauth/run', o).then(function (res) {
       if (!res.ok || !res.d.report) {
         track('ads_check_error', { error_type: res.status === 429 ? 'limit' : res.d.agency ? 'agency' : res.status === 401 ? 'signin' : 'other' });
         throw new Error(res.d.error || 'Something went wrong. Please try again.');
@@ -757,12 +722,8 @@
   $('pick-other').addEventListener('click', function () {
     post('/tools/google-ads-check/oauth/signout').then(function () { location.href = '/tools/google-ads-check/oauth/start'; });
   });
-  $('pick-cancel').addEventListener('click', function () {
-    post('/tools/google-ads-check/oauth/signout');
-    history.replaceState(null, '', '/google-ads-audit'); say(''); step('id');
-  });
 
-  step('id');
+  step('start');
   var m = location.pathname.match(/^\/google-ads-audit\/r\/([a-f0-9]{32})\/?$/);
   if (m) {
     say('Loading the report…');

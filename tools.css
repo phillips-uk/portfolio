@@ -226,7 +226,7 @@
    not taken from the brand. */
 .signin-card { margin-bottom: 18px; }
 .gsi-btn { --gsi-text: #1F1F1F; --gsi-edge: #747775; --gsi-hover: #F8F9FA; --gsi-fill: #fff;
-  display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px 0 12px; background: var(--gsi-fill); color: var(--gsi-text); border: 1px solid var(--gsi-edge); border-radius: 4px; font: 500 15px/1 Roboto, "Helvetica Neue", Arial, sans-serif; text-decoration: none; letter-spacing: .1px; }
+  display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px 0 12px; background: var(--gsi-fill); color: var(--gsi-text); border: 1px solid var(--gsi-edge); border-radius: 22px; font: 500 14px/1 Roboto, "Helvetica Neue", Arial, sans-serif; text-decoration: none; letter-spacing: .1px; }
 .gsi-btn:hover { background: var(--gsi-hover); box-shadow: 0 1px 2px rgba(60, 64, 67, .3); }
 .gsi-btn svg { width: 20px; height: 20px; flex: none; }
 .or-line { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; margin: 22px 0 14px; max-width: 640px; }

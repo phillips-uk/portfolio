@@ -27,7 +27,7 @@ const WEB = ROOT;   // what the Worker serves (Workers Assets, the repo root)
 // The tool pages are Worker templates in cloudflare/private/: their address, and the file the check serves for it
 const TEMPLATES = { '/google-ads-audit': 'cloudflare/private/google-ads-check.html', '/website-check/': 'cloudflare/private/website-check.html', '/account/': 'cloudflare/private/account.html' };
 // what proves each tool template opened: its form, which is the hero's action
-const TEMPLATE_WANT = { '/google-ads-audit': '#id-form', '/website-check/': '#check-form', '/account/': '#acct-form' };
+const TEMPLATE_WANT = { '/google-ads-audit': '#gsi-btn', '/website-check/': '#check-form', '/account/': '#acct-form' };
 const STOPPED = 'Stopped (rule 0): a page this check meant to test did not open, so a pass would mean nothing. A mistyped or moved\n' +
   'file, a template whose address changed (TEMPLATES), or a page that is no longer v5. Fix that, then run the check again.';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';

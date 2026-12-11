@@ -2,11 +2,12 @@
 // Run: node --import ./cloudflare/test/html-loader.mjs cloudflare/test/ads-check-flow.test.mjs
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
-import { adsCheck } from '../src/google-ads-check.js';
+import { adsCheck, FLAGS } from '../src/google-ads-check.js';
 import { TOOLS_PUBLIC } from '../src/tools-gate.js';
 import { QUERIES, queriesFor } from '../src/ads-check/queries.js';
 import { londonDay } from '../src/tools-gate.js';
 import { SAMPLE_DATA } from '../src/ads-check/sample.js';
+FLAGS.managerLink = true; // the manager-link tests below; switched off for visitors since 11 Dec 2026 (end of file)
 
 const CID = '1234567890';
 const LINK = '987654';
@@ -193,4 +194,11 @@ console.log('preview, already linked: read with the link left alone,', r.body.re
 r = await run();
 assert.equal(r.status, 404);
 console.log('private preview, visitor: 404');
+// Since 11 Dec 2026 the manager link is off for visitors: Google sign-in is the only way in.
+FLAGS.managerLink = false;
+{
+  const res = await adsCheck(new Request('http://localhost/tools/google-ads-check/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customerId: '1234567890' }) }), new URL('http://localhost/tools/google-ads-check/link'), env);
+  assert.equal(res.status, 410, 'visitors are pointed to Google sign-in');
+}
+console.log('manager link off: visitors get a pointer to sign-in');
 console.log('All flow tests passed.');

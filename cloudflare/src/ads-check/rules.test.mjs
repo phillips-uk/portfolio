@@ -584,4 +584,41 @@ console.log(`demo clients: ${DEMOS.length} run cleanly`);
   const shop = findDemo('shop'); assert.equal(runRules(shop.data('2026-11-21'), { today: '2026-11-21' }).yardstick.scope, 'all', 'a shop with only sales is not mixed');
   console.log('mixed accounts: return on the sales campaigns, cost per conversion for the rest');
 }
+
+// ---------------------------------------------------------------------------
+// The risky setup (Lewis, 11 Dec 2026): one Search campaign on Target impression share with broad match, Search
+// Partners on and every conversion action primary. Before this, the report praised its bidding as Smart Bidding.
+// ---------------------------------------------------------------------------
+{
+  const act = (id, name, category, counted = true) => ({ conversionAction: { resourceName: CA(id), id: String(id), name, status: 'ENABLED', type: 'WEBPAGE', category, primaryForGoal: true, includeInConversionsMetric: counted, attributionModelSettings: { attributionModel: 'GOOGLE_SEARCH_ATTRIBUTION_DATA_DRIVEN' } } });
+  const kws = [];
+  for (let i = 1; i <= 5; i++) kws.push({ id: String(900 + i), text: `sell stamps ${i}`, match: 'BROAD', ag: '91', agName: 'Stamps', cid: '90', cname: 'Sell Stamps', bidding: 'TARGET_IMPRESSION_SHARE', qs: 6 });
+  const data = {
+    customer: [{ customer: { id: '111', currencyCode: 'GBP' } }],
+    conversionActions: [act(1, 'Enquiry form', 'SUBMIT_LEAD_FORM'), act(2, 'Calls', 'PHONE_CALL_LEAD'), act(3, 'App installs', 'DOWNLOAD', false), act(4, 'Page view', 'PAGE_VIEW', false)],
+    conversionStats: [{ campaign: { id: '90' }, segments: { conversionAction: CA(1) }, metrics: { allConversions: 70, conversions: 70 } }],
+    campaigns: [campaignRow({ id: '90', name: 'Sell Stamps', bidding: 'TARGET_IMPRESSION_SHARE', budget: 100, spend: 2400, conversions: 70, sis: 0.1 })],
+    keywords: kws.map(keywordRow),
+    keywordStats: kws.map((k) => ({ adGroup: { id: '91' }, adGroupCriterion: { criterionId: k.id }, metrics: { impressions: '4000', clicks: '400', costMicros: micros(400), conversions: 10 } })),
+    negativeKeywords: [], negativeKeywordLists: [], searchTerms: [], adGroups: [], ads: [], campaignCriteria: [],
+  };
+  const r = runRules(data, CTX);
+  const w = Object.fromEntries(r.weaknesses.map((x) => [x.id, x]));
+  const st = new Set(r.strengths.map((x) => x.id));
+  assert.equal(r.weaknesses[0].id, 'risky-setup', 'the risky setup leads the findings');
+  assert.match(w['risky-setup'].detail, /broad match on Target impression share, Search Partners switched on and all 4 conversion actions set to primary/);
+  assert.match(r.headline[1], /^The biggest risk is the setup: "Sell Stamps" runs broad match/);
+  assert.equal(actionPlan(r.weaknesses, null, r.facts.spend30)[0].id, 'risky-setup', 'and leads the plan');
+  assert.ok(w['all-actions-primary'] && /App installs/.test(w['all-actions-primary'].detail) && /counts 2 of them/.test(w['all-actions-primary'].detail));
+  assert.ok(w['broad-match-manual-bidding'] && /Target impression share/.test(w['broad-match-manual-bidding'].detail));
+  assert.ok(w['manual-cpc-ready-for-smart-bidding'], '70 conversions on Target impression share is ready for Smart Bidding');
+  assert.ok(!st.has('bid-adjustments') && !st.has('manual-cpc-ready-for-smart-bidding'), 'no Smart Bidding praise');
+
+  // Three real primaries is normal: no all-primary finding, and no risky setup with Partners and Display off.
+  const ok = runRules({ ...data, conversionActions: [act(1, 'Form', 'SUBMIT_LEAD_FORM'), act(2, 'Calls', 'PHONE_CALL_LEAD'), act(3, 'Sale', 'PURCHASE')],
+    campaigns: [{ ...campaignRow({ id: '90', name: 'Sell Stamps', bidding: 'TARGET_IMPRESSION_SHARE', budget: 100, spend: 2400, conversions: 70 }), campaign: { ...campaignRow({ id: '90', name: 'Sell Stamps', bidding: 'TARGET_IMPRESSION_SHARE', budget: 100, spend: 2400 }).campaign, networkSettings: { targetSearchNetwork: false, targetContentNetwork: false } } }] }, CTX);
+  const ids = new Set(ok.weaknesses.map((x) => x.id));
+  assert.ok(!ids.has('all-actions-primary') && !ids.has('risky-setup') && ids.has('broad-match-manual-bidding'));
+  console.log('risky setup: broad match without Smart Bidding, Partners on and every action primary leads the report');
+}
 console.log('All rules tests passed.');

@@ -36,6 +36,8 @@ export const FLAGS = {
   googleSignIn: true,    // on since Google verified the app (24 Nov 2026): Google sign-in for everyone (google-signin.js)
   googleSignInPreview: true,  // true: Google sign-in for Lewis only (signed in to /admin), e.g. to record the review video.
                               // On for the verification video (Nov 2026); visitors still see the manager-link route only
+  managerLink: false,    // off since 11 Dec 2026 (Lewis): Google sign-in is the only way in for visitors. The manager-link
+                         // routes stay for Lewis's signed-in preview and answer visitors with a pointer to sign-in.
   checkout: false,       // needs the Phillips. Stripe account (inside the Phillips Group Stripe account)
   applyFixes: false,     // needs Google sign-in with the customer's approval of the exact changes
 };
@@ -318,6 +320,10 @@ export async function adsCheck(request, url, env) {
   const path = url.pathname.replace(/\/+$/, '') || '/';
   if (path === '/tools/google-ads-check/demos') return request.method === 'GET' ? demoList(request, env) : new Response('Method not allowed', { status: 405 });
   if (path === '/tools/google-ads-check/sample') return request.method === 'POST' ? sample(request, env) : new Response('Method not allowed', { status: 405 });
+  if ((path === '/tools/google-ads-check/link' || path === '/tools/google-ads-check/run') && !FLAGS.managerLink) {
+    const access = await toolAccessFor('google-ads-check', request, env);
+    if (!access.admin) return jsonResponse({ error: 'Sign in with Google to run the check.', signin: true }, 410);
+  }
   if (path === '/tools/google-ads-check/link') return request.method === 'POST' ? link(request, env) : new Response('Method not allowed', { status: 405 });
   if (path === '/tools/google-ads-check/run') return request.method === 'POST' ? run(request, env) : new Response('Method not allowed', { status: 405 });
   const api = path.match(/^\/tools\/google-ads-check\/report\/([a-f0-9]{32})$/);
