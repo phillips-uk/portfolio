@@ -18,6 +18,7 @@ import { homeAnswer } from './home.js';
 import { ga4Answer } from './ga4-live.js';
 import { getSeo, runSeoSnapshot } from './seo-snapshot.js';
 import { serviceAccount } from './google-auth.js';
+import { isSiteEditorPath, siteEditor } from './site-editor.js';
 
 const COOKIE = 'ph_admin';
 const SESSION_SECONDS = 12 * 3600;
@@ -228,7 +229,7 @@ async function getDoc(env, id) {
 }
 
 export function isAdminPath(path) {
-  return path === '/admin' || path.startsWith('/admin/api/') || path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/');
+  return path === '/admin' || path.startsWith('/admin/api/') || path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/') || path === '/admin/site/frame';
 }
 
 export async function admin(request, url, env) {
@@ -253,7 +254,7 @@ export async function admin(request, url, env) {
   // LinkedIn's return, the same way (linkedin.js): the Monday Brief's daily posts from Lewis's own profile
   if (path === '/admin/linkedin/callback' && method === 'GET') return linkedinRoutes(request, url, env, null);
   const email = await adminEmail(request, env);
-  if (!email) return path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/') ? Response.redirect(url.origin + '/admin', 302) : json({ error: 'Signed out' }, 401);
+  if (!email) return path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/') || path === '/admin/site/frame' ? Response.redirect(url.origin + '/admin', 302) : json({ error: 'Signed out' }, 401);
   if (path.startsWith('/admin/linkedin/') && method === 'GET') return linkedinRoutes(request, url, env, email);
 
   // Xero's sign-in round trip for client billing (cloudflare/src/client-billing.js)
@@ -285,6 +286,8 @@ export async function admin(request, url, env) {
   if (path.startsWith('/admin/api/billing') || path.startsWith('/admin/api/xero/')) return billingAdmin(request, path, env);
 
   if (path === '/admin/api/me') return json({ email });
+  // The Website editor (Site place, Pages tab): the words on the Site Platform's phillips-site Worker (site-editor.js)
+  if (isSiteEditorPath(path)) return siteEditor(request, url, env, email);
   if (path === '/admin/api/invites' && method === 'GET') {
     const [invites, desk] = await Promise.all([listInvites(env), getDeskDemo(env)]);
     return json({ invites: invites.map(inv => publicInvite(inv, url.origin)), deskDemo: deskDemoSummary(desk) });

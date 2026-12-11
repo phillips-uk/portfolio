@@ -1,13 +1,15 @@
 // The front door to the Site Platform (10 Dec 2026, Lewis's option B; vault 04_Projects/Client Dashboard Kit/
-// 05_Phillips Site on the Platform Plan.md). The 27 word pages below, the back office at /office and the platform's own
-// routes under /_p/ are answered by the phillips-site Worker (~/Developer/site-platform, sites/phillips) through the
+// 05_Phillips Site on the Platform Plan.md). The 27 word pages below and the platform's own routes under /_p/ (a page
+// counting its view) are answered by the phillips-site Worker (~/Developer/site-platform, sites/phillips) through the
 // PHILLIPS_SITE service binding (entrypoint FrontSite, never reachable over HTTP). This Worker keeps the domain and
 // everything else: the admin, the free tools, the Monday Brief, the contact form (/enquiry), the styles and pictures the
 // pages load, and GTM plus the consent banner, which it still adds to every page it gets back (withGtm in worker.js).
 //
 // Off switch: set FRONT_DOOR to false (or the var FRONT_DOOR to "off" in wrangler.jsonc) and every address goes back to
 // today's files in this repo, exactly as before. If the platform fails or errors on a page, that page falls back to
-// today's file too; /office and /_p/ have no fallback.
+// today's file too; /_p/ has no fallback.
+// /office is closed here since 11 Dec 2026: for our own site the admin is the office (Site place, Pages tab,
+// site-editor.js, which asks the platform through the same binding's RPC methods). Client sites keep their offices.
 //
 // The list must match `pages` in site-platform's sites/phillips/site.config.js (front-door.test.mjs checks it when that
 // checkout is on this Mac). A page added there is served here only once it is added below.
@@ -38,10 +40,9 @@ export function frontDoorOn(env) {
   return FRONT_DOOR && !!(env && env.PHILLIPS_SITE) && String((env && env.FRONT_DOOR) || '').toLowerCase() !== 'off';
 }
 
-// What the platform answers for this address: 'page' (one of the 27, with or without the trailing slash), 'office'
-// (/office and everything under it), 'platform' (/_p/...), or null (this Worker answers it, as before).
+// What the platform answers for this address: 'page' (one of the 27, with or without the trailing slash), 'platform'
+// (/_p/...), or null (this Worker answers it, as before).
 export function frontKind(pathname) {
-  if (pathname === '/office' || pathname.startsWith('/office/')) return 'office';
   if (pathname.startsWith('/_p/')) return 'platform';
   const p = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   return PAGE_SET.has(p) ? 'page' : null;
@@ -79,8 +80,8 @@ export async function frontDoor(request, url, env, { tag, finish } = {}) {
   catch (err) { console.error('phillips-site failed', url.pathname, err && err.message); }
 
   if (kind !== 'page') {
-    // The office and the platform's routes are not public pages: no GTM, no banner, never indexed.
-    if (!res) return new Response('The back office is not reachable right now. Try again in a moment.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+    // The platform's routes are not public pages: no GTM, no banner, never indexed.
+    if (!res) return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store' } });
     const out = new Response(res.body, res);
     out.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return out;

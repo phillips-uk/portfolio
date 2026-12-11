@@ -1284,6 +1284,76 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 .pr-vers > summary::-webkit-details-marker { display: none; }
 .pr-vers > summary::after { content: "+"; margin-left: auto; font: 600 19px/1 var(--body); color: var(--brand); }
 .pr-vers[open] > summary::after { content: "\2212"; }
+
+/* Site place: the Website editor (11 Dec 2026, Figma page 18 "Admin · P. Site · Visual editor"). The page sits in a
+   same-origin frame, drawn at 1024 (its desktop layout) and scaled to the column from 1024 up, at its own width on tablets; a part's fields
+   sit beside it (a sheet from the bottom on tablets); on phones the cards only, each opening its fields. */
+.se-tp { display: flex; flex-direction: column; gap: var(--dash-block-gap); }
+.se-pages td.lead a { color: inherit; text-decoration: none; }
+.se-pages td.lead b { font-weight: 500; }
+.se-pages td { padding-top: 16px; padding-bottom: 16px; }
+.se-pages tbody tr td:first-child { width: 38%; }
+.se-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--dash-block-gap); align-items: start; }
+.se-grid.closed { grid-template-columns: minmax(0, 1fr); }
+.se-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.se-hint { margin: 0; font: 400 15px/1.5 var(--body); color: var(--text-2); }
+.se-frame { min-width: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); overflow: hidden; }
+.se-bar { padding: 12px 16px; border-bottom: 1px solid var(--line); font: 400 13px/1.2 var(--body); color: var(--muted); }
+.se-view { position: relative; overflow: hidden; height: max(560px, calc(100vh - 300px)); background: var(--surface-2); }
+.se-view iframe { display: block; position: absolute; top: 0; left: 0; border: 0; background: var(--surface); transform-origin: 0 0; }
+.se-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.se-parts { min-width: 0; padding: var(--dash-panel-pad); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); display: flex; flex-direction: column; gap: 20px; }
+.se-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: 600 15px/1.35 var(--body); text-align: left; cursor: pointer; transition: border-color var(--d2); }
+.se-card:hover { border-color: var(--line-2); }
+.se-card.on { border: 2px solid var(--text); padding: 11px 15px; }
+.se-card .se-ct { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.se-card .se-ct small { display: none; font: 400 13px/1.4 var(--body); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.se-foot-acts { display: none; }
+.se-panel { position: sticky; top: calc(var(--dash-topbar) + 16px); display: flex; flex-direction: column; max-height: calc(100vh - var(--dash-topbar) - 32px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: var(--e2); overflow: hidden; }
+.se-panel[hidden] { display: none; }
+.se-ph { display: flex; align-items: center; gap: 12px; padding: 20px 20px 16px; border-bottom: 1px solid var(--line); }
+.se-ph h2 { flex: 1; margin: 0; font: 700 19px/1.3 var(--display); letter-spacing: -.01em; color: var(--text); }
+.se-fields { flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px; padding: 20px; overflow-y: auto; }
+.se-fields .fld { gap: 6px; font-size: 14px; }
+.se-fields .fld input, .se-fields .fld textarea { font-size: 15px; }
+.se-fields textarea { min-height: 104px; }
+.se-count, .se-help { margin: 0; font: 400 13px/1.45 var(--body); color: var(--muted); }
+.se-count.bad, .se-err { color: var(--text); font-weight: 600; }
+.se-err { margin: 0; font: 600 13px/1.45 var(--body); }
+.se-note { margin: 0; font: 400 14px/1.5 var(--body); color: var(--text-2); }
+.se-pf { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 20px; border-top: 1px solid var(--line); }
+.se-gp { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.se-gp .se-gs { display: flex; align-items: center; gap: 10px; font: 400 13px/1.3 var(--body); color: var(--text); }
+.se-gp .se-gs i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); font: 700 13px/1 var(--display); font-style: normal; }
+.se-gp .se-gs small { display: block; font-size: 13px; color: var(--muted); }
+.se-gp b { font: 400 17px/1.35 var(--body); color: var(--info); }
+.se-gp p { margin: 0; font: 400 13px/1.5 var(--body); color: var(--text-2); }
+/* tablets: the page full width, the fields as a sheet from the bottom */
+@media (max-width: 1023.98px) {
+  .se-grid, .se-grid.closed { grid-template-columns: minmax(0, 1fr); }
+  .se-view { height: max(480px, calc(100vh - 360px)); }
+  .se-panel { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 40; max-height: 58vh; border-radius: 20px 20px 0 0; border-width: 1px 0 0; }
+  .se-pf { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+/* phones: no frame; every part a card with its first words; a part opens as its own screen with Cancel and Save */
+@media (max-width: 619.98px) {
+  .se-hint, .se-frame, .se-acts { display: none !important; }
+  .se-parts { padding: 0; border: 0; background: none; }
+  .se-parts > h2 { display: none; }
+  .se-cards { grid-template-columns: minmax(0, 1fr); }
+  .se-card { min-height: 64px; padding: 16px; font-size: 16px; }
+  .se-card.on { padding: 15px; }
+  .se-card .se-ct small { display: block; }
+  .se-foot-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .se-foot-acts .btn { height: 48px; }
+  [data-pane="sitepage"].se-open > .ph .lede, [data-pane="sitepage"].se-open .se-main { display: none; }
+  .se-panel { position: static; z-index: auto; max-height: none; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+  .se-ph { display: none; }
+  .se-fields .fld input, .se-fields .fld textarea { font-size: 16px; }
+  .se-fields { padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); overflow: visible; }
+  .se-pf { display: grid; grid-template-columns: 1fr 1fr; padding: 16px 0 0; border: 0; }
+  .se-pf .btn { height: 48px; }
+}
 </style>
 </head>
 <body class="dash adm">
@@ -1704,40 +1774,73 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
         <details class="dash-panel pr-vers"><summary class="dash-ph2">Versions <span class="dash-tag plain" id="pr-vcount"></span></summary><div class="adm-scroll"><table class="adm-table stack"><thead><tr><th>Version</th><th>Saved</th><th>By</th><th>What changed</th></tr></thead><tbody id="pr-versions"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div></details>
       </section>
 
-      <!-- Site -->
+      <!-- Site (11 Dec 2026, Lewis approved the design and words): Pages (the Website editor, on the Site Platform's
+           phillips-site Worker through cloudflare/src/site-editor.js), Free checks and Audits as tabs. Figma page 18. -->
       <section data-pane="site" hidden>
-        <div class="ph"><div><h1>Site</h1><p class="lede">The free checks, week by week, and the old landing page audit tool.</p></div><div class="acts"><a class="btn" href="/" target="_blank" rel="noopener">Open the site</a></div></div>
-        <div class="dash-stats">
-          <div class="dash-stat"><b id="tu-web">–</b><span>Website Checks this week</span><small id="tu-web-s"></small></div>
-          <div class="dash-stat"><b id="tu-ads">–</b><span>Google Ads Checks this week</span><small id="tu-ads-s"></small></div>
-          <div class="dash-stat"><b id="tu-cards">–</b><span>Lead cards this week</span><small id="tu-cards-s"></small></div>
-          <div class="dash-stat"><b id="s-30">–</b><span>Audits, last 30 days</span><small id="s-30-s"></small></div>
+        <div class="ph"><div><h1>Site</h1><p class="lede">Change your website's words, see the free checks and open the old audit tool.</p></div><div class="acts"><a class="btn primary" href="/" target="_blank" rel="noopener">Open the site</a></div></div>
+        <div class="dash-tabs" role="tablist" aria-label="Site" id="s-tabs"><button type="button" role="tab" data-t="pages" aria-selected="true">Pages <em id="s-n-pages"></em></button><button type="button" role="tab" data-t="checks" aria-selected="false">Free checks</button><button type="button" role="tab" data-t="audits" aria-selected="false">Audits</button></div>
+        <div class="adm-tabpanes">
+          <div class="se-tp" data-tp="pages">
+            <section class="dash-panel" aria-label="Pages">
+              <div class="adm-scroll adm-wide"><table class="adm-table se-pages"><thead><tr><th>Page</th><th>Status</th><th>Group</th><th>Last changed</th><th>Visits, 14 days</th></tr></thead><tbody id="se-rows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+              <ul class="dash-rows adm-narrow" id="se-list"></ul>
+            </section>
+          </div>
+          <div class="se-tp" data-tp="checks" hidden>
+          <div class="dash-stats">
+            <div class="dash-stat"><b id="tu-web">–</b><span>Website Checks this week</span><small id="tu-web-s"></small></div>
+            <div class="dash-stat"><b id="tu-ads">–</b><span>Google Ads Checks this week</span><small id="tu-ads-s"></small></div>
+            <div class="dash-stat"><b id="tu-cards">–</b><span>Lead cards this week</span><small id="tu-cards-s"></small></div>
+            <div class="dash-stat"><b id="s-30">–</b><span>Audits, last 30 days</span><small id="s-30-s"></small></div>
+          </div>
+          <section class="dash-panel pr-sec">
+            <div class="pr-side"><h2>Free checks <button type="button" class="ph-i" aria-expanded="false" aria-controls="tu-about" aria-label="How this works"></button></h2><p>Checks visitors finished, last eight weeks.</p><p class="ph-note" id="tu-about" hidden>Your own runs aren't counted. A Lead card is made when a visitor leaves their details after a check. Refused means the check never ran: crawlers, failed spam checks, too many tries from one connection, or the free-use limits.</p></div>
+            <div class="pr-try">
+              <div class="sc-legend" aria-hidden="true"><span><i class="sc-web"></i>Website Check</span><span><i class="sc-ads"></i>Google Ads Check</span></div>
+              <div class="sc-chart" id="tu-chart" role="img" aria-label="Free checks per week"></div>
+              <details class="pr-fold" id="tu-refused-fold"><summary><span class="pr-sub">Refused</span><span class="pr-sum" id="tu-refused-sum">–</span></summary><ul class="sc-why" id="tu-refused"></ul></details>
+              <details class="pr-fold"><summary><span class="pr-sub">Week by week</span><span class="pr-sum">The numbers</span></summary>
+                <div class="adm-scroll"><table class="adm-table"><thead><tr><th>Week of</th><th>Website Check</th><th>Google Ads Check</th><th class="r">Lead cards</th><th class="r">Refused</th></tr></thead><tbody id="tu-rows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+              </details>
+            </div>
+          </section>
+          <section class="dash-panel pr-sec">
+            <div class="pr-side"><h2>Shortcuts</h2><p>Traffic, search and the code behind the site.</p></div>
+            <div class="dash-actions">
+              <a class="btn" href="https://analytics.google.com/analytics/web/?authuser=lewis@phillips-group.uk" target="_blank" rel="noopener">Google Analytics</a>
+              <a class="btn" href="https://search.google.com/search-console?authuser=lewis@phillips-group.uk" target="_blank" rel="noopener">Search Console</a>
+              <a class="btn" href="https://tagmanager.google.com/?authuser=lewis@phillips-group.uk" target="_blank" rel="noopener">Tag Manager</a>
+              <a class="btn" href="https://dash.cloudflare.com/9cd423eee8986ecc6f22f6fa3a17878b/workers/services/view/phillips-uk/production" target="_blank" rel="noopener">Cloudflare</a>
+              <a class="btn" href="https://github.com/phillips-uk" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </section>
+          </div>
+          <div class="se-tp" data-tp="audits" hidden>
+          <section class="dash-panel pr-sec">
+            <div class="pr-side"><h2>Landing page audits</h2><p>The older audit tool, kept for its reports.</p><p class="dash-fine" id="sa-stats">–</p></div>
+            <div class="pr-try"><ul class="dash-rows" id="audits"><li class="dash-rows-empty">Loading…</li></ul><button type="button" class="btn" id="sa-more" hidden>Show all</button></div>
+          </section>
+          </div>
         </div>
-        <section class="dash-panel pr-sec">
-          <div class="pr-side"><h2>Free checks <button type="button" class="ph-i" aria-expanded="false" aria-controls="tu-about" aria-label="How this works"></button></h2><p>Checks visitors finished, last eight weeks.</p><p class="ph-note" id="tu-about" hidden>Your own runs aren't counted. A Lead card is made when a visitor leaves their details after a check. Refused means the check never ran: crawlers, failed spam checks, too many tries from one connection, or the free-use limits.</p></div>
-          <div class="pr-try">
-            <div class="sc-legend" aria-hidden="true"><span><i class="sc-web"></i>Website Check</span><span><i class="sc-ads"></i>Google Ads Check</span></div>
-            <div class="sc-chart" id="tu-chart" role="img" aria-label="Free checks per week"></div>
-            <details class="pr-fold" id="tu-refused-fold"><summary><span class="pr-sub">Refused</span><span class="pr-sum" id="tu-refused-sum">–</span></summary><ul class="sc-why" id="tu-refused"></ul></details>
-            <details class="pr-fold"><summary><span class="pr-sub">Week by week</span><span class="pr-sum">The numbers</span></summary>
-              <div class="adm-scroll"><table class="adm-table"><thead><tr><th>Week of</th><th>Website Check</th><th>Google Ads Check</th><th class="r">Lead cards</th><th class="r">Refused</th></tr></thead><tbody id="tu-rows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
-            </details>
+      </section>
+
+      <!-- A page of the site, open in the Website editor: the page in a same-origin frame (/admin/site/frame), a part's
+           fields beside it (a sheet on tablets), every part as a card under it; on phones the cards only. -->
+      <section data-pane="sitepage" hidden>
+        <div class="ph"><div><a class="dash-back" href="#site" id="se-up">Site</a><h1 id="se-name"></h1><p class="lede" id="se-lede"></p></div><div class="acts se-acts"><button type="button" class="btn" id="se-preview">Preview</button><button type="button" class="btn" id="se-publish">Publish</button></div></div>
+        <div class="se-grid">
+          <div class="se-main">
+            <p class="se-hint">Click words on the page to change them.</p>
+            <div class="se-frame" id="se-frame-box"><div class="se-bar">phillips-uk.com</div><div class="se-view" id="se-view"><iframe id="se-frame" title="The page's words"></iframe></div></div>
+            <section class="se-parts"><h2 class="dash-ph2">Every part of this page</h2><div class="se-cards" id="se-cards"></div></section>
+            <div class="se-foot-acts"><button type="button" class="btn" id="se-preview-2">Preview</button><button type="button" class="btn primary" id="se-publish-2">Publish</button></div>
           </div>
-        </section>
-        <section class="dash-panel pr-sec">
-          <div class="pr-side"><h2>Landing page audits</h2><p>The older audit tool, kept for its reports.</p><p class="dash-fine" id="sa-stats">–</p></div>
-          <div class="pr-try"><ul class="dash-rows" id="audits"><li class="dash-rows-empty">Loading…</li></ul><button type="button" class="btn" id="sa-more" hidden>Show all</button></div>
-        </section>
-        <section class="dash-panel pr-sec">
-          <div class="pr-side"><h2>Shortcuts</h2><p>Traffic, search and the code behind the site.</p></div>
-          <div class="dash-actions">
-            <a class="btn" href="https://analytics.google.com/analytics/web/?authuser=lewis@phillips-group.uk" target="_blank" rel="noopener">Google Analytics</a>
-            <a class="btn" href="https://search.google.com/search-console?authuser=lewis@phillips-group.uk" target="_blank" rel="noopener">Search Console</a>
-            <a class="btn" href="https://tagmanager.google.com/?authuser=lewis@phillips-group.uk" target="_blank" rel="noopener">Tag Manager</a>
-            <a class="btn" href="https://dash.cloudflare.com/9cd423eee8986ecc6f22f6fa3a17878b/workers/services/view/phillips-uk/production" target="_blank" rel="noopener">Cloudflare</a>
-            <a class="btn" href="https://github.com/phillips-uk" target="_blank" rel="noopener">GitHub</a>
-          </div>
-        </section>
+          <aside class="se-panel" id="se-panel" hidden>
+            <div class="se-ph"><h2 id="se-pt"></h2><button type="button" class="dash-ib" id="se-x" aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+            <div class="se-fields" id="se-fields"></div>
+            <div class="se-pf"><button type="button" class="btn" id="se-cancel">Cancel</button><button type="button" class="btn primary" id="se-save">Save</button></div>
+          </aside>
+        </div>
       </section>
 
       <!-- Settings (Lewis, 23 Nov 2026): every connection in one place, each with its state in words; a tap shows the details -->
@@ -2255,13 +2358,13 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var h = (location.hash || '#overview').slice(1);
     if (h.indexOf('?') !== -1) { var q = h.split('?')[1]; h = h.split('?')[0]; history.replaceState(null, '', '#' + h); xeroNotice(q); liNotice(q); }
     var view = h.split('/')[0] || 'overview';
-    if (['overview', 'clients', 'client', 'doc', 'prospects', 'products', 'links', 'brief', 'list', 'demos', 'pricing', 'site', 'settings'].indexOf(view) === -1) view = 'overview';
+    if (['overview', 'clients', 'client', 'doc', 'prospects', 'products', 'links', 'brief', 'list', 'demos', 'pricing', 'site', 'sitepage', 'settings'].indexOf(view) === -1) view = 'overview';
     document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== view; });
     closeMenus();
     // the current place on the brand wash, in the sidebar and on the tab bar (a client and its documents sit under Clients)
     var docOf = view === 'doc' && /^#doc\/[a-f0-9]+\/p$/.test(location.hash) ? 'prospects' : 'clients';
     document.querySelectorAll('.adm-nav a[data-view], .tabbar a[data-view]').forEach(function (a) {
-      var v = a.getAttribute('data-view'), on = v === view || (view === 'client' && v === 'clients') || (view === 'doc' && v === docOf);
+      var v = a.getAttribute('data-view'), on = v === view || (view === 'client' && v === 'clients') || (view === 'doc' && v === docOf) || (view === 'sitepage' && v === 'site');
       a.classList.toggle('on', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -2274,6 +2377,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     }
     if (view === 'prospects') boardEdges();
     if (view === 'list') loadList();
+    if (view === 'site' && !se.pages) loadSitePages();
+    if (view === 'sitepage') { var sp = '/' + h.split('/').slice(1).join('/'); (se.pages ? Promise.resolve() : loadSitePages()).then(function () { loadSitePage(sp); }); }
     if (view === 'demos') loadDemos(h.split('/').slice(1).join('/'));
     countPane();
     window.scrollTo(0, 0);
@@ -5698,6 +5803,230 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     more.textContent = saAll ? 'Show fewer' : 'Show all ' + d.recent.length;
     more.onclick = function () { saAll = !saAll; renderSite(); };
   }
+
+  /* ---------- Site: the Website editor (11 Dec 2026; Figma page 18; words: Copy Desk ui-admin-site-pages) ----------
+     The words live on the Site Platform (phillips-site); cloudflare/src/site-editor.js asks it for them. The Pages tab
+     lists the 27 pages; a page opens at #sitepage/<path> with the page in a same-origin frame (/admin/site/frame) whose
+     parts ([data-fs]) are outlined on hover and open their fields on a click. Typing shows in the frame as you go. */
+  var sTab = 'pages', se = { pages: null, page: null, path: null, part: null, frameDoc: null, tag: null };
+  function showSTab(t) {
+    sTab = t;
+    $('s-tabs').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-t') === t)); });
+    document.querySelectorAll('[data-pane="site"] [data-tp]').forEach(function (p) { p.hidden = p.getAttribute('data-tp') !== t; });
+  }
+  $('s-tabs').addEventListener('click', function (e) { var t = e.target.closest('button[data-t]'); if (t) showSTab(t.getAttribute('data-t')); });
+  var sePhone = window.matchMedia('(max-width: 619.98px)'), seWide = window.matchMedia('(min-width: 1024px)');
+  function seHash(path) { return '#sitepage' + (path === '/' ? '/' : path); }
+  // "Today, 21:40", "8 Dec", or "Not changed" (T08)
+  function seWhen(at) {
+    if (!at) return 'Not changed';
+    var d = toDate(at); if (!d || isNaN(d)) return 'Not changed';
+    var now = new Date();
+    if (d.toDateString() === now.toDateString()) return 'Today, ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    return fmt(at);
+  }
+  function seStatusTag(st) { return tag(st, st === 'Draft' ? 'brand' : ''); }
+  function loadSitePages() {
+    return api('/admin/api/site/pages').then(function (d) { se.pages = d; renderSitePages(); }).catch(function (err) {
+      var body = $('se-rows'); body.innerHTML = ''; var tr = el('tr'), td = el('td', 'empty', err.message); td.colSpan = 5; tr.appendChild(td); body.appendChild(tr);
+      $('se-list').innerHTML = ''; $('se-list').appendChild(el('li', 'dash-rows-empty', err.message));
+    });
+  }
+  function renderSitePages() {
+    var d = se.pages, body = $('se-rows'), list = $('se-list'); body.innerHTML = ''; list.innerHTML = '';
+    $('s-n-pages').textContent = d.pages.length || '';
+    d.pages.forEach(function (p) {
+      var at = seHash(p.path), tr = el('tr', 'click');
+      tr.addEventListener('click', function (e) { if (e.target.closest('a')) return; location.hash = at; });
+      var lead = el('td', 'lead'), a = link(at, null); a.appendChild(el('b', null, p.name)); lead.appendChild(a); lead.appendChild(el('span', null, p.path)); tr.appendChild(lead);
+      var st = el('td'); st.appendChild(seStatusTag(p.status)); tr.appendChild(st);
+      tr.appendChild(el('td', null, p.group));
+      tr.appendChild(el('td', null, seWhen(p.changedAt)));
+      var v = el('td'); var sp = sparkBars(p.visits || []); sp.setAttribute('aria-hidden', 'true'); v.appendChild(sp); tr.appendChild(v);
+      body.appendChild(tr);
+      list.appendChild(listRow({ icon: 'globe', title: p.name, sub: p.path + ' · ' + p.status, href: at }));
+    });
+  }
+
+  // One page open
+  function loadSitePage(path) {
+    if (se.path !== path) { se.part = null; se.frameDoc = null; }
+    se.path = path;
+    $('se-name').textContent = (se.pages && (se.pages.pages.filter(function (p) { return p.path === path; })[0] || {}).name) || '';
+    $('se-lede').textContent = '';
+    closePart(true);
+    $('se-cards').innerHTML = '';
+    $('se-cards').appendChild(el('p', 'dash-fine', 'Loading…'));
+    var fr = $('se-frame');
+    fr.onload = frameReady;
+    fr.src = '/admin/site/frame?page=' + encodeURIComponent(path);
+    api('/admin/api/site/page?path=' + encodeURIComponent(path)).then(function (d) {
+      if (se.path !== path) return;
+      se.page = d; renderSitePage();
+    }).catch(function (err) { $('se-cards').innerHTML = ''; $('se-cards').appendChild(el('p', 'dash-fine', err.message)); });
+  }
+  function partLabel(part) { return part.shared ? 'Footer (all pages)' : part.label; }
+  function firstFew(t) { var w = String(t || '').split(/\s+/).filter(Boolean); return w.length > 5 ? w.slice(0, 5).join(' ') + '…' : w.join(' '); }
+  function renderSitePage() {
+    var d = se.page;
+    $('se-name').textContent = d.name;
+    $('se-lede').textContent = d.drafts ? 'Draft saved. Preview it before you publish.' : 'Live. Edits stay in draft until you publish.';
+    var box = $('se-cards'); box.innerHTML = '';
+    d.parts.forEach(function (part) {
+      var b = el('button', 'se-card' + (se.part === part.key ? ' on' : '')); b.type = 'button'; b.setAttribute('data-part', part.key);
+      var tx = el('span', 'se-ct'); tx.appendChild(el('span', null, partLabel(part))); tx.appendChild(el('small', null, firstFew(part.first))); b.appendChild(tx);
+      if (part.draft) b.appendChild(tag('Draft', 'plain'));
+      b.addEventListener('click', function () { openPart(part.key, true); });
+      box.appendChild(b);
+    });
+  }
+  function partOf(key) { return se.page && se.page.parts.filter(function (p) { return p.key === key; })[0]; }
+  function countText(f, v) {
+    var n = f.unit === 'words' ? (String(v).match(/\S+/g) || []).length : Array.from(String(v).trim()).length;
+    return { text: f.unit === 'words' ? n + ' / ' + f.max + ' words' : n + ' / ' + f.max, over: n > f.max };
+  }
+  function openPart(key, fromCard) {
+    var part = partOf(key); if (!part) return;
+    if (se.part && se.part !== key) restoreFrame();
+    se.part = key;
+    var pane = document.querySelector('[data-pane="sitepage"]');
+    pane.classList.add('se-open');
+    $('se-pt').textContent = partLabel(part);
+    seHead();
+    var box = $('se-fields'); box.innerHTML = '';
+    if (part.note) box.appendChild(el('p', 'se-note', part.note));
+    part.fields.forEach(function (f) {
+      var lab = el('label', 'fld'); lab.appendChild(el('span', null, f.label));
+      var inp = el(f.area ? 'textarea' : 'input'); if (!f.area) inp.type = 'text';
+      inp.value = f.value; inp.setAttribute('data-id', f.id); lab.appendChild(inp);
+      var c = el('p', 'se-count'), ct = countText(f, f.value); c.textContent = ct.text; c.classList.toggle('bad', ct.over); lab.appendChild(c);
+      if (f.help) lab.appendChild(el('p', 'se-help', f.help));
+      var er = el('p', 'se-err'); er.hidden = true; er.setAttribute('data-err', f.id); lab.appendChild(er);
+      inp.addEventListener('input', function () { var x = countText(f, inp.value); c.textContent = x.text; c.classList.toggle('bad', x.over); showInFrame(f.id, inp.value); googlePreview(); });
+      box.appendChild(lab);
+    });
+    if (part.google) {
+      var g = el('div', 'se-gp'); g.setAttribute('aria-label', 'How it looks in Google');
+      var site = el('span', 'se-gs'); site.appendChild(el('i', null, 'P')); var sn = el('span', null, se.page.google.site); sn.appendChild(el('small', null, 'phillips-uk.com' + (se.path === '/' ? '' : se.path))); site.appendChild(sn);
+      g.appendChild(site); g.appendChild(el('b', null, '')); g.appendChild(el('p', null, '')); box.appendChild(g); googlePreview();
+    }
+    $('se-panel').hidden = false;
+    document.querySelector('.se-grid').classList.remove('closed');
+    fitFrame();
+    $('se-cards').querySelectorAll('.se-card').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-part') === key); });
+    markFrame(key, true);
+    if (sePhone.matches) window.scrollTo(0, 0);
+    else if (!seWide.matches) setTimeout(function () { var first = box.querySelector('input, textarea'); if (first) first.focus({ preventScroll: true }); }, 50);
+  }
+  function googlePreview() {
+    var g = $('se-fields').querySelector('.se-gp'); if (!g) return;
+    var t = $('se-fields').querySelector('[data-id="seo.title"]'), dsc = $('se-fields').querySelector('[data-id="seo.description"]');
+    g.querySelector('b').textContent = t ? t.value : se.page.google.title;
+    g.querySelector('p').textContent = dsc ? dsc.value : se.page.google.description;
+  }
+  function closePart(quiet) {
+    if (!quiet) restoreFrame();
+    se.part = null;
+    var pane = document.querySelector('[data-pane="sitepage"]'); pane.classList.remove('se-open'); seHead();
+    $('se-panel').hidden = true;
+    var g = document.querySelector('.se-grid'); if (g) g.classList.add('closed');
+    fitFrame(); placeTag();
+    $('se-cards').querySelectorAll('.se-card').forEach(function (c) { c.classList.remove('on'); });
+    markFrame(null);
+  }
+  function savePart() {
+    var part = partOf(se.part); if (!part) return;
+    var values = {};
+    $('se-fields').querySelectorAll('[data-id]').forEach(function (i) { values[i.getAttribute('data-id')] = i.value; });
+    var b = $('se-save'); b.disabled = true;
+    $('se-fields').querySelectorAll('[data-err]').forEach(function (e) { e.hidden = true; e.textContent = ''; });
+    api('/admin/api/site/save', { method: 'POST', body: { path: se.path, values: values } }).then(function (r) {
+      b.disabled = false;
+      var errs = r.errors || {}, ids = Object.keys(errs);
+      if (ids.length) { ids.forEach(function (id) { var e = $('se-fields').querySelector('[data-err="' + id + '"]'); if (e) { e.textContent = errs[id]; e.hidden = false; } }); return; }
+      se.page = r.page; closePart(true); renderSitePage(); loadSitePages();
+    }).catch(function (err) { b.disabled = false; toast(err.message, true); });
+  }
+  function publishSite() {
+    ['se-publish', 'se-publish-2'].forEach(function (id) { $(id).disabled = true; });
+    api('/admin/api/site/publish', { method: 'POST', body: {} }).then(function () {
+      return Promise.all([api('/admin/api/site/page?path=' + encodeURIComponent(se.path)), loadSitePages()]);
+    }).then(function (r) { se.page = r[0]; renderSitePage(); })
+      .catch(function (err) { toast(err.message, true); })
+      .then(function () { ['se-publish', 'se-publish-2'].forEach(function (id) { $(id).disabled = false; }); });
+  }
+  function previewSite() { window.open('/admin/site/frame?page=' + encodeURIComponent(se.path), '_blank', 'noopener'); }
+  $('se-save').addEventListener('click', savePart);
+  $('se-cancel').addEventListener('click', function () { closePart(); });
+  $('se-x').addEventListener('click', function () { closePart(); });
+  // Phones: the open part is its own screen; the header names it and its back link (the page's name) closes it.
+  function seHead() {
+    var part = se.part && sePhone.matches ? partOf(se.part) : null, up = $('se-up');
+    $('se-name').textContent = part ? partLabel(part) : (se.page ? se.page.name : $('se-name').textContent);
+    up.textContent = part ? se.page.name : 'Site';
+  }
+  $('se-up').addEventListener('click', function (e) { if (se.part && sePhone.matches) { e.preventDefault(); closePart(); } });
+  sePhone.addEventListener('change', seHead);
+  $('se-publish').addEventListener('click', publishSite); $('se-publish-2').addEventListener('click', publishSite);
+  $('se-preview').addEventListener('click', previewSite); $('se-preview-2').addEventListener('click', previewSite);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && se.part && !document.querySelector('[data-pane="sitepage"]').hidden) closePart(); });
+
+  // The frame: drawn at 1024 (the page's desktop layout) and scaled to the column from 1024 up; at its own width on tablets
+  function fitFrame() {
+    var view = $('se-view'), fr = $('se-frame'); if (!view || !fr) return;
+    var w = view.clientWidth, h = view.clientHeight;
+    if (!w) return;
+    var base = seWide.matches ? Math.max(w, 1024) : w, k = w / base;
+    fr.style.width = base + 'px'; fr.style.height = Math.round(h / k) + 'px'; fr.style.transform = k === 1 ? '' : 'scale(' + k + ')';
+  }
+  window.addEventListener('resize', function () { fitFrame(); placeTag(); });
+  function frameReady() {
+    fitFrame();
+    var doc; try { doc = $('se-frame').contentDocument; } catch (e) { return; }
+    if (!doc || !doc.body) return;
+    se.frameDoc = doc;
+    var st = doc.createElement('style');
+    st.textContent = '[data-fs]{cursor:pointer}[data-fs]:hover{outline:2px dashed var(--muted,currentColor);outline-offset:-4px}' +
+      '[data-fs].se-on,[data-fs].se-on:hover{outline:3px solid var(--text,currentColor);outline-offset:-4px}' +
+      '.se-tag{position:absolute;z-index:2147483647;padding:4px 10px;border-radius:6px;background:var(--text,black);color:white;font:600 13px/1.3 var(--body,sans-serif);pointer-events:none}';
+    doc.head.appendChild(st);
+    // Links, buttons and forms in the frame don't go anywhere: a click picks the part it is in.
+    doc.addEventListener('click', function (e) {
+      var t = e.target; if (t.closest && (t.closest('a, button, summary, label, input, select, textarea'))) e.preventDefault();
+      var s = t.closest && t.closest('[data-fs]'); if (!s) return;
+      e.preventDefault();
+      var key = s.getAttribute('data-fs'); if (partOf(key)) openPart(key, false);
+    }, true);
+    doc.addEventListener('submit', function (e) { e.preventDefault(); }, true);
+    doc.defaultView.addEventListener('scroll', placeTag);
+    if (se.part) markFrame(se.part, false);
+  }
+  function frameParts(key) { return se.frameDoc ? Array.prototype.slice.call(se.frameDoc.querySelectorAll('[data-fs="' + key + '"]')) : []; }
+  function markFrame(key, scroll) {
+    var doc = se.frameDoc; if (!doc) return;
+    doc.querySelectorAll('.se-on').forEach(function (e) { e.classList.remove('se-on'); });
+    if (se.tagEl) { se.tagEl.remove(); se.tagEl = null; }
+    if (!key) return;
+    var els = frameParts(key), part = partOf(key);
+    // a part may also stand in another part's place in the page (a shared footer); the visible one is outlined
+    var target = els.filter(function (e) { return e.getClientRects().length; })[0];
+    if (!target) return;
+    target.classList.add('se-on');
+    var t = doc.createElement('span'); t.className = 'se-tag'; t.textContent = part ? partLabel(part) : ''; doc.body.appendChild(t); se.tagEl = t; se.tagFor = target;
+    // scroll the frame only (scrollIntoView would move the admin too)
+    if (scroll) { var fw = doc.defaultView; fw.scrollTo(0, Math.max(0, target.getBoundingClientRect().top + fw.scrollY - 88)); }
+    placeTag();
+    // tablets: the chosen part at the top of the frame, and the frame at the top of the window above the sheet
+    if (scroll && !seWide.matches && !sePhone.matches) { var r = $('se-frame-box').getBoundingClientRect(); window.scrollTo(0, window.scrollY + r.top - 72); }
+  }
+  function placeTag() {
+    var t = se.tagEl, e = se.tagFor; if (!t || !e || !se.frameDoc) return;
+    var r = e.getBoundingClientRect(), w = se.frameDoc.defaultView;
+    t.style.left = (r.left + w.scrollX + 12) + 'px'; t.style.top = (r.top + w.scrollY + 12) + 'px';
+  }
+  // Typing shows in the frame as you go; Cancel puts the saved words back.
+  function showInFrame(id, v) { if (!se.frameDoc) return; se.frameDoc.querySelectorAll('[data-f="' + id + '"]').forEach(function (e) { e.textContent = v; }); }
+  function restoreFrame() { var part = partOf(se.part); if (!part) return; part.fields.forEach(function (f) { if (f.onPage) showInFrame(f.id, f.value); }); }
 
   /* ---------- start ---------- */
   fetch('/admin/api/me', { credentials: 'same-origin' })

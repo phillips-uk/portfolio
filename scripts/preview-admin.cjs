@@ -241,6 +241,24 @@ function server() {
       return json(res, i);
     }
     if (p === '/admin/api/site') return json(res, F.site);
+    // The Website editor (Site place, Pages tab): example answers shaped like the Site Platform's door
+    if (p === '/admin/api/site/pages') return json(res, { groups: ['Main pages', 'Services', 'Legal'], drafts: 1, days: [], pages: [
+      { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', changedAt: at(0, 2), visits: [3, 5, 4, 6, 2, 7, 5, 4, 8, 6, 5, 7, 9, 6], visitsTotal: 77 },
+      { path: '/about', name: 'About', group: 'Main pages', status: 'Live', changedAt: at(3, 0), visits: [1, 2, 1, 0, 3, 2, 1, 2, 2, 1, 3, 2, 1, 2], visitsTotal: 23 },
+      { path: '/web-design', name: 'Web design', group: 'Services', status: 'Live', changedAt: null, visits: Array(14).fill(0), visitsTotal: 0 },
+      { path: '/privacy', name: 'Privacy', group: 'Legal', status: 'Live', changedAt: null, visits: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], visitsTotal: 2 },
+    ] });
+    if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo') {
+      const field = (id, label, value, max, unit, area) => ({ id, type: 'text', label, help: '', unit, max, area: !!area, value, live: value, draft: false, count: 0, history: [] });
+      return json(res, p === '/admin/api/site/save' ? { saved: 0, errors: {}, page: null } : { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', drafts: 1, savedAt: at(0, 2), google: { title: 'Example page title', description: 'Two example lines under it.', site: 'Phillips.' }, parts: [
+        { key: 'hero', label: 'Top of the page', first: 'An example heading for the page', draft: true, note: '', shared: false, onPage: true, google: false, fields: [field('hero.heading', 'Heading', 'An example heading for the page', 10, 'words'), field('hero.lede', 'Line under the heading', 'An example line under the heading.', 30, 'words', true)] },
+        { key: 'how', label: 'How I work', first: 'How I work.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [field('how.heading', 'Heading', 'How I work.', 10, 'words')] },
+        { key: 'foot', label: 'Footer', first: 'Example footer line', draft: false, note: '', shared: true, onPage: true, google: false, fields: [field('foot.line', 'Line', 'Example footer line', 20, 'words')] },
+        { key: 'In Google', label: 'In Google', first: 'Example page title', draft: false, note: '', shared: false, onPage: false, google: true, fields: [field('seo.title', 'Page title', 'Example page title', 60, 'chars'), field('seo.description', 'Description', 'Two example lines under it.', 160, 'chars', true)] },
+      ] });
+    }
+    if (p === '/admin/api/site/publish') return json(res, { changed: ['/'] });
+    if (p === '/admin/site/frame') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title></head><body style="font:16px sans-serif;margin:0"><section data-fs="hero" style="padding:64px"><h1 data-f="hero.heading">An example heading for the page</h1><p data-f="hero.lede">An example line under the heading.</p></section><section data-fs="how" style="padding:64px"><h2 data-f="how.heading">How I work.</h2></section><footer data-fs="foot" style="padding:32px"><p data-f="foot.line">Example footer line</p></footer></body></html>'); }
     if (p === '/admin/api/deals' && !post) return json(res, { deals: F.deals, labels: F.labels });
     // shared labels: add, rename, delete (deleting takes it off every card), as the Worker does
     m = p.match(/^\/admin\/api\/deals\/labels(?:\/(l[a-f0-9]{8})(\/delete)?)?$/);

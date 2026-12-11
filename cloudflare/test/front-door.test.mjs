@@ -1,4 +1,4 @@
-// The front door to the Site Platform (cloudflare/src/front-door.js): the 27 word pages, /office and /_p/ go to the
+// The front door to the Site Platform (cloudflare/src/front-door.js): the 27 word pages and /_p/ go to the
 // phillips-site Worker through the PHILLIPS_SITE binding; pages come back tagged (GTM and the banner); the off switch
 // and a failing platform send pages back to today's files. A fake site Worker: no network, no credentials.
 // Run: node cloudflare/test/front-door.test.mjs
@@ -49,10 +49,9 @@ if (cfgPath) {
 
 // Which addresses go to the platform
 for (const p of ['/', '/about', '/about/', '/guides/', '/guides/google-shopping-feed/', '/free-checks/shopify', '/terms/']) assert.equal(frontKind(p), 'page', p);
-for (const p of ['/office', '/office/', '/office/website', '/office/sign-in']) assert.equal(frontKind(p), 'office', p);
 for (const p of ['/_p/v', '/_p/ping']) assert.equal(frontKind(p), 'platform', p);
 for (const p of ['/admin', '/updates/', '/website-check/', '/google-ads-audit', '/agency.css', '/about/index.html', '/about.html', '/guides/x',
-  '/officer', '/_p', '/enquiry', '/expansion-website', '/free-checks/trades/extra', '/index.html', '/r/abc', '//about']) assert.equal(frontKind(p), null, p);
+  '/office', '/office/', '/office/sign-in', '/officer', '/_p', '/enquiry', '/expansion-website', '/free-checks/trades/extra', '/index.html', '/r/abc', '//about']) assert.equal(frontKind(p), null, p);
 
 // The switch: on only with the binding, and the FRONT_DOOR var turns it off
 assert.equal(frontDoorOn({}), false);
@@ -61,7 +60,7 @@ assert.equal(frontDoorOn({ PHILLIPS_SITE: site(), FRONT_DOOR: 'off' }), false);
 assert.equal(frontDoorOn({ PHILLIPS_SITE: site(), FRONT_DOOR: 'OFF' }), false);
 {
   const env = { PHILLIPS_SITE: site(), FRONT_DOOR: 'off' };
-  for (const p of ['/', '/about/', '/office', '/_p/v']) assert.equal(await go(env, p), null, 'off: ' + p);
+  for (const p of ['/', '/about/', '/_p/v']) assert.equal(await go(env, p), null, 'off: ' + p);
   assert.equal(env.PHILLIPS_SITE.seen.length, 0);
   assert.equal(await go({}, '/about/'), null, 'no binding: today\'s files');
 }
@@ -116,24 +115,11 @@ assert.equal(await go({ PHILLIPS_SITE: site({ fail: true }) }, '/about/'), null)
 assert.equal(await go({ PHILLIPS_SITE: site({ status: 500 }) }, '/about/'), null);
 assert.equal(await go({ PHILLIPS_SITE: site({ status: 404 }) }, '/about/'), null);
 
-// The office: passed through as it is (its redirect, its cookies), not tagged, never indexed
+// /office is closed for phillips-uk.com (11 Dec 2026): the admin is the office; the platform is never asked
 {
   const env = { PHILLIPS_SITE: site() };
-  const res = await go(env, '/office', { headers: { Cookie: 'ph_admin=secret; sp_session=abc' } });
-  assert.equal(res.status, 302);
-  assert.equal(res.headers.get('Location'), '/office/sign-in');
-  assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
-  assert.equal(env.PHILLIPS_SITE.seen[0].url, ORIGIN + '/office');
-  assert.equal(env.PHILLIPS_SITE.seen[0].cookie, 'sp_session=abc');
-  const page = await go(env, '/office/sign-in');
-  assert.doesNotMatch(await page.text(), /GTM/);
-  // a form post keeps its body
-  await go(env, '/office/sign-in', { method: 'POST', body: 'email=a%40b.c', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-  assert.equal(env.PHILLIPS_SITE.seen[2].method, 'POST');
-  assert.equal(env.PHILLIPS_SITE.seen[2].body, 'email=a%40b.c');
-  // the office down: a plain 503, never today's files (there are none)
-  const down = await go({ PHILLIPS_SITE: site({ fail: true }) }, '/office');
-  assert.equal(down.status, 503);
+  for (const p of ['/office', '/office/sign-in']) assert.equal(await go(env, p), null, p);
+  assert.equal(env.PHILLIPS_SITE.seen.length, 0);
 }
 
 // The platform's own routes (a page counting its view)
@@ -141,6 +127,8 @@ assert.equal(await go({ PHILLIPS_SITE: site({ status: 404 }) }, '/about/'), null
   const env = { PHILLIPS_SITE: site() };
   const res = await go(env, '/_p/v', { method: 'POST', body: '{"p":"/"}' });
   assert.equal(res.status, 204);
+  assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+  assert.equal((await go({ PHILLIPS_SITE: site({ fail: true }) }, '/_p/v', { method: 'POST', body: '{}' })).status, 503);
   assert.equal(env.PHILLIPS_SITE.seen[0].body, '{"p":"/"}');
 }
 
