@@ -1297,6 +1297,17 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 .se-grid.closed { grid-template-columns: minmax(0, 1fr); }
 .se-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .se-hint { margin: 0; font: 400 15px/1.5 var(--body); color: var(--text-2); }
+.se-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.se-tools .adm-seg { align-self: center; }
+.se-view.phone iframe { left: 50%; margin-left: -187.5px; box-shadow: 0 0 0 1px var(--line); }
+.se-fields textarea.grow { min-height: 0; resize: none; overflow: hidden; }
+.se-hist { display: flex; flex-direction: column; gap: 8px; margin-top: -6px; }
+.se-hist > p { margin: 0; font: 400 13px/1.45 var(--body); color: var(--muted); }
+.se-hv { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.se-hv > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.se-hv > div p { margin: 0; font: 400 14px/1.5 var(--body); color: var(--text-2); overflow-wrap: anywhere; }
+.se-hv > div small { font: 400 13px/1.45 var(--body); color: var(--muted); }
+.se-hv .btn { flex: none; }
 .se-frame { min-width: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); overflow: hidden; }
 .se-bar { padding: 12px 16px; border-bottom: 1px solid var(--line); font: 400 13px/1.2 var(--body); color: var(--muted); }
 .se-view { position: relative; overflow: hidden; height: max(560px, calc(100vh - 300px)); background: var(--surface-2); }
@@ -1337,7 +1348,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 }
 /* phones: no frame; every part a card with its first words; a part opens as its own screen with Cancel and Save */
 @media (max-width: 619.98px) {
-  .se-hint, .se-frame, .se-acts { display: none !important; }
+  .se-tools, .se-frame, .se-acts { display: none !important; }
   .se-parts { padding: 0; border: 0; background: none; }
   .se-parts > h2 { display: none; }
   .se-cards { grid-template-columns: minmax(0, 1fr); }
@@ -1345,6 +1356,10 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   .se-card.on { padding: 15px; }
   .se-card .se-ct small { display: block; }
   .se-foot-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .se-foot-acts .se-undo-2 { grid-column: 1 / -1; }
+  .se-foot-acts [hidden] { display: none; }
+  .se-hv { flex-direction: column; align-items: flex-start; }
+  .se-hv > div p { font-size: 16px; }
   .se-foot-acts .btn { height: 48px; }
   [data-pane="sitepage"].se-open > .ph .lede, [data-pane="sitepage"].se-open .se-main { display: none; }
   .se-panel { position: static; z-index: auto; max-height: none; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
@@ -1833,13 +1848,13 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       <!-- A page of the site, open in the Website editor: the page in a same-origin frame (/admin/site/frame), a part's
            fields beside it (a sheet on tablets), every part as a card under it; on phones the cards only. -->
       <section data-pane="sitepage" hidden>
-        <div class="ph"><div><a class="dash-back" href="#site" id="se-up">Site</a><h1 id="se-name"></h1><p class="lede" id="se-lede"></p></div><div class="acts se-acts"><button type="button" class="btn" id="se-preview">Preview</button><button type="button" class="btn" id="se-publish">Publish</button></div></div>
+        <div class="ph"><div><a class="dash-back" href="#site" id="se-up">Site</a><h1 id="se-name"></h1><p class="lede" id="se-lede"></p></div><div class="acts se-acts"><button type="button" class="btn" id="se-undo" hidden>Undo changes</button><button type="button" class="btn" id="se-preview">Preview</button><button type="button" class="btn" id="se-publish">Publish</button></div></div>
         <div class="se-grid">
           <div class="se-main">
-            <p class="se-hint">Click words on the page to change them.</p>
+            <div class="se-tools"><p class="se-hint">Click words on the page to change them.</p><div class="adm-seg se-dev" id="se-dev" role="group" aria-label="Preview device"><button type="button" data-d="computer" aria-pressed="true">Computer</button><button type="button" data-d="phone" aria-pressed="false">Phone</button></div></div>
             <div class="se-frame" id="se-frame-box"><div class="se-bar">phillips-uk.com</div><div class="se-view" id="se-view"><iframe id="se-frame" title="The page's words"></iframe></div></div>
             <section class="se-parts"><h2 class="dash-ph2">Every part of this page</h2><div class="se-cards" id="se-cards"></div></section>
-            <div class="se-foot-acts"><button type="button" class="btn" id="se-preview-2">Preview</button><button type="button" class="btn primary" id="se-publish-2">Publish</button></div>
+            <div class="se-foot-acts"><button type="button" class="btn" id="se-preview-2">Preview</button><button type="button" class="btn primary" id="se-publish-2">Publish</button><button type="button" class="btn se-undo-2" id="se-undo-2" hidden>Undo changes</button></div>
           </div>
           <aside class="se-panel" id="se-panel" hidden>
             <div class="se-ph"><h2 id="se-pt"></h2><button type="button" class="dash-ib" id="se-x" aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -5903,6 +5918,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var d = se.page;
     $('se-name').textContent = d.name;
     $('se-lede').textContent = d.drafts ? 'Draft saved. Preview it before you publish.' : 'Live. Edits stay in draft until you publish.';
+    var changed = !!d.drafts || d.parts.some(function (p) { return p.draft; });
+    $('se-undo').hidden = $('se-undo-2').hidden = !changed;
     var box = $('se-cards'); box.innerHTML = '';
     d.parts.forEach(function (part) {
       var b = el('button', 'se-card' + (se.part === part.key ? ' on' : '')); b.type = 'button'; b.setAttribute('data-part', part.key);
@@ -5929,13 +5946,26 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     if (part.note) box.appendChild(el('p', 'se-note', part.note));
     part.fields.forEach(function (f) {
       var lab = el('label', 'fld'); lab.appendChild(el('span', null, f.label));
-      var inp = el(f.area ? 'textarea' : 'input'); if (!f.area) inp.type = 'text';
+      // words that can run to two lines get a box that grows to fit them; the pill is for one-line words (Lewis, 11 Dec 2026)
+      var big = f.area || (f.unit === 'words' ? f.max > 8 : f.max > 60);
+      var inp = el(big ? 'textarea' : 'input'); if (!big) inp.type = 'text'; else if (!f.area) { inp.className = 'grow'; inp.rows = 1; }
       inp.value = f.value; inp.setAttribute('data-id', f.id); lab.appendChild(inp);
       var c = el('p', 'se-count'), ct = countText(f, f.value); c.textContent = ct.text; c.classList.toggle('bad', ct.over); lab.appendChild(c);
       if (f.help) lab.appendChild(el('p', 'se-help', f.help));
       var er = el('p', 'se-err'); er.hidden = true; er.setAttribute('data-err', f.id); lab.appendChild(er);
-      inp.addEventListener('input', function () { var x = countText(f, inp.value); c.textContent = x.text; c.classList.toggle('bad', x.over); showInFrame(f.id, inp.value); googlePreview(); });
+      inp.addEventListener('input', function () { var x = countText(f, inp.value); c.textContent = x.text; c.classList.toggle('bad', x.over); showInFrame(f.id, inp.value); googlePreview(); growBox(inp); });
       box.appendChild(lab);
+      // Earlier versions: Put back only fills the box; nothing is kept until Save
+      if (f.history && f.history.length) {
+        var hs = el('div', 'se-hist'); hs.appendChild(el('p', null, 'Earlier versions (' + f.history.length + ')'));
+        f.history.forEach(function (h) {
+          var row = el('div', 'se-hv'), tx = el('div'); tx.appendChild(el('p', null, h.value)); tx.appendChild(el('small', null, 'Published ' + fmt(h.at)));
+          var pb = el('button', 'btn sm', 'Put back'); pb.type = 'button';
+          pb.addEventListener('click', function () { inp.value = h.value; inp.dispatchEvent(new Event('input')); inp.focus(); });
+          row.appendChild(tx); row.appendChild(pb); hs.appendChild(row);
+        });
+        box.appendChild(hs);
+      }
     });
     if (part.google) {
       var g = el('div', 'se-gp'); g.setAttribute('aria-label', 'How it looks in Google');
@@ -5943,6 +5973,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       g.appendChild(site); g.appendChild(el('b', null, '')); g.appendChild(el('p', null, '')); box.appendChild(g); googlePreview();
     }
     $('se-panel').hidden = false;
+    box.querySelectorAll('textarea.grow').forEach(growBox);
     document.querySelector('.se-grid').classList.remove('closed');
     fitFrame();
     $('se-cards').querySelectorAll('.se-card').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-part') === key); });
@@ -5950,6 +5981,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     if (sePhone.matches) window.scrollTo(0, 0);
     else if (!seWide.matches) setTimeout(function () { var first = box.querySelector('input, textarea'); if (first) first.focus({ preventScroll: true }); }, 50);
   }
+  function growBox(t) { if (!t.classList || !t.classList.contains('grow')) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
   function googlePreview() {
     var g = $('se-fields').querySelector('.se-gp'); if (!g) return;
     var t = $('se-fields').querySelector('[data-id="seo.title"]'), dsc = $('se-fields').querySelector('[data-id="seo.description"]');
@@ -5987,6 +6019,20 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       .catch(function (err) { toast(err.message, true); })
       .then(function () { ['se-publish', 'se-publish-2'].forEach(function (id) { $(id).disabled = false; }); });
   }
+  // Undo changes: every unpublished change on this page, and the footer's, after a yes
+  function undoSite() {
+    ask('Undo this page\u2019s changes?', 'This removes every change you haven\u2019t published, the footer\u2019s too. The live page stays as it is.', 'Keep them', 'Undo changes').then(function (yes) {
+      if (!yes) return;
+      api('/admin/api/site/undo', { method: 'POST', body: { path: se.path } }).then(function () {
+        return Promise.all([api('/admin/api/site/page?path=' + encodeURIComponent(se.path)), loadSitePages()]);
+      }).then(function (r) {
+        se.page = r[0]; closePart(true); renderSitePage();
+        se.frameDoc = null; $('se-frame').src = '/admin/site/frame?page=' + encodeURIComponent(se.path);
+        toast('Changes undone.');
+      }).catch(function (err) { toast(err.message, true); });
+    });
+  }
+  $('se-undo').addEventListener('click', undoSite); $('se-undo-2').addEventListener('click', undoSite);
   function previewSite() { window.open('/admin/site/frame?page=' + encodeURIComponent(se.path), '_blank', 'noopener'); }
   $('se-save').addEventListener('click', savePart);
   $('se-cancel').addEventListener('click', function () { closePart(); });
@@ -6008,10 +6054,20 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var view = $('se-view'), fr = $('se-frame'); if (!view || !fr) return;
     var w = view.clientWidth, h = view.clientHeight;
     if (!w) return;
-    var base = seWide.matches ? Math.max(w, 1024) : w, k = w / base;
+    var phone = se.device === 'phone' && !sePhone.matches;
+    view.classList.toggle('phone', phone);
+    var base = phone ? 375 : seWide.matches ? Math.max(w, 1024) : w, k = phone ? Math.min(1, w / 375) : w / base;
     fr.style.width = base + 'px'; fr.style.height = Math.round(h / k) + 'px'; fr.style.transform = k === 1 ? '' : 'scale(' + k + ')';
   }
   window.addEventListener('resize', function () { fitFrame(); placeTag(); });
+  // Computer or Phone: changes only the preview
+  $('se-dev').querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      se.device = b.getAttribute('data-d');
+      $('se-dev').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      fitFrame(); placeTag(); if (se.part) markFrame(se.part, true);
+    });
+  });
   function frameReady() {
     fitFrame();
     var doc; try { doc = $('se-frame').contentDocument; } catch (e) { return; }
