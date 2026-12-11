@@ -49,7 +49,9 @@ export function isWebsiteCheckPath(path) {
   return path === '/website-check' || /^\/website-check\/r\/[a-f0-9]{32}$/.test(path) || path.startsWith('/tools/website-check/');
 }
 
-const put = (env, key, value) => env.BLOBS.put(key, JSON.stringify(value), { httpMetadata: { contentType: 'application/json' } });
+const put = (env, key, value, meta) => env.BLOBS.put(key, JSON.stringify(value), { httpMetadata: { contentType: 'application/json' }, ...(meta ? { customMetadata: meta } : {}) });
+// The summary /admin#site lists, so it needn't open each report (admin.js checkReports)
+const summaryMeta = r => ({ name: String(r.domain || '').slice(0, 100), preview: r.preview ? '1' : '0', fixes: String((r.weaknesses || []).length) });
 async function getJson(env, key) {
   const obj = await env.BLOBS.get(key);
   if (!obj) return null;
@@ -393,7 +395,7 @@ async function run(request, env) {
   // Before and after: the last check of this site as the same kind of business (v3 item 1)
   const snaps = (last && last.snaps) || {};
   report.compare = compareChecks(snaps[result.model], report);
-  await put(env, PREFIX + 'reports/' + id + '.json', report);
+  await put(env, PREFIX + 'reports/' + id + '.json', report, summaryMeta(report));
   await put(env, PREFIX + 'domain/' + n.domain + '.json', { id, checkedAt: report.checkedAt, model: result.model, snaps: { ...snaps, [result.model]: snapshot(report) } });
   const out = await priced(env, report);
   if (!access.admin) {
@@ -421,7 +423,7 @@ async function reportById(env, id) {
 export async function keepWebsiteReport(env, id) {
   const r = await reportById(env, id);
   if (!r) return null;
-  await put(env, PREFIX + 'kept/' + id + '.json', r);
+  await put(env, PREFIX + 'kept/' + id + '.json', r, summaryMeta(r));
   return { id, tool: 'website', domain: r.domain, model: r.model || null, checkedAt: r.checkedAt,
     scores: areaScores(r).map(a => ({ id: a.id, score: a.score })), fixes: (r.weaknesses || []).length };
 }
