@@ -671,7 +671,7 @@
   var SIGNIN_MSG = {
     cancelled: 'Google sign-in was cancelled. Press Sign in with Google to try again.',
     expired: 'That sign-in took too long. Please sign in again.',
-    failed: 'Google sign-in didn’t work this time. Please try again.',
+    failed: 'Google sign-in failed. Try signing in again.',
     noscope: 'To check the account, tick the Google Ads permission on Google’s screen. Please sign in again.'
   };
   function signedIn() {

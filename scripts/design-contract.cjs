@@ -102,12 +102,12 @@ keep('brief-form.js',
 for (const f of BODY_REPLACED) keep(f, ['The v5 Form template body: the Worker module adds its attributes to it and keeps these', '<body class="v5" data-page="form">']);
 keep('cloudflare/private/google-ads-check.html',
   ['The Google Ads Check script', '/tool-google-ads-check.js'],
-  ['Sign in with Google (open to everyone since 24 Nov 2026): its step and the link the Worker handles', 'id="step-google"', 'href="/tools/google-ads-check/oauth/start"'],
-  ['Turnstile slot for the run', 'id="check-ts"']);
+  ['Sign in with Google (the only way in since 11 Dec 2026): its step, the link the Worker handles, the account pick step', 'id="step-google"', 'href="/tools/google-ads-check/oauth/start"', 'id="step-pick"'],
+  ['The optional target and brand, on the pick step since 11 Dec 2026', 'id="t-type"', 'id="t-value"', 'id="t-brand"']);
 keep('tool-google-ads-check.js',
   ['Reads the Worker\'s attributes: preview (events off) and sign-in', "getAttribute('data-preview')", "getAttribute('data-signin')", 'if (preview) return;'],
   ['GA4 events (never a customer ID, account name or price)', "track('ads_check_start'", "track('ads_check_complete'", "track('ads_check_error'", "track('ads_check_fix_select'"],
-  ['The server routes it calls', '/tools/google-ads-check/oauth/accounts', '/tools/google-ads-check/report/']);
+  ['The server routes it calls', '/tools/google-ads-check/oauth/accounts', '/tools/google-ads-check/oauth/run', '/tools/google-ads-check/report/']);
 keep('cloudflare/private/website-check.html', ['The Website Check script', '/tool-website-check.js']);
 keep('tool-website-check.js',
   ['Reads the Worker\'s preview attribute (events off)', "getAttribute('data-preview')"],
