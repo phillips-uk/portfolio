@@ -5952,6 +5952,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   }
   function openPart(key, fromCard) {
     var part = partOf(key); if (!part) return;
+    // the part already open: clicking it again in the page keeps what has been typed or chosen (rebuilding the panel
+    // lost a new picture, so Save sent the old one: Lewis's first live swap, 13 Dec 2026)
+    if (se.part === key && !$('se-panel').hidden) { markFrame(key, false); return; }
     if (se.part && se.part !== key) restoreFrame();
     if (se.fitting) endFit();
     se.part = key;
@@ -6096,7 +6099,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var again = el('button', 'btn sm', 'Choose another'); again.type = 'button';
     again.addEventListener('click', function () { var st = se.pics[f.id]; st.file.value = ''; st.file.click(); });
     v.appendChild(again);
-    function draw() { var w = frame.clientWidth; if (!w) return; picDraw(cv, bmp, sh, fit, w * (window.devicePixelRatio || 1)); }
+    // drawn at most once a screen frame, so dragging a big phone photo stays smooth
+    var queued = false;
+    function draw() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; var w = frame.clientWidth; if (!w) return; picDraw(cv, bmp, sh, fit, w * (window.devicePixelRatio || 1)); }); }
     r.addEventListener('input', function () { fit.z = +r.value; draw(); });
     var drag = null;
     frame.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; frame.setPointerCapture(e.pointerId); frame.classList.add('drag'); });
@@ -6117,7 +6122,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var old = box.querySelector('.se-fit'); if (old) old.remove();
     box.classList.add('fitting'); box.insertBefore(v, box.firstChild);
     $('se-save').textContent = 'Use this picture';
-    requestAnimationFrame(draw);
+    draw();
   }
   function endFit() {
     var box = $('se-fields'), v = box.querySelector('.se-fit'); if (v) v.remove();
