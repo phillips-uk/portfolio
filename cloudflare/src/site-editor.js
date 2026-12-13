@@ -64,6 +64,14 @@ async function editorCall(request, url, env, email) {
       return p ? json(await site.sitePage(p)) : json({ error: 'Not found' }, 404);
     }
     if (path === '/admin/api/site/picture' && method === 'POST') return await pictureUpload(request, site, email);
+    // the browser's own times for one picture swap (read, make, send, save, in ms), logged and nothing kept
+    if (path === '/admin/api/site/timing' && method === 'POST') {
+      let t = {};
+      try { t = await request.json(); } catch { /* empty */ }
+      const n = k => (Number.isFinite(+t[k]) ? Math.round(+t[k]) : null);
+      console.log('site editor picture timing', JSON.stringify({ kb: n('kb'), px: String(t.px || '').slice(0, 20), read: n('read'), make: n('make'), sentKb: n('sentKb'), send: n('send'), save: n('save') }));
+      return json({ ok: true });
+    }
     if (method === 'POST') {
       let body = {};
       try { body = await request.json(); } catch { /* empty */ }
@@ -73,6 +81,15 @@ async function editorCall(request, url, env, email) {
         return json(await site.siteSave(p, cleanValues(body.values), email));
       }
       if (path === '/admin/api/site/publish') return json(await site.sitePublish(email));
+      // moving, hiding and showing parts (Copy Desk ui-admin-site-move-parts): the page's new order and hidden parts
+      if (path === '/admin/api/site/layout') {
+        const p = pagePath(body.path);
+        if (!p) return json({ error: 'Not found' }, 404);
+        if (typeof site.siteLayout !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const layout = cleanLayout(body.layout);
+        if (!layout) return json({ error: 'Bad request' }, 400);
+        return json(await site.siteLayout(p, layout, email));
+      }
       if (path === '/admin/api/site/undo') {
         const p = pagePath(body.path);
         return p ? json(await site.siteUndo(p, email)) : json({ error: 'Not found' }, 404);
@@ -87,6 +104,18 @@ async function editorCall(request, url, env, email) {
 
 // A new picture for a picture field. The browser has already fitted and resized it into every shape the spot needs;
 // only those small files come here. Checked here (type, size, names) and again by the platform, which keeps them in R2.
+// A layout is the page's part keys in order and the hidden ones: short plain keys, each once, hidden ones among them.
+// The platform checks them against the page (fixed and linked parts); this only keeps junk out.
+const PART_KEY = /^[a-z0-9][a-z0-9-]{0,39}$/;
+export function cleanLayout(l) {
+  if (!l || !Array.isArray(l.order) || !Array.isArray(l.hidden || [])) return null;
+  const order = l.order, hidden = l.hidden || [];
+  if (order.length < 1 || order.length > 60 || hidden.length > order.length) return null;
+  if (!order.every(k => typeof k === 'string' && PART_KEY.test(k)) || new Set(order).size !== order.length) return null;
+  if (!hidden.every(k => order.includes(k)) || new Set(hidden).size !== hidden.length) return null;
+  return { order: [...order], hidden: [...hidden] };
+}
+
 const PIC_MAX_FILES = 12, PIC_MAX_BYTES = 1.5 * 1024 * 1024;
 const PIC_NAME = /^([a-z]{1,20})-(\d{2,5})\.(webp|jpg)$/;
 export function pictureMagic(bytes) {

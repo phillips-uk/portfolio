@@ -18,6 +18,7 @@ function door({ fail = false } = {}) {
     async siteSave(p, values, who) { rec('siteSave', p, values, who); return { saved: Object.keys(values).length, errors: {}, page: { path: p } }; },
     async sitePublish(who) { rec('sitePublish', who); return { changed: ['/about'] }; },
     async siteUndo(p, who) { rec('siteUndo', p, who); return { ok: true }; },
+    async siteLayout(p, layout, who) { rec('siteLayout', p, layout, who); return { errors: {}, page: { path: p } }; },
     async sitePicture(p, id, files, who) { rec('sitePicture', p, id, files.map(f => [f.shape, f.width, f.type, f.data.byteLength]), who); return { ref: 'abc123' }; },
     async sitePreview(p) { rec('sitePreview', p); return '<html><head></head><body data-fs="hero">Preview ' + p + '</body></html>'; },
   };
@@ -117,6 +118,25 @@ assert.equal((await call({}, '/admin/api/site/pages')).status, 503);
   assert.equal(env.PHILLIPS_SITE.calls.length, before, 'nothing refused reached the platform');
   const old = door(); delete old.sitePicture;
   assert.equal((await send({ PHILLIPS_SITE: old }, [['computer-1192.webp', webp]])).status, 503, 'a platform without pictures yet says so');
+}
+
+// moving, hiding and showing parts
+{
+  const env = { PHILLIPS_SITE: door() };
+  const lay = (layout, path = '/') => call(env, '/admin/api/site/layout', { method: 'POST', body: JSON.stringify({ path, layout }) });
+  let r = await lay({ order: ['how', 'experience', 'quote'], hidden: ['quote'] });
+  assert.equal(r.status, 200);
+  assert.deepEqual(env.PHILLIPS_SITE.calls.at(-1), ['siteLayout', '/', { order: ['how', 'experience', 'quote'], hidden: ['quote'] }, WHO]);
+  const before = env.PHILLIPS_SITE.calls.length;
+  assert.equal((await lay({ order: ['how', 'how'] })).status, 400, 'each part once');
+  assert.equal((await lay({ order: ['how'], hidden: ['quote'] })).status, 400, 'hidden parts are in the order');
+  assert.equal((await lay({ order: ['Bad key!'] })).status, 400, 'plain keys only');
+  assert.equal((await lay({ order: [] })).status, 400, 'not empty');
+  assert.equal((await lay({ order: 'how' })).status, 400);
+  assert.equal((await lay({ order: ['how'] }, '/admin')).status, 404, 'only the pages');
+  assert.equal(env.PHILLIPS_SITE.calls.length, before, 'nothing refused reached the platform');
+  const old = door(); delete old.siteLayout;
+  assert.equal((await call({ PHILLIPS_SITE: old }, '/admin/api/site/layout', { method: 'POST', body: JSON.stringify({ path: '/', layout: { order: ['how'] } }) })).status, 503, 'a platform without layouts yet says so');
 }
 
 console.log('site-editor: all passed');

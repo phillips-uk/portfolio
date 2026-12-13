@@ -268,6 +268,7 @@ function server() {
       ] };
       return json(res, p === '/admin/api/site/save' ? { saved: 1, errors: {}, page } : page);
     }
+    if (p === '/admin/api/site/timing') { let b = ''; req.on('data', d => b += d); return req.on('end', () => { console.log('timing', b); json(res, { ok: true }); }); }
     if (p === '/admin/api/site/picture') { req.resume(); return req.on('end', () => json(res, { ref: require('crypto').randomBytes(16).toString('hex') + '.webp' })); }
     if (p === '/admin/api/site/publish') return json(res, { changed: ['/'] });
     if (p === '/admin/site/frame') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title></head><body style="font:16px sans-serif;margin:0"><section data-fs="hero" style="padding:64px"><h1 data-f="hero.heading">An example heading for the page</h1><p data-f="hero.lede">An example line under the heading.</p></section><section data-fs="ways" style="padding:64px"><h2>Two ways to work together.</h2><figure style="margin:0"><img data-f="ways.photo" src="/images/home/ely-1000.jpg" width="1000" height="416" alt="Ely Cathedral above the trees, seen across the fen" style="display:block;width:100%;height:auto;aspect-ratio:21/8;object-fit:cover;border-radius:20px"></figure></section><section data-fs="how" style="padding:64px"><h2 data-f="how.heading">How I work.</h2></section><footer data-fs="foot" style="padding:32px"><p data-f="foot.line">Example footer line</p></footer></body></html>'); }

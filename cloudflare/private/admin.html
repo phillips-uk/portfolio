@@ -6078,7 +6078,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var heic = /heic|heif/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
     if (!heic && PIC_TYPES.indexOf(file.type) < 0) return picError(f, 'We can\u2019t use this file. Choose a JPEG, PNG or WebP picture.');
     if (file.size > PIC_MB * 1024 * 1024) return picError(f, 'This file is over ' + PIC_MB + ' MB. Choose a smaller one.');
+    se.picT = { t0: performance.now(), kb: Math.round(file.size / 1024) };
     createImageBitmap(file).then(function (bmp) {
+      se.picT.read = Math.round(performance.now() - se.picT.t0); se.picT.px = bmp.width + 'x' + bmp.height;
       if (f.minWidth && bmp.width < f.minWidth) return picError(f, 'This picture is too small. Choose one at least ' + f.minWidth + ' pixels wide.');
       startFit(f, bmp);
     }, function () {
@@ -6136,6 +6138,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var url = cv.toDataURL('image/jpeg', 0.85);
     st.img.src = url; picInFrame(t.f.id, url);
     endFit();
+    // made and sent now, in the background, while the person checks what the picture shows: Save then only saves
+    // (speed, Lewis, 13 Dec 2026). A picture sent and then not saved stays unused in storage.
+    st.upload = picUpload(st); st.upload.catch(function () {});
   }
   // the page in the frame shows the new picture straight away; Cancel puts the saved one back
   function picInFrame(id, src) {
@@ -6170,10 +6175,13 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     }));
   }
   function picUpload(st) {
+    var t = se.picT || {}, a = performance.now();
     return picFiles(st).then(function (files) {
+      t.make = Math.round(performance.now() - a); a = performance.now();
+      t.sentKb = Math.round(files.reduce(function (n, x) { return n + x.blob.size; }, 0) / 1024);
       var fd = new FormData(); fd.append('path', se.path); fd.append('id', st.f.id);
       files.forEach(function (x) { fd.append('file', x.blob, x.name); });
-      return api('/admin/api/site/picture', { method: 'POST', raw: fd });
+      return api('/admin/api/site/picture', { method: 'POST', raw: fd }).then(function (r) { t.send = Math.round(performance.now() - a); return r; });
     });
   }
   function googlePreview() {
@@ -6206,12 +6214,14 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     b.disabled = true;
     var sending = pics.filter(function (st) { return st.pending && st.pending.bmp; });
     if (sending.length) b.textContent = 'Saving the picture\u2026';
+    var saveAt = performance.now();
     Promise.all(pics.map(function (st) {
       var f = st.f, p = st.pending;
       if (p) changed = true;
       // the platform takes { ref, alt } for a sent picture, { src, alt } for the picture as built (or a /_p/pic/ address)
       var done = function (ref, src) { var v = {}; if (ref) v.ref = ref; if (src) v.src = src; v.alt = st.alt.value.trim(); values[f.id] = JSON.stringify(v); };
-      if (p && p.bmp) return picUpload(st).then(function (r) { done(r.ref); }, function () { throw new Error('Couldn\u2019t send the picture. Check your connection and try again.'); });
+      // the picture was sent when the person chose Use this picture; if that failed, try once more now
+      if (p && p.bmp) return (st.upload || Promise.reject()).catch(function () { return picUpload(st); }).then(function (r) { done(r.ref); }, function () { throw new Error('Couldn\u2019t send the picture. Check your connection and try again.'); });
       if (p) return done(p.ref, p.src);
       done(f.value.ref, f.value.src);
     })).then(function () {
@@ -6223,6 +6233,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       if (ids.length) { ids.forEach(function (id) { var e = $('se-fields').querySelector('[data-err="' + id + '"]'); if (e) { e.textContent = errs[id]; e.hidden = false; } }); return; }
       se.page = r.page; se.picOrig = {}; se.pages = null; closePart(true); renderSitePage();
       if (changed) toast('Picture saved as a draft.');
+      // the browser's own times for this picture go to the Worker's log, so a slow step can be found
+      if (sending.length && se.picT) { se.picT.save = Math.round(performance.now() - saveAt); var tt = se.picT; delete tt.t0; se.picT = null; api('/admin/api/site/timing', { method: 'POST', body: tt }).catch(function () {}); }
     }).catch(function (err) { b.disabled = false; b.textContent = 'Save'; toast(err.message, true); });
   }
   function publishSite() {
