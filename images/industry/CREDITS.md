@@ -1,6 +1,14 @@
 # Industry page photos
 
-The hero photos of the four industry pages for the free checks (`/free-checks/trades/`, `/clinics/`, `/shopify/`, `/home-improvements/`), their cards on `/free-checks/`, the hero of `/free-checks/` itself and the hero of Insights, `/guides/` (both kept landscape, 1600 and 800), and the heroes of `/google-ads/`, `/local-seo/` and nine guides (landscape, 1600 and 800; the Quality Score guide reuses free-checks.jpg; local-seo.jpg has a sweet box's label and two shoe logos on a back shelf blurred; guide-bidding.jpg is cut from a tall photo), and the hero of the Monday Brief sign-up page, `/updates/` (brief.jpg, landscape, 1600 and 800, 30 Nov 2026; a book title on a shelf at the left edge blurred). Downloaded at 1600px wide from Pexels on 29 Nov 2026 (Lewis's yes in the session, each time), cropped square (1400 and 700) and colour graded into the Phillips. tones. The Pexels licence allows free use, including commercial use, with no credit required; they are credited here anyway.
+The four industry photos now appear only on the `/free-checks/` cards (700). The unused 1400 versions are still here. The industry pages retired on 13 Dec 2026.
+
+The `/free-checks/`, Insights (`/guides/`), `/google-ads/`, `/local-seo/` and nine guide heroes are landscape (1600 and 800). Quality Score reuses `free-checks.jpg`. In `local-seo.jpg`, a sweet box label and two shoe logos on a back shelf are blurred.
+
+`guide-bidding.jpg` is cropped from a tall photo. The Monday Brief sign-up hero (`/updates/`, `brief.jpg`) is landscape (1600 and 800), with a book title blurred on a shelf at the left edge.
+
+Downloaded from Pexels at 1600px wide on 29 Nov 2026 (`brief.jpg` on 30 Nov), with Lewis's approval each time in the session. Industry photos were cropped square (1400 and 700). Photos were colour graded in Phillips. tones.
+
+The Pexels licence allows free use, including commercial use, without requiring credit. Credits are listed below.
 
 | File | Source | Photographer | Licence |
 |---|---|---|---|
