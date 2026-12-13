@@ -1,6 +1,6 @@
 // The four industry pages were folded into the Free checks hub (13 Dec 2026, Lewis: "fold the four industry pages into
 // free checks"): each address, with or without the slash, .html or /index.html, goes permanently to its card on the hub.
-// Checked before the front door, which still lists the pages until the Site Platform's site.config.js drops them.
+// Checked before the front door; the page files and the platform's site.config.js entries were removed the same day.
 export const FOLDED = {
   '/free-checks/trades': '/free-checks/#trades',
   '/free-checks/clinics': '/free-checks/#clinics',
