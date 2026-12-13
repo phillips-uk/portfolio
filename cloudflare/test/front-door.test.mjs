@@ -1,10 +1,11 @@
-// The front door to the Site Platform (cloudflare/src/front-door.js): the 27 word pages and /_p/ go to the
+// The front door to the Site Platform (cloudflare/src/front-door.js): the 23 word pages and /_p/ go to the
 // phillips-site Worker through the PHILLIPS_SITE binding; pages come back tagged (GTM and the banner); the off switch
 // and a failing platform send pages back to today's files. A fake site Worker: no network, no credentials.
 // Run: node cloudflare/test/front-door.test.mjs
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { FRONT_PAGES, frontKind, frontDoor, frontDoorOn } from '../src/front-door.js';
@@ -34,24 +35,26 @@ async function go(env, path, init = {}, extra = {}) {
   return frontDoor(req, new URL(req.url), env, { tag, ...extra });
 }
 
-// The list: 27 pages, matching the platform's site config when that checkout is on this Mac
-assert.equal(FRONT_PAGES.length, 27);
-assert.equal(new Set(FRONT_PAGES).size, 27);
-const cfgPaths = [
-  join(homedir(), 'Developer/site-platform/.claude/worktrees/word-coverage-5ecd3f/sites/phillips/site.config.js'),
-  join(homedir(), 'Developer/site-platform/sites/phillips/site.config.js'),
-];
-const cfgPath = cfgPaths.find(existsSync);
-if (cfgPath) {
-  const cfg = (await import(pathToFileURL(cfgPath).href)).default;
-  assert.deepEqual([...FRONT_PAGES].sort(), cfg.pages.map(p => p.path).sort(), 'FRONT_PAGES matches site.config.js pages');
+// The list: 23 pages, matching the platform's site config when that checkout is on this Mac
+assert.equal(FRONT_PAGES.length, 23);
+assert.equal(new Set(FRONT_PAGES).size, 23);
+// The platform's list as pushed (origin/main), not a local checkout that may be behind (13 Dec 2026: a stale worktree
+// still had the four folded industry pages). Read-only: git show into a temp file, then import it.
+const SP = join(homedir(), 'Developer/site-platform');
+let cfgSrc = null;
+if (existsSync(SP)) { try { cfgSrc = execFileSync('git', ['-C', SP, 'show', 'origin/main:sites/phillips/site.config.js'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { cfgSrc = null; } }
+if (cfgSrc) {
+  const tmp = join(mkdtempSync(join(tmpdir(), 'front-door-')), 'site.config.mjs');
+  writeFileSync(tmp, cfgSrc);
+  const cfg = (await import(pathToFileURL(tmp).href)).default;
+  assert.deepEqual([...FRONT_PAGES].sort(), cfg.pages.map(p => p.path).sort(), 'FRONT_PAGES matches site.config.js pages on site-platform origin/main');
 } else console.log('front-door: site-platform checkout not found, list check skipped');
 
 // Which addresses go to the platform
-for (const p of ['/', '/about', '/about/', '/guides/', '/guides/google-shopping-feed/', '/free-checks/shopify', '/terms/']) assert.equal(frontKind(p), 'page', p);
+for (const p of ['/', '/about', '/about/', '/guides/', '/guides/google-shopping-feed/', '/free-checks', '/terms/']) assert.equal(frontKind(p), 'page', p);
 for (const p of ['/_p/v', '/_p/ping']) assert.equal(frontKind(p), 'platform', p);
 for (const p of ['/admin', '/updates/', '/website-check/', '/google-ads-audit', '/agency.css', '/about/index.html', '/about.html', '/guides/x',
-  '/office', '/office/', '/office/sign-in', '/officer', '/_p', '/enquiry', '/expansion-website', '/free-checks/trades/extra', '/index.html', '/r/abc', '//about']) assert.equal(frontKind(p), null, p);
+  '/office', '/office/', '/office/sign-in', '/officer', '/_p', '/enquiry', '/expansion-website', '/free-checks/trades', '/free-checks/trades/extra', '/index.html', '/r/abc', '//about']) assert.equal(frontKind(p), null, p);
 
 // The switch: on only with the binding, and the FRONT_DOOR var turns it off
 assert.equal(frontDoorOn({}), false);

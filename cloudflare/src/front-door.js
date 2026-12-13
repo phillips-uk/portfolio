@@ -1,5 +1,5 @@
 // The front door to the Site Platform (10 Dec 2026, Lewis's option B; vault 04_Projects/Client Dashboard Kit/
-// 05_Phillips Site on the Platform Plan.md). The 27 word pages below and the platform's own routes under /_p/ (a page
+// 05_Phillips Site on the Platform Plan.md). The 23 word pages below and the platform's own routes under /_p/ (a page
 // counting its view) are answered by the phillips-site Worker (~/Developer/site-platform, sites/phillips) through the
 // PHILLIPS_SITE service binding (entrypoint FrontSite, never reachable over HTTP). This Worker keeps the domain and
 // everything else: the admin, the free tools, the Monday Brief, the contact form (/enquiry), the styles and pictures the
@@ -19,7 +19,7 @@ export const FRONT_DOOR = true;
 export const FRONT_PAGES = [
   '/', '/about', '/work',
   '/consultancy', '/google-ads', '/web-design', '/local-seo', '/marketing-systems',
-  '/free-checks', '/free-checks/trades', '/free-checks/clinics', '/free-checks/home-improvements', '/free-checks/shopify',
+  '/free-checks',
   '/guides',
   '/guides/fix-google-ads-conversion-tracking',
   '/guides/fix-performance-max-assets',
@@ -40,7 +40,7 @@ export function frontDoorOn(env) {
   return FRONT_DOOR && !!(env && env.PHILLIPS_SITE) && String((env && env.FRONT_DOOR) || '').toLowerCase() !== 'off';
 }
 
-// What the platform answers for this address: 'page' (one of the 27, with or without the trailing slash), 'platform'
+// What the platform answers for this address: 'page' (one of the 23, with or without the trailing slash), 'platform'
 // (/_p/...), or null (this Worker answers it, as before).
 export function frontKind(pathname) {
   if (pathname.startsWith('/_p/')) return 'platform';

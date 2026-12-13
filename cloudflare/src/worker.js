@@ -159,7 +159,7 @@ async function route(request, env, ctx) {
   const folded = foldedTo(url.pathname);
   if (folded) return Response.redirect(new URL(folded, url).href, 301);
 
-  // The 27 word pages, /office and /_p/ from the Site Platform's phillips-site Worker (cloudflare/src/front-door.js), with
+  // The 23 word pages, /office and /_p/ from the Site Platform's phillips-site Worker (cloudflare/src/front-door.js), with
   // GTM and the consent banner added here as on every page. Off, or if the platform can't answer a page: today's files.
   const front = await frontDoor(request, url, env, {
     tag: withGtm,
