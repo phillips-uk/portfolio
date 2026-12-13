@@ -103,6 +103,7 @@ const SCREENS = [
   ['site', 'free checks tab', "document.querySelector('#s-tabs [data-t=checks]').click()", { h1: 'Site', on: TAB('#s-tabs [data-t=checks]'), see: ['Shortcuts'] }],
   ['site', 'audits tab', "document.querySelector('#s-tabs [data-t=audits]').click()", { h1: 'Site', on: TAB('#s-tabs [data-t=audits]'), see: ['Reports', 'Old landing page audits'] }],
   ['sitepage/', '', '', { h1: 'Home', see: ['Top of the page', 'Footer (all pages)'] }],
+  ['sitepage/', 'parts to move', "document.querySelector('.se-parts').scrollIntoView()", { h1: 'Home', see: ['Move or hide parts. Background colours adjust automatically.', 'Move up', 'Move down', 'Hide', 'Show', 'Hidden', 'Show brings it back.', 'Can\u2019t hide this part. Links on the site point here.', 'Always first.', 'Always last.'] }],
   ['sitepage/', 'part open', "document.querySelector('.se-card').click()", { h1: 'Home|Top of the page', on: "!document.getElementById('se-panel').hidden", see: ['Line under the heading', 'Earlier versions (2)', 'Put back', 'Save'] }],
   ['sitepage/', 'picture open', "document.querySelector('.se-card[data-part=ways]').click()", { h1: 'Home|Two ways to work together', on: "!document.getElementById('se-panel').hidden", see: ['Picture', 'Change picture', 'What the picture shows', 'Earlier versions (1)', 'Put back'] }],
   // a made-up 3000 by 1800 picture, chosen as if from the file picker: the fit step in the shape this screen sees

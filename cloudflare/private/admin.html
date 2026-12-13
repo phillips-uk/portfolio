@@ -1335,6 +1335,15 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 .se-card.on { border: 2px solid var(--text); padding: 11px 15px; }
 .se-card .se-ct { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .se-card .se-ct small { display: none; font: 400 13px/1.4 var(--body); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* moving, hiding and showing parts (Figma page 18 "Editor, moving parts", component "V5 Dash part card", 13 Dec 2026) */
+.se-card.mv { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px; }
+.se-ctop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.se-cb { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.se-cb:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 4px; }
+.se-cl { margin: 0; font: 400 13px/1.4 var(--body); color: var(--muted); }
+.se-ca { display: flex; flex-wrap: wrap; gap: 6px; }
+.se-card.is-hidden .se-ct > span { color: var(--muted); }
+.se-help { margin: -8px 0 0; }
 .se-foot-acts { display: none; }
 .se-panel { position: sticky; top: calc(var(--dash-topbar) + 16px); display: flex; flex-direction: column; max-height: calc(100vh - var(--dash-topbar) - 32px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: var(--e2); overflow: hidden; }
 .se-panel[hidden] { display: none; }
@@ -1869,7 +1878,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
           <div class="se-main">
             <div class="se-tools"><p class="se-hint">Click words on the page to change them.</p><div class="adm-seg se-dev" id="se-dev" role="group" aria-label="Preview device"><button type="button" data-d="computer" aria-pressed="true">Computer</button><button type="button" data-d="phone" aria-pressed="false">Phone</button></div></div>
             <div class="se-frame" id="se-frame-box"><div class="se-bar">phillips-uk.com</div><div class="se-view" id="se-view"><iframe id="se-frame" title="The page's words"></iframe></div></div>
-            <section class="se-parts"><h2 class="dash-ph2">Every part of this page</h2><div class="se-cards" id="se-cards"></div></section>
+            <section class="se-parts"><h2 class="dash-ph2">Every part of this page</h2><p class="dash-fine se-help" id="se-help" hidden>Move or hide parts. Background colours adjust automatically.</p><div class="se-cards" id="se-cards"></div></section>
             <div class="se-foot-acts"><button type="button" class="btn" id="se-preview-2">Preview</button><button type="button" class="btn primary" id="se-publish-2">Publish</button><button type="button" class="btn se-undo-2" id="se-undo-2" hidden>Undo changes</button></div>
           </div>
           <aside class="se-panel" id="se-panel" hidden>
@@ -5938,6 +5947,10 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var changed = !!d.drafts || d.parts.some(function (p) { return p.draft; });
     $('se-undo').hidden = $('se-undo-2').hidden = !changed;
     var box = $('se-cards'); box.innerHTML = '';
+    // a platform that can move parts says how each one may move (Copy Desk ui-admin-site-move-parts)
+    var canMove = d.parts.some(function (p) { return p.move; });
+    $('se-help').hidden = !canMove;
+    if (canMove) return renderMoveCards(d, box);
     d.parts.forEach(function (part) {
       var b = el('button', 'se-card' + (se.part === part.key ? ' on' : '')); b.type = 'button'; b.setAttribute('data-part', part.key);
       var tx = el('span', 'se-ct'); tx.appendChild(el('span', null, partLabel(part))); tx.appendChild(el('small', null, firstFew(part.first))); b.appendChild(tx);
@@ -5945,6 +5958,61 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       b.addEventListener('click', function () { openPart(part.key, true); });
       box.appendChild(b);
     });
+  }
+  // Each part: its name (opens it), a line saying how it moves, and Move up, Move down, Hide or Show.
+  // The first part and the footer stay put; a part links point to can move but not hide.
+  function movable(d) { return d.parts.filter(function (p) { return p.move === 'yes' || p.move === 'linked'; }); }
+  function renderMoveCards(d, box) {
+    var mv = movable(d);
+    d.parts.forEach(function (part) {
+      var c = el('div', 'se-card mv' + (se.part === part.key ? ' on' : '') + (part.hidden ? ' is-hidden' : '')); c.setAttribute('data-part', part.key);
+      var top = el('div', 'se-ctop'), b = el('button', 'se-cb'); b.type = 'button';
+      var tx = el('span', 'se-ct'); tx.appendChild(el('span', null, partLabel(part))); tx.appendChild(el('small', null, firstFew(part.first))); b.appendChild(tx);
+      top.appendChild(b);
+      if (part.hidden) top.appendChild(tag('Hidden', 'plain')); else if (part.draft) top.appendChild(tag('Draft', 'plain'));
+      c.appendChild(top);
+      var line = part.move === 'fixed-first' ? 'Always first.' : part.move === 'fixed-last' ? 'Always last.' : part.hidden ? 'Show brings it back.' : part.move === 'linked' ? 'Can\u2019t hide this part. Links on the site point here.' : '';
+      if (line) c.appendChild(el('p', 'se-cl', line));
+      var i = mv.indexOf(part);
+      if (i >= 0) {
+        var acts = el('div', 'se-ca');
+        var btn = function (text, act, end) { var x = el('button', 'btn sm', text); x.type = 'button'; x.setAttribute('data-act', act); if (end) x.setAttribute('data-end', ''); x.addEventListener('click', function (e) { e.stopPropagation(); changeLayout(part.key, act); }); acts.appendChild(x); };
+        if (part.hidden) btn('Show', 'show');
+        else {
+          btn('Move up', 'up', i === 0); btn('Move down', 'down', i === mv.length - 1);
+          if (part.move === 'yes') btn('Hide', 'hide');
+        }
+        c.appendChild(acts);
+      }
+      c.addEventListener('click', function (e) { if (!e.target.closest('.se-ca')) openPart(part.key, true); });
+      box.appendChild(c);
+    });
+    moveActs();
+  }
+  // the buttons wait while a part is open (its typed words would be lost when the page reloads) or a change is on its way
+  function moveActs() {
+    $('se-cards').querySelectorAll('.se-ca .btn').forEach(function (x) { x.disabled = !!se.part || !!se.moving || x.hasAttribute('data-end'); });
+  }
+  function changeLayout(key, act) {
+    var d = se.page, mv = movable(d);
+    var order = mv.map(function (p) { return p.key; }), hidden = mv.filter(function (p) { return p.hidden; }).map(function (p) { return p.key; });
+    var i = order.indexOf(key); if (i < 0 || se.part || se.moving) return;
+    if (act === 'up' && i > 0) order.splice(i - 1, 0, order.splice(i, 1)[0]);
+    else if (act === 'down' && i < order.length - 1) order.splice(i + 1, 0, order.splice(i, 1)[0]);
+    else if (act === 'hide' && hidden.indexOf(key) < 0) hidden.push(key);
+    else if (act === 'show') hidden = hidden.filter(function (k) { return k !== key; });
+    else return;
+    se.moving = true; moveActs();
+    api('/admin/api/site/layout', { method: 'POST', body: { path: se.path, layout: { order: order, hidden: hidden } } }).then(function (r) {
+      se.moving = false;
+      var errs = r.errors || {}, msg = errs._layout || Object.keys(errs).map(function (k) { return errs[k]; })[0];
+      if (msg) { toast(msg, true); return renderSitePage(); }
+      se.page = r.page; se.pages = null; renderSitePage();
+      se.frameDoc = null; $('se-frame').src = '/admin/site/frame?page=' + encodeURIComponent(se.path);
+      toast(act === 'hide' ? 'Part hidden. Publish to take it off the live page.' : act === 'show' ? 'Part shown again. Publish to show it live.' : 'Part moved. Publish to show it live.');
+      var moved = $('se-cards').querySelector('.se-card[data-part="' + key + '"] [data-act="' + act + '"]:not([data-end])');
+      if (moved) moved.focus();
+    }).catch(function (err) { se.moving = false; moveActs(); toast(err.message, true); });
   }
   function partOf(key) { return se.page && se.page.parts.filter(function (p) { return p.key === key; })[0]; }
   function countText(f, v) {
@@ -6002,6 +6070,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     box.querySelectorAll('textarea.grow').forEach(growBox);
     requestAnimationFrame(function () { box.querySelectorAll('textarea.grow').forEach(growBox); });
     $('se-cards').querySelectorAll('.se-card').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-part') === key); });
+    moveActs();
     markFrame(key, true);
     if (sePhone.matches) window.scrollTo(0, 0);
     else if (!seWide.matches) setTimeout(function () { var first = box.querySelector('input, textarea'); if (first) first.focus({ preventScroll: true }); }, 50);
@@ -6199,6 +6268,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var g = document.querySelector('.se-grid'); if (g) g.classList.add('closed');
     fitFrame(); placeTag();
     $('se-cards').querySelectorAll('.se-card').forEach(function (c) { c.classList.remove('on'); });
+    moveActs();
     markFrame(null);
   }
   function savePart() {

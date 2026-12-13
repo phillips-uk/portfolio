@@ -12,6 +12,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.join(__dirname, '..');
+let SITE_LAYOUT = null; // the example page's moved and hidden parts
 
 // Long unbroken text (a run of 62+ characters with no space, hyphen or slash, so a browser has nowhere to break it: an
 // address, an email, a reference) sits in the examples wherever written text shows, so the design check sees any place
@@ -254,18 +255,28 @@ function server() {
       { path: '/web-design', name: 'Web design', group: 'Services', status: 'Live', changedAt: null, visits: Array(14).fill(0), visitsTotal: 0 },
       { path: '/privacy', name: 'Privacy', group: 'Legal', status: 'Live', changedAt: null, visits: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], visitsTotal: 2 },
     ] });
-    if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo') {
+    if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo' || p === '/admin/api/site/layout') {
       const field = (id, label, value, max, unit, area) => ({ id, type: 'text', label, help: '', unit, max, area: !!area, value, live: value, draft: false, count: 0, history: [] });
       const page = { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', drafts: 1, savedAt: at(0, 2), google: { title: 'Example page title', description: 'Two example lines under it.', site: 'Phillips.' }, parts: [
-        { key: 'hero', label: 'Top of the page', first: 'An example heading for the page', draft: true, note: '', shared: false, onPage: true, google: false, fields: [field('hero.heading', 'Heading', 'An example heading for the page', 10, 'words'), Object.assign(field('hero.lede', 'Line under the heading', 'An example line under the heading.', 30, 'words', true), { history: [{ id: 2, value: 'An earlier example line under the heading.', at: at(-7, 0), by: 'example' }, { id: 1, value: 'The first example line.', at: at(-21, 0), by: 'example' }] })] },
-        { key: 'ways', label: 'Two ways to work together', first: 'Two ways to work together.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [
+        { key: 'hero', move: 'fixed-first', hidden: false, label: 'Top of the page', first: 'An example heading for the page', draft: true, note: '', shared: false, onPage: true, google: false, fields: [field('hero.heading', 'Heading', 'An example heading for the page', 10, 'words'), Object.assign(field('hero.lede', 'Line under the heading', 'An example line under the heading.', 30, 'words', true), { history: [{ id: 2, value: 'An earlier example line under the heading.', at: at(-7, 0), by: 'example' }, { id: 1, value: 'The first example line.', at: at(-21, 0), by: 'example' }] })] },
+        { key: 'ways', move: 'yes', hidden: false, label: 'Two ways to work together', first: 'Two ways to work together.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [
           { id: 'ways.photo', kind: 'picture', label: 'Picture', value: { src: '/images/home/ely-1000.jpg', alt: 'Ely Cathedral above the trees, seen across the fen' }, alt: { max: 25, unit: 'words' }, count: '9 / 25 words', spot: 'band', minWidth: 2384, draft: false,
             shapes: [{ name: 'computer', ratio: '21:8', width: 1192, height: 454 }, { name: 'tablet', max: 960, ratio: '16:9', width: 912, height: 513 }, { name: 'phone', max: 760, ratio: '4:3', width: 720, height: 540 }],
             history: [{ id: 3, value: { src: '/images/home/ely-1000.jpg', ref: '0123456789abcdef0123456789abcdef.webp', alt: 'Ely Cathedral across the fen' }, at: at(-7, 0), by: 'example' }] }] },
-        { key: 'how', label: 'How I work', first: 'How I work.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [field('how.heading', 'Heading', 'How I work.', 10, 'words')] },
-        { key: 'foot', label: 'Footer', first: 'Example footer line', draft: false, note: '', shared: true, onPage: true, google: false, fields: [field('foot.line', 'Line', 'Example footer line', 20, 'words')] },
-        { key: 'In Google', label: 'In Google', first: 'Example page title', draft: false, note: '', shared: false, onPage: false, google: true, fields: [field('seo.title', 'Page title', 'Example page title', 60, 'chars'), field('seo.description', 'Description', 'Two example lines under it.', 160, 'chars', true)] },
+        { key: 'quote', move: 'yes', hidden: false, label: 'Quote', first: 'An example quote from a client.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [field('quote.text', 'Quote', 'An example quote from a client.', 40, 'words', true)] },
+        { key: 'how', move: 'linked', hidden: false, label: 'How I work', first: 'How I work.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [field('how.heading', 'Heading', 'How I work.', 10, 'words')] },
+        { key: 'foot', move: 'fixed-last', hidden: false, label: 'Footer', first: 'Example footer line', draft: false, note: '', shared: true, onPage: true, google: false, fields: [field('foot.line', 'Line', 'Example footer line', 20, 'words')] },
+        { key: 'In Google', move: null, hidden: false, label: 'In Google', first: 'Example page title', draft: false, note: '', shared: false, onPage: false, google: true, fields: [field('seo.title', 'Page title', 'Example page title', 60, 'chars'), field('seo.description', 'Description', 'Two example lines under it.', 160, 'chars', true)] },
       ] };
+      // moving parts: the example keeps its order and hidden parts until the preview restarts
+      if (p === '/admin/api/site/layout') { const b = await readBody(req); SITE_LAYOUT = b.layout; }
+      if (p === '/admin/api/site/undo') SITE_LAYOUT = null;
+      const L = SITE_LAYOUT || { order: ['ways', 'quote', 'how'], hidden: ['quote'] };
+      const mvp = L.order.map(k => page.parts.find(x => x.key === k)).filter(Boolean);
+      mvp.forEach(x => { x.hidden = L.hidden.includes(x.key); });
+      page.parts = [page.parts[0], ...mvp, ...page.parts.filter(x => x.move === 'fixed-last' || x.move === null)];
+      page.layout = L;
+      if (p === '/admin/api/site/layout') return json(res, { errors: {}, page });
       return json(res, p === '/admin/api/site/save' ? { saved: 1, errors: {}, page } : page);
     }
     if (p === '/admin/api/site/timing') { let b = ''; req.on('data', d => b += d); return req.on('end', () => { console.log('timing', b); json(res, { ok: true }); }); }
