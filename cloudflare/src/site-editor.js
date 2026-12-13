@@ -9,6 +9,7 @@
 //   POST /admin/api/site/save    { path, values: { fieldId: text } }
 //   POST /admin/api/site/publish
 //   POST /admin/api/site/undo    { path }
+//   POST /admin/api/site/picture multipart: path, id, file (each shape 1x and 2x, made in the browser) -> { ref }
 //   GET  /admin/site/frame?page=/about       the page with its drafts in, for the click-to-edit frame and Preview
 import { FRONT_PAGES } from './front-door.js';
 
@@ -53,6 +54,7 @@ export async function siteEditor(request, url, env, email) {
       const p = pagePath(url.searchParams.get('path'));
       return p ? json(await site.sitePage(p)) : json({ error: 'Not found' }, 404);
     }
+    if (path === '/admin/api/site/picture' && method === 'POST') return await pictureUpload(request, site, email);
     if (method === 'POST') {
       let body = {};
       try { body = await request.json(); } catch { /* empty */ }
@@ -72,4 +74,35 @@ export async function siteEditor(request, url, env, email) {
     return json({ error: 'Something went wrong. Try again.' }, 502);
   }
   return json({ error: 'Not found' }, 404);
+}
+
+// A new picture for a picture field. The browser has already fitted and resized it into every shape the spot needs;
+// only those small files come here. Checked here (type, size, names) and again by the platform, which keeps them in R2.
+const PIC_MAX_FILES = 12, PIC_MAX_BYTES = 1.5 * 1024 * 1024;
+const PIC_NAME = /^([a-z]{1,20})-(\d{2,5})\.(webp|jpg)$/;
+export function pictureMagic(bytes) {
+  const b = new Uint8Array(bytes.slice(0, 12));
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP') return 'image/webp';
+  return null;
+}
+async function pictureUpload(request, site, email) {
+  if (typeof site.sitePicture !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+  let form;
+  try { form = await request.formData(); } catch { return json({ error: 'Something went wrong. Try again.' }, 400); }
+  const p = pagePath(form.get('path'));
+  const id = String(form.get('id') || '');
+  if (!p || !/^[\w.-]{1,80}$/.test(id)) return json({ error: 'Not found' }, 404);
+  const files = form.getAll('file');
+  if (!files.length || files.length > PIC_MAX_FILES) return json({ error: 'Something went wrong. Try again.' }, 400);
+  const out = [];
+  for (const f of files) {
+    const m = typeof f === 'object' && f && PIC_NAME.exec(f.name || '');
+    if (!m || f.size > PIC_MAX_BYTES) return json({ error: 'Something went wrong. Try again.' }, 400);
+    const data = await f.arrayBuffer();
+    const type = pictureMagic(data);
+    if (!type || (type === 'image/webp') !== (m[3] === 'webp')) return json({ error: 'Something went wrong. Try again.' }, 400);
+    out.push({ shape: m[1], width: Number(m[2]), type, data });
+  }
+  return json(await site.sitePicture(p, id, out, email));
 }

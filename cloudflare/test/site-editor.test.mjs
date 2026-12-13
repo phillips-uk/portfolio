@@ -3,7 +3,7 @@
 // A fake door: no network, no credentials.
 // Run: node cloudflare/test/site-editor.test.mjs
 import assert from 'node:assert/strict';
-import { siteEditor, isSiteEditorPath, pagePath } from '../src/site-editor.js';
+import { siteEditor, isSiteEditorPath, pagePath, pictureMagic } from '../src/site-editor.js';
 
 const ORIGIN = 'https://www.phillips-uk.com';
 const WHO = 'lewis@phillips-group.uk';
@@ -18,6 +18,7 @@ function door({ fail = false } = {}) {
     async siteSave(p, values, who) { rec('siteSave', p, values, who); return { saved: Object.keys(values).length, errors: {}, page: { path: p } }; },
     async sitePublish(who) { rec('sitePublish', who); return { changed: ['/about'] }; },
     async siteUndo(p, who) { rec('siteUndo', p, who); return { ok: true }; },
+    async sitePicture(p, id, files, who) { rec('sitePicture', p, id, files.map(f => [f.shape, f.width, f.type, f.data.byteLength]), who); return { ref: 'abc123' }; },
     async sitePreview(p) { rec('sitePreview', p); return '<html><head></head><body data-fs="hero">Preview ' + p + '</body></html>'; },
   };
 }
@@ -87,5 +88,35 @@ for (const p of ['/admin', '/office', '', null, '/about/../admin', '/ABOUT', 'ab
 // the platform down or not bound: a plain error, nothing thrown
 assert.equal((await call({ PHILLIPS_SITE: door({ fail: true }) }, '/admin/api/site/pages')).status, 502);
 assert.equal((await call({}, '/admin/api/site/pages')).status, 503);
+
+// pictures: only the browser-made shapes, real WebP or JPEG, small, for one of the 27 pages
+{
+  const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 0, 0]);
+  const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
+  assert.equal(pictureMagic(webp.buffer), 'image/webp');
+  assert.equal(pictureMagic(jpg.buffer), 'image/jpeg');
+  assert.equal(pictureMagic(new Uint8Array([0x89, 0x50, 0x4e, 0x47]).buffer), null, 'PNG is made into WebP or JPEG in the browser first');
+  const send = (env, files, path = '/', id = 'ways.photo') => {
+    const fd = new FormData(); fd.append('path', path); fd.append('id', id);
+    for (const [name, bytes] of files) fd.append('file', new Blob([bytes]), name);
+    const req = new Request(ORIGIN + '/admin/api/site/picture', { method: 'POST', body: fd });
+    return siteEditor(req, new URL(req.url), env, WHO);
+  };
+  const env = { PHILLIPS_SITE: door() };
+  let r = await send(env, [['computer-1192.webp', webp], ['computer-2384.webp', webp], ['phone-760.jpg', jpg]]);
+  assert.equal(r.status, 200); assert.deepEqual(await r.json(), { ref: 'abc123' });
+  assert.deepEqual(env.PHILLIPS_SITE.calls.at(-1), ['sitePicture', '/', 'ways.photo', [['computer', 1192, 'image/webp', 14], ['computer', 2384, 'image/webp', 14], ['phone', 760, 'image/jpeg', 6]], WHO]);
+  const before = env.PHILLIPS_SITE.calls.length;
+  assert.equal((await send(env, [['computer-1192.webp', jpg]])).status, 400, 'name and bytes must agree');
+  assert.equal((await send(env, [['computer-1192.png', webp]])).status, 400, 'only webp or jpg names');
+  assert.equal((await send(env, [['../x-1.webp', webp]])).status, 400);
+  assert.equal((await send(env, [['computer-1192.webp', new Uint8Array(2 * 1024 * 1024).fill(0x52)]])).status, 400, 'too big');
+  assert.equal((await send(env, Array(13).fill(['computer-1192.webp', webp]))).status, 400, 'too many');
+  assert.equal((await send(env, [['computer-1192.webp', webp]], '/admin')).status, 404, 'only the 27 pages');
+  assert.equal((await send(env, [['computer-1192.webp', webp]], '/', 'bad id!')).status, 404);
+  assert.equal(env.PHILLIPS_SITE.calls.length, before, 'nothing refused reached the platform');
+  const old = door(); delete old.sitePicture;
+  assert.equal((await send({ PHILLIPS_SITE: old }, [['computer-1192.webp', webp]])).status, 503, 'a platform without pictures yet says so');
+}
 
 console.log('site-editor: all passed');

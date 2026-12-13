@@ -1301,6 +1301,22 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 .se-tools .adm-seg { align-self: center; }
 .se-view.phone iframe { left: 50%; margin-left: -187.5px; box-shadow: 0 0 0 1px var(--line); }
 .se-fields textarea.grow { min-height: 0; resize: none; overflow: hidden; }
+.se-picf { display: flex; flex-direction: column; gap: 20px; }
+.se-pic { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.se-plab { font: 600 14px/1.2 var(--body); color: var(--text); }
+.se-pnow { display: block; width: 100%; object-fit: cover; border: 1px solid var(--line); border-radius: 12px; background: var(--sunk); }
+.se-pic .se-err { align-self: stretch; }
+.se-hvp > div { gap: 8px; }
+.se-pth { display: block; width: 96px; aspect-ratio: 12 / 5; object-fit: cover; border: 1px solid var(--line); border-radius: 8px; }
+.se-fields.fitting > :not(.se-fit) { display: none; }
+.se-fit { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.se-fit h3 { margin: 0; font: 700 17px/1.35 var(--body); color: var(--text); }
+.se-fitbox { position: relative; align-self: stretch; overflow: hidden; border: 2px solid var(--line-2); border-radius: 12px; cursor: grab; touch-action: none; }
+.se-fitbox.drag { cursor: grabbing; }
+.se-fitbox:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.se-fitbox canvas { display: block; width: 100%; height: 100%; }
+.se-zoom { align-self: stretch; }
+.se-zoom input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--text); }
 .se-hist { display: flex; flex-direction: column; gap: 8px; margin-top: -6px; }
 .se-hist > p { margin: 0; font: 400 13px/1.45 var(--body); color: var(--muted); }
 .se-hv { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
@@ -5937,6 +5953,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function openPart(key, fromCard) {
     var part = partOf(key); if (!part) return;
     if (se.part && se.part !== key) restoreFrame();
+    if (se.fitting) endFit();
     se.part = key;
     var pane = document.querySelector('[data-pane="sitepage"]');
     pane.classList.add('se-open');
@@ -5944,7 +5961,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     seHead();
     var box = $('se-fields'); box.innerHTML = '';
     if (part.note) box.appendChild(el('p', 'se-note', part.note));
+    se.pics = {};
     part.fields.forEach(function (f) {
+      if (f.kind === 'picture') { box.appendChild(pictureField(f)); return; }
       var lab = el('label', 'fld'); lab.appendChild(el('span', null, f.label));
       // words that can run to two lines get a box that grows to fit them; the pill is for one-line words (Lewis, 11 Dec 2026)
       var big = f.area || (f.unit === 'words' ? f.max > 8 : f.max > 60);
@@ -5973,15 +5992,184 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       g.appendChild(site); g.appendChild(el('b', null, '')); g.appendChild(el('p', null, '')); box.appendChild(g); googlePreview();
     }
     $('se-panel').hidden = false;
-    box.querySelectorAll('textarea.grow').forEach(growBox);
     document.querySelector('.se-grid').classList.remove('closed');
     fitFrame();
+    // grow the boxes once the panel has its final width (measured too early, a second line was cut off)
+    box.querySelectorAll('textarea.grow').forEach(growBox);
+    requestAnimationFrame(function () { box.querySelectorAll('textarea.grow').forEach(growBox); });
     $('se-cards').querySelectorAll('.se-card').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-part') === key); });
     markFrame(key, true);
     if (sePhone.matches) window.scrollTo(0, 0);
     else if (!seWide.matches) setTimeout(function () { var first = box.querySelector('input, textarea'); if (first) first.focus({ preventScroll: true }); }, 50);
   }
   function growBox(t) { if (!t.classList || !t.classList.contains('grow')) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+
+  /* ---------- Pictures (Copy Desk ui-admin-site-pictures; Figma page 18 "Editor, picture field" and "fit the picture", approved 11 Dec 2026)
+     A picture spot has a fixed shape per screen (the site's CSS: Ely is 21:8, 16:9 to 960px, 4:3 to 760px). The person fits the
+     picture once (centre and zoom); at Save the browser makes every shape, 1x and 2x, around that centre and sends only those files. */
+  var PIC_MB = 20, PIC_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+  function picShape(f) {
+    var w = window.innerWidth, s = (f.shapes || []).filter(function (x) { return x.max && w <= x.max; }).sort(function (a, b) { return a.max - b.max; })[0];
+    return s || (f.shapes || []).filter(function (x) { return !x.max; })[0] || (f.shapes || [])[0] || { name: 'computer', width: 1200, height: 675 };
+  }
+  // a shape gives its width and height in pixels (the platform's sitePage); the ratio comes from those
+  function picRatio(sh) { return sh.height ? sh.width / sh.height : sh.ratio[0] / sh.ratio[1]; }
+  function picAspect(sh) { return sh.height ? sh.width + ' / ' + sh.height : sh.ratio[0] + ' / ' + sh.ratio[1]; }
+  // the part of the picture a shape shows: covers the shape at zoom 1, smaller as zoom grows, kept inside the picture
+  function picCrop(W, H, R, fit) {
+    var cw = Math.min(W, H * R) / fit.z, ch = cw / R;
+    var cx = Math.min(Math.max(fit.cx, cw / 2), W - cw / 2), cy = Math.min(Math.max(fit.cy, ch / 2), H - ch / 2);
+    return { x: cx - cw / 2, y: cy - ch / 2, w: cw, h: ch };
+  }
+  function picDraw(canvas, bmp, sh, fit, width) {
+    var R = picRatio(sh), c = picCrop(bmp.width, bmp.height, R, fit);
+    canvas.width = Math.round(width); canvas.height = sh.height ? Math.round(sh.height * width / sh.width) : Math.round(width / R);
+    var ctx = canvas.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, c.x, c.y, c.w, c.h, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  }
+  function pictureField(f) {
+    var st = se.pics[f.id] = { f: f, pending: null };
+    var wrap = el('div', 'se-pic'); wrap.setAttribute('data-pic', f.id);
+    wrap.appendChild(el('span', 'se-plab', f.label || 'Picture'));
+    var sh = picShape(f), img = el('img', 'se-pnow'); img.src = f.value.src; img.alt = '';
+    img.style.aspectRatio = picAspect(sh); img.setAttribute('aria-label', 'Current picture: ' + f.value.alt); img.setAttribute('role', 'img');
+    wrap.appendChild(img); st.img = img;
+    var file = el('input'); file.type = 'file'; file.accept = 'image/jpeg,image/png,image/webp,image/heic,.heic'; file.hidden = true;
+    var ch = el('button', 'btn sm', 'Change picture'); ch.type = 'button';
+    ch.addEventListener('click', function () { file.value = ''; file.click(); });
+    file.addEventListener('change', function () { if (file.files[0]) pickPicture(f, file.files[0]); });
+    st.file = file;
+    var er = el('p', 'se-err'); er.hidden = true; er.setAttribute('data-err', f.id); st.err = er;
+    wrap.appendChild(ch); wrap.appendChild(file); wrap.appendChild(er);
+    // what the picture shows: required, counted like any field
+    var lab = el('label', 'fld'); lab.appendChild(el('span', null, 'What the picture shows'));
+    var a = f.alt || { max: 25, unit: 'words' }, af = { unit: a.unit, max: a.max };
+    var inp = el('textarea', 'grow'); inp.rows = 1; inp.value = f.value.alt || ''; inp.setAttribute('data-alt', f.id); lab.appendChild(inp);
+    var c = el('p', 'se-count'), ct = countText(af, inp.value); c.textContent = ct.text; c.classList.toggle('bad', ct.over); lab.appendChild(c);
+    lab.appendChild(el('p', 'se-help', 'Read out to people who can\u2019t see it. Helps search engines too.'));
+    var ae = el('p', 'se-err'); ae.hidden = true; ae.setAttribute('data-err', f.id + '.alt'); lab.appendChild(ae);
+    inp.addEventListener('input', function () { var x = countText(af, inp.value); c.textContent = x.text; c.classList.toggle('bad', x.over); growBox(inp); });
+    st.alt = inp;
+    var all = el('div', 'se-picf'); all.appendChild(wrap); all.appendChild(lab);
+    if (f.history && f.history.length) {
+      var hs = el('div', 'se-hist'); hs.appendChild(el('p', null, 'Earlier versions (' + f.history.length + ')'));
+      f.history.forEach(function (h) {
+        var row = el('div', 'se-hv se-hvp'), tx = el('div'), th = el('img', 'se-pth'); th.src = h.value.src; th.alt = '';
+        tx.appendChild(th); tx.appendChild(el('p', null, h.value.alt)); tx.appendChild(el('small', null, 'Published ' + fmt(h.at)));
+        var pb = el('button', 'btn sm', 'Put back'); pb.type = 'button';
+        pb.addEventListener('click', function () {
+          st.pending = { src: h.value.src, ref: h.value.ref || null }; img.src = h.value.src; picInFrame(f.id, h.value.src);
+          inp.value = h.value.alt; inp.dispatchEvent(new Event('input')); inp.focus();
+        });
+        row.appendChild(tx); row.appendChild(pb); hs.appendChild(row);
+      });
+      all.appendChild(hs);
+    }
+    return all;
+  }
+  function picError(f, text) { var e = se.pics[f.id].err; e.textContent = text; e.hidden = !text; }
+  function pickPicture(f, file) {
+    picError(f, '');
+    var heic = /heic|heif/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+    if (!heic && PIC_TYPES.indexOf(file.type) < 0) return picError(f, 'We can\u2019t use this file. Choose a JPEG, PNG or WebP picture.');
+    if (file.size > PIC_MB * 1024 * 1024) return picError(f, 'This file is over ' + PIC_MB + ' MB. Choose a smaller one.');
+    createImageBitmap(file).then(function (bmp) {
+      if (f.minWidth && bmp.width < f.minWidth) return picError(f, 'This picture is too small. Choose one at least ' + f.minWidth + ' pixels wide.');
+      startFit(f, bmp);
+    }, function () {
+      picError(f, heic ? 'This iPhone picture won\u2019t open here. Save it as a JPEG, then choose it again.' : 'We can\u2019t use this file. Choose a JPEG, PNG or WebP picture.');
+    });
+  }
+  // the fit step: the shape this screen sees, drag to move, slider to zoom
+  function startFit(f, bmp) {
+    var box = $('se-fields'), sh = picShape(f);
+    var fit = { cx: bmp.width / 2, cy: bmp.height / 2, z: 1 };
+    se.fitting = { f: f, bmp: bmp, fit: fit, sh: sh };
+    var v = el('div', 'se-fit');
+    v.appendChild(el('h3', null, 'Fit the picture'));
+    v.appendChild(el('p', 'se-help', 'Drag to move it. Use the slider to zoom.'));
+    var frame = el('div', 'se-fitbox'); frame.style.aspectRatio = picAspect(sh);
+    var cv = el('canvas'); frame.appendChild(cv); v.appendChild(frame);
+    var zl = el('label', 'fld se-zoom'); zl.appendChild(el('span', null, 'Zoom'));
+    var r = el('input'); r.type = 'range'; r.min = '1'; r.max = '3'; r.step = '0.01'; r.value = '1'; zl.appendChild(r); v.appendChild(zl);
+    var again = el('button', 'btn sm', 'Choose another'); again.type = 'button';
+    again.addEventListener('click', function () { var st = se.pics[f.id]; st.file.value = ''; st.file.click(); });
+    v.appendChild(again);
+    function draw() { var w = frame.clientWidth; if (!w) return; picDraw(cv, bmp, sh, fit, w * (window.devicePixelRatio || 1)); }
+    r.addEventListener('input', function () { fit.z = +r.value; draw(); });
+    var drag = null;
+    frame.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; frame.setPointerCapture(e.pointerId); frame.classList.add('drag'); });
+    frame.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var c = picCrop(bmp.width, bmp.height, picRatio(sh), fit), k = c.w / frame.clientWidth;
+      fit.cx = c.x + c.w / 2 - (e.clientX - drag.x) * k; fit.cy = c.y + c.h / 2 - (e.clientY - drag.y) * k;
+      var c2 = picCrop(bmp.width, bmp.height, picRatio(sh), fit); fit.cx = c2.x + c2.w / 2; fit.cy = c2.y + c2.h / 2;
+      drag = { x: e.clientX, y: e.clientY }; draw();
+    });
+    ['pointerup', 'pointercancel'].forEach(function (n) { frame.addEventListener(n, function () { drag = null; frame.classList.remove('drag'); }); });
+    // keyboard: arrows move, + and - zoom
+    frame.tabIndex = 0; frame.setAttribute('role', 'img'); frame.setAttribute('aria-label', 'Fit the picture');
+    frame.addEventListener('keydown', function (e) {
+      var c = picCrop(bmp.width, bmp.height, picRatio(sh), fit), step = c.w / 20, m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (m) { e.preventDefault(); fit.cx += m[0] * step; fit.cy += m[1] * step; draw(); }
+    });
+    var old = box.querySelector('.se-fit'); if (old) old.remove();
+    box.classList.add('fitting'); box.insertBefore(v, box.firstChild);
+    $('se-save').textContent = 'Use this picture';
+    requestAnimationFrame(draw);
+  }
+  function endFit() {
+    var box = $('se-fields'), v = box.querySelector('.se-fit'); if (v) v.remove();
+    box.classList.remove('fitting'); se.fitting = null; $('se-save').textContent = 'Save';
+  }
+  function useFit() {
+    var t = se.fitting, st = se.pics[t.f.id];
+    st.pending = { bmp: t.bmp, fit: t.fit };
+    var cv = picDraw(document.createElement('canvas'), t.bmp, t.sh, t.fit, 1200);
+    var url = cv.toDataURL('image/jpeg', 0.85);
+    st.img.src = url; picInFrame(t.f.id, url);
+    endFit();
+  }
+  // the page in the frame shows the new picture straight away; Cancel puts the saved one back
+  function picInFrame(id, src) {
+    if (!se.frameDoc) return;
+    se.picOrig = se.picOrig || {};
+    se.frameDoc.querySelectorAll('img[data-f="' + id + '"]').forEach(function (im) {
+      var host = im.parentNode && im.parentNode.tagName === 'PICTURE' ? im.parentNode : im;
+      if (!se.picOrig[id]) se.picOrig[id] = { host: host, html: host.outerHTML };
+      if (host !== im) host.querySelectorAll('source').forEach(function (s) { s.remove(); });
+      im.removeAttribute('srcset'); im.src = src;
+    });
+  }
+  function picRestore(id) {
+    var o = se.picOrig && se.picOrig[id]; if (!o || !o.host.isConnected) return;
+    var tmp = o.host.ownerDocument.createElement('div'); tmp.innerHTML = o.html; o.host.replaceWith(tmp.firstChild); delete se.picOrig[id];
+  }
+  // every shape at its width and 2 x its width, all WebP, or all JPEG where the browser can't make WebP (one type per picture)
+  var picWebp = null;
+  function picType() {
+    if (picWebp === null) { var t = document.createElement('canvas'); t.width = t.height = 1; picWebp = t.toDataURL('image/webp').indexOf('data:image/webp') === 0; }
+    return picWebp ? { mime: 'image/webp', ext: 'webp', q: 0.82 } : { mime: 'image/jpeg', ext: 'jpg', q: 0.85 };
+  }
+  function picFiles(st) {
+    var f = st.f, list = [], t = picType();
+    (f.shapes || []).forEach(function (sh) { [1, 2].forEach(function (k) { list.push({ sh: sh, w: sh.width * k }); }); });
+    return Promise.all(list.map(function (x) {
+      var cv = picDraw(document.createElement('canvas'), st.pending.bmp, x.sh, st.pending.fit, x.w);
+      return new Promise(function (ok, no) { cv.toBlob(function (b) {
+        if (!b || b.type !== t.mime) return no(new Error('Couldn\u2019t send the picture. Check your connection and try again.'));
+        ok({ name: x.sh.name + '-' + x.w + '.' + t.ext, blob: b });
+      }, t.mime, t.q); });
+    }));
+  }
+  function picUpload(st) {
+    return picFiles(st).then(function (files) {
+      var fd = new FormData(); fd.append('path', se.path); fd.append('id', st.f.id);
+      files.forEach(function (x) { fd.append('file', x.blob, x.name); });
+      return api('/admin/api/site/picture', { method: 'POST', raw: fd });
+    });
+  }
   function googlePreview() {
     var g = $('se-fields').querySelector('.se-gp'); if (!g) return;
     var t = $('se-fields').querySelector('[data-id="seo.title"]'), dsc = $('se-fields').querySelector('[data-id="seo.description"]');
@@ -5989,6 +6177,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     g.querySelector('p').textContent = dsc ? dsc.value : se.page.google.description;
   }
   function closePart(quiet) {
+    if (se.fitting) endFit();
     if (!quiet) restoreFrame();
     se.part = null;
     var pane = document.querySelector('[data-pane="sitepage"]'); pane.classList.remove('se-open'); seHead();
@@ -5999,17 +6188,36 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     markFrame(null);
   }
   function savePart() {
+    if (se.fitting) return useFit();
     var part = partOf(se.part); if (!part) return;
     var values = {};
     $('se-fields').querySelectorAll('[data-id]').forEach(function (i) { values[i.getAttribute('data-id')] = i.value; });
-    var b = $('se-save'); b.disabled = true;
+    var b = $('se-save');
     $('se-fields').querySelectorAll('[data-err]').forEach(function (e) { e.hidden = true; e.textContent = ''; });
-    api('/admin/api/site/save', { method: 'POST', body: { path: se.path, values: values } }).then(function (r) {
+    var pics = Object.keys(se.pics || {}).map(function (k) { return se.pics[k]; }), missing = false, changed = false;
+    pics.forEach(function (st) { if (!st.alt.value.trim()) { var e = $('se-fields').querySelector('[data-err="' + st.f.id + '.alt"]'); e.textContent = 'Say what the picture shows.'; e.hidden = false; missing = true; } });
+    if (missing) return;
+    b.disabled = true;
+    var sending = pics.filter(function (st) { return st.pending && st.pending.bmp; });
+    if (sending.length) b.textContent = 'Saving the picture\u2026';
+    Promise.all(pics.map(function (st) {
+      var f = st.f, p = st.pending;
+      if (p) changed = true;
+      // the platform takes { ref, alt } for a sent picture, { src, alt } for the picture as built (or a /_p/pic/ address)
+      var done = function (ref, src) { var v = {}; if (ref) v.ref = ref; if (src) v.src = src; v.alt = st.alt.value.trim(); values[f.id] = JSON.stringify(v); };
+      if (p && p.bmp) return picUpload(st).then(function (r) { done(r.ref); }, function () { throw new Error('Couldn\u2019t send the picture. Check your connection and try again.'); });
+      if (p) return done(p.ref, p.src);
+      done(f.value.ref, f.value.src);
+    })).then(function () {
+      b.textContent = 'Save';
+      return api('/admin/api/site/save', { method: 'POST', body: { path: se.path, values: values } });
+    }).then(function (r) {
       b.disabled = false;
       var errs = r.errors || {}, ids = Object.keys(errs);
       if (ids.length) { ids.forEach(function (id) { var e = $('se-fields').querySelector('[data-err="' + id + '"]'); if (e) { e.textContent = errs[id]; e.hidden = false; } }); return; }
-      se.page = r.page; closePart(true); renderSitePage(); loadSitePages();
-    }).catch(function (err) { b.disabled = false; toast(err.message, true); });
+      se.page = r.page; se.picOrig = {}; closePart(true); renderSitePage(); loadSitePages();
+      if (changed) toast('Picture saved as a draft.');
+    }).catch(function (err) { b.disabled = false; b.textContent = 'Save'; toast(err.message, true); });
   }
   function publishSite() {
     ['se-publish', 'se-publish-2'].forEach(function (id) { $(id).disabled = true; });
@@ -6035,7 +6243,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   $('se-undo').addEventListener('click', undoSite); $('se-undo-2').addEventListener('click', undoSite);
   function previewSite() { window.open('/admin/site/frame?page=' + encodeURIComponent(se.path), '_blank', 'noopener'); }
   $('se-save').addEventListener('click', savePart);
-  $('se-cancel').addEventListener('click', function () { closePart(); });
+  $('se-cancel').addEventListener('click', function () { if (se.fitting) endFit(); else closePart(); });
   $('se-x').addEventListener('click', function () { closePart(); });
   // Phones: the open part is its own screen; the header names it and its back link (the page's name) closes it.
   function seHead() {
@@ -6114,7 +6322,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   }
   // Typing shows in the frame as you go; Cancel puts the saved words back.
   function showInFrame(id, v) { if (!se.frameDoc) return; se.frameDoc.querySelectorAll('[data-f="' + id + '"]').forEach(function (e) { e.textContent = v; }); }
-  function restoreFrame() { var part = partOf(se.part); if (!part) return; part.fields.forEach(function (f) { if (f.onPage) showInFrame(f.id, f.value); }); }
+  function restoreFrame() { var part = partOf(se.part); if (!part) return; part.fields.forEach(function (f) { if (f.kind === 'picture') picRestore(f.id); else if (f.onPage) showInFrame(f.id, f.value); }); }
 
   /* ---------- start ---------- */
   fetch('/admin/api/me', { credentials: 'same-origin' })
