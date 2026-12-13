@@ -1,6 +1,7 @@
 // Cloudflare Worker entry for phillips-uk.com. Serves the static site from Workers Assets and runs the existing
 // netlify/functions/*.js handlers unchanged through the adapter (same approach as Before You Pay).
 import { syncXero } from './client-billing.js';
+import { foldedTo } from './folded.js';
 import { toEvent, fromResult } from './netlify-adapter.js';
 import { isRateCardPath, rateCard, invitePing, PAGES, mountedKey, mountedSite } from './rate-card.js';
 import { isSupplierCheckPath, supplierCheck } from './supplier-check.js';
@@ -154,6 +155,9 @@ async function route(request, env, ctx) {
   // /expansion-website and everything under it goes to the expansion-demo Worker (EXPANSION_SITE), as it is (no GTM).
   const mounted = mountedKey(url.pathname);
   if (mounted) return mountedSite(request, url, env, ctx, mounted);
+
+  const folded = foldedTo(url.pathname);
+  if (folded) return Response.redirect(new URL(folded, url).href, 301);
 
   // The 27 word pages, /office and /_p/ from the Site Platform's phillips-site Worker (cloudflare/src/front-door.js), with
   // GTM and the consent banner added here as on every page. Off, or if the platform can't answer a page: today's files.
