@@ -2415,7 +2415,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     if (view === 'prospects') boardEdges();
     if (view === 'list') loadList();
     if (view === 'site' && !se.pages) loadSitePages();
-    if (view === 'sitepage') { var sp = '/' + h.split('/').slice(1).join('/'); (se.pages ? Promise.resolve() : loadSitePages()).then(function () { loadSitePage(sp); }); }
+    // the page opens straight away; the list of all pages loads beside it, not before it (speed, Lewis, 13 Dec 2026)
+    if (view === 'sitepage') { var sp = '/' + h.split('/').slice(1).join('/'); if (!se.pages) loadSitePages(); loadSitePage(sp); }
     if (view === 'demos') loadDemos(h.split('/').slice(1).join('/'));
     countPane();
     window.scrollTo(0, 0);
@@ -6220,14 +6221,14 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       b.disabled = false;
       var errs = r.errors || {}, ids = Object.keys(errs);
       if (ids.length) { ids.forEach(function (id) { var e = $('se-fields').querySelector('[data-err="' + id + '"]'); if (e) { e.textContent = errs[id]; e.hidden = false; } }); return; }
-      se.page = r.page; se.picOrig = {}; closePart(true); renderSitePage(); loadSitePages();
+      se.page = r.page; se.picOrig = {}; se.pages = null; closePart(true); renderSitePage();
       if (changed) toast('Picture saved as a draft.');
     }).catch(function (err) { b.disabled = false; b.textContent = 'Save'; toast(err.message, true); });
   }
   function publishSite() {
     ['se-publish', 'se-publish-2'].forEach(function (id) { $(id).disabled = true; });
     api('/admin/api/site/publish', { method: 'POST', body: {} }).then(function () {
-      return Promise.all([api('/admin/api/site/page?path=' + encodeURIComponent(se.path)), loadSitePages()]);
+      se.pages = null; return Promise.all([api('/admin/api/site/page?path=' + encodeURIComponent(se.path))]);
     }).then(function (r) { se.page = r[0]; renderSitePage(); })
       .catch(function (err) { toast(err.message, true); })
       .then(function () { ['se-publish', 'se-publish-2'].forEach(function (id) { $(id).disabled = false; }); });
@@ -6237,7 +6238,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     ask('Undo this page\u2019s changes?', 'This removes every change you haven\u2019t published, the footer\u2019s too. The live page stays as it is.', 'Keep them', 'Undo changes').then(function (yes) {
       if (!yes) return;
       api('/admin/api/site/undo', { method: 'POST', body: { path: se.path } }).then(function () {
-        return Promise.all([api('/admin/api/site/page?path=' + encodeURIComponent(se.path)), loadSitePages()]);
+        se.pages = null; return Promise.all([api('/admin/api/site/page?path=' + encodeURIComponent(se.path))]);
       }).then(function (r) {
         se.page = r[0]; closePart(true); renderSitePage();
         se.frameDoc = null; $('se-frame').src = '/admin/site/frame?page=' + encodeURIComponent(se.path);

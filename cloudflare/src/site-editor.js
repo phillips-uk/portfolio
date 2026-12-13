@@ -35,7 +35,16 @@ function cleanValues(v) {
   return out;
 }
 
+// Every editor call is timed in the Worker's log ("site editor <path> <ms>ms"), so a slow step shows in the logs
+// (speed, Lewis, 13 Dec 2026).
 export async function siteEditor(request, url, env, email) {
+  const t0 = Date.now();
+  const res = await editorCall(request, url, env, email);
+  console.log('site editor', request.method, url.pathname, res && res.status, (Date.now() - t0) + 'ms');
+  return res;
+}
+
+async function editorCall(request, url, env, email) {
   const path = url.pathname.replace(/\/+$/, '');
   const method = request.method;
   const site = env.PHILLIPS_SITE;
