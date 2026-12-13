@@ -266,7 +266,16 @@ const AUDIT = async (SYS) => {
     if (edge.size) out.push(`text past the screen edge at ${W} (let it wrap: overflow-wrap anywhere): ${list(edge)}`);
     if (cut.size) out.push(`text cut off by its box (let it wrap: overflow-wrap anywhere; only an ellipsis may hide it): ${list(cut)}`); }
   // G. the admin shell
-  { const side = document.querySelector('#adm-side'), top = document.querySelector('#adm-top'), bar = document.querySelector('#tabbar'), sheet = document.body.classList.contains('adm-sheet');
+  // The full-screen editor (Lewis, 13 Dec 2026) hides the admin's bars from 620 up and shows its own: a back link to Site
+  // and the page's Undo changes, Preview and Publish. Phones keep the shell.
+  const full = document.body.classList.contains('se-full') && W >= 620;
+  if (full) {
+    const eb = document.querySelector('[data-pane="sitepage"] > .ph');
+    if (!vis(eb)) out.push('full-screen editor: no editor bar');
+    else { if (!vis(eb.querySelector('.dash-back'))) out.push('full-screen editor: no way back to Site'); if (!vis(document.querySelector('#se-publish'))) out.push('full-screen editor: no Publish in the bar'); }
+    if (vis(document.querySelector('#adm-side')) || vis(document.querySelector('#adm-top')) || vis(document.querySelector('#tabbar'))) out.push('full-screen editor: an admin bar still shows');
+  }
+  else { const side = document.querySelector('#adm-side'), top = document.querySelector('#adm-top'), bar = document.querySelector('#tabbar'), sheet = document.body.classList.contains('adm-sheet');
     if (!vis(top) && !sheet) out.push('no top bar');
     const places = [...side.querySelectorAll('.nav a[data-view]')];
     if (places.length > SYS.places) out.push(`${places.length} places in the sidebar, ${SYS.places} at most`);

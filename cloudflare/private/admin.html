@@ -1394,6 +1394,43 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   .se-pf { display: grid; grid-template-columns: 1fr 1fr; padding: 16px 0 0; border: 0; }
   .se-pf .btn { height: 48px; }
 }
+
+/* Full-screen editor (Figma page 18 "Full-screen editor", approved 13 Dec 2026): a page being edited takes the whole
+   window, like Shopify's. Computers: a slim bar, one column on the left (the parts, or the open part's fields), the page
+   fills the rest at its own size. Tablets: no admin bars; the slim bar, the page, the parts below, fields as a sheet.
+   Phones: as before. */
+@media (min-width: 620px) {
+  body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: none !important; }
+}
+@media (min-width: 1024px) {
+  body.se-full .page > [data-pane="sitepage"]:not([hidden]) { position: fixed; inset: 0; z-index: 30; display: grid; gap: 0; grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: 64px auto minmax(0, 1fr); background: var(--bg); }
+  body.se-full [data-pane="sitepage"] > .ph { grid-column: 1 / -1; grid-row: 1; display: flex; align-items: center; gap: 16px; margin: 0; padding: 0 24px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  body.se-full [data-pane="sitepage"] > .ph > div:first-child { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; align-items: center; column-gap: 16px; row-gap: 2px; min-width: 0; }
+  body.se-full [data-pane="sitepage"] > .ph .dash-back { grid-row: 1 / 3; margin: 0; padding-right: 16px; border-right: 1px solid var(--line); }
+  body.se-full [data-pane="sitepage"] > .ph h1 { margin: 0; font: 700 17px/22px var(--display); }
+  body.se-full [data-pane="sitepage"] > .ph .lede { margin: 0; font: 400 13px/18px var(--body); color: var(--muted); }
+  body.se-full [data-pane="sitepage"] > .ph .se-acts { margin-left: auto; }
+  body.se-full .se-grid, body.se-full .se-main { display: contents; }
+  body.se-full .se-tools { grid-column: 1; grid-row: 2; padding: 20px 20px 0; border-right: 1px solid var(--line); background: var(--surface); }
+  body.se-full .se-dev { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 31; }
+  body.se-full .se-hint { margin: 0; }
+  body.se-full .se-parts { grid-column: 1; grid-row: 3; min-height: 0; overflow-y: auto; padding: 16px 20px 20px; gap: 12px; border: 0; border-right: 1px solid var(--line); border-radius: 0; }
+  body.se-full .se-cards { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  body.se-full .se-frame { grid-column: 2; grid-row: 2 / 4; margin: 24px; display: flex; flex-direction: column; min-height: 0; }
+  body.se-full .se-view { flex: 1 1 auto; height: auto; min-height: 0; }
+  body.se-full .se-panel { grid-column: 1; grid-row: 2 / 4; position: static; max-height: none; min-height: 0; border: 0; border-right: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+  body.se-full [data-pane="sitepage"].se-open .se-tools, body.se-full [data-pane="sitepage"].se-open .se-parts { display: none; }
+}
+@media (min-width: 620px) and (max-width: 1023.98px) {
+  body.se-full [data-pane="sitepage"] > .ph { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; min-height: 64px; margin: 0 -32px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  body.se-full [data-pane="sitepage"] > .ph > div:first-child { flex: 1 1 auto; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 16px; min-width: 0; }
+  body.se-full [data-pane="sitepage"] > .ph > div:first-child > * { flex: none; width: auto; white-space: nowrap; }
+  body.se-full [data-pane="sitepage"] > .ph .dash-back { margin: 0; padding-right: 16px; border-right: 1px solid var(--line); }
+  body.se-full [data-pane="sitepage"] > .ph h1 { margin: 0; font: 700 17px/22px var(--display); }
+  body.se-full #adm-page { padding-top: 0; padding-bottom: 32px; }
+  body.se-full [data-pane="sitepage"] > .ph .lede { display: none; }
+  body.se-full [data-pane="sitepage"] > .ph .se-acts { margin-left: auto; }
+}
 </style>
 </head>
 <body class="dash adm">
@@ -2406,6 +2443,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var view = h.split('/')[0] || 'overview';
     if (['overview', 'clients', 'client', 'doc', 'prospects', 'products', 'links', 'brief', 'list', 'demos', 'pricing', 'site', 'sitepage', 'settings'].indexOf(view) === -1) view = 'overview';
     document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== view; });
+    // a page being edited takes the whole window (the full-screen editor, 13 Dec 2026)
+    document.body.classList.toggle('se-full', view === 'sitepage');
     closeMenus();
     // the current place on the brand wash, in the sidebar and on the tab bar (a client and its documents sit under Clients)
     var docOf = view === 'doc' && /^#doc\/[a-f0-9]+\/p$/.test(location.hash) ? 'prospects' : 'clients';
