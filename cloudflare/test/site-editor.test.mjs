@@ -1,5 +1,5 @@
 // The admin's Website editor (cloudflare/src/site-editor.js): the Site place's API to the Site Platform's door (RPC
-// methods on the PHILLIPS_SITE binding). Only the 27 pages, the signed-in address passed as who, the frame same-origin.
+// methods on the PHILLIPS_SITE binding). Only the 23 pages, the signed-in address passed as who, the frame same-origin.
 // A fake door: no network, no credentials.
 // Run: node cloudflare/test/site-editor.test.mjs
 import assert from 'node:assert/strict';
@@ -45,7 +45,7 @@ for (const p of ['/admin', '/office', '', null, '/about/../admin', '/ABOUT', 'ab
   assert.match(res.headers.get('Cache-Control'), /no-store/);
 }
 
-// one page: only one of the 27, as the platform writes it
+// one page: only one of the 23, as the platform writes it
 {
   const env = { PHILLIPS_SITE: door() };
   assert.equal((await call(env, '/admin/api/site/page?path=%2Fabout%2F')).status, 200);
@@ -89,7 +89,7 @@ for (const p of ['/admin', '/office', '', null, '/about/../admin', '/ABOUT', 'ab
 assert.equal((await call({ PHILLIPS_SITE: door({ fail: true }) }, '/admin/api/site/pages')).status, 502);
 assert.equal((await call({}, '/admin/api/site/pages')).status, 503);
 
-// pictures: only the browser-made shapes, real WebP or JPEG, small, for one of the 27 pages
+// pictures: only the browser-made shapes, real WebP or JPEG, small, for one of the 23 pages
 {
   const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 0, 0]);
   const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
@@ -112,7 +112,7 @@ assert.equal((await call({}, '/admin/api/site/pages')).status, 503);
   assert.equal((await send(env, [['../x-1.webp', webp]])).status, 400);
   assert.equal((await send(env, [['computer-1192.webp', new Uint8Array(2 * 1024 * 1024).fill(0x52)]])).status, 400, 'too big');
   assert.equal((await send(env, Array(13).fill(['computer-1192.webp', webp]))).status, 400, 'too many');
-  assert.equal((await send(env, [['computer-1192.webp', webp]], '/admin')).status, 404, 'only the 27 pages');
+  assert.equal((await send(env, [['computer-1192.webp', webp]], '/admin')).status, 404, 'only the 23 pages');
   assert.equal((await send(env, [['computer-1192.webp', webp]], '/', 'bad id!')).status, 404);
   assert.equal(env.PHILLIPS_SITE.calls.length, before, 'nothing refused reached the platform');
   const old = door(); delete old.sitePicture;
