@@ -7,6 +7,8 @@
 // <!-- v5:header --> and <!-- v5:footer --> markers.
 
 // The five businesses, always in this order (Lewis, 21 Nov 2026). key: the site's own key, for "here".
+// The group links and "Powered by Phillips." carry rel="nofollow" (Lewis, 11 Dec 2026, group SEO review: one owner's
+// sites linking to each other in every footer read as a link network).
 const GROUP = [
   ['tdo', 'The Director’s Office', 'https://thedirectorsoffice.uk/'],
   ['phillips', 'Phillips.', 'https://www.phillips-uk.com/'],
@@ -35,8 +37,8 @@ const footer = ({ home = '/', logo, label, name, tagline, cols = [], here = null
       <div class="vgf-brand"><a class="vhd-logo" href="${home}" aria-label="${label}">${logo}</a><p>${tagline}</p></div>
       <nav class="vgf-cols" aria-label="Footer">${cols.map(([h, ls]) => `<div><h2 class="vgf-h">${h}</h2><ul>${ls.map(l => `<li>${a(l)}</li>`).join('')}</ul></div>`).join('')}</nav>
     </div>
-    <nav class="vgf-group" aria-label="Phillips Group"><span class="k">${here ? 'Part of Phillips Group' : 'Phillips Group'}</span> ${GROUP.map(([k, n, u]) => k === here ? `<b>${n}</b>` : `<a href="${u}">${n}</a>`).join(' ')}</nav>
-    <div class="vgf-base"><span>&copy; 2026 ${name} <span class="l">${base.map(l => a(l)).join('')}</span></span><a class="vgf-pb" href="https://www.phillips-uk.com/" target="_blank" rel="noopener">Powered by Phillips.</a></div>
+    <nav class="vgf-group" aria-label="Phillips Group"><span class="k">${here ? 'Part of Phillips Group' : 'Phillips Group'}</span> ${GROUP.map(([k, n, u]) => k === here ? `<b>${n}</b>` : `<a href="${u}" rel="nofollow">${n}</a>`).join(' ')}</nav>
+    <div class="vgf-base"><span>&copy; 2026 ${name} <span class="l">${base.map(l => a(l)).join('')}</span></span><a class="vgf-pb" href="https://www.phillips-uk.com/" target="_blank" rel="nofollow noopener">Powered by Phillips.</a></div>
     ${note ? `<p class="vgf-note">${note}</p>\n    ` : ''}<p class="vgf-legal">${LEGAL(name)}</p>
   </div>
 </footer>`;
