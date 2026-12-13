@@ -1431,6 +1431,14 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   body.se-full [data-pane="sitepage"] > .ph .lede { display: none; }
   body.se-full [data-pane="sitepage"] > .ph .se-acts { margin-left: auto; }
 }
+
+/* Lists inside a part (Copy Desk ui-admin-site-lists; Figma page 18, approved 13 Dec 2026) */
+.se-list { display: flex; flex-direction: column; gap: 12px; }
+.se-lh { margin: 8px 0 0; font: 600 17px/1.35 var(--body); color: var(--text); }
+.se-item .se-ct small { display: block; }
+.se-ibody { display: flex; flex-direction: column; gap: 16px; }
+.se-ibody[hidden] { display: none; }
+.se-list .se-add { align-self: flex-start; }
 </style>
 </head>
 <body class="dash adm">
@@ -6073,30 +6081,14 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var box = $('se-fields'); box.innerHTML = '';
     if (part.note) box.appendChild(el('p', 'se-note', part.note));
     se.pics = {};
+    // the items of a list (questions, cards, steps, figures) are drawn under their own cards, not in the plain list
+    var inList = {}; (part.lists || []).forEach(function (L) { L.items.forEach(function (it) { it.fields.forEach(function (id) { inList[id] = 1; }); }); });
     part.fields.forEach(function (f) {
+      if (inList[f.id]) return;
       if (f.kind === 'picture') { box.appendChild(pictureField(f)); return; }
-      var lab = el('label', 'fld'); lab.appendChild(el('span', null, f.label));
-      // words that can run to two lines get a box that grows to fit them; the pill is for one-line words (Lewis, 11 Dec 2026)
-      var big = f.area || (f.unit === 'words' ? f.max > 8 : f.max > 60);
-      var inp = el(big ? 'textarea' : 'input'); if (!big) inp.type = 'text'; else if (!f.area) { inp.className = 'grow'; inp.rows = 1; }
-      inp.value = f.value; inp.setAttribute('data-id', f.id); lab.appendChild(inp);
-      var c = el('p', 'se-count'), ct = countText(f, f.value); c.textContent = ct.text; c.classList.toggle('bad', ct.over); lab.appendChild(c);
-      if (f.help) lab.appendChild(el('p', 'se-help', f.help));
-      var er = el('p', 'se-err'); er.hidden = true; er.setAttribute('data-err', f.id); lab.appendChild(er);
-      inp.addEventListener('input', function () { var x = countText(f, inp.value); c.textContent = x.text; c.classList.toggle('bad', x.over); showInFrame(f.id, inp.value); googlePreview(); growBox(inp); });
-      box.appendChild(lab);
-      // Earlier versions: Put back only fills the box; nothing is kept until Save
-      if (f.history && f.history.length) {
-        var hs = el('div', 'se-hist'); hs.appendChild(el('p', null, 'Earlier versions (' + f.history.length + ')'));
-        f.history.forEach(function (h) {
-          var row = el('div', 'se-hv'), tx = el('div'); tx.appendChild(el('p', null, h.value)); tx.appendChild(el('small', null, 'Published ' + fmt(h.at)));
-          var pb = el('button', 'btn sm', 'Put back'); pb.type = 'button';
-          pb.addEventListener('click', function () { inp.value = h.value; inp.dispatchEvent(new Event('input')); inp.focus(); });
-          row.appendChild(tx); row.appendChild(pb); hs.appendChild(row);
-        });
-        box.appendChild(hs);
-      }
+      wordField(f, box);
     });
+    (part.lists || []).forEach(function (L) { box.appendChild(listBlock(part, L)); });
     if (part.google) {
       var g = el('div', 'se-gp'); g.setAttribute('aria-label', 'How it looks in Google');
       var site = el('span', 'se-gs'); site.appendChild(el('i', null, 'P')); var sn = el('span', null, se.page.google.site); sn.appendChild(el('small', null, 'phillips-uk.com' + (se.path === '/' ? '' : se.path))); site.appendChild(sn);
@@ -6113,6 +6105,122 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     markFrame(key, true);
     if (sePhone.matches) window.scrollTo(0, 0);
     else if (!seWide.matches) setTimeout(function () { var first = box.querySelector('input, textarea'); if (first) first.focus({ preventScroll: true }); }, 50);
+  }
+  function wordField(f, box) {
+    var lab = el('label', 'fld'); lab.appendChild(el('span', null, f.label));
+    // words that can run to two lines get a box that grows to fit them; the pill is for one-line words (Lewis, 11 Dec 2026)
+    var big = f.area || (f.unit === 'words' ? f.max > 8 : f.max > 60);
+    var inp = el(big ? 'textarea' : 'input'); if (!big) inp.type = 'text'; else if (!f.area) { inp.className = 'grow'; inp.rows = 1; }
+    inp.value = f.value; inp.setAttribute('data-id', f.id); lab.appendChild(inp);
+    var c = el('p', 'se-count'), ct = countText(f, f.value); c.textContent = ct.text; c.classList.toggle('bad', ct.over); lab.appendChild(c);
+    if (f.help) lab.appendChild(el('p', 'se-help', f.help));
+    var er = el('p', 'se-err'); er.hidden = true; er.setAttribute('data-err', f.id); lab.appendChild(er);
+    inp.addEventListener('input', function () { var x = countText(f, inp.value); c.textContent = x.text; c.classList.toggle('bad', x.over); showInFrame(f.id, inp.value); googlePreview(); growBox(inp); });
+    box.appendChild(lab);
+    // Earlier versions: Put back only fills the box; nothing is kept until Save
+    if (f.history && f.history.length) {
+      var hs = el('div', 'se-hist'); hs.appendChild(el('p', null, 'Earlier versions (' + f.history.length + ')'));
+      f.history.forEach(function (h) {
+        var row = el('div', 'se-hv'), tx = el('div'); tx.appendChild(el('p', null, h.value)); tx.appendChild(el('small', null, 'Published ' + fmt(h.at)));
+        var pb = el('button', 'btn sm', 'Put back'); pb.type = 'button';
+        pb.addEventListener('click', function () { inp.value = h.value; inp.dispatchEvent(new Event('input')); inp.focus(); });
+        row.appendChild(tx); row.appendChild(pb); hs.appendChild(row);
+      });
+      box.appendChild(hs);
+    }
+  
+  }
+
+  /* ---------- Lists (Copy Desk ui-admin-site-lists; Figma page 18 "List editing", approved 13 Dec 2026)
+     Each item is a card with Move up, Move down, Hide or Show, like the parts; clicking it opens its words below. Questions
+     can be added. The platform says how many each list may show (min, max); the buttons follow those numbers. */
+  function fieldOf(id) { var part = partOf(se.part); return part && part.fields.filter(function (f) { return f.id === id; })[0]; }
+  function listBlock(part, L) {
+    var wrap = el('div', 'se-list'); wrap.setAttribute('data-list', L.key);
+    wrap.appendChild(el('h3', 'se-lh', L.name));
+    var shown = L.items.filter(function (it) { return !it.hidden; });
+    // a question added but with no words yet has no card, so the cards' ends are the ones with words
+    var carded = shown.filter(function (it) { return !(it.added && !it.title); });
+    se.openItems = se.openItems || {};
+    L.items.forEach(function (it) {
+      var ik = L.key + '.' + it.id, open = !!se.openItems[ik];
+      if (it.added && !it.title) {
+        var nb = el('div', 'se-ibody se-new'); nb.setAttribute('data-item', ik);
+        it.fields.forEach(function (id) { var f = fieldOf(id); if (f) wordField(f, nb); });
+        var nh0 = el('p', 'se-help se-newq', 'Stays off the page until you fill in both boxes.'); nh0.setAttribute('data-new', ik); nb.appendChild(nh0);
+        wrap.appendChild(nb); return;
+      }
+      var c = el('div', 'se-card mv se-item' + (open ? ' on' : '') + (it.hidden ? ' is-hidden' : '')); c.setAttribute('data-item', ik);
+      var top = el('div', 'se-ctop'), b = el('button', 'se-cb'); b.type = 'button'; b.setAttribute('aria-expanded', String(open));
+      var tx = el('span', 'se-ct'); tx.appendChild(el('span', null, it.title || (it.added ? 'Add a question' : L.name))); tx.appendChild(el('small', null, firstFew(it.words))); b.appendChild(tx);
+      top.appendChild(b);
+      if (it.hidden) top.appendChild(tag('Hidden', 'plain'));
+      c.appendChild(top);
+      if (it.hidden) c.appendChild(el('p', 'se-cl', 'Show brings it back.'));
+      var acts = el('div', 'se-ca'), i = carded.indexOf(it);
+      var btn = function (text, act, end) { var x = el('button', 'btn sm', text); x.type = 'button'; x.setAttribute('data-act', act); if (end) { x.setAttribute('data-end', ''); x.disabled = true; } x.addEventListener('click', function (e) { e.stopPropagation(); listAct(L, it, act); }); acts.appendChild(x); };
+      if (it.hidden) btn('Show', 'show', shown.length >= L.max);
+      else {
+        btn('Move up', 'up', i === 0); btn('Move down', 'down', i === carded.length - 1);
+        if (shown.length > L.min) btn('Hide', 'hide');
+      }
+      c.appendChild(acts);
+      var bodyBox = el('div', 'se-ibody'); bodyBox.hidden = !open;
+      it.fields.forEach(function (id) { var f = fieldOf(id); if (f) wordField(f, bodyBox); });
+      if (it.added) { var nh = el('p', 'se-help se-newq', 'Stays off the page until you fill in both boxes.'); nh.setAttribute('data-new', ik); bodyBox.appendChild(nh); }
+      c.addEventListener('click', function (e) {
+        if (e.target.closest('.se-ca')) return;
+        open = !open; se.openItems[ik] = open; c.classList.toggle('on', open); b.setAttribute('aria-expanded', String(open)); bodyBox.hidden = !open;
+        if (open) bodyBox.querySelectorAll('textarea.grow').forEach(growBox);
+      });
+      wrap.appendChild(c); wrap.appendChild(bodyBox);
+    });
+    if (L.add) {
+      if (shown.length < L.max) { var add = el('button', 'btn sm se-add', 'Add a question'); add.type = 'button'; add.setAttribute('data-act', 'add'); add.addEventListener('click', function () { listAct(L, null, 'add'); }); wrap.appendChild(add); }
+      else wrap.appendChild(el('p', 'se-help', 'This part holds up to ' + L.max + ' questions.'));
+    }
+    if (shown.length && shown.length <= L.min) wrap.appendChild(el('p', 'se-help', 'Keep at least ' + L.min + ' visible in this part.'));
+    return wrap;
+  }
+  function listButtons() { $('se-fields').querySelectorAll('.se-list .se-ca .btn, .se-list .se-add').forEach(function (x) { x.disabled = !!se.moving || x.hasAttribute('data-end'); }); }
+  // A change to a list. Words typed but not saved stay in their boxes; the page reloads with the change as a draft.
+  function listAct(L, it, act) {
+    if (se.moving) return;
+    var key = se.part, typed = {};
+    $('se-fields').querySelectorAll('[data-id]').forEach(function (i) { var f = fieldOf(i.getAttribute('data-id')); if (f && typeof f.value === 'string' && i.value !== f.value) typed[f.id] = i.value; });
+    se.moving = true; listButtons();
+    api('/admin/api/site/list', { method: 'POST', body: { path: se.path, key: L.key, act: act, id: it ? it.id : '' } }).then(function (r) {
+      se.moving = false;
+      if (r.page) { se.page = r.page; se.pages = null; }
+      if (act === 'add' && r.id) se.openItems[L.key + '.' + r.id] = true;
+      renderSitePage(); se.part = null; openPart(key, true);
+      Object.keys(typed).forEach(function (id) { var i = $('se-fields').querySelector('[data-id="' + id + '"]'); if (i) { i.value = typed[id]; i.dispatchEvent(new Event('input')); } });
+      se.typed = typed;
+      se.frameDoc = null; se.scrollPart = true; $('se-frame').src = '/admin/site/frame?page=' + encodeURIComponent(se.path);
+      if (r.error) return;
+      if (act === 'add') { var nb = $('se-fields').querySelector('[data-item="' + L.key + '.' + r.id + '"] input, [data-item="' + L.key + '.' + r.id + '"] textarea'); if (nb) nb.focus(); return; }
+      toast(act === 'hide' ? 'Hidden. Publish to take it off the live page.' : act === 'show' ? 'Shown again. Publish to show it live.' : 'Moved. Publish to show it live.');
+      var again = $('se-fields').querySelector('[data-item="' + L.key + '.' + it.id + '"] [data-act="' + act + '"]:not([data-end])');
+      if (again) again.focus();
+    }).catch(function (err) { se.moving = false; listButtons(); toast(err.message, true); });
+  }
+  // Save: an added question needs both its boxes. Returns the added questions that now have words, or null to stop.
+  function addedReady(part) {
+    var ready = [], stop = false;
+    (part.lists || []).forEach(function (L) {
+      L.items.forEach(function (it) {
+        if (!it.added || it.hidden) return;
+        var vals = it.fields.map(function (id) { var i = $('se-fields').querySelector('[data-id="' + id + '"]'); return i ? i.value.trim() : ''; });
+        var line = $('se-fields').querySelector('[data-new="' + L.key + '.' + it.id + '"]');
+        if (vals.some(function (v) { return !v; })) {
+          stop = true;
+          if (line) { line.textContent = 'Fill in the question and answer.'; line.className = 'se-err se-newq'; }
+          se.openItems[L.key + '.' + it.id] = true;
+          var c = $('se-fields').querySelector('.se-item[data-item="' + L.key + '.' + it.id + '"]'); if (c) { c.classList.add('on'); c.nextElementSibling.hidden = false; }
+        } else if (it.fields.some(function (id) { var f = fieldOf(id); return f && !String(f.live || '').trim(); })) ready.push(it);
+      });
+    });
+    return stop ? null : ready;
   }
   function growBox(t) { if (!t.classList || !t.classList.contains('grow')) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
 
@@ -6301,7 +6409,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function closePart(quiet) {
     if (se.fitting) endFit();
     if (!quiet) restoreFrame();
-    se.part = null;
+    se.part = null; se.openItems = {};
     var pane = document.querySelector('[data-pane="sitepage"]'); pane.classList.remove('se-open'); seHead();
     $('se-panel').hidden = true;
     var g = document.querySelector('.se-grid'); if (g) g.classList.add('closed');
@@ -6315,6 +6423,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var part = partOf(se.part); if (!part) return;
     var values = {};
     $('se-fields').querySelectorAll('[data-id]').forEach(function (i) { values[i.getAttribute('data-id')] = i.value; });
+    var added = addedReady(part); if (!added) return;
     var b = $('se-save');
     $('se-fields').querySelectorAll('[data-err]').forEach(function (e) { e.hidden = true; e.textContent = ''; });
     var pics = Object.keys(se.pics || {}).map(function (k) { return se.pics[k]; }), missing = false, changed = false;
@@ -6342,6 +6451,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       if (ids.length) { ids.forEach(function (id) { var e = $('se-fields').querySelector('[data-err="' + id + '"]'); if (e) { e.textContent = errs[id]; e.hidden = false; } }); return; }
       se.page = r.page; se.picOrig = {}; se.pages = null; closePart(true); renderSitePage();
       if (changed) toast('Picture saved as a draft.');
+      else if (added.length) toast('Question added. Publish to show it live.');
       // the browser's own times for this picture go to the Worker's log, so a slow step can be found
       if (sending.length && se.picT) { se.picT.save = Math.round(performance.now() - saveAt); var tt = se.picT; delete tt.t0; se.picT = null; api('/admin/api/site/timing', { method: 'POST', body: tt }).catch(function () {}); }
     }).catch(function (err) { b.disabled = false; b.textContent = 'Save'; toast(err.message, true); });
@@ -6422,7 +6532,10 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     }, true);
     doc.addEventListener('submit', function (e) { e.preventDefault(); }, true);
     doc.defaultView.addEventListener('scroll', placeTag);
-    if (se.part) markFrame(se.part, false);
+    // words typed but not saved before a list change reloaded the page show again
+    if (se.typed) { Object.keys(se.typed).forEach(function (id) { showInFrame(id, se.typed[id]); }); se.typed = null; }
+    if (se.part) markFrame(se.part, !!se.scrollPart);
+    se.scrollPart = false;
   }
   function frameParts(key) { return se.frameDoc ? Array.prototype.slice.call(se.frameDoc.querySelectorAll('[data-fs="' + key + '"]')) : []; }
   function markFrame(key, scroll) {

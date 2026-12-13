@@ -19,6 +19,7 @@ function door({ fail = false } = {}) {
     async sitePublish(who) { rec('sitePublish', who); return { changed: ['/about'] }; },
     async siteUndo(p, who) { rec('siteUndo', p, who); return { ok: true }; },
     async siteLayout(p, layout, who) { rec('siteLayout', p, layout, who); return { errors: {}, page: { path: p } }; },
+    async siteList(p, key, act, id, who) { rec('siteList', p, key, act, id, who); return act === 'add' ? { ok: true, id: '9', page: { path: p } } : { ok: true, page: { path: p } }; },
     async sitePicture(p, id, files, who) { rec('sitePicture', p, id, files.map(f => [f.shape, f.width, f.type, f.data.byteLength]), who); return { ref: 'abc123' }; },
     async sitePreview(p) { rec('sitePreview', p); return '<html><head></head><body data-fs="hero">Preview ' + p + '</body></html>'; },
   };
@@ -137,6 +138,28 @@ assert.equal((await call({}, '/admin/api/site/pages')).status, 503);
   assert.equal(env.PHILLIPS_SITE.calls.length, before, 'nothing refused reached the platform');
   const old = door(); delete old.siteLayout;
   assert.equal((await call({ PHILLIPS_SITE: old }, '/admin/api/site/layout', { method: 'POST', body: JSON.stringify({ path: '/', layout: { order: ['how'] } }) })).status, 503, 'a platform without layouts yet says so');
+}
+
+// the items in a list: move, hide, show, add a question
+{
+  const env = { PHILLIPS_SITE: door() };
+  const li = (b, path = '/') => call(env, '/admin/api/site/list', { method: 'POST', body: JSON.stringify(Object.assign({ path }, b)) });
+  let r = await li({ key: 'faq', act: 'down', id: '2' });
+  assert.equal(r.status, 200);
+  assert.deepEqual(env.PHILLIPS_SITE.calls.at(-1), ['siteList', '/', 'faq', 'down', '2', WHO]);
+  r = await li({ key: 'faq', act: 'add', id: 'ignored' });
+  assert.equal((await r.json()).id, '9');
+  assert.deepEqual(env.PHILLIPS_SITE.calls.at(-1), ['siteList', '/', 'faq', 'add', '', WHO], 'add takes no id');
+  for (const a of ['hide', 'show', 'up']) { await li({ key: 'experience', act: a, id: '3' }); assert.equal(env.PHILLIPS_SITE.calls.at(-1)[3], a); }
+  const before = env.PHILLIPS_SITE.calls.length;
+  assert.equal((await li({ key: 'faq', act: 'delete', id: '2' })).status, 400, 'only the five changes');
+  assert.equal((await li({ key: 'Bad key', act: 'up', id: '2' })).status, 400, 'plain keys only');
+  assert.equal((await li({ key: 'faq', act: 'up' })).status, 400, 'a move names its item');
+  assert.equal((await li({ key: 'faq', act: 'up', id: '../x' })).status, 400, 'plain ids only');
+  assert.equal((await li({ key: 'faq', act: 'up', id: '2' }, '/admin')).status, 404, 'only the pages');
+  assert.equal(env.PHILLIPS_SITE.calls.length, before, 'nothing refused reached the platform');
+  const old = door(); delete old.siteList;
+  assert.equal((await call({ PHILLIPS_SITE: old }, '/admin/api/site/list', { method: 'POST', body: JSON.stringify({ path: '/', key: 'faq', act: 'up', id: '2' }) })).status, 503, 'a platform without lists yet says so');
 }
 
 console.log('site-editor: all passed');

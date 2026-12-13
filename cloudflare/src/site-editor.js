@@ -90,6 +90,15 @@ async function editorCall(request, url, env, email) {
         if (!layout) return json({ error: 'Bad request' }, 400);
         return json(await site.siteLayout(p, layout, email));
       }
+      // One change to a list on a page (Copy Desk ui-admin-site-lists): move an item, hide or show it, or add a question.
+      if (path === '/admin/api/site/list') {
+        const p = pagePath(body.path);
+        if (!p) return json({ error: 'Not found' }, 404);
+        if (typeof site.siteList !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const key = String(body.key || ''), act = String(body.act || ''), id = String(body.id || '');
+        if (!/^[a-z][a-z0-9-]{0,39}$/.test(key) || !LIST_ACTS.includes(act) || !/^[a-z0-9-]{0,40}$/.test(id) || (act !== 'add' && !id)) return json({ error: 'Bad request' }, 400);
+        return json(await site.siteList(p, key, act, act === 'add' ? '' : id, email));
+      }
       if (path === '/admin/api/site/undo') {
         const p = pagePath(body.path);
         return p ? json(await site.siteUndo(p, email)) : json({ error: 'Not found' }, 404);
@@ -104,6 +113,7 @@ async function editorCall(request, url, env, email) {
 
 // A new picture for a picture field. The browser has already fitted and resized it into every shape the spot needs;
 // only those small files come here. Checked here (type, size, names) and again by the platform, which keeps them in R2.
+const LIST_ACTS = ['up', 'down', 'hide', 'show', 'add'];
 // A layout is the page's part keys in order and the hidden ones: short plain keys, each once, hidden ones among them.
 // The platform checks them against the page (fixed and linked parts); this only keeps junk out.
 const PART_KEY = /^[a-z0-9][a-z0-9-]{0,39}$/;

@@ -13,6 +13,7 @@
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.join(__dirname, '..');
 let SITE_LAYOUT = null; // the example page's moved and hidden parts
+let SITE_LIST = null; // the example questions: order, hidden ones, words typed for added ones
 
 // Long unbroken text (a run of 62+ characters with no space, hyphen or slash, so a browser has nowhere to break it: an
 // address, an email, a reference) sits in the examples wherever written text shows, so the design check sees any place
@@ -255,7 +256,7 @@ function server() {
       { path: '/web-design', name: 'Web design', group: 'Services', status: 'Live', changedAt: null, visits: Array(14).fill(0), visitsTotal: 0 },
       { path: '/privacy', name: 'Privacy', group: 'Legal', status: 'Live', changedAt: null, visits: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], visitsTotal: 2 },
     ] });
-    if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo' || p === '/admin/api/site/layout') {
+    if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo' || p === '/admin/api/site/layout' || p === '/admin/api/site/list') {
       const field = (id, label, value, max, unit, area) => ({ id, type: 'text', label, help: '', unit, max, area: !!area, value, live: value, draft: false, count: 0, history: [] });
       const page = { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', drafts: 1, savedAt: at(0, 2), google: { title: 'Example page title', description: 'Two example lines under it.', site: 'Phillips.' }, parts: [
         { key: 'hero', move: 'fixed-first', hidden: false, label: 'Top of the page', first: 'An example heading for the page', draft: true, note: '', shared: false, onPage: true, google: false, fields: [field('hero.heading', 'Heading', 'An example heading for the page', 10, 'words'), Object.assign(field('hero.lede', 'Line under the heading', 'An example line under the heading.', 30, 'words', true), { history: [{ id: 2, value: 'An earlier example line under the heading.', at: at(-7, 0), by: 'example' }, { id: 1, value: 'The first example line.', at: at(-21, 0), by: 'example' }] })] },
@@ -265,24 +266,52 @@ function server() {
             history: [{ id: 3, value: { src: '/images/home/ely-1000.jpg', ref: '0123456789abcdef0123456789abcdef.webp', alt: 'Ely Cathedral across the fen' }, at: at(-7, 0), by: 'example' }] }] },
         { key: 'quote', move: 'yes', hidden: false, label: 'Quote', first: 'An example quote from a client.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [field('quote.text', 'Quote', 'An example quote from a client.', 40, 'words', true)] },
         { key: 'how', move: 'linked', hidden: false, label: 'How I work', first: 'How I work.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [field('how.heading', 'Heading', 'How I work.', 10, 'words')] },
+        { key: 'faq', move: 'yes', hidden: false, label: 'Common questions', first: 'Common questions.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [field('faq.section', 'Heading', 'Common questions.', 6, 'words')] },
+        { key: 'experience', move: 'yes', hidden: false, label: 'Track record', first: 'An example figure', draft: false, note: '', shared: false, onPage: true, google: false, fields: [] },
         { key: 'foot', move: 'fixed-last', hidden: false, label: 'Footer', first: 'Example footer line', draft: false, note: '', shared: true, onPage: true, google: false, fields: [field('foot.line', 'Line', 'Example footer line', 20, 'words')] },
         { key: 'In Google', move: null, hidden: false, label: 'In Google', first: 'Example page title', draft: false, note: '', shared: false, onPage: false, google: true, fields: [field('seo.title', 'Page title', 'Example page title', 60, 'chars'), field('seo.description', 'Description', 'Two example lines under it.', 160, 'chars', true)] },
       ] };
+      // lists: example questions (up to 5, at least 3) and four figures that can move but not hide
+      const LS = SITE_LIST || (SITE_LIST = { order: ['1', '2', '3', '4'], down: ['3'], words: {} });
+      const EXQ = { 1: ['An example question about the business?', 'An example answer in two short sentences. It says what happens next.'], 2: ['A second example question?', 'A second example answer that runs a little longer, so the card shows its first words.'], 3: ['A hidden example question?', 'An example answer for a question that is hidden.'], 4: ['A fourth example question?', 'A fourth example answer.'] };
+      if (p === '/admin/api/site/undo') SITE_LIST = null;
+      if (p === '/admin/api/site/save') { const b = await readBody(req); Object.entries(b.values || {}).forEach(([k, v]) => { if (/^faq\.\d+\.[qa]$/.test(k)) LS.words[k] = v; }); }
+      let listOut = { ok: true };
+      if (p === '/admin/api/site/list') {
+        const b = await readBody(req), shown = () => LS.order.filter(x => !LS.down.includes(x));
+        if (b.act === 'up' || b.act === 'down') { const sh = shown(), i = sh.indexOf(b.id), j = b.act === 'up' ? i - 1 : i + 1; if (i >= 0 && j >= 0 && j < sh.length) { const x = LS.order.indexOf(sh[i]), y = LS.order.indexOf(sh[j]); [LS.order[x], LS.order[y]] = [LS.order[y], LS.order[x]]; } }
+        if (b.act === 'hide') { if (shown().length <= 3) listOut = { error: 'min' }; else if (!LS.down.includes(b.id)) LS.down.push(b.id); }
+        if (b.act === 'show') { if (shown().length >= 5) listOut = { error: 'max' }; else LS.down = LS.down.filter(x => x !== b.id); }
+        if (b.act === 'add') { if (shown().length >= 5) listOut = { error: 'max' }; else { const n = String(Math.max(...LS.order.map(Number)) + 1); LS.order.push(n); listOut = { ok: true, id: n }; } }
+      }
+      const faqPart = page.parts.find(x => x.key === 'faq'), items = [];
+      for (const id of [...LS.order.filter(x => !LS.down.includes(x)), ...LS.order.filter(x => LS.down.includes(x))]) {
+        const ex = EXQ[id], q = LS.words['faq.' + id + '.q'] ?? (ex ? ex[0] : ''), a = LS.words['faq.' + id + '.a'] ?? (ex ? ex[1] : '');
+        const fq = field('faq.' + id + '.q', 'Question', q, 20, 'words'), fa = field('faq.' + id + '.a', 'Answer', a, 80, 'words', true);
+        if (!ex) { fq.live = ''; fa.live = ''; }
+        faqPart.fields.push(fq, fa);
+        items.push({ id, title: q, words: a, hidden: LS.down.includes(id), added: !ex, fields: [fq.id, fa.id] });
+      }
+      faqPart.lists = [{ key: 'faq', name: 'Questions', add: true, min: 3, max: 5, shown: items.filter(i => !i.hidden).length, items }];
+      const expPart = page.parts.find(x => x.key === 'experience'), figs = [['11 yrs', 'An example line under a figure'], ['4', 'A second example line'], ['8', 'A third example line'], ['2', 'A fourth example line']];
+      expPart.fields = figs.flatMap(([f, w], i) => [field('experience.' + (i + 1) + '.figure', 'Figure', f, 3, 'words'), field('experience.' + (i + 1) + '.figureLine', 'Line under it', w, 10, 'words')]);
+      expPart.lists = [{ key: 'experience', name: 'Figures', add: false, min: 4, max: 4, shown: 4, items: figs.map(([f, w], i) => ({ id: String(i + 1), title: f, words: w, hidden: false, added: false, fields: ['experience.' + (i + 1) + '.figure', 'experience.' + (i + 1) + '.figureLine'] })) }];
       // moving parts: the example keeps its order and hidden parts until the preview restarts
       if (p === '/admin/api/site/layout') { const b = await readBody(req); SITE_LAYOUT = b.layout; }
       if (p === '/admin/api/site/undo') SITE_LAYOUT = null;
-      const L = SITE_LAYOUT || { order: ['ways', 'quote', 'how'], hidden: ['quote'] };
+      const L = SITE_LAYOUT || { order: ['ways', 'quote', 'how', 'faq', 'experience'], hidden: ['quote'] };
       const mvp = L.order.map(k => page.parts.find(x => x.key === k)).filter(Boolean);
       mvp.forEach(x => { x.hidden = L.hidden.includes(x.key); });
       page.parts = [page.parts[0], ...mvp, ...page.parts.filter(x => x.move === 'fixed-last' || x.move === null)];
       page.layout = L;
       if (p === '/admin/api/site/layout') return json(res, { errors: {}, page });
+      if (p === '/admin/api/site/list') return json(res, Object.assign(listOut, { page }));
       return json(res, p === '/admin/api/site/save' ? { saved: 1, errors: {}, page } : page);
     }
     if (p === '/admin/api/site/timing') { let b = ''; req.on('data', d => b += d); return req.on('end', () => { console.log('timing', b); json(res, { ok: true }); }); }
     if (p === '/admin/api/site/picture') { req.resume(); return req.on('end', () => json(res, { ref: require('crypto').randomBytes(16).toString('hex') + '.webp' })); }
     if (p === '/admin/api/site/publish') return json(res, { changed: ['/'] });
-    if (p === '/admin/site/frame') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title></head><body style="font:16px sans-serif;margin:0"><section data-fs="hero" style="padding:64px"><h1 data-f="hero.heading">An example heading for the page</h1><p data-f="hero.lede">An example line under the heading.</p></section><section data-fs="ways" style="padding:64px"><h2>Two ways to work together.</h2><figure style="margin:0"><img data-f="ways.photo" src="/images/home/ely-1000.jpg" width="1000" height="416" alt="Ely Cathedral above the trees, seen across the fen" style="display:block;width:100%;height:auto;aspect-ratio:21/8;object-fit:cover;border-radius:20px"></figure></section><section data-fs="how" style="padding:64px"><h2 data-f="how.heading">How I work.</h2></section><footer data-fs="foot" style="padding:32px"><p data-f="foot.line">Example footer line</p></footer></body></html>'); }
+    if (p === '/admin/site/frame') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title></head><body style="font:16px sans-serif;margin:0"><section data-fs="hero" style="padding:64px"><h1 data-f="hero.heading">An example heading for the page</h1><p data-f="hero.lede">An example line under the heading.</p></section><section data-fs="ways" style="padding:64px"><h2>Two ways to work together.</h2><figure style="margin:0"><img data-f="ways.photo" src="/images/home/ely-1000.jpg" width="1000" height="416" alt="Ely Cathedral above the trees, seen across the fen" style="display:block;width:100%;height:auto;aspect-ratio:21/8;object-fit:cover;border-radius:20px"></figure></section><section data-fs="how" style="padding:64px"><h2 data-f="how.heading">How I work.</h2></section><section data-fs="faq" style="padding:64px"><h2 data-f="faq.section">Common questions.</h2><p data-f="faq.1.q">An example question about the business?</p><p data-f="faq.2.q">A second example question?</p></section><footer data-fs="foot" style="padding:32px"><p data-f="foot.line">Example footer line</p></footer></body></html>'); }
     if (p === '/admin/api/deals' && !post) return json(res, { deals: F.deals, labels: F.labels });
     // shared labels: add, rename, delete (deleting takes it off every card), as the Worker does
     m = p.match(/^\/admin\/api\/deals\/labels(?:\/(l[a-f0-9]{8})(\/delete)?)?$/);
