@@ -1381,7 +1381,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   .se-card.on { padding: 15px; }
   .se-card .se-ct small { display: block; }
   .se-foot-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .se-foot-acts .se-undo-2 { grid-column: 1 / -1; }
+  .se-foot-acts .se-undo-2, .se-foot-acts .se-settings-2 { grid-column: 1 / -1; }
   .se-foot-acts [hidden] { display: none; }
   .se-hv { flex-direction: column; align-items: flex-start; }
   .se-hv > div p { font-size: 16px; }
@@ -1439,6 +1439,15 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 .se-ibody { display: flex; flex-direction: column; gap: 16px; }
 .se-ibody[hidden] { display: none; }
 .se-list .se-add { align-self: flex-start; }
+
+/* Page settings: the title box with the site's name ending greyed after the words (Figma page 18, 14 Dec 2026).
+   The words are drawn twice: a see-through copy underneath sets the height and shows the ending after the last word. */
+.se-tbox { position: relative; border: 1px solid var(--line-2); border-radius: 20px; background: var(--surface); transition: border-color var(--d2), box-shadow var(--d2); }
+.se-tbox:focus-within { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-ring); }
+.se-mirror { min-height: 50px; box-sizing: border-box; padding: 12px 20px; font: 400 15px/1.55 var(--body); white-space: pre-wrap; overflow-wrap: break-word; color: transparent; }
+.se-mirror .se-end { color: var(--muted); }
+.se-fields .se-tbox textarea.se-tin { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 12px 20px; border: 0; border-radius: 20px; background: transparent; box-shadow: none; resize: none; overflow: hidden; font: 400 15px/1.55 var(--body); white-space: pre-wrap; overflow-wrap: break-word; }
+@media (max-width: 619.98px) { .se-mirror, .se-fields .se-tbox textarea.se-tin { font-size: 16px; } }
 </style>
 </head>
 <body class="dash adm">
@@ -1918,13 +1927,13 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       <!-- A page of the site, open in the Website editor: the page in a same-origin frame (/admin/site/frame), a part's
            fields beside it (a sheet on tablets), every part as a card under it; on phones the cards only. -->
       <section data-pane="sitepage" hidden>
-        <div class="ph"><div><a class="dash-back" href="#site" id="se-up">Site</a><h1 id="se-name"></h1><p class="lede" id="se-lede"></p></div><div class="acts se-acts"><button type="button" class="btn" id="se-undo" hidden>Undo changes</button><button type="button" class="btn" id="se-preview">Preview</button><button type="button" class="btn" id="se-publish">Publish</button></div></div>
+        <div class="ph"><div><a class="dash-back" href="#site" id="se-up">Site</a><h1 id="se-name"></h1><p class="lede" id="se-lede"></p></div><div class="acts se-acts"><button type="button" class="btn" id="se-settings" hidden>Page settings</button><button type="button" class="btn" id="se-undo" hidden>Undo changes</button><button type="button" class="btn" id="se-preview">Preview</button><button type="button" class="btn" id="se-publish">Publish</button></div></div>
         <div class="se-grid">
           <div class="se-main">
             <div class="se-tools"><p class="se-hint">Click words on the page to change them.</p><div class="adm-seg se-dev" id="se-dev" role="group" aria-label="Preview device"><button type="button" data-d="computer" aria-pressed="true">Computer</button><button type="button" data-d="phone" aria-pressed="false">Phone</button></div></div>
             <div class="se-frame" id="se-frame-box"><div class="se-bar">phillips-uk.com</div><div class="se-view" id="se-view"><iframe id="se-frame" title="The page's words"></iframe></div></div>
             <section class="se-parts"><h2 class="dash-ph2">Every part of this page</h2><p class="dash-fine se-help" id="se-help" hidden>Move or hide parts. Background colours adjust automatically.</p><div class="se-cards" id="se-cards"></div></section>
-            <div class="se-foot-acts"><button type="button" class="btn" id="se-preview-2">Preview</button><button type="button" class="btn primary" id="se-publish-2">Publish</button><button type="button" class="btn se-undo-2" id="se-undo-2" hidden>Undo changes</button></div>
+            <div class="se-foot-acts"><button type="button" class="btn se-settings-2" id="se-settings-2" hidden>Page settings</button><button type="button" class="btn" id="se-preview-2">Preview</button><button type="button" class="btn primary" id="se-publish-2">Publish</button><button type="button" class="btn se-undo-2" id="se-undo-2" hidden>Undo changes</button></div>
           </div>
           <aside class="se-panel" id="se-panel" hidden>
             <div class="se-ph"><h2 id="se-pt"></h2><button type="button" class="dash-ib" id="se-x" aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -5993,6 +6002,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     $('se-lede').textContent = d.drafts ? 'Draft saved. Preview it before you publish.' : 'Live. Edits stay in draft until you publish.';
     var changed = !!d.drafts || d.parts.some(function (p) { return p.draft; });
     $('se-undo').hidden = $('se-undo-2').hidden = !changed;
+    $('se-settings').hidden = $('se-settings-2').hidden = !d.settings;
     var box = $('se-cards'); box.innerHTML = '';
     // a platform that can move parts says how each one may move (Copy Desk ui-admin-site-move-parts)
     var canMove = d.parts.some(function (p) { return p.move; });
@@ -6061,7 +6071,21 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       if (moved) moved.focus();
     }).catch(function (err) { se.moving = false; moveActs(); toast(err.message, true); });
   }
-  function partOf(key) { return se.page && se.page.parts.filter(function (p) { return p.key === key; })[0]; }
+  /* ---------- Page settings (Copy Desk ui-admin-site-page-settings; Figma page 18 "Page settings", approved 14 Dec 2026)
+     The Google title, description and picture when shared, opened from the bar like a part. The site's name ending is
+     added for you: the box holds the page's own words and the ending is shown greyed after them. */
+  var SETTINGS = '__settings';
+  function settingsPart() {
+    var s = se.page && se.page.settings; if (!s) return null;
+    return { key: SETTINGS, label: 'Page settings', google: true, settings: true, fields: s.fields, lists: [], draft: s.draft };
+  }
+  // the site's picture when shared: the og:image the page was built with, read from the page in the frame
+  function siteShare() {
+    var m = se.frameDoc && se.frameDoc.querySelector('meta[property="og:image"]'), u = m ? m.getAttribute('content') || '' : '';
+    return u.replace(/^https?:\/\/(www\.)?phillips-uk\.com/, '');
+  }
+  function titleEnd() { return (se.page && se.page.settings && se.page.settings.end) || ''; }
+  function partOf(key) { if (key === SETTINGS) return settingsPart(); return se.page && se.page.parts.filter(function (p) { return p.key === key; })[0]; }
   function countText(f, v) {
     var n = f.unit === 'words' ? (String(v).match(/\S+/g) || []).length : Array.from(String(v).trim()).length;
     return { text: f.unit === 'words' ? n + ' / ' + f.max + ' words' : n + ' / ' + f.max, over: n > f.max };
@@ -6090,8 +6114,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     });
     (part.lists || []).forEach(function (L) { box.appendChild(listBlock(part, L)); });
     if (part.google) {
+      if (part.settings) box.appendChild(el('h3', 'se-lh', 'Google preview'));
       var g = el('div', 'se-gp'); g.setAttribute('aria-label', 'How it looks in Google');
-      var site = el('span', 'se-gs'); site.appendChild(el('i', null, 'P')); var sn = el('span', null, se.page.google.site); sn.appendChild(el('small', null, 'phillips-uk.com' + (se.path === '/' ? '' : se.path))); site.appendChild(sn);
+      var site = el('span', 'se-gs'); site.appendChild(el('i', null, 'P')); var sn = el('span', null, (se.page.settings ? se.page.settings.google : se.page.google).site); sn.appendChild(el('small', null, 'phillips-uk.com' + (se.path === '/' ? '' : se.path))); site.appendChild(sn);
       g.appendChild(site); g.appendChild(el('b', null, '')); g.appendChild(el('p', null, '')); box.appendChild(g); googlePreview();
     }
     $('se-panel').hidden = false;
@@ -6109,13 +6134,25 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function wordField(f, box) {
     var lab = el('label', 'fld'); lab.appendChild(el('span', null, f.label));
     // words that can run to two lines get a box that grows to fit them; the pill is for one-line words (Lewis, 11 Dec 2026)
-    var big = f.area || (f.unit === 'words' ? f.max > 8 : f.max > 60);
+    var end = f.id === 'seo.title' ? titleEnd() : '', whole = function (v) { return end ? String(v).trim() + end : v; };
+    var big = end || f.area || (f.unit === 'words' ? f.max > 8 : f.max > 60);
     var inp = el(big ? 'textarea' : 'input'); if (!big) inp.type = 'text'; else if (!f.area) { inp.className = 'grow'; inp.rows = 1; }
-    inp.value = f.value; inp.setAttribute('data-id', f.id); lab.appendChild(inp);
-    var c = el('p', 'se-count'), ct = countText(f, f.value); c.textContent = ct.text; c.classList.toggle('bad', ct.over); lab.appendChild(c);
+    inp.value = f.value; inp.setAttribute('data-id', f.id);
+    if (end) {
+      // the words and the greyed ending, drawn underneath the box so the ending follows the last word
+      var tb = el('div', 'se-tbox'), mir = el('div', 'se-mirror'), mw = el('span', 'se-mw'), me = el('span', 'se-end', end);
+      mir.appendChild(mw); mir.appendChild(me); mir.setAttribute('aria-hidden', 'true'); tb.appendChild(mir); tb.appendChild(inp);
+      inp.className = 'se-tin'; inp.rows = 1;
+      var mirror = function () { mw.textContent = inp.value; };
+      mirror(); inp.addEventListener('input', mirror);
+      // a pasted ending is taken off: it's added for you
+      inp.addEventListener('blur', function () { var v = inp.value.replace(/\s+$/, ''); if (v.slice(-end.trim().length) === end.trim()) { inp.value = v.slice(0, -end.trim().length).replace(/\s+$/, ''); inp.dispatchEvent(new Event('input')); } });
+      lab.appendChild(tb);
+    } else lab.appendChild(inp);
+    var c = el('p', 'se-count'), ct = countText(f, whole(f.value)); c.textContent = ct.text; c.classList.toggle('bad', ct.over); lab.appendChild(c);
     if (f.help) lab.appendChild(el('p', 'se-help', f.help));
     var er = el('p', 'se-err'); er.hidden = true; er.setAttribute('data-err', f.id); lab.appendChild(er);
-    inp.addEventListener('input', function () { var x = countText(f, inp.value); c.textContent = x.text; c.classList.toggle('bad', x.over); showInFrame(f.id, inp.value); googlePreview(); growBox(inp); });
+    inp.addEventListener('input', function () { var x = countText(f, whole(inp.value)); c.textContent = x.text; c.classList.toggle('bad', x.over); showInFrame(f.id, whole(inp.value)); googlePreview(); if (!end) growBox(inp); });
     box.appendChild(lab);
     // Earlier versions: Put back only fills the box; nothing is kept until Save
     if (f.history && f.history.length) {
@@ -6252,10 +6289,16 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var st = se.pics[f.id] = { f: f, pending: null };
     var wrap = el('div', 'se-pic'); wrap.setAttribute('data-pic', f.id);
     wrap.appendChild(el('span', 'se-plab', f.label || 'Picture'));
+    // no picture of its own (Page settings' picture when shared): the site's picture, read from the page's own head
+    var siteMode = !f.value; if (siteMode) f.value = { src: siteShare(), alt: '' };
     var sh = picShape(f), img = el('img', 'se-pnow'); img.src = f.value.src; img.alt = '';
     img.style.aspectRatio = picAspect(sh); img.setAttribute('aria-label', 'Current picture: ' + f.value.alt); img.setAttribute('role', 'img');
     wrap.appendChild(img); st.img = img;
     var file = el('input'); file.type = 'file'; file.accept = 'image/jpeg,image/png,image/webp,image/heic,.heic'; file.hidden = true;
+    if (f.help) wrap.appendChild(el('p', 'se-help', f.help));
+    // Page settings' picture when shared: until the page has its own, it uses the site's picture
+    st.site = siteMode;
+    if (siteMode) { st.siteLine = el('p', 'se-help', 'Uses your site\u2019s picture until you add one.'); wrap.appendChild(st.siteLine); }
     var ch = el('button', 'btn sm', 'Change picture'); ch.type = 'button';
     ch.addEventListener('click', function () { file.value = ''; file.click(); });
     file.addEventListener('change', function () { if (file.files[0]) pickPicture(f, file.files[0]); });
@@ -6270,7 +6313,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     lab.appendChild(el('p', 'se-help', 'Read out to people who can\u2019t see it. Helps search engines too.'));
     var ae = el('p', 'se-err'); ae.hidden = true; ae.setAttribute('data-err', f.id + '.alt'); lab.appendChild(ae);
     inp.addEventListener('input', function () { var x = countText(af, inp.value); c.textContent = x.text; c.classList.toggle('bad', x.over); growBox(inp); });
-    st.alt = inp;
+    st.alt = inp; st.altLab = lab;
+    // the site's picture needs no words here; the box comes when a picture of the page's own is chosen
+    if (st.siteLine) lab.hidden = true;
     var all = el('div', 'se-picf'); all.appendChild(wrap); all.appendChild(lab);
     if (f.history && f.history.length) {
       var hs = el('div', 'se-hist'); hs.appendChild(el('p', null, 'Earlier versions (' + f.history.length + ')'));
@@ -6353,6 +6398,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var cv = picDraw(document.createElement('canvas'), t.bmp, t.sh, t.fit, 1200);
     var url = cv.toDataURL('image/jpeg', 0.85);
     st.img.src = url; picInFrame(t.f.id, url);
+    if (st.siteLine) { st.siteLine.hidden = true; st.altLab.hidden = false; }
     endFit();
     // made and sent now, in the background, while the person checks what the picture shows: Save then only saves
     // (speed, Lewis, 13 Dec 2026). A picture sent and then not saved stays unused in storage.
@@ -6380,14 +6426,19 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     return picWebp ? { mime: 'image/webp', ext: 'webp', q: 0.82 } : { mime: 'image/jpeg', ext: 'jpg', q: 0.85 };
   }
   function picFiles(st) {
-    var f = st.f, list = [], t = picType();
-    (f.shapes || []).forEach(function (sh) { [1, 2].forEach(function (k) { list.push({ sh: sh, w: sh.width * k }); }); });
+    // a spot can ask for JPEG at its width only (the picture when shared: messaging apps want one plain JPEG)
+    // a shape may name its own type and scales (the picture when shared: one JPEG at its width); others are 1x and 2x
+    var f = st.f, list = [], t0 = picType();
+    (f.shapes || []).forEach(function (sh) {
+      var t = sh.type === 'image/jpeg' ? { mime: 'image/jpeg', ext: 'jpg', q: 0.85 } : t0;
+      (sh.scales || [1, 2]).forEach(function (k) { list.push({ sh: sh, w: sh.width * k, t: t }); });
+    });
     return Promise.all(list.map(function (x) {
       var cv = picDraw(document.createElement('canvas'), st.pending.bmp, x.sh, st.pending.fit, x.w);
       return new Promise(function (ok, no) { cv.toBlob(function (b) {
-        if (!b || b.type !== t.mime) return no(new Error('Couldn\u2019t send the picture. Check your connection and try again.'));
-        ok({ name: x.sh.name + '-' + x.w + '.' + t.ext, blob: b });
-      }, t.mime, t.q); });
+        if (!b || b.type !== x.t.mime) return no(new Error('Couldn\u2019t send the picture. Check your connection and try again.'));
+        ok({ name: x.sh.name + '-' + x.w + '.' + x.t.ext, blob: b });
+      }, x.t.mime, x.t.q); });
     }));
   }
   function picUpload(st) {
@@ -6403,8 +6454,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function googlePreview() {
     var g = $('se-fields').querySelector('.se-gp'); if (!g) return;
     var t = $('se-fields').querySelector('[data-id="seo.title"]'), dsc = $('se-fields').querySelector('[data-id="seo.description"]');
-    g.querySelector('b').textContent = t ? t.value : se.page.google.title;
-    g.querySelector('p').textContent = dsc ? dsc.value : se.page.google.description;
+    var gt = se.page.settings ? se.page.settings.google : se.page.google;
+    g.querySelector('b').textContent = t ? t.value.trim() + titleEnd() : gt.title;
+    g.querySelector('p').textContent = dsc ? dsc.value : gt.description;
   }
   function closePart(quiet) {
     if (se.fitting) endFit();
@@ -6427,6 +6479,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var b = $('se-save');
     $('se-fields').querySelectorAll('[data-err]').forEach(function (e) { e.hidden = true; e.textContent = ''; });
     var pics = Object.keys(se.pics || {}).map(function (k) { return se.pics[k]; }), missing = false, changed = false;
+    pics = pics.filter(function (st) { return st.pending || !st.site; });
     pics.forEach(function (st) { if (!st.alt.value.trim()) { var e = $('se-fields').querySelector('[data-err="' + st.f.id + '.alt"]'); e.textContent = 'Say what the picture shows.'; e.hidden = false; missing = true; } });
     if (missing) return;
     b.disabled = true;
@@ -6490,6 +6543,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   }
   $('se-up').addEventListener('click', function (e) { if (se.part && sePhone.matches) { e.preventDefault(); closePart(); } });
   sePhone.addEventListener('change', seHead);
+  ['se-settings', 'se-settings-2'].forEach(function (id) { $(id).addEventListener('click', function () { openPart(SETTINGS, true); }); });
   $('se-publish').addEventListener('click', publishSite); $('se-publish-2').addEventListener('click', publishSite);
   $('se-preview').addEventListener('click', previewSite); $('se-preview-2').addEventListener('click', previewSite);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && se.part && !document.querySelector('[data-pane="sitepage"]').hidden) closePart(); });
@@ -6518,6 +6572,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var doc; try { doc = $('se-frame').contentDocument; } catch (e) { return; }
     if (!doc || !doc.body) return;
     se.frameDoc = doc;
+    Object.keys(se.pics || {}).forEach(function (k) { var p = se.pics[k]; if (p.site && !p.pending && p.img) p.img.src = siteShare(); });
     var st = doc.createElement('style');
     st.textContent = '[data-fs]{cursor:pointer}[data-fs]:hover{outline:2px dashed var(--muted,currentColor);outline-offset:-4px}' +
       '[data-fs].se-on,[data-fs].se-on:hover{outline:3px solid var(--text,currentColor);outline-offset:-4px}' +
@@ -6542,7 +6597,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var doc = se.frameDoc; if (!doc) return;
     doc.querySelectorAll('.se-on').forEach(function (e) { e.classList.remove('se-on'); });
     if (se.tagEl) { se.tagEl.remove(); se.tagEl = null; }
-    if (!key) return;
+    if (!key || key === SETTINGS) return;
     var els = frameParts(key), part = partOf(key);
     // a part may also stand in another part's place in the page (a shared footer); the visible one is outlined
     var target = els.filter(function (e) { return e.getClientRects().length; })[0];

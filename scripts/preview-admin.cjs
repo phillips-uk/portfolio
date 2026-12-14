@@ -13,7 +13,7 @@
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.join(__dirname, '..');
 let SITE_LAYOUT = null; // the example page's moved and hidden parts
-let SITE_LIST = null; // the example questions: order, hidden ones, words typed for added ones
+let SITE_LIST = null, SITE_SET = null; // the example questions: order, hidden ones, words typed for added ones
 
 // Long unbroken text (a run of 62+ characters with no space, hyphen or slash, so a browser has nowhere to break it: an
 // address, an email, a reference) sits in the examples wherever written text shows, so the design check sees any place
@@ -269,13 +269,15 @@ function server() {
         { key: 'faq', move: 'yes', hidden: false, label: 'Common questions', first: 'Common questions.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [field('faq.section', 'Heading', 'Common questions.', 6, 'words')] },
         { key: 'experience', move: 'yes', hidden: false, label: 'Track record', first: 'An example figure', draft: false, note: '', shared: false, onPage: true, google: false, fields: [] },
         { key: 'foot', move: 'fixed-last', hidden: false, label: 'Footer', first: 'Example footer line', draft: false, note: '', shared: true, onPage: true, google: false, fields: [field('foot.line', 'Line', 'Example footer line', 20, 'words')] },
-        { key: 'In Google', move: null, hidden: false, label: 'In Google', first: 'Example page title', draft: false, note: '', shared: false, onPage: false, google: true, fields: [field('seo.title', 'Page title', 'Example page title', 60, 'chars'), field('seo.description', 'Description', 'Two example lines under it.', 160, 'chars', true)] },
       ] };
+      // Page settings: the Google title (without the site's name ending), description and picture when shared
+      const SS = SITE_SET || (SITE_SET = { 'seo.title': 'Example page title', 'seo.description': 'Two example lines under it, about what the page offers.', pic: null });
+      if (p === '/admin/api/site/undo') SITE_SET = null;
       // lists: example questions (up to 5, at least 3) and four figures that can move but not hide
       const LS = SITE_LIST || (SITE_LIST = { order: ['1', '2', '3', '4'], down: ['3'], words: {} });
       const EXQ = { 1: ['An example question about the business?', 'An example answer in two short sentences. It says what happens next.'], 2: ['A second example question?', 'A second example answer that runs a little longer, so the card shows its first words.'], 3: ['A hidden example question?', 'An example answer for a question that is hidden.'], 4: ['A fourth example question?', 'A fourth example answer.'] };
       if (p === '/admin/api/site/undo') SITE_LIST = null;
-      if (p === '/admin/api/site/save') { const b = await readBody(req); Object.entries(b.values || {}).forEach(([k, v]) => { if (/^faq\.\d+\.[qa]$/.test(k)) LS.words[k] = v; }); }
+      if (p === '/admin/api/site/save') { const b = await readBody(req); Object.entries(b.values || {}).forEach(([k, v]) => { if (/^faq\.\d+\.[qa]$/.test(k)) LS.words[k] = v; if (k === 'seo.title' || k === 'seo.description') SS[k] = v; if (k === 'seo.picture') SS.pic = JSON.parse(v); }); }
       let listOut = { ok: true };
       if (p === '/admin/api/site/list') {
         const b = await readBody(req), shown = () => LS.order.filter(x => !LS.down.includes(x));
@@ -284,6 +286,12 @@ function server() {
         if (b.act === 'show') { if (shown().length >= 5) listOut = { error: 'max' }; else LS.down = LS.down.filter(x => x !== b.id); }
         if (b.act === 'add') { if (shown().length >= 5) listOut = { error: 'max' }; else { const n = String(Math.max(...LS.order.map(Number)) + 1); LS.order.push(n); listOut = { ok: true, id: n }; } }
       }
+      page.settings = { draft: false, end: ' | Phillips.', google: { title: SS['seo.title'] + ' | Phillips.', description: SS['seo.description'], site: 'Phillips.' }, fields: [
+        Object.assign(field('seo.title', 'Page title', SS['seo.title'], 60, 'chars'), { help: 'Google usually shows this title. Your site name is added for you.' }),
+        Object.assign(field('seo.description', 'Description', SS['seo.description'], 155, 'chars', true), { help: 'The two lines under it.' }),
+        { id: 'seo.picture', kind: 'picture', label: 'Picture when shared', help: 'It can appear in messages or posts that share the page.', value: SS.pic, live: null, alt: { max: 25, unit: 'words' }, spot: 'share', onPage: false, minWidth: 1200, draft: false,
+          shapes: [{ name: 'share', ratio: [1200, 630], width: 1200, height: 630, scales: [1], type: 'image/jpeg' }], history: [] },
+      ] };
       const faqPart = page.parts.find(x => x.key === 'faq'), items = [];
       for (const id of [...LS.order.filter(x => !LS.down.includes(x)), ...LS.order.filter(x => LS.down.includes(x))]) {
         const ex = EXQ[id], q = LS.words['faq.' + id + '.q'] ?? (ex ? ex[0] : ''), a = LS.words['faq.' + id + '.a'] ?? (ex ? ex[1] : '');
@@ -311,7 +319,7 @@ function server() {
     if (p === '/admin/api/site/timing') { let b = ''; req.on('data', d => b += d); return req.on('end', () => { console.log('timing', b); json(res, { ok: true }); }); }
     if (p === '/admin/api/site/picture') { req.resume(); return req.on('end', () => json(res, { ref: require('crypto').randomBytes(16).toString('hex') + '.webp' })); }
     if (p === '/admin/api/site/publish') return json(res, { changed: ['/'] });
-    if (p === '/admin/site/frame') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title></head><body style="font:16px sans-serif;margin:0"><section data-fs="hero" style="padding:64px"><h1 data-f="hero.heading">An example heading for the page</h1><p data-f="hero.lede">An example line under the heading.</p></section><section data-fs="ways" style="padding:64px"><h2>Two ways to work together.</h2><figure style="margin:0"><img data-f="ways.photo" src="/images/home/ely-1000.jpg" width="1000" height="416" alt="Ely Cathedral above the trees, seen across the fen" style="display:block;width:100%;height:auto;aspect-ratio:21/8;object-fit:cover;border-radius:20px"></figure></section><section data-fs="how" style="padding:64px"><h2 data-f="how.heading">How I work.</h2></section><section data-fs="faq" style="padding:64px"><h2 data-f="faq.section">Common questions.</h2><p data-f="faq.1.q">An example question about the business?</p><p data-f="faq.2.q">A second example question?</p></section><footer data-fs="foot" style="padding:32px"><p data-f="foot.line">Example footer line</p></footer></body></html>'); }
+    if (p === '/admin/site/frame') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title><meta property="og:image" content="https://www.phillips-uk.com/images/og-agency.png"></head><body style="font:16px sans-serif;margin:0"><section data-fs="hero" style="padding:64px"><h1 data-f="hero.heading">An example heading for the page</h1><p data-f="hero.lede">An example line under the heading.</p></section><section data-fs="ways" style="padding:64px"><h2>Two ways to work together.</h2><figure style="margin:0"><img data-f="ways.photo" src="/images/home/ely-1000.jpg" width="1000" height="416" alt="Ely Cathedral above the trees, seen across the fen" style="display:block;width:100%;height:auto;aspect-ratio:21/8;object-fit:cover;border-radius:20px"></figure></section><section data-fs="how" style="padding:64px"><h2 data-f="how.heading">How I work.</h2></section><section data-fs="faq" style="padding:64px"><h2 data-f="faq.section">Common questions.</h2><p data-f="faq.1.q">An example question about the business?</p><p data-f="faq.2.q">A second example question?</p></section><footer data-fs="foot" style="padding:32px"><p data-f="foot.line">Example footer line</p></footer></body></html>'); }
     if (p === '/admin/api/deals' && !post) return json(res, { deals: F.deals, labels: F.labels });
     // shared labels: add, rename, delete (deleting takes it off every card), as the Worker does
     m = p.match(/^\/admin\/api\/deals\/labels(?:\/(l[a-f0-9]{8})(\/delete)?)?$/);
