@@ -56,7 +56,8 @@ const note = cards.find(d => d.noteKey === NOTE_KEY);
 assert.equal(note.stage, 'Proposal drafted');
 assert.equal(note.contact, 'Tom (Agency)', 'Lewis\'s contact stays');
 assert.equal(note.comments.length, 2);
-assert.match(note.comments[0].text, /sellstamps\.example[\s\S]*Useful report[\s\S]*now archived/);
+assert.match(note.comments[0].text, /sellstamps\.example[\s\S]*Useful report[\s\S]*Original card from 10 December 2026 is now archived and can be restored\./);
+assert.match(saved().deals.find(d => d.name === 'sellstamps.example').comments.at(-1).text, /^Added to Auction house\. This card is archived and can be restored\.$/);
 assert.ok(saved().deals.find(d => d.name === 'sellstamps.example').archivedAt);
 assert.ok(!saved().deals.find(d => d.name === 'unrelated.example').archivedAt);
 assert.deepEqual(await foldMatches(env), [], 'a second pass changes nothing');
@@ -65,6 +66,7 @@ assert.deepEqual(await foldMatches(env), [], 'a second pass changes nothing');
 const before = saved().deals.length;
 const joined = await addLead(env, { name: 'auctionhouse.example', contact: 'Anonymous', website: 'https://www.auctionhouse.example', source: 'Google Ads Check', about: 'Free Google Ads Check' });
 assert.equal(joined.matched, true);
+assert.equal(joined.stage, 'Proposal drafted');
 assert.equal(joined.id, note.id);
 assert.equal(saved().deals.length, before);
 cards = await board();
@@ -78,5 +80,23 @@ assert.equal(saved().deals.length, before + 1);
 
 // 5. a repeat free check on the unrelated site joins its earlier card
 assert.equal((await addLead(env, { name: 'unrelated.example', website: 'unrelated.example', source: 'Website Check', about: 'Again' })).id, 'd_unrelatedexample');
+
+// 6. the emails say where a matched lead went (Copy Desk ui-lead-matched-card M01 to M06); a new card keeps the approved lines
+const { leadEmail } = await import('../src/tool-leads.js');
+const { enquiryEmail } = await import('../src/enquiry.js');
+const lead = { tool: 'website-check', name: 'a.example', checked: 'https://a.example', issues: 3, high: 1, reportUrl: 'https://www.phillips-uk.com/website-check/r/abcdef12', at: '2026-12-16T10:00:00Z' };
+const joinedLead = leadEmail(lead, { cardId: 'd_1', joined: { name: 'Auction house', stage: 'Proposal sent' } }).text;
+assert.match(joinedLead, /Card[\s\S]{0,10}Auction house \(Proposal sent\)/);
+assert.match(joinedLead, /Open the card/);
+assert.match(joinedLead, /Added to Auction house as a comment\. No new card was created\./);
+assert.doesNotMatch(joinedLead, /Prospects, Lead|Open the Lead card/);
+const newLead = leadEmail(lead, { cardId: 'd_1' }).text;
+assert.match(newLead, /Also saved on the board under Prospects, Lead\./);
+assert.match(newLead, /Open the Lead card/);
+const q = { name: 'Tom Example', email: 'tom@agency.example', business: '', message: 'Hi', page: '/' };
+const joinedQ = enquiryEmail(q, { cardId: 'd_1', at: new Date(), joined: { name: 'Auction house', stage: 'Proposal sent' } }).text;
+assert.match(joinedQ, /Auction house \(Proposal sent\)/);
+assert.match(joinedQ, /Added to Auction house as a comment\. No new card was created\./);
+assert.match(enquiryEmail(q, { cardId: 'd_1', at: new Date() }).text, /Also saved on the board under Prospects, Lead\./);
 
 console.log('pipeline-matching: all passed');

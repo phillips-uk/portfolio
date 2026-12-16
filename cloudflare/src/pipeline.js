@@ -191,13 +191,17 @@ export async function addLead(env, input) {
     const match = findMatch(mergeDeals(data.deals, notes), input);
     if (match) {
       const id = await joinCard(env, match.id, input);
-      if (id) return { id, name: match.name, matched: true };
+      if (id) return { id, name: match.name, stage: stageOf(match.stage), matched: true };
     }
   } catch (err) {
     console.warn('pipeline: matching a lead', err && err.message);
   }
   return createDeal(env, { ...input, stage: 'Lead' }, async () => null);
 }
+
+// Card comment wording: Copy Desk ui-lead-matched-card (M07 to M11).
+const DAY = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric' });
+const dayOf = iso => { const d = new Date(iso || ''); return isNaN(d) ? 'an earlier day' : DAY.format(d); };
 
 // The comment a lead leaves on the card it joined.
 function leadComment(lead) {
@@ -252,11 +256,11 @@ export async function foldMatches(env) {
       const list = commentsOf(rec);
       if (list.length < MAX_COMMENTS) {
         list.push({ id: 'c' + hex(6), at: now, by: 'Website',
-          text: cleanComment([leadComment(lead), ...extra, `Was its own card from ${String(lead.createdAt || '').slice(0, 10)}, now archived.`].join('\n\n')) });
+          text: cleanComment([leadComment(lead), ...extra, `Original card from ${dayOf(lead.createdAt)} is now archived and can be restored.`].join('\n\n')) });
       }
       rec.updatedAt = now;
       lead.archivedAt = now;
-      commentsOf(lead).push({ id: 'c' + hex(6), at: now, by: 'Website', text: `Matched to ${rec.name || 'another card'} and archived.` });
+      commentsOf(lead).push({ id: 'c' + hex(6), at: now, by: 'Website', text: `Added to ${rec.name || 'another card'}. This card is archived and can be restored.` });
       lead.updatedAt = now;
       folded.push({ from: lead.id, to: rec.id });
     }

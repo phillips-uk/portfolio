@@ -87,7 +87,8 @@ export function leadCard(lead) {
 
 // The email to Lewis for one new card (the layout is Figma "Lead email" on 05 Templates · Phillips.). last: this is the
 // day's last lead email, so it says later leads today are on the board only.
-export function leadEmail(lead, { cardId, at, last } = {}) {
+// joined: { name, stage } of the card on the board the lead was added to (Copy Desk ui-lead-matched-card M01 to M03), or null for a new card.
+export function leadEmail(lead, { cardId, at, last, joined } = {}) {
   const tool = TOOL_NAMES[lead.tool] || lead.tool;
   const when = new Date(at || lead.at || Date.now());
   const c = lead.contact || {};
@@ -97,6 +98,7 @@ export function leadEmail(lead, { cardId, at, last } = {}) {
     ['Found', found],
     lead.total ? ['Price', `£${lead.total.toLocaleString('en-GB')} for every fix`] : null,
     ['Contact', c.email || c.name ? [c.name, c.email].filter(Boolean).join(', ') : 'None (the tool doesn’t ask)'],
+    joined ? ['Card', `${joined.name}, ${joined.stage}`] : null,
   ].filter(Boolean);
   const subject = `New ${tool}: ${lead.name}`;
   // Words: Copy Desk L01 to L13 (01_Phillips/02_Website/Copy Desk/ui-free-tools-feedback-and-lead-email.md). Layout: Figma
@@ -108,9 +110,9 @@ export function leadEmail(lead, { cardId, at, last } = {}) {
     fields,
     message: null,
     primary: { label: 'Open the report', href: lead.reportUrl },
-    secondary: cardId ? { label: 'Open the Lead card', href: SITE + '/admin#prospects/' + cardId } : null,
+    secondary: cardId ? { label: joined ? 'Open the card' : 'Open the Lead card', href: SITE + '/admin#prospects/' + cardId } : null,
     footer: `Sent by the ${tool} on ${DATE.format(when)} at ${TIME.format(when)}. ` +
-      (cardId ? 'Also saved on the board under Prospects, Lead.' : 'Add the Lead card by hand: it couldn’t be saved to the board.') +
+      (cardId ? (joined ? `Added to ${joined.name} as a comment. No new card was created.` : 'Also saved on the board under Prospects, Lead.') : 'Add the Lead card by hand: it couldn’t be saved to the board.') +
       (last ? ` ${MAX_LEAD_EMAILS_PER_DAY} lead emails sent today. Any more today go on the board without an email.` : ''),
   });
   return { subject, html, text };
@@ -133,11 +135,13 @@ export async function cardForReport(env, reportId) {
 export async function addToolLead(env, access, lead) {
   if (!access || access.admin) return null;
   let cardId = null;
+  let joined = null;
   try {
     const room = await bump(env, day => { if ((day.cards || 0) >= MAX_CARDS_PER_DAY) return false; day.cards = (day.cards || 0) + 1; return true; });
     if (!room) { console.warn('tool leads: daily card ceiling reached'); return null; }
     const card = await addLead(env, leadCard(lead));
     cardId = card && card.id || null;
+    if (card && card.matched) joined = { name: card.name, stage: card.stage };
   } catch (err) {
     console.error('tool leads: board', err && err.message);
   }
@@ -151,7 +155,7 @@ export async function addToolLead(env, access, lead) {
   try {
     const n = await bump(env, day => { if ((day.emails || 0) >= MAX_LEAD_EMAILS_PER_DAY) return 0; day.emails = (day.emails || 0) + 1; return day.emails; });
     if (n) {
-      const sent = await sendToLewis(env, leadEmail(lead, { cardId, at: lead.at, last: n === MAX_LEAD_EMAILS_PER_DAY }));
+      const sent = await sendToLewis(env, leadEmail(lead, { cardId, at: lead.at, last: n === MAX_LEAD_EMAILS_PER_DAY, joined }));
       if (sent !== 'sent' && sent !== 'no key') console.error('tool leads: email', sent);
     }
   } catch (err) { console.error('tool leads: email', err && err.message); }

@@ -77,7 +77,8 @@ const LONDON_TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London'
 
 // The branded email (cloudflare/src/enquiry-email.js; Figma "PX Email · Contact form", wording: Copy Desk
 // ui-site-emails, approved 5 Dec 2026), with a plain text version alongside. Every visitor value is escaped by the renderer.
-export function enquiryEmail(q, { cardId, at }) {
+// joined: { name, stage } of the card the question was added to (Copy Desk ui-lead-matched-card M04 to M06), or null.
+export function enquiryEmail(q, { cardId, at, joined }) {
   const subject = `Website question from ${q.name}`;
   const first = q.name.split(/\s+/)[0] || q.name;
   const sentFrom = 'phillips-uk.com' + (q.page || '');
@@ -90,6 +91,7 @@ export function enquiryEmail(q, { cardId, at }) {
     // (any address inside other text is handled by the renderer), and the page, which the site writes, as a quiet link.
     q.business ? ['Business or website', q.business, WEBSITE.test(q.business) ? (/^https?:\/\//i.test(q.business) ? '' : 'https://') + q.business : undefined] : null,
     ['Sent from', sentFrom, undefined, true],
+    joined ? ['Card', `${joined.name}, ${joined.stage}`] : null,
   ].filter(Boolean);
   const { html, text } = renderEnquiryEmail({ ...BRANDS.phillips, label: null }, {
     kind: 'Contact form',
@@ -97,10 +99,10 @@ export function enquiryEmail(q, { cardId, at }) {
     fields,
     message: q.message,
     primary: { label: `Reply to ${first}`, href: mailto(q.email, 'Re: ' + subject) },
-    secondary: { label: cardId ? 'Open the Lead card' : 'Open the board', href: board },
+    secondary: { label: cardId ? (joined ? 'Open the card' : 'Open the Lead card') : 'Open the board', href: board },
     note: `Or press Reply to email ${q.email}.`,
     footer: `Sent from the contact form at ${sentFrom} on ${LONDON_DATE.format(when)} at ${LONDON_TIME.format(when)}. It passed the spam checks. ` +
-      (cardId ? 'Also saved on the board under Prospects, Lead.' : 'Add the Lead card by hand: it couldn’t be saved to the board.'),
+      (cardId ? (joined ? `Added to ${joined.name} as a comment. No new card was created.` : 'Also saved on the board under Prospects, Lead.') : 'Add the Lead card by hand: it couldn’t be saved to the board.'),
   });
   return { subject, html, text };
 }
@@ -190,10 +192,11 @@ export async function enquiry(request, env) {
       about: `Question sent ${now.toISOString().slice(0, 10)} through the website form:\n\n${q.message}`,
     });
     record.card = card && card.id;
+    if (card && card.matched) record.joined = { name: card.name, stage: card.stage };
   } catch (err) {
     console.error('enquiry: board', err && err.message);
   }
-  record.notified = await notify(env, q, { cardId: record.card, at: now });
+  record.notified = await notify(env, q, { cardId: record.card, at: now, joined: record.joined || null });
   await env.BLOBS.put('admin/enquiries/' + id + '.json', JSON.stringify(record), { httpMetadata: { contentType: 'application/json' } });
   return reply(form, request, true, 200);
 }
