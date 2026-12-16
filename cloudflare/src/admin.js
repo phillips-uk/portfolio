@@ -18,7 +18,7 @@ import { homeAnswer } from './home.js';
 import { ga4Answer } from './ga4-live.js';
 import { getSeo, runSeoSnapshot } from './seo-snapshot.js';
 import { serviceAccount } from './google-auth.js';
-import { isSiteEditorPath, siteEditor } from './site-editor.js';
+import { isSiteEditorPath, siteEditor, isEditorAsset, editorAsset } from './site-editor.js';
 
 const COOKIE = 'ph_admin';
 const SESSION_SECONDS = 12 * 3600;
@@ -296,7 +296,7 @@ async function getDoc(env, id) {
 }
 
 export function isAdminPath(path) {
-  return path === '/admin' || path.startsWith('/admin/api/') || path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/') || path === '/admin/site/frame';
+  return path === '/admin' || path.startsWith('/admin/api/') || path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/') || path === '/admin/site/frame' || isEditorAsset(path);
 }
 
 export async function admin(request, url, env) {
@@ -307,6 +307,8 @@ export async function admin(request, url, env) {
     if (method !== 'GET' && method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
     return new Response(adminHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'DENY', ...NO_INDEX } });
   }
+  // the Editor's script and styles, from the Site Platform (site-editor.js): no data in them, so before the sign-in like the page
+  if (isEditorAsset(path)) return editorAsset(request, url, env);
 
   // Writes need a JSON body and a custom header, which a form on another site cannot send.
   if (method === 'POST' && request.headers.get('X-Admin') !== '1') return json({ error: 'Bad request' }, 400);

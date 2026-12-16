@@ -52,7 +52,7 @@ if (cfgSrc) {
 
 // Which addresses go to the platform
 for (const p of ['/', '/about', '/about/', '/guides/', '/guides/google-shopping-feed/', '/free-checks', '/terms/']) assert.equal(frontKind(p), 'page', p);
-for (const p of ['/_p/v', '/_p/ping']) assert.equal(frontKind(p), 'platform', p);
+for (const p of ['/_p/v', '/_p/ping', '/_p/editor/editor.js']) assert.equal(frontKind(p), 'platform', p);
 for (const p of ['/admin', '/updates/', '/website-check/', '/google-ads-audit', '/agency.css', '/about/index.html', '/about.html', '/guides/x',
   '/office', '/office/', '/office/sign-in', '/officer', '/_p', '/enquiry', '/expansion-website', '/free-checks/trades', '/free-checks/trades/extra', '/index.html', '/r/abc', '//about']) assert.equal(frontKind(p), null, p);
 

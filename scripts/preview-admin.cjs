@@ -3,6 +3,7 @@
 // (scripts/check-admin-system.cjs). Every name, company and figure here is an "Example ..." sample: no real client,
 // prospect, invoice or subscriber, no secrets, no Worker, nothing sent anywhere, no cost. It serves:
 //   /admin                 cloudflare/private/admin.html, as the Worker does
+//   /admin/site/editor.*   the Editor's script and styles from the Site Platform repo (SITE_PLATFORM, or found beside this one)
 //   /admin/api/...         answers in the shapes cloudflare/src/admin.js and its modules return (writes change the
 //                          in-memory sample only, so buttons can be tried)
 //   everything else        the repo's static files (fonts, logo, favicon), and a stand-in page for the tool reports
@@ -12,6 +13,9 @@
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.join(__dirname, '..');
+// The Editor lives on the Site Platform (site-platform src/editor/, stage E0, 16 Dec 2026): SITE_PLATFORM names that repo,
+// otherwise it is looked for beside this one (CODE/site-platform, ~/Developer or ~/Projects).
+const EDITOR_DIR = path.join(process.env.SITE_PLATFORM || [path.join(ROOT, '..', 'site-platform'), path.join(require('os').homedir(), 'Developer', 'site-platform'), path.join(require('os').homedir(), 'Projects', 'site-platform')].find(d => fs.existsSync(path.join(d, 'src', 'editor'))) || '', 'src', 'editor');
 let SITE_LAYOUT = null; // the example page's moved and hidden parts
 let SITE_LIST = null, SITE_SET = null; // the example questions: order, hidden ones, words typed for added ones
 
@@ -235,6 +239,12 @@ function server() {
   return http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x'), p = u.pathname.replace(/\/+$/, '') || '/', post = req.method === 'POST';
     if (p === '/admin') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(fs.readFileSync(path.join(ROOT, 'cloudflare/private/admin.html'))); }
+    // the Editor's script and styles, from the Site Platform's copy as the admin hands them on (site-editor.js editorAsset)
+    if (p === '/admin/site/editor.js' || p === '/admin/site/editor.css') {
+      const f = path.join(EDITOR_DIR, p.endsWith('.js') ? 'editor.browser.js' : 'editor.css');
+      if (!fs.existsSync(f)) { res.writeHead(503); return res.end(); }
+      res.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : 'text/css', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(f));
+    }
     if (p === '/admin/api/me') return json(res, { email: 'you@example.com' });
     if (p === '/admin/api/logout') return json(res, { ok: true });
     if (p === '/admin/api/clients') return json(res, { syncedAt: at(0, 6), metricsAt: at(0, 6), metricsPeriod: { fullWeek: true }, clients: F.clients });

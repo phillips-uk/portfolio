@@ -23,6 +23,29 @@ export function pagePath(p) {
   return FRONT_PAGES.includes(n) ? n : null;
 }
 
+// The Editor's own files (stage E0, 16 Dec 2026): the Site Platform keeps the editor's script and styles once for every
+// site (site-platform src/editor/) and serves them at /_p/editor/. The admin hands them on at its own addresses, straight
+// from phillips-site over the binding, so the editor never depends on the front door's switch. They hold no data, so they
+// are served before the sign-in, like admin.html itself; each load checks its copy (ETag), so a platform deploy shows at once.
+export const EDITOR_ASSETS = { '/admin/site/editor.js': '/_p/editor/editor.js', '/admin/site/editor.css': '/_p/editor/editor.css' };
+export function isEditorAsset(path) { return Object.prototype.hasOwnProperty.call(EDITOR_ASSETS, path); }
+export async function editorAsset(request, url, env) {
+  const path = url.pathname;
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+  const site = env.PHILLIPS_SITE;
+  if (!site || typeof site.fetch !== 'function') return new Response('', { status: 503, headers: NO_INDEX });
+  const headers = new Headers();
+  const seen = request.headers.get('If-None-Match');
+  if (seen) headers.set('If-None-Match', seen);
+  let res;
+  try { res = await site.fetch(new Request(url.origin + EDITOR_ASSETS[path], { method: request.method, headers })); }
+  catch (err) { console.error('site editor asset', path, err && err.message); return new Response('', { status: 503, headers: NO_INDEX }); }
+  if (res.status !== 200 && res.status !== 304) { if (res.body) res.body.cancel().catch(() => {}); return new Response('', { status: 503, headers: NO_INDEX }); }
+  const out = new Headers({ 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+  for (const h of ['Content-Type', 'ETag']) if (res.headers.get(h)) out.set(h, res.headers.get(h));
+  return new Response(res.status === 304 || request.method === 'HEAD' ? null : res.body, { status: res.status, headers: out });
+}
+
 export function isSiteEditorPath(path) {
   return path === '/admin/site/frame' || path.startsWith('/admin/api/site/');
 }

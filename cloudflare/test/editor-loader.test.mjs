@@ -1,0 +1,121 @@
+// The Editor loaded from the Site Platform (stage E0, 16 Dec 2026; vault 01_Phillips/03_Portfolio/Editor - product plan.md,
+// "E0 build notes"): the admin hands on the platform's editor script and styles at /admin/site/editor.js and .css
+// (cloudflare/src/site-editor.js editorAsset), and admin.html loads them and mounts the editor with the admin adapter.
+// A fake platform: no network, no credentials.
+// Run: node --import ./cloudflare/test/html-loader.mjs cloudflare/test/editor-loader.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import vm from 'node:vm';
+import { editorAsset, isEditorAsset, EDITOR_ASSETS, isSiteEditorPath } from '../src/site-editor.js';
+import { isAdminPath, admin } from '../src/admin.js';
+
+const ORIGIN = 'https://www.phillips-uk.com';
+const JS = 'window.PhillipsEditor = {};';
+const ETAG = '"e0-0000abcd-1a"';
+
+// the platform's /_p/editor/ answers, as src/editor/index.js gives them
+function platform({ fail = false, status = 200 } = {}) {
+  const seen = [];
+  return {
+    seen,
+    async fetch(req) {
+      seen.push({ url: req.url, method: req.method, inm: req.headers.get('If-None-Match'), cookie: req.headers.get('Cookie') });
+      if (fail) throw new Error('down');
+      if (status !== 200) return new Response('no', { status });
+      const css = req.url.endsWith('.css');
+      if (req.headers.get('If-None-Match') === ETAG) return new Response(null, { status: 304, headers: { ETag: ETAG } });
+      return new Response(css ? '.se-grid{}' : JS, { headers: { 'Content-Type': css ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8', ETag: ETAG, 'Set-Cookie': 'sp_x=1' } });
+    },
+  };
+}
+const get = (env, path, init = {}) => { const req = new Request(ORIGIN + path, init); return editorAsset(req, new URL(req.url), env); };
+
+// addresses: the two files only, routed to the admin, not to the editor's signed-in API
+assert.deepEqual(Object.keys(EDITOR_ASSETS), ['/admin/site/editor.js', '/admin/site/editor.css']);
+for (const p of ['/admin/site/editor.js', '/admin/site/editor.css']) { assert.ok(isEditorAsset(p), p); assert.ok(isAdminPath(p), p); assert.ok(!isSiteEditorPath(p), p); }
+for (const p of ['/admin/site/editor', '/admin/site/editor.js/', '/admin/site/x.js', '/admin/site/__proto__', '/_p/editor/editor.js']) assert.ok(!isEditorAsset(p), p);
+
+// the script, straight from the platform's /_p/editor/, with its type and tag; checked on each load; no cookies either way
+{
+  const site = platform();
+  const r = await get({ PHILLIPS_SITE: site }, '/admin/site/editor.js', { headers: { Cookie: 'ph_admin=secret' } });
+  assert.equal(r.status, 200);
+  assert.equal(await r.text(), JS);
+  assert.equal(r.headers.get('Content-Type'), 'text/javascript; charset=utf-8');
+  assert.equal(r.headers.get('ETag'), ETAG);
+  assert.equal(r.headers.get('Cache-Control'), 'no-cache');
+  assert.equal(r.headers.get('Set-Cookie'), null, 'the platform sets no cookie through the admin');
+  assert.match(r.headers.get('X-Robots-Tag'), /noindex/);
+  assert.deepEqual(site.seen, [{ url: ORIGIN + '/_p/editor/editor.js', method: 'GET', inm: null, cookie: null }], 'the admin cookie is never sent on');
+  const c = await get({ PHILLIPS_SITE: site }, '/admin/site/editor.css');
+  assert.equal(c.headers.get('Content-Type'), 'text/css; charset=utf-8');
+  assert.equal(site.seen[1].url, ORIGIN + '/_p/editor/editor.css');
+}
+// the browser's copy is still current: 304, no body
+{
+  const site = platform();
+  const r = await get({ PHILLIPS_SITE: site }, '/admin/site/editor.js', { headers: { 'If-None-Match': ETAG } });
+  assert.equal(r.status, 304);
+  assert.equal(await r.text(), '');
+  assert.equal(site.seen[0].inm, ETAG);
+  assert.equal((await get({ PHILLIPS_SITE: site }, '/admin/site/editor.js', { method: 'HEAD' })).status, 200);
+}
+// only GET and HEAD; the platform missing, down or not answering is a plain 503 (the admin page still opens)
+assert.equal((await get({ PHILLIPS_SITE: platform() }, '/admin/site/editor.js', { method: 'POST', body: 'x' })).status, 405);
+assert.equal((await get({}, '/admin/site/editor.js')).status, 503);
+assert.equal((await get({ PHILLIPS_SITE: platform({ fail: true }) }, '/admin/site/editor.js')).status, 503);
+assert.equal((await get({ PHILLIPS_SITE: platform({ status: 404 }) }, '/admin/site/editor.js')).status, 503);
+
+// served before the sign-in, like admin.html (the page loads it before anyone signs in), and with the front door off
+{
+  const env = { PHILLIPS_SITE: platform(), FRONT_DOOR: 'off' };
+  const req = new Request(ORIGIN + '/admin/site/editor.js');
+  const r = await admin(req, new URL(req.url), env);
+  assert.equal(r.status, 200);
+  assert.equal(await r.text(), JS);
+  const api = new Request(ORIGIN + '/admin/api/site/pages');
+  assert.equal((await admin(api, new URL(api.url), env)).status, 401, 'the editor’s data still needs the sign-in');
+}
+
+// admin.html loads the platform's files and keeps none of the editor itself
+const html = readFileSync(new URL('../private/admin.html', import.meta.url), 'utf8');
+assert.ok(html.includes('</style>\n<link rel="stylesheet" href="/admin/site/editor.css">'), 'the styles straight after the admin’s own, as before');
+assert.equal(html.split('/admin/site/editor.css').length - 1, 2, 'one link (and its comment)');
+assert.ok(html.includes('<script src="/admin/site/editor.js"></script>\n<script>\n(function () {'), 'the script before the admin’s, so it is there when the admin mounts it');
+assert.ok(html.includes('<section data-pane="sitepage" hidden></section>'), 'the Editor draws its own pane');
+for (const fn of ['openPart', 'renderSitePage', 'pictureField', 'listBlock', 'savePart', 'publishSite', 'undoSite', 'frameReady', 'fitFrame', 'wordField']) assert.ok(!new RegExp('function ' + fn + '\\b').test(html), fn + ' is the platform’s now');
+for (const s of ['.se-grid', '.se-panel', '.se-fit {', 'se-tbox']) assert.ok(!html.includes(s), s + ' is in the platform’s styles now');
+assert.ok(html.includes("window.PhillipsEditor.adminAdapter(api)"));
+assert.match(html, /ui: \{ toast: toast, ask: ask, listRow: listRow, sparkBars: sparkBars \}/);
+assert.match(html, /site: \{ host: 'phillips-uk\.com', initial: 'P' \}/);
+assert.match(html, /back: \{ href: '#site', label: 'Site' \}/);
+assert.ok(html.includes("if (view === 'sitepage' && editor) {"));
+assert.ok(!/\bse\.(pages|page|part)\b/.test(html), 'the admin keeps none of the editor’s state');
+assert.ok(html.includes('body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: none !important; }'), 'the admin hides its own bars in full screen');
+
+// With the Site Platform beside this repo: the admin adapter asks only addresses site-editor.js answers, and the admin's
+// options are all the mount needs. Skipped (and said) when the platform repo isn't on this Mac.
+const platformDir = [process.env.SITE_PLATFORM, join(homedir(), 'Developer', 'site-platform'), join(homedir(), 'Projects', 'site-platform')].filter(Boolean).find(d => existsSync(join(d, 'src', 'editor', 'editor.browser.js')));
+if (!platformDir) console.log('editor-loader: Site Platform editor not found beside this repo (set SITE_PLATFORM); its contract checks skipped');
+else {
+  const src = readFileSync(join(platformDir, 'src', 'editor', 'editor.browser.js'), 'utf8');
+  const window = {};
+  vm.runInNewContext(src, { window, FormData, Blob, encodeURIComponent });
+  const asked = [];
+  const A = window.PhillipsEditor.adminAdapter((path, opts) => { asked.push([path, opts && opts.method]); return Promise.resolve({}); });
+  await Promise.all([A.pages(), A.page('/about'), A.save('/', {}), A.publish(), A.undo('/'), A.layout('/', { order: [], hidden: [] }), A.list('/', 'faq', 'add', ''), A.timing({}), A.picture('/', 'x', [])]);
+  for (const [p, m] of asked) assert.ok(isSiteEditorPath(new URL(ORIGIN + p).pathname), p);
+  assert.ok(asked.every(([p, m]) => (/\/(pages|page)$|page\?/.test(p) ? !m : m === 'POST')), 'reads are GET, changes are POST');
+  assert.ok(isSiteEditorPath(new URL(ORIGIN + A.frame('/about')).pathname));
+  // the options admin.html passes are the ones the mount reads
+  const read = new Set([...src.slice(src.indexOf('function mount('), src.indexOf("// Our admin's calls")).matchAll(/\bopts\.(\w+)/g)].map(m => m[1]));
+  const given = ['adapter', 'ui', 'pages', 'site', 'back', 'hash'];
+  for (const k of read) assert.ok(given.includes(k), 'the mount reads opts.' + k + ', which admin.html does not give');
+  assert.equal(read.size, given.length, 'the mount reads ' + [...read].join(', '));
+  for (const k of given) assert.ok(new RegExp('\\b' + k + ': ').test(html.slice(html.indexOf('PhillipsEditor.mount('))), k);
+  console.log('editor-loader: checked against ' + platformDir);
+}
+
+console.log('editor-loader: all passed');
