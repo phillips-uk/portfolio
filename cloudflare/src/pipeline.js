@@ -1,7 +1,7 @@
 // The sales funnel on /admin (Prospects tab): deals saved in R2 at admin/pipeline.json, merged with the prospect notes
 // from the latest Obsidian sync. Merge rules live in pipeline-core.mjs. Only reached after the admin session check.
 // Each card can also carry comments and files (uploads or links). Upload bytes go to R2 under FILE_PREFIX/<deal id>/.
-import { STAGES, NOTE_FIELDS, BASES, mergeDeals, stageOf } from './pipeline-core.mjs';
+import { STAGES, NOTE_FIELDS, BASES, mergeDeals, stageOf, findMatch, siteMade } from './pipeline-core.mjs';
 
 const KEY = 'admin/pipeline.json';
 const INDEX = 'admin/clients-index.json';
@@ -180,9 +180,88 @@ async function createDeal(env, input, invite) {
   return merged;
 }
 
-// A question sent through the website's contact form (cloudflare/src/enquiry.js) becomes a Lead card on the board.
+// A question sent through the website's contact form (cloudflare/src/enquiry.js) or a free check (tool-leads.js) becomes a
+// Lead card on the board, unless a card already on the board shares its website or email domain (Lewis, 16 Dec 2026:
+// "make sure these cards automatically get updated and matched when they generate so all the information is in one
+// place"). Then it goes on that card as a comment instead, and fills its contact and email only where they are empty.
+// Returns the card ({ id, ... , matched: true } when it joined one).
 export async function addLead(env, input) {
+  try {
+    const [{ data }, { notes }] = await Promise.all([loadRecords(env), loadNotes(env)]);
+    const match = findMatch(mergeDeals(data.deals, notes), input);
+    if (match) {
+      const id = await joinCard(env, match.id, input);
+      if (id) return { id, name: match.name, matched: true };
+    }
+  } catch (err) {
+    console.warn('pipeline: matching a lead', err && err.message);
+  }
   return createDeal(env, { ...input, stage: 'Lead' }, async () => null);
+}
+
+// The comment a lead leaves on the card it joined.
+function leadComment(lead) {
+  const head = [lead.source || 'Website', lead.name && `: ${lead.name}`].filter(Boolean).join('');
+  return [head, lead.about].filter(Boolean).join('\n\n');
+}
+
+// Fill the card's contact and email from a lead only where the card has none (Lewis's own edits stay).
+function fillFromLead(rec, current, { contact, email }, now) {
+  const fields = {};
+  if (contact && contact !== 'Anonymous' && (!current.contact || current.contact === 'Anonymous')) fields.contact = contact;
+  if (email && !current.email) { fields.email = email; if (/^Wait for them/.test(current.nextStep || '')) fields.nextStep = 'Reply by email'; }
+  if (Object.keys(fields).length) apply(rec, current, cleanFields(fields), now);
+}
+
+// Adds a lead to an existing card. Returns the saved card's id, or null if it could not.
+async function joinCard(env, id, lead) {
+  const { notes } = await loadNotes(env);
+  const now = new Date().toISOString();
+  return mutate(env, data => {
+    const { rec, current } = recordFor(data, notes, id, now);
+    fillFromLead(rec, current, lead, now);
+    const list = commentsOf(rec);
+    if (list.length >= MAX_COMMENTS) return null;
+    list.push({ id: 'c' + hex(6), at: now, by: 'Website', text: cleanComment(leadComment(lead)) });
+    rec.updatedAt = now;
+    return rec.id;
+  });
+}
+
+// Cards the site made before matching existed (or before the deal they belong to was on the board): each one that shares
+// a domain with a card Lewis made, a note card or an older site card is copied onto that card as a comment (its details,
+// comments and links) and archived, so nothing is lost and it can be restored. Runs every morning (worker.js).
+export async function foldMatches(env) {
+  const { notes } = await loadNotes(env);
+  const now = new Date().toISOString();
+  return mutate(env, data => {
+    const folded = [];
+    const leads = data.deals.filter(d => !d.archivedAt && siteMade(d)).sort((x, y) => String(x.createdAt || '').localeCompare(String(y.createdAt || '')));
+    for (const lead of leads) {
+      if (lead.archivedAt) continue;
+      const board = mergeDeals(data.deals, notes).filter(d => !d.archivedAt);
+      const target = findMatch(board.filter(d => !siteMade(d) || String(d.createdAt || '') < String(lead.createdAt || '')), lead, lead.id);
+      if (!target) continue;
+      const { rec, current } = recordFor(data, notes, target.id, now);
+      fillFromLead(rec, current, lead, now);
+      const extra = [
+        ...(lead.comments || []).map(c => `${c.at.slice(0, 10)}: ${c.text}`),
+        ...(lead.files || []).filter(f => f.kind === 'link').map(f => `Link: ${f.name} ${f.url}`),
+        ...((lead.files || []).some(f => f.kind !== 'link') ? ['Files stay on the archived card.'] : []),
+      ];
+      const list = commentsOf(rec);
+      if (list.length < MAX_COMMENTS) {
+        list.push({ id: 'c' + hex(6), at: now, by: 'Website',
+          text: cleanComment([leadComment(lead), ...extra, `Was its own card from ${String(lead.createdAt || '').slice(0, 10)}, now archived.`].join('\n\n')) });
+      }
+      rec.updatedAt = now;
+      lead.archivedAt = now;
+      commentsOf(lead).push({ id: 'c' + hex(6), at: now, by: 'Website', text: `Matched to ${rec.name || 'another card'} and archived.` });
+      lead.updatedAt = now;
+      folded.push({ from: lead.id, to: rec.id });
+    }
+    return folded;
+  });
 }
 
 // The saved deal behind a card, and the card as the board shows it. A note-only card is saved here for the first time,
@@ -192,7 +271,7 @@ function recordFor(data, notes, id, now) {
   if (!current) throw new BadInput('That card is no longer on the board.');
   let rec = data.deals.find(d => d.id === id);
   if (!rec) {
-    const { saved: _s, note: _n, rateCard: _r, ...base } = current;
+    const { saved: _s, note: _n, rateCard: _r, sites: _x, ...base } = current; // sites: the note's own line, read at each sync
     rec = { ...base, id: newId(), createdAt: current.createdAt || now, at: {}, history: [] };
     data.deals.push(rec);
   }
@@ -308,10 +387,7 @@ export async function noteOnLead(env, id, { text, contact, email }) {
     const now = new Date().toISOString();
     await mutate(env, data => {
       const { rec, current } = recordFor(data, notes, id, now);
-      const fields = {};
-      if (contact && (!current.contact || current.contact === 'Anonymous')) fields.contact = contact;
-      if (email && !current.email) { fields.email = email; if (/^Wait for them/.test(current.nextStep || '')) fields.nextStep = 'Reply by email'; }
-      if (Object.keys(fields).length) apply(rec, current, cleanFields(fields), now);
+      fillFromLead(rec, current, { contact, email }, now);
       const list = commentsOf(rec);
       if (list.length < MAX_COMMENTS) list.push({ id: 'c' + hex(6), at: now, by: 'Website', text: cleanComment(text) });
       rec.updatedAt = now;

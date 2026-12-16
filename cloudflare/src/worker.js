@@ -19,6 +19,7 @@ import { isSignInPath, googleSignIn } from './google-signin.js';
 import { cleanupToolRates } from './tools-gate.js';
 import { CONSENT_HEAD, CONSENT_TAG, consentChoice } from './consent.js';
 import { frontDoor } from './front-door.js';
+import { foldMatches } from './pipeline.js';
 
 const loaders = {
   'audit-share':                () => import('../../netlify/functions/audit-share.js'),
@@ -298,6 +299,8 @@ export default {
     if (controller.cron === '15 5 * * *') ctx.waitUntil(syncXero(env).then(r => { if (!r.ok && !/not connected|not set up/.test(r.error)) console.error('xero sync', r.error); }));
     // The admin's data shape check (shape-check.js): the funnel's cards and the accounts database, read in pieces
     if (controller.cron === '15 5 * * *') ctx.waitUntil(runShapeCheck(env, { by: 'daily' }).catch(err => console.error('shape check', err && err.message)));
+    // Prospects board: cards the free checks and the contact form made that belong to a deal already on the board go onto it (pipeline.js)
+    if (controller.cron === '15 5 * * *') ctx.waitUntil(foldMatches(env).then(f => { if (f.length) console.log('prospects: matched', f.length); }).catch(err => console.error('prospects matching', err && err.message)));
     // the daily Search Console snapshot for the admin Overview's Google search panel (seo-snapshot.js; never throws)
     if (controller.cron === '15 5 * * *') ctx.waitUntil(runSeoSnapshot(env, { by: 'daily' }));
     // Weekly tidy of the free tools' saved reports and counters, and old account sign-in links (Monday's 08:00 UTC run only)

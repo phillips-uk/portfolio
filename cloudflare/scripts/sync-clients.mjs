@@ -117,6 +117,19 @@ function readText(abs) {
   try { return readFileSync(abs, 'utf8'); } catch { return ''; }
 }
 
+// A prospect note, asking iCloud to bring it down first if this Mac only has the placeholder (".Name.md.icloud"), so the
+// card is never sent blank (16 Dec 2026: the T&T card showed with no details).
+function readNote(abs) {
+  let text = readText(abs);
+  if (text) return text;
+  try { execFileSync('brctl', ['download', abs], { stdio: 'ignore', timeout: 15000 }); } catch { return ''; }
+  for (let i = 0; i < 20 && !text; i++) {
+    execFileSync('sleep', ['0.5']);
+    text = readText(abs);
+  }
+  return text;
+}
+
 function client(folder) {
   const rel = `${CLIENTS}/${folder}`;
   const abs = join(VAULT, rel);
@@ -239,13 +252,20 @@ function prospects() {
   try { names = readdirSync(join(VAULT, rel)); } catch { return []; }
   return names.map(realName).filter(n => n.endsWith('.md') && !n.startsWith('00_')).map(n => {
     const noteRel = `${rel}/${n}`;
-    let text = readText(join(VAULT, rel, n));
+    let text = readNote(join(VAULT, rel, n));
     let fm = frontmatter(text);
     if (fm.type && fm.type !== 'prospect') return null;
     const key = createHash('sha1').update(noteRel).digest('hex').slice(0, 16);
 
     // When did each field last change in the note?
     const seen = fieldState[key] || (fieldState[key] = {});
+    // A note iCloud has not brought down yet reads as empty: keep what the last sync saw rather than send a blank card.
+    if (!text && Object.keys(seen).length) {
+      console.error(`Could not read ${noteRel} (not downloaded from iCloud?): sending what the last sync saw.`);
+      fm = Object.fromEntries(Object.entries(NOTE_FIELDS).map(([f, k]) => [k, seen[f] ? seen[f].v : '']));
+      fm.type = 'prospect';
+      fm.sites = (seen._sites && seen._sites.v) || '';
+    } else if (text) seen._sites = { v: String(fm.sites || '').trim() };
     const fieldAt = {};
     for (const [f, k] of Object.entries(NOTE_FIELDS)) {
       const v = String(fm[k] || '').trim();
@@ -285,6 +305,7 @@ function prospects() {
       name: fm.name || basename(n, '.md'),
       stage: fm.stage || 'Lead',
       contact: fm.contact || '',
+      sites: fm.sites || '',
       introducedBy: fm.introduced_by || '',
       website: fm.website || '',
       markets: fm.markets || '',

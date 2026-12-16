@@ -30,9 +30,56 @@ export const NOTE_FIELDS = {
 
 export const BASES = ['one-off', 'monthly', 'daily'];
 
+// A stage written loosely in a note ("Proposal ready for Lewis's review") lands on the nearest column instead of Lead.
 export function stageOf(s) {
   const t = String(s || '').trim().toLowerCase();
-  return STAGES.find(x => x.toLowerCase() === t) || 'Lead';
+  const exact = STAGES.find(x => x.toLowerCase() === t);
+  if (exact) return exact;
+  if (/\bwon\b|signed/.test(t)) return 'Won';
+  if (/\blost\b|declined|said no/.test(t)) return 'Lost';
+  if (/refin|rework|revis/.test(t)) return 'Refining proposal';
+  if (/proposal|quote/.test(t)) return /\bsent\b|emailed/.test(t) ? 'Proposal sent' : 'Proposal drafted';
+  if (/talk|call|meet/.test(t)) return 'Talking';
+  return 'Lead';
+}
+
+/* ---------- matching (Lewis, 16 Dec 2026: cards the site makes should land on the deal they belong to) ---------- */
+
+// Domains that say nothing about which company a card is: free mail, and Lewis's own.
+const FREE_MAIL = new Set(['gmail.com', 'googlemail.com', 'hotmail.com', 'hotmail.co.uk', 'outlook.com', 'live.com', 'live.co.uk',
+  'msn.com', 'yahoo.com', 'yahoo.co.uk', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'btinternet.com', 'sky.com',
+  'virginmedia.com', 'protonmail.com', 'proton.me', 'gmx.com', 'mail.com', 'talktalk.net', 'example.com',
+  // Lewis's own addresses and sites are on many cards, so they never tie two deals together.
+  'phillips-uk.com', 'phillips-group.uk']);
+
+// Every web domain named in a piece of text (addresses, bare domains, links), lower case, without www.
+export function domainsIn(text) {
+  const out = new Set();
+  for (const m of String(text || '').toLowerCase().matchAll(/(?:[a-z0-9-]+\.)+[a-z]{2,}(?![a-z0-9-])/g)) {
+    const d = m[0].replace(/^www\./, '');
+    if (/\.(md|pdf|html?|png|jpe?g|txt|json)$/.test(d) || FREE_MAIL.has(d)) continue;
+    out.add(d);
+  }
+  return out;
+}
+
+// The domains a deal is known by: its website, its email (unless free mail) and, for a note card, the note's `sites:` line.
+export function dealDomains(d) {
+  return domainsIn([d.website, d.email, d.sites].filter(Boolean).join(' '));
+}
+
+// Cards the site makes by itself: the free checks and the contact form.
+export const siteMade = d => /^(Website Check|Google Ads Check|Website form)/.test(String(d.source || ''));
+
+// The card on the board a new lead belongs to, or null. Shares a domain with the lead; a card Lewis made or a note card
+// wins over one the site made, an open card over a closed one, then the oldest.
+export function findMatch(deals, lead, exceptId) {
+  const want = dealDomains(lead);
+  if (!want.size) return null;
+  const hits = (deals || []).filter(d => d.id !== exceptId && !d.archivedAt && [...dealDomains(d)].some(x => want.has(x)));
+  const score = d => (siteMade(d) ? 0 : 4) + (d.note ? 2 : 0) + (isOpen(d.stage) ? 1 : 0);
+  hits.sort((a, b) => score(b) - score(a) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+  return hits[0] || null;
 }
 
 export const isOpen = stage => !/^(won|lost)$/i.test(stage || '');
@@ -85,6 +132,7 @@ function fromNote(n, r) {
     d[f] = useRecord ? str(r[f]) : str(fields[f]);
   }
   d.stage = stageOf(d.stage);
+  d.sites = str(n.sites);
   d.note = { key: n.key, doc: n.doc || null, link: n.link || '', title: n.title || n.name || '', updated: n.updated || '' };
   return d;
 }
