@@ -86,7 +86,7 @@ const { leadEmail } = await import('../src/tool-leads.js');
 const { enquiryEmail } = await import('../src/enquiry.js');
 const lead = { tool: 'website-check', name: 'a.example', checked: 'https://a.example', issues: 3, high: 1, reportUrl: 'https://www.phillips-uk.com/website-check/r/abcdef12', at: '2026-12-16T10:00:00Z' };
 const joinedLead = leadEmail(lead, { cardId: 'd_1', joined: { name: 'Auction house', stage: 'Proposal sent' } }).text;
-assert.match(joinedLead, /Card[\s\S]{0,10}Auction house \(Proposal sent\)/);
+assert.match(joinedLead, /Card[\s\S]{0,10}Auction house, Proposal sent/);
 assert.match(joinedLead, /Open the card/);
 assert.match(joinedLead, /Added to Auction house as a comment\. No new card was created\./);
 assert.doesNotMatch(joinedLead, /Prospects, Lead|Open the Lead card/);
@@ -95,7 +95,7 @@ assert.match(newLead, /Also saved on the board under Prospects, Lead\./);
 assert.match(newLead, /Open the Lead card/);
 const q = { name: 'Tom Example', email: 'tom@agency.example', business: '', message: 'Hi', page: '/' };
 const joinedQ = enquiryEmail(q, { cardId: 'd_1', at: new Date(), joined: { name: 'Auction house', stage: 'Proposal sent' } }).text;
-assert.match(joinedQ, /Auction house \(Proposal sent\)/);
+assert.match(joinedQ, /Auction house, Proposal sent/);
 assert.match(joinedQ, /Added to Auction house as a comment\. No new card was created\./);
 assert.match(enquiryEmail(q, { cardId: 'd_1', at: new Date() }).text, /Also saved on the board under Prospects, Lead\./);
 
