@@ -649,7 +649,7 @@ button.adm-h:hover .adm-h-body b { color: var(--brand); }
 .adm-stage-h .dash-ib { width: 32px; height: 32px; margin: -4px -4px 0 0; }
 /* a stage's foot: Add a card, or the card composer (Enter adds, Esc closes) */
 .adm-addcard { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--text-2); font: 600 15px/1 var(--body); text-align: left; cursor: pointer; transition: background-color var(--d2); }
-.adm-addcard:hover { background: color-mix(in oklab, var(--sunk), #000 4%); }
+.adm-addcard:hover { background: color-mix(in oklab, var(--sunk), var(--text) 4%); }
 .adm-addcard .dash-i { width: 20px; height: 20px; }
 @media (max-width: 619.98px) { .adm-addcard { font-size: 14px; } }   /* 15 is off the phone scale; the kit's other 15px parts drop to 14 too */
 .adm-comp { display: flex; flex-direction: column; gap: 8px; }
@@ -792,6 +792,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .ph-i:hover, .ph-i[aria-expanded="true"] { border-color: var(--brand); color: var(--brand); }
 .ph-note:not([hidden]) { display: block; padding: 12px 16px; border-radius: 12px; background: var(--brand-wash); font: 400 15px/1.5 var(--body); color: var(--text-2); max-width: 72ch; }
 @media (max-width: 619.98px) { .ph-note:not([hidden]) { font-size: 14px; } }
+.adm-prod-line { margin: 0; font: 400 15px/1.55 var(--body); color: var(--text-2); }
+@media (max-width: 619.98px) { .adm-prod-line { font-size: 14px; } }
 
 /* ═══ 3. This admin's own pages, on the kit's parts ═══ */
 /* sign in: a centred card on the cream desk */
@@ -1370,6 +1372,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       <p class="adm-grp">Publishing</p>
       <a href="#brief" data-view="brief"><svg class="dash-i" aria-hidden="true"><use href="#i-mail"/></svg><span>Monday Brief</span><span class="cnt" id="b-brief" title="Issues to approve"></span></a>
       <a href="#list" data-view="list"><svg class="dash-i" aria-hidden="true"><use href="#i-people"/></svg><span>Email list</span></a>
+      <a href="#editor" data-view="editor"><svg class="dash-i" aria-hidden="true"><use href="#i-doc"/></svg><span>Editor</span></a>
       <a href="#site" data-view="site"><svg class="dash-i" aria-hidden="true"><use href="#i-globe"/></svg><span>Site</span></a>
       <p class="adm-grp">Group</p>
       <a href="#products" data-view="products"><svg class="dash-i" aria-hidden="true"><use href="#i-box"/></svg><span>Products</span></a>
@@ -1554,6 +1557,11 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
         <div class="ph"><div><h1>Products</h1><p class="lede">The products Phillips. builds and runs. Each one has its own sign-in.</p></div></div>
         <div class="adm-prods">
           <article class="dash-panel">
+            <div class="adm-prod-top"><span class="adm-mark"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#adm-sq" fill="#985830"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="28"><path d="M88 124C88 140 88 156 88 172"/><path d="M152 68C152 102.67 152 137.33 152 172"/></g><circle cx="88" cy="76" r="14" fill="#fff"/></svg></span><div><h2>Editor</h2><small>phillips-uk.com</small></div><span class="dash-tag">Live</span></div>
+            <p class="adm-prod-line">Every website I build includes Editor: edit words, pictures and Google details, preview and publish.</p>
+            <div class="dash-actions"><a class="btn" href="#editor">Open Editor</a></div>
+          </article>
+          <article class="dash-panel">
             <div class="adm-prod-top"><span class="adm-mark"><svg viewBox="0 0 240 240" aria-hidden="true"><use href="#adm-sq" fill="#1D6A72"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="28"><path d="M88 104V172"/><path d="M88 104H130C142.15 104 152 113.85 152 126C152 138.15 142.15 148 130 148H88"/><path d="M88 68L88 68"/></g></svg></span><div><h2>Index Point <button type="button" class="ph-i" aria-expanded="false" aria-controls="pd-ip" aria-label="About Index Point"></button></h2><small>indexpoint.uk</small></div><span class="dash-tag">Live</span></div>
             <p class="ph-note" id="pd-ip" hidden>UK company data API built from public records: payment practices, filed accounts, groups, charges, insolvency, vehicle operator licences, public contracts and trade. Company data only, never people.</p>
             <div class="dash-actions"><a class="btn" href="https://indexpoint.uk/" target="_blank" rel="nofollow noopener">Open Index Point</a><a class="btn" href="https://indexpoint.uk/admin" target="_blank" rel="nofollow noopener">Admin</a></div>
@@ -1716,19 +1724,13 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
         <details class="dash-panel pr-vers"><summary class="dash-ph2">Versions <span class="dash-tag plain" id="pr-vcount"></span></summary><div class="adm-scroll"><table class="adm-table stack"><thead><tr><th>Version</th><th>Saved</th><th>By</th><th>What changed</th></tr></thead><tbody id="pr-versions"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div></details>
       </section>
 
-      <!-- Site (11 Dec 2026, Lewis approved the design and words): Pages (the Website editor, on the Site Platform's
-           phillips-site Worker through cloudflare/src/site-editor.js), Free checks and Audits as tabs. Figma page 18. -->
+      <!-- Site (11 Dec 2026, Lewis approved the design and words): Free checks and Audits as tabs. Figma page 18. The
+           Pages tab moved to the Editor place (stage E1, 16 Dec 2026). -->
       <section data-pane="site" hidden>
-        <div class="ph"><div><h1>Site</h1><p class="lede">Change your website's words, see the free checks and open the old audit tool.</p></div><div class="acts"><a class="btn primary" href="/" target="_blank" rel="noopener">Open the site</a></div></div>
-        <div class="dash-tabs" role="tablist" aria-label="Site" id="s-tabs"><button type="button" role="tab" data-t="pages" aria-selected="true">Pages <em id="s-n-pages"></em></button><button type="button" role="tab" data-t="checks" aria-selected="false">Free checks</button><button type="button" role="tab" data-t="audits" aria-selected="false">Audits</button></div>
+        <div class="ph"><div><h1>Site</h1><p class="lede">See the free checks and open the old audit tool.</p></div><div class="acts"><a class="btn primary" href="/" target="_blank" rel="noopener">Open the site</a></div></div>
+        <div class="dash-tabs" role="tablist" aria-label="Site" id="s-tabs"><button type="button" role="tab" data-t="checks" aria-selected="true">Free checks</button><button type="button" role="tab" data-t="audits" aria-selected="false">Audits</button></div>
         <div class="adm-tabpanes">
-          <div class="se-tp" data-tp="pages">
-            <section class="dash-panel" aria-label="Pages">
-              <div class="adm-scroll adm-wide"><table class="adm-table se-pages"><thead><tr><th>Page</th><th>Status</th><th>Group</th><th>Last changed</th><th>Visits, 14 days</th></tr></thead><tbody id="se-rows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
-              <ul class="dash-rows adm-narrow" id="se-list"></ul>
-            </section>
-          </div>
-          <div class="se-tp" data-tp="checks" hidden>
+          <div class="se-tp" data-tp="checks">
           <div class="dash-stats">
             <div class="dash-stat"><b id="tu-web">–</b><span>Website Checks this week</span><small id="tu-web-s"></small></div>
             <div class="dash-stat"><b id="tu-ads">–</b><span>Google Ads Checks this week</span><small id="tu-ads-s"></small></div>
@@ -1775,6 +1777,11 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       <!-- A page of the site, open in the Website editor: the page in a same-origin frame (/admin/site/frame), a part's
            fields beside it (a sheet on tablets), every part as a card under it; on phones the cards only. -->
       <section data-pane="sitepage" hidden></section>
+
+      <!-- Editor (stage E1, 16 Dec 2026; Figma page 18 "Admin · P. Editor · ..."; Copy Desk ui-admin-editor-place): the
+           websites, then a website's pages. Drawn by the shared editor (site-platform src/editor) at #editor and
+           #editor/<host>; a page opens in the sitepage pane above at #editor/<host>/page/<path>. -->
+      <section data-pane="editor" hidden></section>
 
       <!-- Settings (Lewis, 23 Nov 2026): every connection in one place, each with its state in words; a tap shows the details -->
       <section data-pane="settings" hidden>
@@ -2292,15 +2299,20 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var h = (location.hash || '#overview').slice(1);
     if (h.indexOf('?') !== -1) { var q = h.split('?')[1]; h = h.split('?')[0]; history.replaceState(null, '', '#' + h); xeroNotice(q); liNotice(q); }
     var view = h.split('/')[0] || 'overview';
-    if (['overview', 'clients', 'client', 'doc', 'prospects', 'products', 'links', 'brief', 'list', 'demos', 'pricing', 'site', 'sitepage', 'settings'].indexOf(view) === -1) view = 'overview';
-    document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== view; });
+    // the Website editor's old addresses (#sitepage/<path>, 11 to 16 Dec 2026) open the same page in the Editor
+    if (view === 'sitepage') { h = 'editor/phillips-uk.com/page/' + h.split('/').slice(1).join('/'); history.replaceState(null, '', '#' + h); view = 'editor'; }
+    if (['overview', 'clients', 'client', 'doc', 'prospects', 'products', 'links', 'brief', 'list', 'demos', 'pricing', 'site', 'editor', 'settings'].indexOf(view) === -1) view = 'overview';
+    // the Editor says which of its screens the address is: its place (websites, pages) or a page open (full screen)
+    var edScreen = view === 'editor' ? (editor ? editor.route(h.slice('editor'.length)) : 'sites') : null;
+    var pane = edScreen === 'page' ? 'sitepage' : view;
+    document.querySelectorAll('[data-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== pane; });
     // a page being edited takes the whole window (the full-screen editor, 13 Dec 2026)
-    document.body.classList.toggle('se-full', view === 'sitepage');
+    document.body.classList.toggle('se-full', edScreen === 'page');
     closeMenus();
     // the current place on the brand wash, in the sidebar and on the tab bar (a client and its documents sit under Clients)
     var docOf = view === 'doc' && /^#doc\/[a-f0-9]+\/p$/.test(location.hash) ? 'prospects' : 'clients';
     document.querySelectorAll('.adm-nav a[data-view], .tabbar a[data-view]').forEach(function (a) {
-      var v = a.getAttribute('data-view'), on = v === view || (view === 'client' && v === 'clients') || (view === 'doc' && v === docOf) || (view === 'sitepage' && v === 'site');
+      var v = a.getAttribute('data-view'), on = v === view || (view === 'client' && v === 'clients') || (view === 'doc' && v === docOf) || false;
       a.classList.toggle('on', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -2313,9 +2325,6 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     }
     if (view === 'prospects') boardEdges();
     if (view === 'list') loadList();
-    if (view === 'site' && editor && editor.needsPages()) editor.loadPages();
-    // the page opens straight away; the list of all pages loads beside it, not before it (speed, Lewis, 13 Dec 2026)
-    if (view === 'sitepage' && editor) { var sp = '/' + h.split('/').slice(1).join('/'); if (editor.needsPages()) editor.loadPages(); editor.open(sp); }
     if (view === 'demos') loadDemos(h.split('/').slice(1).join('/'));
     countPane();
     window.scrollTo(0, 0);
@@ -5767,33 +5776,33 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     more.onclick = function () { saAll = !saAll; renderSite(); };
   }
 
-  /* ---------- Site: the Website editor (11 Dec 2026; Figma page 18; words: Copy Desk ui-admin-site-pages) ----------
-     The words live on the Site Platform (phillips-site); cloudflare/src/site-editor.js asks it for them. The Pages tab
-     lists the 23 pages; a page opens at #sitepage/<path> with the page in a same-origin frame (/admin/site/frame) whose
-     parts ([data-fs]) are outlined on hover and open their fields on a click. Typing shows in the frame as you go. */
-  var sTab = 'pages';
+  /* ---------- Site: Free checks and Audits ---------- */
+  var sTab = 'checks';
   function showSTab(t) {
     sTab = t;
     $('s-tabs').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-t') === t)); });
     document.querySelectorAll('[data-pane="site"] [data-tp]').forEach(function (p) { p.hidden = p.getAttribute('data-tp') !== t; });
   }
   $('s-tabs').addEventListener('click', function (e) { var t = e.target.closest('button[data-t]'); if (t) showSTab(t.getAttribute('data-t')); });
-  // The Editor (site-platform src/editor/editor.browser.js, loaded from /admin/site/editor.js above this script): it draws
-  // the page being edited into the sitepage pane and the page list into the Pages tab, and asks /admin/api/site/* through
-  // its admin adapter (cloudflare/src/site-editor.js). If the platform could not be reached, the rest of the admin works.
+  /* ---------- Editor (stage E1, 16 Dec 2026; Figma page 18 "Admin · P. Editor"; Copy Desk ui-admin-editor-place) ----------
+     The shared editor (site-platform src/editor/editor.browser.js, loaded from /admin/site/editor.js above this script)
+     draws the Editor place (the websites, a website's pages) into the editor pane and a page being edited into the
+     sitepage pane, and asks /admin/api/site/* through its admin adapter (cloudflare/src/site-editor.js). The words live on
+     the Site Platform (phillips-site). If the platform could not be reached, the rest of the admin works. */
   var editor = window.PhillipsEditor ? window.PhillipsEditor.mount(document.querySelector('[data-pane="sitepage"]'), {
     adapter: window.PhillipsEditor.adminAdapter(api),
-    ui: { toast: toast, ask: ask, listRow: listRow, sparkBars: sparkBars },
-    pages: { rows: $('se-rows'), list: $('se-list'), count: $('s-n-pages') },
-    site: { host: 'phillips-uk.com', initial: 'P' },
-    back: { href: '#site', label: 'Site' },
-    hash: function (path) { return '#sitepage' + (path === '/' ? '/' : path); }
+    ui: {
+      toast: toast, ask: ask, listRow: listRow,
+      // a message with one link: not an undo, so Cmd+Z never follows it
+      toastLink: function (text, label, href) { toast(text, false, { label: label, fn: function () { window.open(href, '_blank', 'noopener'); } }); lastUndo = null; }
+    },
+    place: document.querySelector('[data-pane="editor"]'),
+    base: '#editor',
+    site: { host: 'phillips-uk.com', initial: 'P', url: '/', mark: '<svg viewBox="0 0 240 240" aria-hidden="true"><use href="#adm-sq" fill="#985830"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="28"><path d="M88 124C88 140 88 156 88 172"/><path d="M152 68C152 102.67 152 137.33 152 172"/></g><circle cx="88" cy="76" r="14" fill="#fff"/></svg>' }
   }) : null;
   if (!editor) {
-    var seDown = 'Something went wrong. Try again.';
-    $('se-rows').innerHTML = ''; var seTr = el('tr'), seTd = el('td', 'empty', seDown); seTd.colSpan = 5; seTr.appendChild(seTd); $('se-rows').appendChild(seTr);
-    var sePane = document.querySelector('[data-pane="sitepage"]'), sePh = el('div', 'ph'), seIn = el('div');
-    seIn.appendChild(link('#site', 'Site', 'dash-back')); seIn.appendChild(el('h1')); seIn.appendChild(el('p', 'lede', seDown)); sePh.appendChild(seIn); sePane.appendChild(sePh);
+    var edPane = document.querySelector('[data-pane="editor"]'), edPh = el('div', 'ph'), edIn = el('div');
+    edIn.appendChild(el('h1', null, 'Editor')); edIn.appendChild(el('p', 'lede', 'Something went wrong. Try again.')); edPh.appendChild(edIn); edPane.appendChild(edPh);
   }
 
   /* ---------- start ---------- */

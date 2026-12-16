@@ -260,11 +260,12 @@ function server() {
     }
     if (p === '/admin/api/site') return json(res, F.site);
     // The Website editor (Site place, Pages tab): example answers shaped like the Site Platform's door
-    if (p === '/admin/api/site/pages') return json(res, { groups: ['Main pages', 'Services', 'Legal'], drafts: 1, days: [], pages: [
-      { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', changedAt: at(0, 2), visits: [3, 5, 4, 6, 2, 7, 5, 4, 8, 6, 5, 7, 9, 6], visitsTotal: 77 },
-      { path: '/about', name: 'About', group: 'Main pages', status: 'Live', changedAt: at(3, 0), visits: [1, 2, 1, 0, 3, 2, 1, 2, 2, 1, 3, 2, 1, 2], visitsTotal: 23 },
-      { path: '/web-design', name: 'Web design', group: 'Services', status: 'Live', changedAt: null, visits: Array(14).fill(0), visitsTotal: 0 },
-      { path: '/privacy', name: 'Privacy', group: 'Legal', status: 'Live', changedAt: null, visits: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], visitsTotal: 2 },
+    // the Editor's pages (stage E1): each page's waiting changes, the footer's apart, and the last publish
+    if (p === '/admin/api/site/pages') return json(res, { groups: ['Main pages', 'Services', 'Legal'], drafts: 2, days: [], footer: { drafts: 1, changedAt: at(0, 3) }, publishedAt: at(-2, 18, 20), pages: [
+      { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', drafts: 1, changedAt: at(0, 2), visits: [3, 5, 4, 6, 2, 7, 5, 4, 8, 6, 5, 7, 9, 6], visitsTotal: 77 },
+      { path: '/about', name: 'About', group: 'Main pages', status: 'Live', drafts: 0, changedAt: at(3, 0), visits: [1, 2, 1, 0, 3, 2, 1, 2, 2, 1, 3, 2, 1, 2], visitsTotal: 23 },
+      { path: '/web-design', name: 'Web design', group: 'Services', status: 'Live', drafts: 0, changedAt: null, visits: Array(14).fill(0), visitsTotal: 0 },
+      { path: '/privacy', name: 'Privacy', group: 'Legal', status: 'Live', drafts: 0, changedAt: null, visits: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], visitsTotal: 2 },
     ] });
     if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo' || p === '/admin/api/site/layout' || p === '/admin/api/site/list') {
       const field = (id, label, value, max, unit, area) => ({ id, type: 'text', label, help: '', unit, max, area: !!area, value, live: value, draft: false, count: 0, history: [] });

@@ -85,13 +85,17 @@ assert.ok(html.includes('</style>\n<link rel="stylesheet" href="/admin/site/edit
 assert.equal(html.split('/admin/site/editor.css').length - 1, 2, 'one link (and its comment)');
 assert.ok(html.includes('<script src="/admin/site/editor.js"></script>\n<script>\n(function () {'), 'the script before the admin’s, so it is there when the admin mounts it');
 assert.ok(html.includes('<section data-pane="sitepage" hidden></section>'), 'the Editor draws its own pane');
+assert.ok(html.includes('<section data-pane="editor" hidden></section>'), 'and its place (stage E1)');
 for (const fn of ['openPart', 'renderSitePage', 'pictureField', 'listBlock', 'savePart', 'publishSite', 'undoSite', 'frameReady', 'fitFrame', 'wordField']) assert.ok(!new RegExp('function ' + fn + '\\b').test(html), fn + ' is the platform’s now');
 for (const s of ['.se-grid', '.se-panel', '.se-fit {', 'se-tbox']) assert.ok(!html.includes(s), s + ' is in the platform’s styles now');
 assert.ok(html.includes("window.PhillipsEditor.adminAdapter(api)"));
-assert.match(html, /ui: \{ toast: toast, ask: ask, listRow: listRow, sparkBars: sparkBars \}/);
-assert.match(html, /site: \{ host: 'phillips-uk\.com', initial: 'P' \}/);
-assert.match(html, /back: \{ href: '#site', label: 'Site' \}/);
-assert.ok(html.includes("if (view === 'sitepage' && editor) {"));
+assert.match(html, /toast: toast, ask: ask, listRow: listRow,/);
+assert.match(html, /toastLink: function \(text, label, href\) \{ toast\(text, false, \{ label: label, fn: function \(\) \{ window\.open\(href, '_blank', 'noopener'\); \} \}\); lastUndo = null; \}/, 'Open the site is a link, never an undo');
+assert.match(html, /site: \{ host: 'phillips-uk\.com', initial: 'P', url: '\/', mark: '<svg /);
+assert.ok(html.includes("place: document.querySelector('[data-pane=\"editor\"]'),"));
+assert.ok(html.includes("base: '#editor',"));
+assert.ok(html.includes("var edScreen = view === 'editor' ? (editor ? editor.route(h.slice('editor'.length)) : 'sites') : null;"), 'the Editor says which screen an address is');
+assert.ok(html.includes("document.body.classList.toggle('se-full', edScreen === 'page');"), 'only a page open is full screen');
 assert.ok(!/\bse\.(pages|page|part)\b/.test(html), 'the admin keeps none of the editor’s state');
 assert.ok(html.includes('body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: none !important; }'), 'the admin hides its own bars in full screen');
 
@@ -111,11 +115,35 @@ else {
   assert.ok(isSiteEditorPath(new URL(ORIGIN + A.frame('/about')).pathname));
   // the options admin.html passes are the ones the mount reads
   const read = new Set([...src.slice(src.indexOf('function mount('), src.indexOf("// Our admin's calls")).matchAll(/\bopts\.(\w+)/g)].map(m => m[1]));
-  const given = ['adapter', 'ui', 'pages', 'site', 'back', 'hash'];
+  const given = ['adapter', 'ui', 'place', 'base', 'site'];
   for (const k of read) assert.ok(given.includes(k), 'the mount reads opts.' + k + ', which admin.html does not give');
   assert.equal(read.size, given.length, 'the mount reads ' + [...read].join(', '));
   for (const k of given) assert.ok(new RegExp('\\b' + k + ': ').test(html.slice(html.indexOf('PhillipsEditor.mount('))), k);
+  // the ui parts the mount uses are the ones the admin gives
+  const uiRead = new Set([...src.matchAll(/\bUI\.(\w+)/g)].map(m => m[1]));
+  for (const k of uiRead) assert.ok(new RegExp('\\b' + k + ': ').test(html.slice(html.indexOf('PhillipsEditor.mount('))), 'ui.' + k);
   console.log('editor-loader: checked against ' + platformDir);
 }
 
 console.log('editor-loader: all passed');
+
+// Stage E1 in the admin (16 Dec 2026; Copy Desk ui-admin-editor-place X01, X08, X09; Figma page 18)
+{
+  const nav = html.slice(html.indexOf('<p class="adm-grp">Publishing</p>'), html.indexOf('<p class="adm-grp">Group</p>'));
+  assert.ok(/data-view="list"[^]*data-view="editor"[^]*data-view="site"/.test(nav), 'Editor sits under Publishing, before Site');
+  assert.ok(nav.includes('<span>Editor</span>'));
+  assert.ok(html.includes('<p class="adm-prod-line">Every website I build includes Editor: edit words, pictures and Google details, preview and publish.</p>'), 'X08');
+  assert.ok(html.includes('<a class="btn" href="#editor">Open Editor</a>'), 'X09');
+  // Site keeps Free checks and Audits; its Pages tab moved to the Editor
+  const site = html.slice(html.indexOf('<section data-pane="site" hidden>'), html.indexOf('<section data-pane="sitepage"'));
+  assert.ok(!site.includes('data-t="pages"') && !site.includes('se-rows'), 'no Pages tab in Site');
+  assert.ok(site.includes('data-t="checks" aria-selected="true"') && site.includes('data-t="audits"'));
+  assert.ok(html.includes("var sTab = 'checks';"));
+  // old addresses keep working: #sitepage/<path> opens that page in the Editor
+  assert.ok(html.includes("if (view === 'sitepage') { h = 'editor/phillips-uk.com/page/' + h.split('/').slice(1).join('/'); history.replaceState(null, '', '#' + h); view = 'editor'; }"));
+  // the old Draft words and the Visits column are the Editor's no more
+  assert.ok(!html.includes('Visits, 14 days</th></tr></thead><tbody id="se-rows"'));
+  // test-tokens: no raw #000 in the admin's own rules
+  assert.ok(!html.includes('#000 4%'));
+  console.log('editor-loader: E1 admin checks passed');
+}

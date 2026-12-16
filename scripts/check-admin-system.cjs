@@ -99,20 +99,28 @@ const SCREENS = [
   ['list', '', '', { h1: 'Email list', see: [S.READER] }],
   ['demos', '', '', { h1: 'Demo clients', see: ['Example Trades Co'] }],
   ['pricing', '', '', { h1: 'Pricing', see: [S.CHOICE] }],
-  ['site', '', '', { h1: 'Site', see: ['Home', 'Web design'] }],
+  ['site', '', '', { h1: 'Site', see: ['Free checks', 'Audits', 'Shortcuts'] }],
+  // the Editor place (stage E1, Figma page 18 "Admin · P. Editor"): the websites, a website's pages, review and publish
+  ['editor', '', '', { h1: 'Editor', see: ['Edit the words, pictures and Google details on your websites.', 'phillips-uk.com', 'Changes waiting on 1 page and the footer.', 'Last published', 'Edit pages'] }],
+  ['editor/phillips-uk.com', '', '', { h1: 'phillips-uk.com', see: ['Editor', '4 pages. Choose one to edit.', 'Open the site', 'Changes waiting on 1 page and the footer. Publishing makes them all live.', 'Review and publish', 'All pages', 'Changes waiting (2)', 'Footer, on every page', 'On every page', 'Home', 'Live'], wide: ['Not changed', 'Last changed'] }],
+  ['editor/phillips-uk.com', 'search, no match', "var q = document.getElementById('se-q'); q.value = 'pricng'; q.dispatchEvent(new Event('input'))", { h1: 'phillips-uk.com', see: ['No page matches \u201cpricng\u201d.', 'Clear search'] }],
+  ['editor/phillips-uk.com', 'search by address', "var q = document.getElementById('se-q'); q.value = '/web'; q.dispatchEvent(new Event('input'))", { h1: 'phillips-uk.com', see: ['Web design'] }],
+  ['editor/phillips-uk.com', 'changes waiting', "document.querySelector('.se-chip[data-f=waiting]').click()", { h1: 'phillips-uk.com', on: "document.querySelector('.se-chip[data-f=waiting]')", see: ['Footer, on every page', 'Home'] }],
+  ['editor/phillips-uk.com', 'review', "document.getElementById('se-pubbar-go').click()", { h1: 'phillips-uk.com', layer: 'se-rv', see: ['Publish changes on 1 page and the footer', 'When you publish, all waiting changes on this website go live together.', 'Footer, on every page', 'Home', 'Edit', 'Preview', 'Cancel', 'Publish'] }],
+  ['editor/phillips-uk.com', 'review, could not publish', "var f0 = window.fetch; window.fetch = function (u) { return String(u).indexOf('/admin/api/site/publish') !== -1 ? Promise.reject(new Error('offline')) : f0.apply(this, arguments); }; document.getElementById('se-pubbar-go').click(); var t = setInterval(function () { if (!document.getElementById('se-rv').hidden) { clearInterval(t); document.getElementById('se-rv-go').click(); } }, 50)", { h1: 'phillips-uk.com', layer: 'se-rv', see: ['Couldn\u2019t publish. Your changes are saved. Your live site is unchanged. Try again.', 'Publish'] }],
   ['site', 'free checks tab', "document.querySelector('#s-tabs [data-t=checks]').click()", { h1: 'Site', on: TAB('#s-tabs [data-t=checks]'), see: ['Shortcuts'] }],
   ['site', 'audits tab', "document.querySelector('#s-tabs [data-t=audits]').click()", { h1: 'Site', on: TAB('#s-tabs [data-t=audits]'), see: ['Reports', 'Old landing page audits'] }],
-  ['sitepage/', '', '', { h1: 'Home', see: ['Top of the page', 'Footer (all pages)'] }],
-  ['sitepage/', 'parts to move', "document.querySelector('.se-parts').scrollIntoView()", { h1: 'Home', see: ['Move or hide parts. Background colours adjust automatically.', 'Move up', 'Move down', 'Hide', 'Show', 'Hidden', 'Show brings it back.', 'Can\u2019t hide this part. Links on the site point here.', 'Always first.', 'Always last.'] }],
-  ['sitepage/', 'part open', "document.querySelector('.se-card').click()", { h1: 'Home|Top of the page', on: "!document.getElementById('se-panel').hidden", see: ['Line under the heading', 'Earlier versions (2)', 'Put back', 'Save'] }],
-  ['sitepage/', 'list open', "document.querySelector('.se-card[data-part=faq]').click(); document.querySelector('[data-item=\"faq.2\"] .se-cb').click()", { h1: 'Home|Common questions', on: "!document.getElementById('se-panel').hidden", see: ['Questions', 'Move up', 'Move down', 'Hidden', 'Show brings it back.', 'Add a question', 'Keep at least 3 visible in this part.', 'Question', 'Answer'] }],
-  ['sitepage/', 'figures open', "document.querySelector('.se-card[data-part=experience]').click()", { h1: 'Home|Track record', on: "!document.getElementById('se-panel').hidden", see: ['Figures', 'Move up', 'Move down', 'Keep at least 4 visible in this part.'] }],
-  ['sitepage/', 'page settings', "document.getElementById(innerWidth < 620 ? 'se-settings-2' : 'se-settings').click()", { h1: 'Home|Page settings', on: "!document.getElementById('se-panel').hidden", see: ['Page title', 'Google usually shows this title. Your site name is added for you.', 'Description', 'The two lines under it.', 'Picture when shared', 'It can appear in messages or posts that share the page.', 'Uses your site\u2019s picture until you add one.', 'Change picture', 'Google preview'] }],
-  ['sitepage/', 'picture open', "document.querySelector('.se-card[data-part=ways]').click()", { h1: 'Home|Two ways to work together', on: "!document.getElementById('se-panel').hidden", see: ['Picture', 'Change picture', 'What the picture shows', 'Earlier versions (1)', 'Put back'] }],
+  ['editor/phillips-uk.com/page/', '', '', { h1: 'Home', see: ['Top of the page', 'Footer (all pages)'] }],
+  ['editor/phillips-uk.com/page/', 'parts to move', "document.querySelector('.se-parts').scrollIntoView()", { h1: 'Home', see: ['Move or hide parts. Background colours adjust automatically.', 'Move up', 'Move down', 'Hide', 'Show', 'Hidden', 'Show brings it back.', 'Can\u2019t hide this part. Links on the site point here.', 'Always first.', 'Always last.'] }],
+  ['editor/phillips-uk.com/page/', 'part open', "document.querySelector('.se-card').click()", { h1: 'Home|Top of the page', on: "!document.getElementById('se-panel').hidden", see: ['Line under the heading', 'Earlier versions (2)', 'Put back', 'Save'] }],
+  ['editor/phillips-uk.com/page/', 'list open', "document.querySelector('.se-card[data-part=faq]').click(); document.querySelector('[data-item=\"faq.2\"] .se-cb').click()", { h1: 'Home|Common questions', on: "!document.getElementById('se-panel').hidden", see: ['Questions', 'Move up', 'Move down', 'Hidden', 'Show brings it back.', 'Add a question', 'Keep at least 3 visible in this part.', 'Question', 'Answer'] }],
+  ['editor/phillips-uk.com/page/', 'figures open', "document.querySelector('.se-card[data-part=experience]').click()", { h1: 'Home|Track record', on: "!document.getElementById('se-panel').hidden", see: ['Figures', 'Move up', 'Move down', 'Keep at least 4 visible in this part.'] }],
+  ['editor/phillips-uk.com/page/', 'page settings', "document.getElementById(innerWidth < 620 ? 'se-settings-2' : 'se-settings').click()", { h1: 'Home|Page settings', on: "!document.getElementById('se-panel').hidden", see: ['Page title', 'Google usually shows this title. Your site name is added for you.', 'Description', 'The two lines under it.', 'Picture when shared', 'It can appear in messages or posts that share the page.', 'Uses your site\u2019s picture until you add one.', 'Change picture', 'Google preview'] }],
+  ['editor/phillips-uk.com/page/', 'picture open', "document.querySelector('.se-card[data-part=ways]').click()", { h1: 'Home|Two ways to work together', on: "!document.getElementById('se-panel').hidden", see: ['Picture', 'Change picture', 'What the picture shows', 'Earlier versions (1)', 'Put back'] }],
   // a made-up 3000 by 1800 picture, chosen as if from the file picker: the fit step in the shape this screen sees
-  ['sitepage/', 'fit the picture', "document.querySelector('.se-card[data-part=ways]').click(); var c = document.createElement('canvas'); c.width = 3000; c.height = 1800; var x = c.getContext('2d'); x.fillStyle = '#2a6f97'; x.fillRect(0, 0, 3000, 1800); var d = atob(c.toDataURL('image/jpeg', 0.6).split(',')[1]), a = new Uint8Array(d.length); for (var i = 0; i < d.length; i++) a[i] = d.charCodeAt(i); var t = new DataTransfer(); t.items.add(new File([a], 'example.jpg', { type: 'image/jpeg' })); var inp = document.querySelector('[data-pic] input[type=file]'); inp.files = t.files; inp.dispatchEvent(new Event('change'))", { h1: 'Home|Two ways to work together', on: "!!document.querySelector('.se-fit')", see: ['Fit the picture', 'Drag to move it. Use the slider to zoom.', 'Zoom', 'Choose another', 'Use this picture'] }],
-  ['sitepage/', 'undo confirm', "(document.getElementById('se-undo').offsetParent ? document.getElementById('se-undo') : document.getElementById('se-undo-2')).click()", { h1: 'Home', layer: 'cf', see: ['Keep them', 'Undo changes'] }],
-  ['sitepage/', 'phone preview', "document.querySelector('#se-dev [data-d=phone]').click()", { h1: 'Home', see: ['Top of the page'] }],
+  ['editor/phillips-uk.com/page/', 'fit the picture', "document.querySelector('.se-card[data-part=ways]').click(); var c = document.createElement('canvas'); c.width = 3000; c.height = 1800; var x = c.getContext('2d'); x.fillStyle = '#2a6f97'; x.fillRect(0, 0, 3000, 1800); var d = atob(c.toDataURL('image/jpeg', 0.6).split(',')[1]), a = new Uint8Array(d.length); for (var i = 0; i < d.length; i++) a[i] = d.charCodeAt(i); var t = new DataTransfer(); t.items.add(new File([a], 'example.jpg', { type: 'image/jpeg' })); var inp = document.querySelector('[data-pic] input[type=file]'); inp.files = t.files; inp.dispatchEvent(new Event('change'))", { h1: 'Home|Two ways to work together', on: "!!document.querySelector('.se-fit')", see: ['Fit the picture', 'Drag to move it. Use the slider to zoom.', 'Zoom', 'Choose another', 'Use this picture'] }],
+  ['editor/phillips-uk.com/page/', 'undo confirm', "(document.getElementById('se-undo').offsetParent ? document.getElementById('se-undo') : document.getElementById('se-undo-2')).click()", { h1: 'Home', layer: 'cf', see: ['Keep them', 'Undo changes'] }],
+  ['editor/phillips-uk.com/page/', 'phone preview', "document.querySelector('#se-dev [data-d=phone]').click()", { h1: 'Home', see: ['Top of the page'] }],
   ['settings', '', '', { h1: 'Settings', see: ['Xero'] }],
   ['settings', 'Xero open', "document.querySelector('#st-conns button.adm-h').click()", { h1: 'Settings', on: TAB('#st-conns button.adm-h'), see: ['Example Group Ltd'] }],
   ['settings', 'Google data open', "document.querySelectorAll('#st-conns button.adm-h')[4].click()", { h1: 'Settings', on: "document.querySelectorAll('#st-conns button.adm-h')[4]", see: [S.ACCOUNT] }],
@@ -161,7 +169,7 @@ const LOADED = (want, on) => {
   if (panes.length !== 1 || pane.dataset.pane !== want.pane) return [`the router showed ${panes.map(p => '"' + p.dataset.pane + '"').join(' and ') || 'no place'}, not "${want.pane}" (an address it doesn't know falls back to the Overview)`];
   const h1 = [...pane.querySelectorAll('h1')].find(vis), head = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
   if (!new RegExp('^(?:' + want.h1 + ')$').test(head)) miss.push(head ? `its heading reads "${head.slice(0, 40)}", not "${want.h1}"` : 'it has no heading');
-  const open = [...document.querySelectorAll('#cf, #lc, .adm-dw-wrap')].filter(e => !e.hidden && vis(e)), layer = open[open.length - 1] || null;
+  const open = [...document.querySelectorAll('#cf, #lc, #se-rv, .adm-dw-wrap')].filter(e => !e.hidden && vis(e)), layer = open[open.length - 1] || null;
   if (want.layer && (!layer || layer.id !== want.layer)) miss.push(`the ${want.layer} drawer or card did not open${layer ? ' (#' + layer.id + ' is open instead)' : ''}`);
   if (!want.layer && layer) miss.push(`#${layer.id} is open on a screen meant to have no drawer or card`);
   if (want.on) { const got = on(), els = got === true || got === false ? null : got instanceof Element ? [got] : got ? [...got] : [];
@@ -196,7 +204,7 @@ const AUDIT = async (SYS) => {
       if (Math.abs((r.left - m.left) - (m.right - r.right)) > 2) out.push(`wide window: the page sits ${Math.round(r.left - m.left)}px from the left and ${Math.round(m.right - r.right)}px from the right`);
     } }
   // an open drawer or centred card is the screen: only it is checked for main buttons and words
-  const layer = [...document.querySelectorAll('#cf, #lc, .adm-dw-wrap')].filter(e => !e.hidden).pop() || null;
+  const layer = [...document.querySelectorAll('#cf, #lc, #se-rv, .adm-dw-wrap')].filter(e => !e.hidden).pop() || null;
   const texts = []; { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = tw.nextNode());) { const el = n.parentElement; if (!n.textContent.trim() || !el || !vis(el) || el.closest('script, style, [aria-hidden="true"], .dash-sr, #signin')) continue;
       if (parseFloat(getComputedStyle(el).fontSize) === 0) continue;
@@ -228,7 +236,7 @@ const AUDIT = async (SYS) => {
     if (mains.length > 1) out.push(`${mains.length} main buttons on one screen (${mains.slice(0, 3).map(b => '"' + b.textContent.trim().slice(0, 20) + '"').join(', ')}): keep one, make the rest White or Tint`); }
   // F. less text (lists, tables, facts, menus, forms and the shell don't count; a document's own text is the page)
   if (!layer) { const DATA = '.dash-rows, .dash-facts, .dash-meter, .adm-qs, .adm-chs, .adm-hs, .adm-h-more, .adm-board, .adm-table, .dash-stats, .dash-tabs, .adm-steps, .side, .top, .tabbar, label, select, button, .btn, .dash-menu, .dash-tag, .pr-fields, .sc-chart, .sc-legend, .dm-pick, .doc, .adm-perf, .lk-list, .dash-notice, .pr-savebar';
-    let words = 0; for (const [n, el] of texts) { if (el.closest(DATA) || el.closest('.adm-dw-wrap, #cf, #lc')) continue; words += n.textContent.split(/\s+/).filter(Boolean).length; }
+    let words = 0; for (const [n, el] of texts) { if (el.closest(DATA) || el.closest('.adm-dw-wrap, #cf, #lc, #se-rv')) continue; words += n.textContent.split(/\s+/).filter(Boolean).length; }
     const page = document.querySelector('#adm-page'), h = page ? page.getBoundingClientRect().height : innerHeight, screens = Math.max(1, h / SYS.screen[size]);
     const per = Math.round(words / screens), budget = SYS.words[size === 'phone' ? 'phone' : 'desk'];
     if (per > budget) out.push(`word budget: ${per} words a screen, budget ${budget} (hide first: cut, or put it behind a tap)`); }
@@ -310,7 +318,8 @@ const AUDIT = async (SYS) => {
   let total = 0, stopped = null;
   // waits up to 6 seconds for the screen to show what it should; returns what is still missing
   const loaded = async (hash, want, w) => {
-    const spec = { pane: hash.split('/')[0], h1: want.h1, layer: want.layer || null, on: !!want.on,
+    // a page open in the Editor shows in the sitepage pane (#editor/<host>/page/<path>, #editor/<host>/footer)
+    const spec = { pane: /^editor\/[^/]+\/(page|footer)/.test(hash) ? 'sitepage' : hash.split('/')[0], h1: want.h1, layer: want.layer || null, on: !!want.on,
       see: [...(want.see || []), ...(w >= 1024 ? want.wide || [] : [])].map(v => [SEED_NAME[v] ? `the long ${SEED_NAME[v]} seed` : `"${v}"`, MARK(v)]) };
     let miss = ['could not ask the page'];
     for (let i = 0; i < 24; i++) {
