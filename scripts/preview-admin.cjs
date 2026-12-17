@@ -298,9 +298,14 @@ function server() {
       return json(res, { path: '/' + slug });
     }
     if (p === '/admin/api/site/down') { const b = await readBody(req); return json(res, { ok: true, page: null, to: b.to }); }
+    // Earlier versions of this page (Tester fixes 1): two example publishes, then the page as first built
+    if (p === '/admin/api/site/versions') return json(res, { total: 3, more: false, versions: [
+      { at: at(0, 3), by: 'Lewis', live: true, changes: { words: 2, picture: false, moved: 0, hidden: 0, added: [] } },
+      { at: at(1, 4), by: 'Lewis', live: false, changes: { words: 0, picture: true, moved: 1, hidden: 0, added: [] } },
+      { at: 'built', built: true, live: false } ] });
     // Share preview (stage E2): one example link, to the end of 24 Dec 2026
     if (p === '/admin/api/site/share') { const b = await readBody(req); return json(res, { link: b.act === 'stop' ? null : { token: 'k7Qm2xR9exampleLink0Aa', until: '2026-12-24', path: '/_p/preview/k7Qm2xR9exampleLink0Aa' } }); }
-    if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo' || p === '/admin/api/site/layout' || p === '/admin/api/site/list' || p === '/admin/api/site/drafts') {
+    if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo' || p === '/admin/api/site/layout' || p === '/admin/api/site/list' || p === '/admin/api/site/drafts' || p === '/admin/api/site/versions/put') {
       const field = (id, label, value, max, unit, area) => ({ id, type: 'text', label, help: '', unit, max, area: !!area, value, live: value, draft: false, count: 0, history: [] });
       const page = { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', drafts: 1, savedAt: at(0, 2), google: { title: 'Example page title', description: 'Two example lines under it.', site: 'Phillips.' }, parts: [
         { key: 'top', move: 'fixed-first', hidden: false, label: 'Top bar, on every page', first: 'Free checks', draft: false, note: 'Changes here show on every page once you publish.', shared: true, onPage: true, google: false,
@@ -376,7 +381,7 @@ function server() {
       page.layout = L;
       // the rows the page shows, as the Editor keeps them for Undo and Redo (stage E2)
       page.snap = { own: { 'hero.heading': 'An example heading for the page', _layout: SITE_LAYOUT ? JSON.stringify(SITE_LAYOUT) : null }, shared: { 'foot.line': null } };
-      if (p === '/admin/api/site/layout' || p === '/admin/api/site/drafts') return json(res, { errors: {}, page });
+      if (p === '/admin/api/site/layout' || p === '/admin/api/site/drafts' || p === '/admin/api/site/versions/put') return json(res, { errors: {}, page });
       if (p === '/admin/api/site/undo') return json(res, { ok: true, page });
       if (p === '/admin/api/site/list') return json(res, Object.assign(listOut, { page }));
       return json(res, p === '/admin/api/site/save' ? { saved: 1, errors: {}, page } : page);
