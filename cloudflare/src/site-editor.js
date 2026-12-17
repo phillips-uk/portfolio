@@ -15,6 +15,12 @@
 //   POST /admin/api/site/address { path, slug }  a new page's address before its first publish (E4)
 //   POST /admin/api/site/down    { path, to }  take a page down (to: where visitors go) or put it back (to '') (E4)
 //   POST /admin/api/site/picture multipart: path, id, file (each shape 1x and 2x, made in the browser) -> { ref }
+//   GET  /admin/api/site/pictures            Pictures (Editor E6): every picture, where each is used, counts
+//   POST /admin/api/site/pictures/add  multipart: file (the original, at most 3000 wide) -> { picture, existing? }
+//   POST /admin/api/site/pictures/words  { id, alt }  set on every page that uses it, as drafts -> { picture, pages } | { error }
+//   POST /admin/api/site/pictures/remove { id, act: remove | back } -> { ok } | { error }
+//   GET  /admin/api/site/details             Site details (Editor E6)
+//   POST /admin/api/site/details { values }  kept as drafts, like words
 //   GET  /admin/site/frame?page=/about       the page with its drafts in, for the click-to-edit frame and Preview
 import { FRONT_PAGES } from './front-door.js';
 
@@ -100,6 +106,10 @@ async function editorCall(request, url, env, email) {
       return p ? json(await site.sitePage(p)) : json({ error: 'Not found' }, 404);
     }
     if (path === '/admin/api/site/picture' && method === 'POST') return await pictureUpload(request, site, email);
+    // Pictures and Site details (Editor E6)
+    if (path === '/admin/api/site/pictures' && method === 'GET') return typeof site.sitePictures === 'function' ? json(await site.sitePictures()) : json({ error: 'Something went wrong. Try again.' }, 503);
+    if (path === '/admin/api/site/pictures/add' && method === 'POST') return await libraryUpload(request, site, email);
+    if (path === '/admin/api/site/details' && method === 'GET') return typeof site.siteDetails === 'function' ? json(await site.siteDetails()) : json({ error: 'Something went wrong. Try again.' }, 503);
     // the browser's own times for one picture swap (read, make, send, save, in ms), logged and nothing kept
     if (path === '/admin/api/site/timing' && method === 'POST') {
       let t = {};
@@ -159,6 +169,21 @@ async function editorCall(request, url, env, email) {
         if (typeof site.siteShare !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
         if (!['get', 'make', 'stop'].includes(act)) return json({ error: 'Bad request' }, 400);
         return json(await site.siteShare(p, act, email));
+      }
+      if (path === '/admin/api/site/pictures/words') {
+        const id = PIC_ID(body.id);
+        if (!id || typeof body.alt !== 'string') return json({ error: 'Not found' }, 404);
+        return json(await site.sitePictureWords(id, body.alt.slice(0, 1000), email));
+      }
+      if (path === '/admin/api/site/pictures/remove') {
+        const id = PIC_ID(body.id);
+        if (!id || !['remove', 'back'].includes(body.act)) return json({ error: 'Not found' }, 404);
+        return json(await site.sitePictureRemove(id, body.act, email));
+      }
+      if (path === '/admin/api/site/details') {
+        const v = cleanDetails(body.values);
+        if (!v) return json({ error: 'Bad request' }, 400);
+        return json(await site.siteDetailsSave(v, email));
       }
       // New page (Editor E4): a copy of one of the site's page designs at /<slug>
       if (path === '/admin/api/site/newpage') {
@@ -226,6 +251,36 @@ export function cleanLayout(l) {
     if (e.length > 20 || !e.every(([k, v]) => order.includes(k) && typeof v === 'string' && DESIGN.test(v))) return null;
   }
   return { order: [...order], hidden: [...hidden], ...(added && Object.keys(added).length ? { added: { ...added } } : {}) };
+}
+
+// A picture in Pictures (Editor E6): one added there, one the site was built with (its address), or a ref
+export const PIC_ID = v => (typeof v === 'string' && (/^lib:[0-9a-f]{32}\.(webp|jpg|png)$/.test(v) || /^[0-9a-f]{32}\.(webp|jpg)$/.test(v) || /^\/[\w./-]{1,200}\.(webp|jpe?g|png)$/i.test(v)) ? v : null);
+// Site details as typed: short text boxes and at most 6 social links; the platform checks each one
+const DETAIL_TEXT = ['name', 'phone', 'address', 'areas', 'coName', 'coNumber', 'coOffice'];
+export function cleanDetails(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const out = {};
+  for (const k of DETAIL_TEXT) if (k in v) { if (typeof v[k] !== 'string' || v[k].length > 400) return null; out[k] = v[k]; }
+  if ('social' in v) {
+    if (!Array.isArray(v.social) || v.social.length > 6) return null;
+    if (!v.social.every(x => x && typeof x.site === 'string' && x.site.length <= 40 && typeof x.url === 'string' && x.url.length <= 500)) return null;
+    out.social = v.social.map(x => ({ site: x.site, url: x.url }));
+  }
+  return out;
+}
+// A picture's original for Pictures (E6): the browser has made it at most 3000 wide
+const LIB_MAX_BYTES = 12 * 1024 * 1024;
+async function libraryUpload(request, site, email) {
+  if (typeof site.sitePictureAdd !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+  let form;
+  try { form = await request.formData(); } catch { return json({ error: 'Something went wrong. Try again.' }, 400); }
+  const f = form.get('file');
+  if (!f || typeof f !== 'object' || f.size > LIB_MAX_BYTES) return json({ error: 'This file is over 20 MB. Choose a smaller one.' }, 400);
+  const data = await f.arrayBuffer();
+  const b = new Uint8Array(data.slice(0, 8));
+  const png = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
+  if (!pictureMagic(data) && !png) return json({ error: 'We can\u2019t use this file. Choose a JPEG, PNG or WebP picture.' }, 400);
+  try { return json(await site.sitePictureAdd(data, email)); } catch (err) { return json({ error: (err && err.message) || 'Something went wrong. Try again.' }, 400); }
 }
 
 const PIC_MAX_FILES = 12, PIC_MAX_BYTES = 1.5 * 1024 * 1024;

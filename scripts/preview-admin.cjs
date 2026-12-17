@@ -17,6 +17,20 @@ const ROOT = path.join(__dirname, '..');
 // otherwise it is looked for beside this one (CODE/site-platform, ~/Developer or ~/Projects).
 const EDITOR_DIR = path.join(process.env.SITE_PLATFORM || [path.join(ROOT, '..', 'site-platform'), path.join(require('os').homedir(), 'Developer', 'site-platform'), path.join(require('os').homedir(), 'Projects', 'site-platform')].find(d => fs.existsSync(path.join(d, 'src', 'editor'))) || '', 'src', 'editor');
 let SITE_LAYOUT = null; // the example page's moved and hidden parts
+// stage E6: example pictures (the repo's own photos, words illustrative) and site details (illustrative values)
+const SITE_PICS = [
+  { id: '/images/profile.jpg', src: '/images/profile.jpg', alt: 'An example photo of the owner, for the About page', built: true, uses: [{ path: '/', page: 'Home', part: 'Top of the page', field: 'hero.photo' }, { path: '/about', page: 'About', part: 'Top of the page', field: 'hero.photo' }, { path: '/web-design', page: 'Web design', part: 'Top of the page', field: 'hero.photo' }], pages: 3, removable: false },
+  { id: '/images/home/ely-2000.jpg', src: '/images/home/ely-2000.jpg', alt: 'An example view of a cathedral above the trees', built: true, uses: [{ path: '/', page: 'Home', part: 'Two ways to work', field: 'ways.photo' }], pages: 1, removable: false },
+  { id: '/images/home/shops.jpg', src: '/images/home/shops.jpg', alt: 'An example street of shops', built: true, uses: [{ path: '/about', page: 'About', part: 'Where I work', field: 'where.photo' }], pages: 1, removable: false },
+  { id: '/images/home/hair-beauty.jpg', src: '/images/home/hair-beauty.jpg', alt: 'An example photo of a salon', built: true, uses: [{ path: '/web-design', page: 'Web design', part: 'Who it is for', field: 'who.photo' }], pages: 1, removable: false },
+  { id: '/images/home/ely-1000.jpg', src: '/images/home/ely-1000.jpg', alt: 'An example smaller copy of the cathedral photo', built: true, uses: [{ path: '/privacy', page: 'Privacy', part: '', field: 'top.photo' }], pages: 1, removable: false },
+  { id: 'lib:0123456789abcdef0123456789abcd01.jpg', src: '/images/notion-hq-cover.jpg', alt: '', width: 1500, height: 600, added: '2026-12-17T10:00:00Z', built: false, uses: [], pages: 0, removable: true },
+  { id: 'lib:0123456789abcdef0123456789abcd02.jpg', src: '/images/notion-clients-cover.jpg', alt: 'An example picture added in the Editor', width: 1500, height: 600, added: '2026-12-16T10:00:00Z', built: false, uses: [], pages: 0, removable: true },
+];
+const SITE_GONE = [];
+const SITE_DET = { name: 'Example Business.', phone: '', address: 'Example Town, Example County', areas: 'Example Town, Another Town and Example County', social: [{ site: 'LinkedIn', url: 'https://www.linkedin.com/in/example' }, { site: 'Google Business Profile', url: 'https://www.google.com/maps?cid=1234567890' }], coName: 'EXAMPLE COMPANY LIMITED', coNumber: '01234567', coOffice: '1 Example Street, Example Town, EX1 1EX' };
+let SITE_DET_WAIT = false;
+const detOut = errors => ({ values: SITE_DET, live: SITE_DET, built: SITE_DET, drafts: SITE_DET_WAIT ? 1 : 0, savedAt: SITE_DET_WAIT ? new Date().toISOString() : null, changed: SITE_DET_WAIT ? ['phone'] : [], logo: { drawn: true, src: '/logo/phillips-lockup.svg' }, sites: ['Facebook', 'Instagram', 'LinkedIn', 'X', 'YouTube', 'TikTok', 'Google Business Profile'], max: 6, errors });
 let SITE_LIST = null, SITE_SET = null; // the example questions: order, hidden ones, words typed for added ones
 
 // Long unbroken text (a run of 62+ characters with no space, hyphen or slash, so a browser has nowhere to break it: an
@@ -264,7 +278,9 @@ function server() {
     // stage E4: the site's page designs, a new page still in draft, and a page taken down (each page's links counted)
     if (p === '/admin/api/site/pages') return json(res, { groups: ['Main pages', 'Services', 'Legal'], drafts: 2, days: [], footer: { drafts: 1, changedAt: at(0, 3), unfinished: [] }, publishedAt: at(-2, 18, 20),
       // stage E5: the top bar's changes apart from the footer's, and the pages the host serves for Goes to
-      top: { drafts: 0, changedAt: null }, linkPages: [{ path: '/free-checks', href: '/free-checks/', name: 'All free checks', group: 'Free checks' }],
+      top: { drafts: 0, changedAt: null },
+      // stage E6: the Pictures and Site details tabs, and site details waiting (S14, S16)
+      pictures: true, details: SITE_DET_WAIT ? { drafts: 1, changedAt: at(0, 2), changed: ['phone', '1 social link'] } : { drafts: 0, changedAt: null, changed: [] }, linkPages: [{ path: '/free-checks', href: '/free-checks/', name: 'All free checks', group: 'Free checks' }],
       designs: [['service', 'Service page', 'For one service, like Google Ads.', 'Services'], ['guide', 'Guide', 'A how-to article with a contents list.', 'Services'], ['simple', 'Simple page', 'Headings and text, like Privacy.', 'Main pages']].map(([id, name, line, group]) => ({ id, name, line, group, thumb: id })),
       pageGroups: ['Main pages', 'Services', 'Legal'], groupMain: { 'Main pages': '/', Services: '/', Legal: '/' }, pages: [
       { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', drafts: 1, changedAt: at(0, 2), visits: [3, 5, 4, 6, 2, 7, 5, 4, 8, 6, 5, 7, 9, 6], visitsTotal: 77, down: '', next: null, links: 0 },
@@ -367,7 +383,23 @@ function server() {
     }
     if (p === '/admin/api/site/timing') { let b = ''; req.on('data', d => b += d); return req.on('end', () => { console.log('timing', b); json(res, { ok: true }); }); }
     if (p === '/admin/api/site/picture') { req.resume(); return req.on('end', () => json(res, { ref: require('crypto').randomBytes(16).toString('hex') + '.webp' })); }
-    if (p === '/admin/api/site/publish') return json(res, { changed: ['/'] });
+    if (p === '/admin/api/site/publish') { SITE_DET_WAIT = false; return json(res, { changed: ['/'] }); }
+    // stage E6: Pictures (example words, the repo's own photos) and Site details (illustrative values)
+    if (p === '/admin/api/site/pictures') return json(res, { pictures: SITE_PICS, counts: { all: SITE_PICS.length, used: SITE_PICS.filter(x => x.pages).length, unused: SITE_PICS.filter(x => !x.pages).length } });
+    if (p === '/admin/api/site/pictures/add') { req.resume(); return req.on('end', () => { const it = { id: 'lib:' + require('crypto').randomBytes(16).toString('hex') + '.jpg', src: '/images/home/shops.jpg', alt: '', width: 1600, height: 1067, added: new Date().toISOString(), built: false, uses: [], pages: 0, removable: true }; SITE_PICS.push(it); json(res, { picture: it }); }); }
+    if (p === '/admin/api/site/pictures/words') { const b = await readBody(req); const it = SITE_PICS.find(x => x.id === b.id); if (!it) return json(res, { error: 'Not found' }, 404); if (!String(b.alt).trim()) return json(res, { error: 'Say what the picture shows.' }); it.alt = String(b.alt).trim(); return json(res, { picture: it, pages: it.pages }); }
+    if (p === '/admin/api/site/pictures/remove') { const b = await readBody(req); const it = SITE_PICS.find(x => x.id === b.id); if (b.act === 'remove' && it) { SITE_GONE.push(it); SITE_PICS.splice(SITE_PICS.indexOf(it), 1); } if (b.act === 'back') { const g = SITE_GONE.find(x => x.id === b.id); if (g) SITE_PICS.push(g); } return json(res, { ok: true }); }
+    if (p === '/admin/api/site/details' && req.method === 'GET') return json(res, detOut({}));
+    if (p === '/admin/api/site/details') {
+      const b = await readBody(req), v = b.values || {}, errors = {};
+      for (const [k, x] of Object.entries(v)) {
+        if (k === 'coNumber') { const n = String(x).replace(/\s+/g, '').toUpperCase(); if (n && !/^([0-9]{8}|[A-Z]{2}[0-9]{6})$/.test(n)) { errors.coNumber = 'A company number has 8 characters, like 01234567 or SC123456.'; continue; } SITE_DET.coNumber = n; continue; }
+        if (k === 'social') { let bad = false; x.forEach((s, i) => { if (s.url && s.site === 'LinkedIn' && !/linkedin\.com\/(in|company|school)\/[^/]+/.test(s.url)) { errors['social.' + i] = `This doesn\u2019t look like a ${s.site} page. Copy the address from your page and paste it here.`; bad = true; } }); if (!bad) SITE_DET.social = x.filter(s => s.url); continue; }
+        SITE_DET[k] = String(x);
+      }
+      SITE_DET_WAIT = true;
+      return json(res, detOut(errors));
+    }
     if (p === '/admin/site/frame') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title><meta property="og:image" content="https://www.phillips-uk.com/images/og-agency.png"></head><body style="font:16px sans-serif;margin:0"><section data-fs="hero" style="padding:64px"><h1 data-f="hero.heading">An example heading for the page</h1><p data-f="hero.lede">An example line under the heading.</p></section><section data-fs="ways" style="padding:64px"><h2>Two ways to work together.</h2><figure style="margin:0"><img data-f="ways.photo" src="/images/home/ely-1000.jpg" width="1000" height="416" alt="Ely Cathedral above the trees, seen across the fen" style="display:block;width:100%;height:auto;aspect-ratio:21/8;object-fit:cover;border-radius:20px"></figure></section><section data-fs="how" style="padding:64px"><h2 data-f="how.heading">How I work.</h2></section><section data-fs="faq" style="padding:64px"><h2 data-f="faq.section">Common questions.</h2><p data-f="faq.1.q">An example question about the business?</p><p data-f="faq.2.q">A second example question?</p></section><footer data-fs="foot" style="padding:32px"><p data-f="foot.line">Example footer line</p></footer></body></html>'); }
     if (p === '/admin/api/deals' && !post) return json(res, { deals: F.deals, labels: F.labels });
     // shared labels: add, rename, delete (deleting takes it off every card), as the Worker does
