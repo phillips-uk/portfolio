@@ -4167,7 +4167,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     writeCard({ id: d.id }, { stage: stage, rank: rank })
       .then(function (saved) {
         if (!moved) return;
-        var text = 'Moved to ' + stage + '.' + (stage === 'Won' && d.note ? ' Make its client folder in Obsidian when the work starts.' : '');
+        var text = 'Moved to ' + stage + '.' + (stage === 'Won' && !(xr.id === saved.id && xr.data && xr.data.setup && xr.data.setup.contactId) ? ' Open the card and use Set up in Xero.' : '');   // Copy Desk ui-admin-xero-setup X80
         if (isUndo) { toast(text); return; }
         toast(text, false, { label: 'Undo', fn: function () { var x = dealById(saved.id); if (x && !x.archivedAt) moveDeal(x, before.stage, typeof before.rank === 'number' ? before.rank : before.r, true); } });
       })
