@@ -102,7 +102,7 @@ const SCREENS = [
   ['site', '', '', { h1: 'Site', see: ['Free checks', 'Audits', 'Shortcuts'] }],
   // the Editor place (stage E1, Figma page 18 "Admin · P. Editor"): the websites, a website's pages, review and publish
   ['editor', '', '', { h1: 'Editor', see: ['Edit the words, pictures and Google details on your websites.', 'phillips-uk.com', 'Changes waiting on 1 page and the footer.', 'Last published', 'Edit pages'] }],
-  ['editor/phillips-uk.com', '', '', { h1: 'phillips-uk.com', see: ['Editor', '4 pages. Choose one to edit.', 'Open the site', 'Changes waiting on 1 page and the footer. Publishing makes them all live.', 'Review and publish', 'All pages', 'Changes waiting (2)', 'Footer, on every page', 'On every page', 'Home', 'Live'], wide: ['Not changed', 'Last changed'] }],
+  ['editor/phillips-uk.com', '', '', { h1: 'phillips-uk.com', see: ['Editor', '6 pages. Choose one to edit.', 'New page', 'Drafts (1)', 'Taken down (1)', 'Open the site', 'Changes waiting on 1 page and the footer. Publishing makes them all live.', 'Review and publish', 'All pages', 'Changes waiting (2)', 'Footer, on every page', 'On every page', 'Home', 'Live'], wide: ['Not changed', 'Last changed'] }],
   ['editor/phillips-uk.com', 'search, no match', "var q = document.getElementById('se-q'); q.value = 'pricng'; q.dispatchEvent(new Event('input'))", { h1: 'phillips-uk.com', see: ['No page matches \u201cpricng\u201d.', 'Clear search'] }],
   ['editor/phillips-uk.com', 'search by address', "var q = document.getElementById('se-q'); q.value = '/web'; q.dispatchEvent(new Event('input'))", { h1: 'phillips-uk.com', see: ['Web design'] }],
   ['editor/phillips-uk.com', 'changes waiting', "document.querySelector('.se-chip[data-f=waiting]').click()", { h1: 'phillips-uk.com', on: "document.querySelector('.se-chip[data-f=waiting]')", see: ['Footer, on every page', 'Home'] }],
@@ -110,6 +110,13 @@ const SCREENS = [
   ['editor/phillips-uk.com', 'review, could not publish', "var f0 = window.fetch; window.fetch = function (u) { return String(u).indexOf('/admin/api/site/publish') !== -1 ? Promise.reject(new Error('offline')) : f0.apply(this, arguments); }; document.getElementById('se-pubbar-go').click(); var t = setInterval(function () { if (!document.getElementById('se-rv').hidden) { clearInterval(t); document.getElementById('se-rv-go').click(); } }, 50)", { h1: 'phillips-uk.com', layer: 'se-rv', see: ['Couldn\u2019t publish. Your changes are saved. Your live site is unchanged. Try again.', 'Publish'] }],
   ['site', 'free checks tab', "document.querySelector('#s-tabs [data-t=checks]').click()", { h1: 'Site', on: TAB('#s-tabs [data-t=checks]'), see: ['Shortcuts'] }],
   ['site', 'audits tab', "document.querySelector('#s-tabs [data-t=audits]').click()", { h1: 'Site', on: TAB('#s-tabs [data-t=audits]'), see: ['Reports', 'Old landing page audits'] }],
+  // stage E4 (Copy Desk ui-admin-editor-new-page): make a page from a design, take a page down, put it back
+  ['editor/phillips-uk.com', 'new page, design', "document.getElementById('se-pg-new').click()", { h1: 'phillips-uk.com', layer: 'se-np', see: ['Step 1 of 2', 'New page', 'Choose one of your site\u2019s designs.', 'Service page', 'For one service, like Google Ads.', 'Guide', 'Simple page', 'Cancel', 'Next'] }],
+  ['editor/phillips-uk.com', 'new page, details', "document.getElementById('se-pg-new').click(); [].filter.call(document.querySelectorAll('#se-np button'), function (b) { return b.textContent.trim() === 'Next'; })[0].click()", { h1: 'phillips-uk.com', layer: 'se-np', see: ['Step 2 of 2 \u00b7 Service page', 'Page name', 'Describe the page in a few words.', 'Address', 'Page group', 'Back', 'Create page'] }],
+  ['editor/phillips-uk.com', 'new page, address taken', "document.getElementById('se-pg-new').click(); [].filter.call(document.querySelectorAll('#se-np button'), function (b) { return b.textContent.trim() === 'Next'; })[0].click(); var n = document.getElementById('se-np-name'); n.value = 'About'; n.dispatchEvent(new Event('input'))", { h1: 'phillips-uk.com', layer: 'se-np', see: ['About already uses this address. Try another.'] }],
+  ['editor/phillips-uk.com', 'drafts', "document.getElementById('se-chip-d').click()", { h1: 'phillips-uk.com', on: "document.getElementById('se-chip-d')", see: ['An example new page', '/example-new-page', 'Draft'] }],
+  ['editor/phillips-uk.com', 'take page down', "[].filter.call(document.querySelectorAll('#se-rows tr'), function (t) { return /Web design/.test(t.textContent); })[0].querySelector('.se-rowmore').click(); [].filter.call(document.querySelectorAll('#se-menu button'), function (b) { return b.textContent === 'Take page down'; })[0].click()", { h1: 'phillips-uk.com', layer: 'se-td', see: ['Take Web design down?', 'Send visitors to', '3 links on your site will also go to your chosen page.', 'Take down', 'Keep page'] }],
+  ['editor/phillips-uk.com', 'taken down', "document.getElementById('se-chip-x').click()", { h1: 'phillips-uk.com', on: "document.getElementById('se-chip-x')", see: ['An example old page', 'Sends visitors to Web design', 'Taken down', 'Put back', 'Pages taken down stay here. Put back brings one back, with its words and its address.'] }],
   ['editor/phillips-uk.com/page/', '', '', { h1: 'Home', see: ['Top of the page', 'Footer (all pages)'] }],
   ['editor/phillips-uk.com/page/', 'parts to move', "document.querySelector('.se-parts').scrollIntoView()", { h1: 'Home', see: ['Drag to reorder, or hide parts. Background colours adjust automatically.', 'Hidden', 'Always first.', 'Always last.'] }],
   // drag parts (Lewis, 16 Dec 2026): the grip menu, and the tip on a part that can't hide
@@ -185,7 +192,7 @@ const LOADED = (want, on) => {
   if (panes.length !== 1 || pane.dataset.pane !== want.pane) return [`the router showed ${panes.map(p => '"' + p.dataset.pane + '"').join(' and ') || 'no place'}, not "${want.pane}" (an address it doesn't know falls back to the Overview)`];
   const h1 = [...pane.querySelectorAll('h1')].find(vis), head = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
   if (!new RegExp('^(?:' + want.h1 + ')$').test(head)) miss.push(head ? `its heading reads "${head.slice(0, 40)}", not "${want.h1}"` : 'it has no heading');
-  const open = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, #se-pk, .adm-dw-wrap')].filter(e => !e.hidden && vis(e)), layer = open[open.length - 1] || null;
+  const open = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, #se-pk, #se-np, #se-td, .adm-dw-wrap')].filter(e => !e.hidden && vis(e)), layer = open[open.length - 1] || null;
   if (want.layer && (!layer || layer.id !== want.layer)) miss.push(`the ${want.layer} drawer or card did not open${layer ? ' (#' + layer.id + ' is open instead)' : ''}`);
   if (!want.layer && layer) miss.push(`#${layer.id} is open on a screen meant to have no drawer or card`);
   if (want.on) { const got = on(), els = got === true || got === false ? null : got instanceof Element ? [got] : got ? [...got] : [];
@@ -220,7 +227,7 @@ const AUDIT = async (SYS) => {
       if (Math.abs((r.left - m.left) - (m.right - r.right)) > 2) out.push(`wide window: the page sits ${Math.round(r.left - m.left)}px from the left and ${Math.round(m.right - r.right)}px from the right`);
     } }
   // an open drawer or centred card is the screen: only it is checked for main buttons and words
-  const layer = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, #se-pk, .adm-dw-wrap')].filter(e => !e.hidden).pop() || null;
+  const layer = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, #se-pk, #se-np, #se-td, .adm-dw-wrap')].filter(e => !e.hidden).pop() || null;
   const texts = []; { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = tw.nextNode());) { const el = n.parentElement; if (!n.textContent.trim() || !el || !vis(el) || el.closest('script, style, [aria-hidden="true"], .dash-sr, #signin')) continue;
       if (parseFloat(getComputedStyle(el).fontSize) === 0) continue;

@@ -261,12 +261,25 @@ function server() {
     if (p === '/admin/api/site') return json(res, F.site);
     // The Website editor (Site place, Pages tab): example answers shaped like the Site Platform's door
     // the Editor's pages (stage E1): each page's waiting changes, the footer's apart, and the last publish
-    if (p === '/admin/api/site/pages') return json(res, { groups: ['Main pages', 'Services', 'Legal'], drafts: 2, days: [], footer: { drafts: 1, changedAt: at(0, 3) }, publishedAt: at(-2, 18, 20), pages: [
-      { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', drafts: 1, changedAt: at(0, 2), visits: [3, 5, 4, 6, 2, 7, 5, 4, 8, 6, 5, 7, 9, 6], visitsTotal: 77 },
-      { path: '/about', name: 'About', group: 'Main pages', status: 'Live', drafts: 0, changedAt: at(3, 0), visits: [1, 2, 1, 0, 3, 2, 1, 2, 2, 1, 3, 2, 1, 2], visitsTotal: 23 },
-      { path: '/web-design', name: 'Web design', group: 'Services', status: 'Live', drafts: 0, changedAt: null, visits: Array(14).fill(0), visitsTotal: 0 },
-      { path: '/privacy', name: 'Privacy', group: 'Legal', status: 'Live', drafts: 0, changedAt: null, visits: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], visitsTotal: 2 },
+    // stage E4: the site's page designs, a new page still in draft, and a page taken down (each page's links counted)
+    if (p === '/admin/api/site/pages') return json(res, { groups: ['Main pages', 'Services', 'Legal'], drafts: 2, days: [], footer: { drafts: 1, changedAt: at(0, 3) }, publishedAt: at(-2, 18, 20),
+      designs: [['service', 'Service page', 'For one service, like Google Ads.', 'Services'], ['guide', 'Guide', 'A how-to article with a contents list.', 'Services'], ['simple', 'Simple page', 'Headings and text, like Privacy.', 'Main pages']].map(([id, name, line, group]) => ({ id, name, line, group, thumb: id })),
+      pageGroups: ['Main pages', 'Services', 'Legal'], groupMain: { 'Main pages': '/', Services: '/', Legal: '/' }, pages: [
+      { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', drafts: 1, changedAt: at(0, 2), visits: [3, 5, 4, 6, 2, 7, 5, 4, 8, 6, 5, 7, 9, 6], visitsTotal: 77, down: '', next: null, links: 0 },
+      { path: '/about', name: 'About', group: 'Main pages', status: 'Live', drafts: 0, changedAt: at(3, 0), visits: [1, 2, 1, 0, 3, 2, 1, 2, 2, 1, 3, 2, 1, 2], visitsTotal: 23, down: '', next: null, links: 2 },
+      { path: '/example-new-page', name: 'An example new page', group: 'Services', status: 'Draft', drafts: 9, changedAt: at(0, 1), visits: Array(14).fill(0), visitsTotal: 0, made: true, isDraft: true, boxes: { done: 3, total: 9 }, ready: false, down: '', next: null, links: 0 },
+      { path: '/web-design', name: 'Web design', group: 'Services', status: 'Live', drafts: 0, changedAt: null, visits: Array(14).fill(0), visitsTotal: 0, down: '', next: null, links: 3 },
+      { path: '/example-old-page', name: 'An example old page', group: 'Services', status: 'Live', drafts: 0, changedAt: at(-4, 0), visits: Array(14).fill(0), visitsTotal: 0, down: '/web-design', next: null, links: 0 },
+      { path: '/privacy', name: 'Privacy', group: 'Legal', status: 'Live', drafts: 0, changedAt: null, visits: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], visitsTotal: 2, down: '', next: null, links: 1 },
     ] });
+    // stage E4: make a page (about and example-taken are taken), change a new page's address, take a page down or put it back
+    if (p === '/admin/api/site/newpage' || p === '/admin/api/site/address') {
+      const b = await readBody(req), slug = String(b.slug || '');
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return json(res, { error: 'bad' });
+      if (slug === 'about' || slug === 'example-taken') return json(res, { error: 'taken', name: slug === 'about' ? 'About' : 'An example page' });
+      return json(res, { path: '/' + slug });
+    }
+    if (p === '/admin/api/site/down') { const b = await readBody(req); return json(res, { ok: true, page: null, to: b.to }); }
     // Share preview (stage E2): one example link, to the end of 24 Dec 2026
     if (p === '/admin/api/site/share') { const b = await readBody(req); return json(res, { link: b.act === 'stop' ? null : { token: 'k7Qm2xR9exampleLink0Aa', until: '2026-12-24', path: '/_p/preview/k7Qm2xR9exampleLink0Aa' } }); }
     if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo' || p === '/admin/api/site/layout' || p === '/admin/api/site/list' || p === '/admin/api/site/drafts') {

@@ -95,3 +95,39 @@ export async function frontDoor(request, url, env, { tag, finish } = {}) {
   if (finish) res = await finish(res);
   return tag ? tag(res) : res;
 }
+
+// Pages made in the editor (Editor E4, 17 Dec 2026): a single-part address such as /google-ads-for-trades that no file
+// here answers. route() in worker.js asks the platform for it last, only when this Worker's own files have nothing there.
+export function madeKind(pathname) {
+  const p = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
+  return /^\/[a-z0-9]+(-[a-z0-9]+)*$/.test(p) && p.length <= 61 && !PAGE_SET.has(p);
+}
+// The platform's answer for such an address, or null (not one of its pages, or the switch is off): a page (with GTM via
+// tag, the address with its trailing slash as every page here), or the temporary move of a page taken down.
+export async function frontMade(request, url, env, { tag } = {}) {
+  if (!frontDoorOn(env) || !madeKind(url.pathname) || (request.method !== 'GET' && request.method !== 'HEAD')) return null;
+  let res = null;
+  try { res = await env.PHILLIPS_SITE.fetch(forwardRequest(request, url, 'page')); }
+  catch (err) { console.error('phillips-site failed', url.pathname, err && err.message); }
+  if (!res) return null;
+  if (res.status >= 300 && res.status < 400) return res;
+  if (res.status !== 200) { if (res.body) res.body.cancel().catch(() => {}); return null; }
+  if (!url.pathname.endsWith('/')) { if (res.body) res.body.cancel().catch(() => {}); return Response.redirect(new URL(url.pathname + '/' + url.search, url).href, 301); }
+  return tag ? tag(res) : res;
+}
+
+// sitemap.xml with the editor's changes (E4): a page taken down leaves it, a page made in the editor joins it once live.
+// xml: this Worker's own sitemap. If the platform can't say, the sitemap is served as it is.
+export async function sitemapPages(xml, env, site = 'https://www.phillips-uk.com') {
+  if (!frontDoorOn(env) || typeof env.PHILLIPS_SITE.siteListing !== 'function') return xml;
+  let l = null;
+  try { l = await env.PHILLIPS_SITE.siteListing(); } catch (err) { console.error('phillips-site listing failed', err && err.message); }
+  if (!l) return xml;
+  let out = String(xml);
+  for (const p of l.down || []) {
+    const loc = site + (p === '/' ? '/' : p + '/');
+    out = out.replace(new RegExp('[ \\t]*<url>\\s*<loc>' + loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</loc>[\\s\\S]*?</url>\\n?', 'g'), '');
+  }
+  const add = (l.made || []).filter(p => !out.includes('<loc>' + site + p + '/</loc>')).map(p => `  <url><loc>${site}${p}/</loc></url>`).join('\n');
+  return add ? out.replace('</urlset>', add + '\n</urlset>') : out;
+}

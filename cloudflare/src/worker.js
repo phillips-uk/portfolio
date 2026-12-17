@@ -18,7 +18,8 @@ import { isAdsCheckPath, adsCheck, cleanupAdsChecks, keepAdsReport } from './goo
 import { isSignInPath, googleSignIn } from './google-signin.js';
 import { cleanupToolRates } from './tools-gate.js';
 import { CONSENT_HEAD, CONSENT_TAG, consentChoice } from './consent.js';
-import { frontDoor } from './front-door.js';
+import { frontDoor, frontMade, madeKind, sitemapPages, FRONT_PAGES } from './front-door.js';
+import { registerHostOwns } from './site-editor.js';
 import { foldMatches } from './pipeline.js';
 
 const loaders = {
@@ -224,7 +225,12 @@ async function route(request, env, ctx) {
     const res = await brief(request, url, env);
     if (res) return withGtm(res);
   }
-  if (path === '/sitemap.xml') return sitemapWithIssues(await env.ASSETS.fetch(request), env);
+  if (path === '/sitemap.xml') {
+    const res = await sitemapWithIssues(await env.ASSETS.fetch(request), env);
+    if (res.status !== 200) return res;
+    // pages taken down in the editor leave it, pages made there join it (Editor E4)
+    return new Response(await sitemapPages(await res.text(), env), { status: 200, headers: res.headers });
+  }
   // The Insights hub shows the latest Monday Brief issue
   if (path === '/guides') return withGtm(await withLatestIssue(await env.ASSETS.fetch(request), env));
 
@@ -255,8 +261,31 @@ async function route(request, env, ctx) {
       if (probe.status === 200) return Response.redirect(new URL(url.pathname + '/' + url.search, url).href, 301);
     }
   }
-  return withGtm(await env.ASSETS.fetch(request));
+  const res = await env.ASSETS.fetch(request);
+  // A page made in the editor (Editor E4): only where this Worker has nothing of its own
+  if (res.status === 404 && madeKind(url.pathname)) {
+    const made = await frontMade(request, url, env, { tag: withGtm });
+    if (made) { if (res.body) res.body.cancel().catch(() => {}); return made; }
+  }
+  return withGtm(res);
 }
+
+// Does this Worker already answer an address (Editor E4)? A new page can't take one: the editor says Phillips. uses it
+// (N09). Its redirects, its own routes and tools, the 23 platform pages and any file it serves at that address.
+const FIXED = ['/desk', '/admin', '/tools', '/api', '/auth', '/r', '/enquiry', '/tool-access', '/invite-ping', '/monument', '/sitemap.xml', '/robots.txt', '/llms.txt', '/_p', '/office', '/office-closed', '/website-check', '/google-ads-audit'];
+export async function hostOwns(path, env) {
+  const p = String(path || '').replace(/\/+$/, '');
+  if (!p || p === '/') return true;
+  if (MOVED[p] || REDIRECTS[p] || PAUSED[p] || FRONT_PAGES.includes(p) || FIXED.includes(p)) return true;
+  if (foldedTo(p) || mountedKey(p) || isWebsiteCheckPath(p) || isAccountPath(p) || isSignInPath(p) || isAdsCheckPath(p) || isBriefPath(p) || isSupplierCheckPath(p) || isRateCardPath(p) || isAdminPath(p)) return true;
+  if (!env || !env.ASSETS) return false;
+  const base = 'https://' + CANONICAL_HOST;
+  for (const a of [p, p + '/', p + '.html']) {
+    try { const r = await env.ASSETS.fetch(new Request(base + a, { method: 'HEAD' })); if (r.status === 200) return true; } catch { /* none */ }
+  }
+  return false;
+}
+registerHostOwns(hostOwns);
 
 // Security headers on every response (2026-11-16), added only where a route hasn't set its own (the admin and the
 // rate card set stricter ones). No CSP here: it would need GTM, fonts and every tool page listed, so it is a separate job.

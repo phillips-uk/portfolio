@@ -11,6 +11,9 @@
 //   POST /admin/api/site/undo    { path }  Discard all changes: this page's own drafts, never the footer's (E2)
 //   POST /admin/api/site/drafts  { path, drafts: { own, shared } }  Undo and Redo (E2)
 //   POST /admin/api/site/share   { path, act: get | make | stop }  Share preview (E2)
+//   POST /admin/api/site/newpage { design, name, slug, group }  New page (E4) -> { path } or { error, name? }
+//   POST /admin/api/site/address { path, slug }  a new page's address before its first publish (E4)
+//   POST /admin/api/site/down    { path, to }  take a page down (to: where visitors go) or put it back (to '') (E4)
 //   POST /admin/api/site/picture multipart: path, id, file (each shape 1x and 2x, made in the browser) -> { ref }
 //   GET  /admin/site/frame?page=/about       the page with its drafts in, for the click-to-edit frame and Preview
 import { FRONT_PAGES } from './front-door.js';
@@ -18,12 +21,20 @@ import { FRONT_PAGES } from './front-door.js';
 const NO_INDEX = { 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...NO_INDEX } });
 
-// Only the platform's own pages, written as the platform keeps them ('/', '/about', never '/about/').
+// Only the platform's own pages, written as the platform keeps them ('/', '/about', never '/about/'): the 23 built
+// pages, or a page made in the editor at a single-part address (E4; the platform checks it is one of its own).
 export function pagePath(p) {
   const s = String(p || '').trim();
   const n = s.length > 1 ? s.replace(/\/+$/, '') : s;
-  return FRONT_PAGES.includes(n) ? n : null;
+  return FRONT_PAGES.includes(n) || (/^\/[a-z0-9]+(-[a-z0-9]+)*$/.test(n) && n.length <= 61 && !RESERVED.includes(n)) ? n : null;
 }
+// this Worker's own places, never a page of the platform's
+const RESERVED = ['/admin', '/office', '/desk', '/tools', '/api', '/auth', '/r', '/enquiry', '/monument', '/brief'];
+// What this Worker answers itself, set by worker.js (hostOwns): a new page can't take one of those addresses (E4)
+let hostOwns = async () => false;
+export function registerHostOwns(fn) { hostOwns = fn; }
+const HOST_NAME = 'Phillips.';
+const SLUG = s => (typeof s === 'string' && s.length <= 60 ? s : '');
 
 // The Editor's own files (stage E0, 16 Dec 2026): the Site Platform keeps the editor's script and styles once for every
 // site (site-platform src/editor/) and serves them at /_p/editor/. The admin hands them on at its own addresses, straight
@@ -148,6 +159,27 @@ async function editorCall(request, url, env, email) {
         if (typeof site.siteShare !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
         if (!['get', 'make', 'stop'].includes(act)) return json({ error: 'Bad request' }, 400);
         return json(await site.siteShare(p, act, email));
+      }
+      // New page (Editor E4): a copy of one of the site's page designs at /<slug>
+      if (path === '/admin/api/site/newpage') {
+        if (typeof site.siteCreate !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const slug = SLUG(body.slug), design = String(body.design || '').slice(0, 40), name = String(body.name || '').slice(0, 200), group = String(body.group || '').slice(0, 60);
+        const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && await hostOwns('/' + slug, env) ? HOST_NAME : null;
+        return json(await site.siteCreate(design, name, slug, group, email, owned));
+      }
+      if (path === '/admin/api/site/address') {
+        const p = pagePath(body.path), slug = SLUG(body.slug);
+        if (!p) return json({ error: 'Not found' }, 404);
+        if (typeof site.siteAddress !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && '/' + slug !== p && await hostOwns('/' + slug, env) ? HOST_NAME : null;
+        return json(await site.siteAddress(p, slug, email, owned));
+      }
+      // Take a page down, or put it back (Editor E4): to is a page of the site, or '' to put it back
+      if (path === '/admin/api/site/down') {
+        const p = pagePath(body.path), to = body.to === '' ? '' : pagePath(body.to);
+        if (!p || to == null) return json({ error: 'Not found' }, 404);
+        if (typeof site.siteDown !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        return json(await site.siteDown(p, to, email));
       }
     }
   } catch (err) {

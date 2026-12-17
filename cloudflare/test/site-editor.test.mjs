@@ -36,7 +36,7 @@ assert.ok(!isSiteEditorPath('/admin/api/site'), 'the old site summary stays wher
 assert.equal(pagePath('/about/'), '/about');
 assert.equal(pagePath('/'), '/');
 assert.equal(pagePath('/guides/google-shopping-feed'), '/guides/google-shopping-feed');
-for (const p of ['/admin', '/office', '', null, '/about/../admin', '/ABOUT', 'about']) assert.equal(pagePath(p), null, String(p));
+for (const p of ['/admin', '/office', '', null, '/about/../admin', '/ABOUT', 'about', '/guides/nope', '/a--b', '/x_y']) assert.equal(pagePath(p), null, String(p));
 
 // the page list
 {
@@ -62,7 +62,10 @@ for (const p of ['/admin', '/office', '', null, '/about/../admin', '/ABOUT', 'ab
   const res = await call(env, '/admin/api/site/save', { method: 'POST', body: JSON.stringify({ path: '/about', values: { 'hero.heading': 'New words', 'bad key!': 'x', n: 5, 'hero.lede': 'x'.repeat(5000) } }) });
   assert.equal(res.status, 200);
   assert.deepEqual(env.PHILLIPS_SITE.calls[0], ['siteSave', '/about', { 'hero.heading': 'New words' }, WHO]);
-  assert.equal((await call(env, '/admin/api/site/save', { method: 'POST', body: JSON.stringify({ path: '/nope', values: {} }) })).status, 404);
+  // an address that can't be a page of the platform's; a single-part one may be a page made in the editor (E4), which
+  // the platform itself checks
+  assert.equal((await call(env, '/admin/api/site/save', { method: 'POST', body: JSON.stringify({ path: '/guides/nope', values: {} }) })).status, 404);
+  assert.equal((await call(env, '/admin/api/site/save', { method: 'POST', body: JSON.stringify({ path: '/admin', values: {} }) })).status, 404);
 }
 
 // publish and undo
