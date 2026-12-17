@@ -3,7 +3,7 @@
 // A fake door: no network, no credentials.
 // Run: node cloudflare/test/site-editor.test.mjs
 import assert from 'node:assert/strict';
-import { siteEditor, isSiteEditorPath, pagePath, pictureMagic } from '../src/site-editor.js';
+import { siteEditor, isSiteEditorPath, pagePath, pictureMagic, cleanLayout } from '../src/site-editor.js';
 
 const ORIGIN = 'https://www.phillips-uk.com';
 const WHO = 'lewis@phillips-group.uk';
@@ -19,7 +19,7 @@ function door({ fail = false } = {}) {
     async sitePublish(who) { rec('sitePublish', who); return { changed: ['/about'] }; },
     async siteUndo(p, who) { rec('siteUndo', p, who); return { ok: true }; },
     async siteLayout(p, layout, who) { rec('siteLayout', p, layout, who); return { errors: {}, page: { path: p } }; },
-    async siteList(p, key, act, id, who) { rec('siteList', p, key, act, id, who); return act === 'add' ? { ok: true, id: '9', page: { path: p } } : { ok: true, page: { path: p } }; },
+    async siteList(p, key, act, id, who, to) { rec('siteList', p, key, act, id, who, ...(to == null ? [] : [to])); return act === 'add' ? { ok: true, id: '9', page: { path: p } } : { ok: true, page: { path: p } }; },
     async sitePicture(p, id, files, who) { rec('sitePicture', p, id, files.map(f => [f.shape, f.width, f.type, f.data.byteLength]), who); return { ref: 'abc123' }; },
     async sitePreview(p) { rec('sitePreview', p); return '<html><head></head><body data-fs="hero">Preview ' + p + '</body></html>'; },
   };
@@ -151,8 +151,14 @@ assert.equal((await call({}, '/admin/api/site/pages')).status, 503);
   assert.equal((await r.json()).id, '9');
   assert.deepEqual(env.PHILLIPS_SITE.calls.at(-1), ['siteList', '/', 'faq', 'add', '', WHO], 'add takes no id');
   for (const a of ['hide', 'show', 'up']) { await li({ key: 'experience', act: a, id: '3' }); assert.equal(env.PHILLIPS_SITE.calls.at(-1)[3], a); }
+  // stage E3: remove an added item, and a drag's new place
+  await li({ key: 'faq', act: 'remove', id: '9' });
+  assert.deepEqual(env.PHILLIPS_SITE.calls.at(-1), ['siteList', '/', 'faq', 'remove', '9', WHO]);
+  await li({ key: 'faq', act: 'to', id: '2', to: 3 });
+  assert.deepEqual(env.PHILLIPS_SITE.calls.at(-1), ['siteList', '/', 'faq', 'to', '2', WHO, 3]);
   const before = env.PHILLIPS_SITE.calls.length;
-  assert.equal((await li({ key: 'faq', act: 'delete', id: '2' })).status, 400, 'only the five changes');
+  assert.equal((await li({ key: 'faq', act: 'delete', id: '2' })).status, 400, 'only the changes the Editor makes');
+  for (const to of [undefined, null, -1, 1.5, 100, '2']) assert.equal((await li({ key: 'faq', act: 'to', id: '2', to })).status, 400, 'a drag names a place: ' + to);
   assert.equal((await li({ key: 'Bad key', act: 'up', id: '2' })).status, 400, 'plain keys only');
   assert.equal((await li({ key: 'faq', act: 'up' })).status, 400, 'a move names its item');
   assert.equal((await li({ key: 'faq', act: 'up', id: '../x' })).status, 400, 'plain ids only');
@@ -163,3 +169,16 @@ assert.equal((await call({}, '/admin/api/site/pages')).status, 503);
 }
 
 console.log('site-editor: all passed');
+
+// stage E3: the parts the owner added travel with the layout; anything else is refused
+{
+  assert.deepEqual(cleanLayout({ order: ['how', 'add-k3x9q2'], hidden: [], added: { 'add-k3x9q2': 'textPicture' } }), { order: ['how', 'add-k3x9q2'], hidden: [], added: { 'add-k3x9q2': 'textPicture' } });
+  assert.deepEqual(cleanLayout({ order: ['how'], hidden: [], added: {} }), { order: ['how'], hidden: [] }, 'none added: no added');
+  assert.equal(cleanLayout({ order: ['how'], hidden: [], added: { 'add-k3x9q2': 'textPicture' } }), null, 'an added part is in the order');
+  assert.equal(cleanLayout({ order: ['how', 'add-k3x9q2'], hidden: [], added: { 'add-k3x9q2': '<b>' } }), null, 'designs are plain names');
+  assert.equal(cleanLayout({ order: ['how', 'add-k3x9q2'], hidden: [], added: ['add-k3x9q2'] }), null);
+  const env = { PHILLIPS_SITE: door() };
+  await call(env, '/admin/api/site/layout', { method: 'POST', body: JSON.stringify({ path: '/', layout: { order: ['add-k3x9q2', 'how'], hidden: ['add-k3x9q2'], added: { 'add-k3x9q2': 'steps' }, extra: 1 } }) });
+  assert.deepEqual(env.PHILLIPS_SITE.calls.at(-1), ['siteLayout', '/', { order: ['add-k3x9q2', 'how'], hidden: ['add-k3x9q2'], added: { 'add-k3x9q2': 'steps' } }, WHO]);
+}
+console.log('site-editor E3: all passed');

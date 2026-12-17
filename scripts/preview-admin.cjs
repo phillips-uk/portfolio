@@ -298,6 +298,9 @@ function server() {
         if (b.act === 'hide') { if (shown().length <= 3) listOut = { error: 'min' }; else if (!LS.down.includes(b.id)) LS.down.push(b.id); }
         if (b.act === 'show') { if (shown().length >= 5) listOut = { error: 'max' }; else LS.down = LS.down.filter(x => x !== b.id); }
         if (b.act === 'add') { if (shown().length >= 5) listOut = { error: 'max' }; else { const n = String(Math.max(...LS.order.map(Number)) + 1); LS.order.push(n); listOut = { ok: true, id: n }; } }
+        // stage E3: an added question can be removed; a drag or a keyboard move gives the new place among the shown ones
+        if (b.act === 'remove') { if (EXQ[b.id] || !LS.order.includes(b.id)) listOut = { error: 'act' }; else { LS.order = LS.order.filter(x => x !== b.id); LS.down = LS.down.filter(x => x !== b.id); } }
+        if (b.act === 'to') { const sh = shown(), i = sh.indexOf(b.id); if (i < 0 || !(b.to >= 0 && b.to < sh.length)) listOut = { error: 'act' }; else { sh.splice(b.to, 0, sh.splice(i, 1)[0]); LS.order = [...sh, ...LS.order.filter(x => LS.down.includes(x))]; } }
       }
       page.settings = { draft: false, end: ' | Phillips.', google: { title: SS['seo.title'] + ' | Phillips.', description: SS['seo.description'], site: 'Phillips.' }, fields: [
         Object.assign(field('seo.title', 'Page title', SS['seo.title'], 60, 'chars'), { help: 'Google usually shows this title. Your site name is added for you.' }),
@@ -313,14 +316,23 @@ function server() {
         faqPart.fields.push(fq, fa);
         items.push({ id, title: q, words: a, hidden: LS.down.includes(id), added: !ex, fields: [fq.id, fa.id] });
       }
-      faqPart.lists = [{ key: 'faq', name: 'Questions', add: true, min: 3, max: 5, shown: items.filter(i => !i.hidden).length, items }];
+      faqPart.lists = [{ key: 'faq', name: 'Questions', item: 'question', fixed: false, add: true, min: 3, max: 5, shown: items.filter(i => !i.hidden).length, items }];
       const expPart = page.parts.find(x => x.key === 'experience'), figs = [['11 yrs', 'An example line under a figure'], ['4', 'A second example line'], ['8', 'A third example line'], ['2', 'A fourth example line']];
       expPart.fields = figs.flatMap(([f, w], i) => [field('experience.' + (i + 1) + '.figure', 'Figure', f, 3, 'words'), field('experience.' + (i + 1) + '.figureLine', 'Line under it', w, 10, 'words')]);
-      expPart.lists = [{ key: 'experience', name: 'Figures', add: false, min: 4, max: 4, shown: 4, items: figs.map(([f, w], i) => ({ id: String(i + 1), title: f, words: w, hidden: false, added: false, fields: ['experience.' + (i + 1) + '.figure', 'experience.' + (i + 1) + '.figureLine'] })) }];
+      expPart.lists = [{ key: 'experience', name: 'Figures', item: 'figure', fixed: true, add: false, min: 4, max: 4, shown: 4, items: figs.map(([f, w], i) => ({ id: String(i + 1), title: f, words: w, hidden: false, added: false, fields: ['experience.' + (i + 1) + '.figure', 'experience.' + (i + 1) + '.figureLine'] })) }];
       // moving parts: the example keeps its order and hidden parts until the preview restarts
       if (p === '/admin/api/site/layout') { const b = await readBody(req); SITE_LAYOUT = b.layout; }
       if (p === '/admin/api/site/undo') SITE_LAYOUT = null;
-      const L = SITE_LAYOUT || { order: ['ways', 'quote', 'how', 'faq', 'experience'], hidden: ['quote'] };
+      const L = SITE_LAYOUT || { order: ['ways', 'quote', 'how', 'faq', 'experience', 'add-ex0001'], hidden: ['quote'], added: { 'add-ex0001': 'textPicture' } };
+      // stage E3: the site's designs, and the parts the owner added (each with example words until their own are in)
+      page.designs = [['textPicture', 'Text and picture', 'A heading, a few lines and a picture.'], ['threeCards', 'Three cards', 'Three short cards.'], ['figures', 'Figures', 'Four numbers, each with a short line.'], ['questions', 'Questions', 'Common questions with answers.'], ['steps', 'Steps', 'Steps in order.'], ['textButton', 'Text and button', 'A heading and one button.']].map(([id, name, line]) => ({ id, name, line, thumb: id }));
+      const EXPIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#e9e6df"/></svg>');
+      Object.entries(L.added || {}).forEach(([k, d]) => {
+        const des = page.designs.find(x => x.id === d) || page.designs[0];
+        const hd = Object.assign(field(k + '.section', 'Heading', '', 10, 'words'), { live: null, example: 'Your heading goes here' }), ld = Object.assign(field(k + '.lede', 'Line under the heading', '', 30, 'words', true), { live: null, example: 'A few lines about this part. Say what it is and why it matters to your customer.' });
+        const pic = { id: k + '.picture', kind: 'picture', label: 'Picture', value: { src: EXPIC, alt: '' }, example: true, alt: { max: 25, unit: 'words' }, count: '0 / 25 words', spot: 'part', minWidth: 920, draft: false, shapes: [{ name: 'computer', ratio: '3:2', width: 460, height: 307 }], history: [] };
+        page.parts.push({ key: k, move: 'yes', hidden: false, label: des.name, first: '', draft: false, note: '', shared: false, onPage: true, google: false, added: des.id, isNew: true, boxes: { done: 0, total: 3 }, fields: [hd, ld, pic] });
+      });
       const mvp = L.order.map(k => page.parts.find(x => x.key === k)).filter(Boolean);
       mvp.forEach(x => { x.hidden = L.hidden.includes(x.key); });
       page.parts = [page.parts[0], ...mvp, ...page.parts.filter(x => x.move === 'fixed-last' || x.move === null)];

@@ -116,8 +116,15 @@ const SCREENS = [
   ['editor/phillips-uk.com/page/', 'grip menu', "document.querySelectorAll('.se-row:not(.fixed) .se-grip')[1].click()", { h1: 'Home', see: ['Move up', 'Move down'] }],
   ['editor/phillips-uk.com/page/', 'can\u2019t hide tip', "document.querySelector('.se-eye.off').click()", { h1: 'Home', see: ['Can\u2019t hide this part. Links on the site point here.'] }],
   ['editor/phillips-uk.com/page/', 'part open', "document.querySelector('.se-row .se-rn').click()", { h1: 'Home|Top of the page', on: "!document.getElementById('se-panel').hidden", see: ['Line under the heading', 'Earlier versions (2)', 'Put back', 'Done'] }],
-  ['editor/phillips-uk.com/page/', 'list open', "document.querySelector('.se-row[data-part=faq] .se-rn').click(); document.querySelector('[data-item=\"faq.2\"] .se-cb').click()", { h1: 'Home|Common questions', on: "!document.getElementById('se-panel').hidden", see: ['Questions', 'Move up', 'Move down', 'Hidden', 'Show brings it back.', 'Add a question', 'Keep at least 3 visible in this part.', 'Question', 'Answer'] }],
-  ['editor/phillips-uk.com/page/', 'figures open', "document.querySelector('.se-row[data-part=experience] .se-rn').click()", { h1: 'Home|Track record', on: "!document.getElementById('se-panel').hidden", see: ['Figures', 'Move up', 'Move down', 'Keep at least 4 visible in this part.'] }],
+  // stage E3 (Copy Desk ui-admin-editor-parts-items): a list's items as slim rows, one open below its row
+  ['editor/phillips-uk.com/page/', 'list open', "document.querySelector('.se-row[data-part=faq] .se-rn').click(); document.querySelector('[data-item=\"faq.2\"] .se-rn').click()", { h1: 'Home|Common questions', on: "!document.getElementById('se-panel').hidden", see: ['Questions', '4 of 5', 'Hidden', 'Add a question', 'Question', 'Answer'], wide: ['Click a question to change its words.'] }],
+  ['editor/phillips-uk.com/page/', 'item menu', "document.querySelector('.se-row[data-part=faq] .se-rn').click(); setTimeout(function () { document.querySelector('.se-irow .se-grip').click(); }, 1200)", { h1: 'Home|Common questions', on: "!document.getElementById('se-panel').hidden", see: ['Move down'] }],
+  // (the example keeps what earlier widths added: once the list is full, the question added before is opened instead)
+  ['editor/phillips-uk.com/page/', 'item added', "document.querySelector('.se-row[data-part=faq] .se-rn').click(); var a = document.querySelector('#se-fields .se-addrow'); if (a) a.click(); else [].filter.call(document.querySelectorAll('#se-fields .se-irow'), function (r) { return /Not finished/.test(r.textContent); })[0].querySelector('.se-rn').click()", { h1: 'Home|Common questions', on: "[].some.call(document.querySelectorAll('#se-fields .se-rm'), function (b) { return !!b.offsetParent; })", see: ['Not finished', 'Stays off the page until you fill in every box.', 'Remove question'] }],
+  ['editor/phillips-uk.com/page/', 'figures open', "document.querySelector('.se-row[data-part=experience] .se-rn').click()", { h1: 'Home|Track record', on: "!document.getElementById('se-panel').hidden", see: ['Figures', '4 of 4', 'This list needs exactly 4 figures.'] }],
+  // stage E3: Add a part, the picker, and a part the owner added
+  ['editor/phillips-uk.com/page/', 'add a part', "document.querySelector('.se-addpart').click()", { h1: 'Home', layer: 'se-pk', see: ['Add a part', 'Pick a design from your site. Nothing goes live until you publish.', 'Text and picture', 'A heading, a few lines and a picture.', 'Three cards', 'Figures', 'Questions', 'Steps', 'Text and button', 'It goes below Text and picture. You can move it later.', 'Cancel', 'Add part'] }],
+  ['editor/phillips-uk.com/page/', 'added part open', "document.querySelector('.se-row[data-part=add-ex0001] .se-rn').click()", { h1: 'Home|Text and picture', on: "!document.getElementById('se-panel').hidden", see: ['Not finished', 'Only you can see this part. Replace the example words and any picture, then publish.', '0 of 3 boxes done', 'Heading', 'Picture', 'Change picture', 'Remove part', 'Done'] }],
   ['editor/phillips-uk.com/page/', 'page settings', "document.getElementById(innerWidth < 620 ? 'se-settings-2' : 'se-settings').click()", { h1: 'Home|Page settings', on: "!document.getElementById('se-panel').hidden", see: ['Page title', 'Google usually shows this title. Your site name is added for you.', 'Description', 'The two lines under it.', 'Picture when shared', 'It can appear in messages or posts that share the page.', 'Uses your site\u2019s picture until you add one.', 'Change picture', 'Google preview'] }],
   ['editor/phillips-uk.com/page/', 'picture open', "document.querySelector('.se-row[data-part=ways] .se-rn').click()", { h1: 'Home|Two ways to work together', on: "!document.getElementById('se-panel').hidden", see: ['Picture', 'Change picture', 'What the picture shows', 'Earlier versions (1)', 'Put back'] }],
   // a made-up 3000 by 1800 picture, chosen as if from the file picker: the fit step in the shape this screen sees
@@ -178,7 +185,7 @@ const LOADED = (want, on) => {
   if (panes.length !== 1 || pane.dataset.pane !== want.pane) return [`the router showed ${panes.map(p => '"' + p.dataset.pane + '"').join(' and ') || 'no place'}, not "${want.pane}" (an address it doesn't know falls back to the Overview)`];
   const h1 = [...pane.querySelectorAll('h1')].find(vis), head = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
   if (!new RegExp('^(?:' + want.h1 + ')$').test(head)) miss.push(head ? `its heading reads "${head.slice(0, 40)}", not "${want.h1}"` : 'it has no heading');
-  const open = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, .adm-dw-wrap')].filter(e => !e.hidden && vis(e)), layer = open[open.length - 1] || null;
+  const open = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, #se-pk, .adm-dw-wrap')].filter(e => !e.hidden && vis(e)), layer = open[open.length - 1] || null;
   if (want.layer && (!layer || layer.id !== want.layer)) miss.push(`the ${want.layer} drawer or card did not open${layer ? ' (#' + layer.id + ' is open instead)' : ''}`);
   if (!want.layer && layer) miss.push(`#${layer.id} is open on a screen meant to have no drawer or card`);
   if (want.on) { const got = on(), els = got === true || got === false ? null : got instanceof Element ? [got] : got ? [...got] : [];
@@ -213,7 +220,7 @@ const AUDIT = async (SYS) => {
       if (Math.abs((r.left - m.left) - (m.right - r.right)) > 2) out.push(`wide window: the page sits ${Math.round(r.left - m.left)}px from the left and ${Math.round(m.right - r.right)}px from the right`);
     } }
   // an open drawer or centred card is the screen: only it is checked for main buttons and words
-  const layer = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, .adm-dw-wrap')].filter(e => !e.hidden).pop() || null;
+  const layer = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, #se-pk, .adm-dw-wrap')].filter(e => !e.hidden).pop() || null;
   const texts = []; { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = tw.nextNode());) { const el = n.parentElement; if (!n.textContent.trim() || !el || !vis(el) || el.closest('script, style, [aria-hidden="true"], .dash-sr, #signin')) continue;
       if (parseFloat(getComputedStyle(el).fontSize) === 0) continue;
@@ -249,7 +256,7 @@ const AUDIT = async (SYS) => {
     if (mains.length > 1) out.push(`${mains.length} main buttons on one screen (${mains.slice(0, 3).map(b => '"' + b.textContent.trim().slice(0, 20) + '"').join(', ')}): keep one, make the rest White or Tint`); }
   // F. less text (lists, tables, facts, menus, forms and the shell don't count; a document's own text is the page)
   if (!layer) { const DATA = '.dash-rows, .dash-facts, .dash-meter, .adm-qs, .adm-chs, .adm-hs, .adm-h-more, .adm-board, .adm-table, .dash-stats, .dash-tabs, .adm-steps, .side, .top, .tabbar, label, select, button, .btn, .dash-menu, .dash-tag, .pr-fields, .sc-chart, .sc-legend, .dm-pick, .doc, .adm-perf, .lk-list, .dash-notice, .pr-savebar';
-    let words = 0; for (const [n, el] of texts) { if (el.closest(DATA) || el.closest('.adm-dw-wrap, #cf, #lc, #se-rv, #se-cf, #se-sh')) continue; words += n.textContent.split(/\s+/).filter(Boolean).length; }
+    let words = 0; for (const [n, el] of texts) { if (el.closest(DATA) || el.closest('.adm-dw-wrap, #cf, #lc, #se-rv, #se-cf, #se-sh, #se-pk')) continue; words += n.textContent.split(/\s+/).filter(Boolean).length; }
     const page = document.querySelector('#adm-page'), h = page ? page.getBoundingClientRect().height : innerHeight, screens = Math.max(1, h / SYS.screen[size]);
     const per = Math.round(words / screens), budget = SYS.words[size === 'phone' ? 'phone' : 'desk'];
     if (per > budget) out.push(`word budget: ${per} words a screen, budget ${budget} (hide first: cut, or put it behind a tap)`); }

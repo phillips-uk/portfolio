@@ -115,14 +115,18 @@ async function editorCall(request, url, env, email) {
         if (!layout) return json({ error: 'Bad request' }, 400);
         return json(await site.siteLayout(p, layout, email));
       }
-      // One change to a list on a page (Copy Desk ui-admin-site-lists): move an item, hide or show it, or add a question.
+      // One change to a list on a page (Copy Desk ui-admin-site-lists, ui-admin-editor-parts-items): move an item (one
+      // place, or to a place by dragging), hide or show it, add one, or remove one the owner added (E3).
       if (path === '/admin/api/site/list') {
         const p = pagePath(body.path);
         if (!p) return json({ error: 'Not found' }, 404);
         if (typeof site.siteList !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
         const key = String(body.key || ''), act = String(body.act || ''), id = String(body.id || '');
-        if (!/^[a-z][a-z0-9-]{0,39}$/.test(key) || !LIST_ACTS.includes(act) || !/^[a-z0-9-]{0,40}$/.test(id) || (act !== 'add' && !id)) return json({ error: 'Bad request' }, 400);
-        return json(await site.siteList(p, key, act, act === 'add' ? '' : id, email));
+        // to: a drag puts the item at that place among the items shown (E3)
+        const to = act === 'to' && typeof body.to === 'number' ? body.to : null;
+        if (!/^[a-z][a-z0-9-]{0,39}$/.test(key) || !LIST_ACTS.includes(act) || !/^[a-z0-9-]{0,40}$/.test(id) || (act !== 'add' && !id)
+          || (act === 'to' && !(Number.isInteger(to) && to >= 0 && to < 100))) return json({ error: 'Bad request' }, 400);
+        return json(await site.siteList(p, key, act, act === 'add' ? '' : id, email, to));
       }
       // Discard all changes (Editor E2): this page's own drafts; the footer's stay. Returns { ok, page }.
       if (path === '/admin/api/site/undo') {
@@ -155,7 +159,7 @@ async function editorCall(request, url, env, email) {
 
 // A new picture for a picture field. The browser has already fitted and resized it into every shape the spot needs;
 // only those small files come here. Checked here (type, size, names) and again by the platform, which keeps them in R2.
-const LIST_ACTS = ['up', 'down', 'hide', 'show', 'add'];
+const LIST_ACTS = ['up', 'down', 'hide', 'show', 'add', 'remove', 'to'];
 // Drafts put back by Undo and Redo: { own, shared }, each { fieldId: text or null }. The platform checks every field
 // belongs to the page and every value's format; this only keeps junk out.
 export function cleanDrafts(d) {
@@ -174,15 +178,22 @@ export function cleanDrafts(d) {
   return out;
 }
 // A layout is the page's part keys in order and the hidden ones: short plain keys, each once, hidden ones among them.
-// The platform checks them against the page (fixed and linked parts); this only keeps junk out.
-const PART_KEY = /^[a-z0-9][a-z0-9-]{0,39}$/;
+// Added parts (Editor E3) say which of the site's designs each one is: { key: design }, every key in the order.
+// The platform checks them against the page (fixed and linked parts, the site's designs); this only keeps junk out.
+const PART_KEY = /^[a-z0-9][a-z0-9-]{0,39}$/, DESIGN = /^[A-Za-z][A-Za-z0-9]{0,39}$/;
 export function cleanLayout(l) {
   if (!l || !Array.isArray(l.order) || !Array.isArray(l.hidden || [])) return null;
   const order = l.order, hidden = l.hidden || [];
   if (order.length < 1 || order.length > 60 || hidden.length > order.length) return null;
   if (!order.every(k => typeof k === 'string' && PART_KEY.test(k)) || new Set(order).size !== order.length) return null;
   if (!hidden.every(k => order.includes(k)) || new Set(hidden).size !== hidden.length) return null;
-  return { order: [...order], hidden: [...hidden] };
+  const added = l.added == null ? null : l.added;
+  if (added !== null) {
+    if (typeof added !== 'object' || Array.isArray(added)) return null;
+    const e = Object.entries(added);
+    if (e.length > 20 || !e.every(([k, v]) => order.includes(k) && typeof v === 'string' && DESIGN.test(v))) return null;
+  }
+  return { order: [...order], hidden: [...hidden], ...(added && Object.keys(added).length ? { added: { ...added } } : {}) };
 }
 
 const PIC_MAX_FILES = 12, PIC_MAX_BYTES = 1.5 * 1024 * 1024;
