@@ -332,6 +332,9 @@ export default {
     if (controller.cron === '15 5 * * *') ctx.waitUntil(foldMatches(env).then(f => { if (f.length) console.log('prospects: matched', f.length); }).catch(err => console.error('prospects matching', err && err.message)));
     // the daily Search Console snapshot for the admin Overview's Google search panel (seo-snapshot.js; never throws)
     if (controller.cron === '15 5 * * *') ctx.waitUntil(runSeoSnapshot(env, { by: 'daily' }));
+    // The Editor's weekly check of the links to other websites on phillips-uk.com (Editor E7, H03g; Monday's 08:00 UTC
+    // run only, so it needs no Cron Trigger of its own). A note shows after two failed weeks in a row.
+    if (controller.cron === '0 8 * * *' && new Date(controller.scheduledTime || Date.now()).getUTCDay() === 1 && env.PHILLIPS_SITE) ctx.waitUntil(env.PHILLIPS_SITE.siteLinkCheck().then(r => console.log('site links', JSON.stringify(r))).catch(err => console.error('site links', err && err.message)));
     // Weekly tidy of the free tools' saved reports and counters, and old account sign-in links (Monday's 08:00 UTC run only)
     if (controller.cron === '0 8 * * *' && new Date(controller.scheduledTime || Date.now()).getUTCDay() === 1) ctx.waitUntil(Promise.all([cleanupWebsiteChecks(env), cleanupAdsChecks(env), cleanupToolRates(env), cleanupAccounts(env)]).catch(err => console.error('tools cleanup', err && err.message)));
   },

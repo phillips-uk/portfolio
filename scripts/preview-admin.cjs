@@ -56,6 +56,31 @@ const monday = n => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay()
 const id16 = n => (n.toString(16) + '0123456789abcdef').slice(0, 16).padEnd(16, '0');
 
 // eight weeks of Google Ads figures, oldest first, the last one the latest full week
+// Editor E7: the Overview's example data (as the frames show it)
+const OV_STATE = { look: 0, hidden: 0 };
+const OV_AGO = h => new Date(Date.now() - h * 3600000).toISOString();
+const OV_FEED = [
+  { at: OV_AGO(0.2), who: 'You', text: 'changed your site details', open: null },
+  { at: OV_AGO(0.5), who: 'You', text: 'added 2 pictures', open: null },
+  { at: OV_AGO(0.8), who: 'You', text: 'saved a draft on About', open: '/about' },
+  { at: OV_AGO(1.1), who: 'You', text: 'moved or hid parts on About', open: '/about' },
+  { at: OV_AGO(30), who: 'Phillips.', text: 'added a new page: Shop fitting', open: '/example-new-page' },
+];
+function ovOut() {
+  const steps = [{ id: 'details', done: true }, { id: 'pictures', done: true, n: 0 }, { id: 'home', done: false }, { id: 'publish', done: false }, { id: 'look', done: !!OV_STATE.look }];
+  const done = steps.filter(s => s.done).length;
+  return {
+    list: { steps, done, all: false, hidden: !!OV_STATE.hidden, finished: false, justFinished: false },
+    checks: [
+      { kind: 'description', path: '/web-design', page: 'Web design' },
+      { kind: 'title', path: '/local-seo', page: 'Local SEO' },
+      { kind: 'pictures', n: 2 },
+      { kind: 'footer', n: 1 },
+    ],
+    linksAt: '2026-12-15T08:00:00.000Z', recent: OV_FEED, more: true, details: true, pictures: true,
+  };
+}
+
 function adsWeeks(cost, conv, value, trend) {
   return Array.from({ length: 8 }, (_, i) => {
     const k = 1 + trend * (i - 7) / 7, w = monday(i - 8);
@@ -394,6 +419,12 @@ function server() {
     if (p === '/admin/api/site/pictures/add') { req.resume(); return req.on('end', () => { const it = { id: 'lib:' + require('crypto').randomBytes(16).toString('hex') + '.jpg', src: '/images/home/shops.jpg', alt: '', width: 1600, height: 1067, added: new Date().toISOString(), built: false, uses: [], pages: 0, removable: true }; SITE_PICS.push(it); json(res, { picture: it }); }); }
     if (p === '/admin/api/site/pictures/words') { const b = await readBody(req); const it = SITE_PICS.find(x => x.id === b.id); if (!it) return json(res, { error: 'Not found' }, 404); if (!String(b.alt).trim()) return json(res, { error: 'Say what the picture shows.' }); it.alt = String(b.alt).trim(); return json(res, { picture: it, pages: it.pages }); }
     if (p === '/admin/api/site/pictures/remove') { const b = await readBody(req); const it = SITE_PICS.find(x => x.id === b.id); if (b.act === 'remove' && it) { SITE_GONE.push(it); SITE_PICS.splice(SITE_PICS.indexOf(it), 1); } if (b.act === 'back') { const g = SITE_GONE.find(x => x.id === b.id); if (g) SITE_PICS.push(g); } return json(res, { ok: true }); }
+    // the Overview and All changes (Editor E7; Figma page 18, 1892:34771): example data as in the frames
+    if (p === '/admin/api/site/overview') {
+      if (post) { const b = await readBody(req); if (b.act === 'look') OV_STATE.look = 1; if (b.act === 'hide') OV_STATE.hidden = 1; if (b.act === 'show') OV_STATE.hidden = 0; }
+      return json(res, ovOut());
+    }
+    if (p === '/admin/api/site/changes') return json(res, { days: [{ day: 'today', rows: OV_FEED.slice(0, 4) }, { day: 'before', rows: OV_FEED.slice(4) }] });
     if (p === '/admin/api/site/details' && req.method === 'GET') return json(res, detOut({}));
     if (p === '/admin/api/site/details') {
       const b = await readBody(req), v = b.values || {}, errors = {};

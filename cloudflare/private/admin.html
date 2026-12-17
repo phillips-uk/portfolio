@@ -460,7 +460,8 @@ a.dash-stat:hover { border-color: var(--line-2); }
 .adm-find-ib, .adm-find-x { display: none; }
 @media (max-width: 1023.98px) {
   .adm-top-sw { display: block; flex: 0 1 280px; }
-  .dash .top .adm-help, .dash .top .adm-bell { display: none; }
+  /* the ? stays at every size (Editor E7: Help is in the phone top bar too) */
+  .dash .top .adm-bell { display: none; }
   .dash .top .dash-search { display: none; }
   .adm-find-ib { display: inline-grid; }
   .adm-top-av { width: 32px; height: 32px; font-size: 13px; margin-left: 4px; }
@@ -2200,7 +2201,12 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   });
   document.querySelectorAll('[data-menu]').forEach(function (b) {
     var m = $(b.getAttribute('data-menu'));
-    b.addEventListener('click', function (e) { e.stopPropagation(); toggleMenu(b, m); });
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      // on the Editor the ? opens the Editor's own Help, beside the page (Editor E7, P01)
+      if (b.getAttribute('data-menu') === 'adm-help-menu' && /^#editor/.test(location.hash) && typeof editor !== 'undefined' && editor && editor.help) { closeMenu(); editor.help(); return; }
+      toggleMenu(b, m);
+    });
   });
   function setSheet(open) { document.body.classList.toggle('adm-sheet', open); $('adm-menu-tab').setAttribute('aria-expanded', String(open)); $('adm-menu-tab').classList.toggle('on', open); }
   $('adm-menu-tab').addEventListener('click', function () { setSheet(!document.body.classList.contains('adm-sheet')); });
@@ -5794,11 +5800,13 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     ui: {
       toast: toast, ask: ask, listRow: listRow,
       // a message with one link: not an undo, so Cmd+Z never follows it
-      toastLink: function (text, label, href) { toast(text, false, { label: label, fn: function () { window.open(href, '_blank', 'noopener'); } }); lastUndo = null; }
+      toastLink: function (text, label, href) { toast(text, false, { label: label, fn: function () { window.open(href, '_blank', 'noopener'); } }); lastUndo = null; },
+      // Need a hand? (Editor E7, P08): the site's contact form, with the screen named in what it sends
+      contact: function (screen) { window.open('/?from=' + encodeURIComponent(screen) + '#contact', '_blank', 'noopener'); }
     },
     place: document.querySelector('[data-pane="editor"]'),
     base: '#editor',
-    site: { host: 'phillips-uk.com', initial: 'P', url: '/', mark: '<svg viewBox="0 0 240 240" aria-hidden="true"><use href="#adm-sq" fill="#985830"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="28"><path d="M88 124C88 140 88 156 88 172"/><path d="M152 68C152 102.67 152 137.33 152 172"/></g><circle cx="88" cy="76" r="14" fill="#fff"/></svg>' }
+    site: { host: 'phillips-uk.com', initial: 'P', me: 'LP', url: '/', mark: '<svg viewBox="0 0 240 240" aria-hidden="true"><use href="#adm-sq" fill="#985830"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="28"><path d="M88 124C88 140 88 156 88 172"/><path d="M152 68C152 102.67 152 137.33 152 172"/></g><circle cx="88" cy="76" r="14" fill="#fff"/></svg>' }
   }) : null;
   if (!editor) {
     var edPane = document.querySelector('[data-pane="editor"]'), edPh = el('div', 'ph'), edIn = el('div');

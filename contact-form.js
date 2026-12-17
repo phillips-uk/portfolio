@@ -94,7 +94,8 @@
         business: form.business.value.trim(),
         message: form.message.value.trim(),
         company_url: form.company_url.value,
-        page: location.pathname,
+        // the admin's Need a hand? names the screen it came from (Editor E7, P08)
+        page: location.pathname + (params.get('from') ? ' (' + params.get('from').slice(0, 80) + ')' : ''),
         location: form.getAttribute('data-location') || '',
         elapsed: Date.now() - started
       };

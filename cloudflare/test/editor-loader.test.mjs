@@ -91,7 +91,7 @@ for (const s of ['.se-grid', '.se-panel', '.se-fit {', 'se-tbox']) assert.ok(!ht
 assert.ok(html.includes("window.PhillipsEditor.adminAdapter(api)"));
 assert.match(html, /toast: toast, ask: ask, listRow: listRow,/);
 assert.match(html, /toastLink: function \(text, label, href\) \{ toast\(text, false, \{ label: label, fn: function \(\) \{ window\.open\(href, '_blank', 'noopener'\); \} \}\); lastUndo = null; \}/, 'Open the site is a link, never an undo');
-assert.match(html, /site: \{ host: 'phillips-uk\.com', initial: 'P', url: '\/', mark: '<svg /);
+assert.match(html, /site: \{ host: 'phillips-uk\.com', initial: 'P', me: 'LP', url: '\/', mark: '<svg /);
 assert.ok(html.includes("place: document.querySelector('[data-pane=\"editor\"]'),"));
 assert.ok(html.includes("base: '#editor',"));
 assert.ok(html.includes("var edScreen = view === 'editor' ? (editor ? editor.route(h.slice('editor'.length)) : 'sites') : null;"), 'the Editor says which screen an address is');
@@ -147,3 +147,9 @@ console.log('editor-loader: all passed');
   assert.ok(!html.includes('#000 4%'));
   console.log('editor-loader: E1 admin checks passed');
 }
+
+// Editor E7: on the Editor the ? opens the Editor's Help, and it stays in the top bar at every size; Need a hand? opens
+// the contact form with the screen named
+assert.ok(html.includes("if (b.getAttribute('data-menu') === 'adm-help-menu' && /^#editor/.test(location.hash) && typeof editor !== 'undefined' && editor && editor.help) { closeMenu(); editor.help(); return; }"), 'the ? opens the Editor Help');
+assert.ok(!html.includes('.dash .top .adm-help, .dash .top .adm-bell { display: none; }'), 'the ? shows below 1024');
+assert.ok(html.includes("contact: function (screen) { window.open('/?from=' + encodeURIComponent(screen) + '#contact', '_blank', 'noopener'); }"), 'Need a hand?');

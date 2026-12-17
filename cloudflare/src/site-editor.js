@@ -120,6 +120,9 @@ async function editorCall(request, url, env, email) {
       if (!p || !Number.isInteger(off) || off < 0 || off > 100000) return json({ error: 'Not found' }, 404);
       return typeof site.siteVersions === 'function' ? json(await site.siteVersions(p, off)) : json({ error: 'Something went wrong. Try again.' }, 503);
     }
+    // the Overview and All changes (Editor E7): the signed-in address, so their own changes say "You"
+    if (path === '/admin/api/site/overview' && method === 'GET') return typeof site.siteOverview === 'function' ? json(await site.siteOverview(email)) : json({ error: 'Something went wrong. Try again.' }, 503);
+    if (path === '/admin/api/site/changes' && method === 'GET') return typeof site.siteChanges === 'function' ? json(await site.siteChanges(email)) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/details' && method === 'GET') return typeof site.siteDetails === 'function' ? json(await site.siteDetails()) : json({ error: 'Something went wrong. Try again.' }, 503);
     // the browser's own times for one picture swap (read, make, send, save, in ms), logged and nothing kept
     if (path === '/admin/api/site/timing' && method === 'POST') {
@@ -197,6 +200,11 @@ async function editorCall(request, url, env, email) {
         const id = PIC_ID(body.id);
         if (!id || !['remove', 'back'].includes(body.act)) return json({ error: 'Not found' }, 404);
         return json(await site.sitePictureRemove(id, body.act, email));
+      }
+      // the getting started list: Mark as done, Hide this list, Show the getting started list (Editor E7)
+      if (path === '/admin/api/site/overview') {
+        if (!['look', 'hide', 'show'].includes(body.act)) return json({ error: 'Not found' }, 404);
+        return typeof site.siteOverviewMark === 'function' ? json(await site.siteOverviewMark(body.act, email)) : json({ error: 'Something went wrong. Try again.' }, 503);
       }
       if (path === '/admin/api/site/details') {
         const v = cleanDetails(body.values);
