@@ -5,7 +5,7 @@
 // Summaries go up (key facts, health scores, open tasks, note titles and dates), plus the latest file of each report
 // type, each profile, brain dump and prospect note so the admin page can show them. Older files stay in the vault.
 // Every item also links back to Obsidian with an obsidian:// address. Runs on a schedule from a launchd agent.
-import { readFileSync, readdirSync, statSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, renameSync } from 'node:fs';
 import { join, extname, basename, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
@@ -319,6 +319,76 @@ function prospects() {
     };
   }).filter(Boolean);
 }
+
+// Clients set up in Xero from a won deal's card (xero-setup.js, since 17 Dec 2026) ask for their client folder here:
+// admin/new-clients.json holds one request a slug. A request whose slug already has a folder is done, so the sync never
+// writes that file back (no race with the admin). The new folder gets the next number, a Client Profile, a Brain Dump
+// and an Invoices folder, and the prospect note moves into it.
+const R2_NEW_CLIENTS = 'phillips-blobs/admin/new-clients.json';
+const NEW_CLIENTS_FILE = process.env.NEW_CLIENTS_FILE || '';
+function downloadNewClients() {
+  if (NEW_CLIENTS_FILE) return readJson(NEW_CLIENTS_FILE, {});
+  if (PIPELINE_FILE) return {};
+  const tmp = mkdtempSync(join(tmpdir(), 'ph-new-'));
+  const file = join(tmp, 'new-clients.json');
+  try {
+    execFileSync('npx', ['wrangler', 'r2', 'object', 'get', R2_NEW_CLIENTS, '--file', file, '--remote'], {
+      cwd: join(dirname(new URL(import.meta.url).pathname), '..', '..'),
+      env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: ACCOUNT_ID },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return JSON.parse(readFileSync(file, 'utf8')) || {};
+  } catch (err) {
+    const msg = String((err && err.stderr) || (err && err.message) || '');
+    if (!/not found|does not exist|10007|NoSuchKey/i.test(msg)) console.error('Could not read new client requests: ' + msg.split('\n').filter(Boolean).slice(-1)[0]);
+    return {};
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+const folderSlug = name => name.replace(/^\d+_/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const gbpText = n => '£' + Number(n || 0).toLocaleString('en-GB', { maximumFractionDigits: 2 });
+function profileText(r, today) {
+  const inv = r.invoice;
+  return ['---', `tags: [client-profile, ${folderSlug(r.folder)}]`, `updated: ${today}`, '---', '', `# Client Profile: ${r.name}`, '',
+    '## Overview', '| Field | Value |', '|---|---|',
+    `| Business | ${r.name} |`,
+    ...(r.website ? [`| Website | ${r.website} |`] : []),
+    `| Contact | ${[r.contact, r.email].filter(Boolean).join(', ')} |`,
+    ...(r.address ? [`| Address | ${r.address} |`] : []),
+    `| Status | Active (set up in Xero ${String(r.requestedAt || today).slice(0, 10)}) |`, '',
+    '## Billing', '| Item | Detail |', '|---|---|',
+    `| Xero contact | \`${r.xeroContactId}\` |`,
+    `| Payment terms | ${r.terms} days from the invoice date |`,
+    inv ? `| First invoice | ${inv.number}, ${gbpText(inv.total)}, dated ${inv.date}, due ${inv.due}, ${inv.sent ? 'emailed by Xero' : 'draft in Xero'} |` : '| First invoice | None yet |',
+    '', '## Open Tasks', ...(inv && !inv.sent ? [`- Check and send invoice ${inv.number} from Xero`] : []), ...(inv ? [`- Watch for payment of ${inv.number} (due ${inv.due})`] : []), '- Add what the work is and how this client is run', ''].join('\n');
+}
+function makeNewClientFolders(requests) {
+  const made = [];
+  const entries = Object.entries(requests || {});
+  if (!entries.length) return made;
+  const existing = readdirSync(join(VAULT, CLIENTS), { withFileTypes: true }).filter(d => d.isDirectory() && /^\d+_/.test(d.name)).map(d => d.name);
+  const have = new Set(existing.map(folderSlug));
+  let next = Math.max(0, ...existing.map(n => Number(n.split('_')[0]) || 0)) + 1;
+  for (const [slug, r] of entries) {
+    if (!r || !r.folder || have.has(slug) || folderSlug(r.folder) !== slug) continue;
+    const folder = String(next).padStart(2, '0') + '_' + r.folder;
+    const rel = `${CLIENTS}/${folder}`;
+    if (dryRun) { made.push({ folder, note: r.notePath || null, dryRun: true }); next++; continue; }
+    mkdirSync(join(VAULT, rel, 'Invoices'), { recursive: true });
+    writeFileSync(join(VAULT, rel, 'Client Profile.md'), profileText(r, today));
+    writeFileSync(join(VAULT, rel, 'Brain Dump.md'), ['---', `tags: [brain-dump, ${slug}]`, `updated: ${today}`, '---', '', `# Brain Dump: ${r.name}`, ''].join('\n'));
+    let moved = null;
+    if (r.notePath && r.notePath.startsWith(`${CLIENTS}/${PROSPECTS}/`) && !r.notePath.includes('..')) {
+      try { renameSync(join(VAULT, r.notePath), join(VAULT, rel, basename(r.notePath))); moved = r.notePath; } catch { /* the note was moved or renamed already */ }
+    }
+    made.push({ folder, note: moved });
+    have.add(slug); next++;
+  }
+  return made;
+}
+const newClients = makeNewClientFolders(downloadNewClients());
+for (const n of newClients) console.log(`${n.dryRun ? 'Would make' : 'Made'} client folder ${n.folder}${n.note ? ' and moved ' + n.note + ' into it' : ''}`);
 
 const clientFolders = readdirSync(join(VAULT, CLIENTS), { withFileTypes: true })
   .filter(d => d.isDirectory() && /^\d+_/.test(d.name) && !/^00_/.test(d.name))

@@ -4,6 +4,7 @@
 // Session: an HMAC-signed cookie (ADMIN_SESSION_KEY secret), 12 hours. Only emails on ALLOWED_AUDIT_EMAILS get in.
 import { EMAIL_CAP } from './accounts.js';
 import { billingAdmin, xeroRoutes } from './client-billing.js';
+import { xeroSetup, PATH as XERO_SETUP_PATH } from './xero-setup.js';
 import { deskClients } from './desk-clients.js';
 import adminHtml from '../private/admin.html';
 import { getInvite, putInvite, updateInvite, listInvites, inviteState, invitePages, newToken, PAGES } from './rate-card.js';
@@ -351,6 +352,8 @@ export async function admin(request, url, env) {
     const ids = Object.values(billing).filter(b => b && !b.former && b.deskId).map(b => b.deskId);
     return json(await deskClients(env, ids));
   }
+  // A won deal set up in Xero from its card: contact, first invoice, Billing card, client folder request (xero-setup.js)
+  if (XERO_SETUP_PATH.test(path)) return xeroSetup(request, path, env, email);
   // Client billing, former clients and the Xero sync
   if (path.startsWith('/admin/api/billing') || path.startsWith('/admin/api/xero/')) return billingAdmin(request, path, env);
 

@@ -152,6 +152,12 @@ async function withInvites(env, deals, invite) {
   return deals;
 }
 
+/** One deal as the board shows it (saved record merged with its note), or null. For the Won-to-Xero set-up. */
+export async function dealById(env, id) {
+  const [{ data }, { notes }] = await Promise.all([loadRecords(env), loadNotes(env)]);
+  return mergeDeals(data.deals, notes).find(d => d.id === id) || null;
+}
+
 async function listDeals(env, invite) {
   const [{ data }, { notes, syncedAt }] = await Promise.all([loadRecords(env), loadNotes(env)]);
   const deals = mergeDeals(data.deals, notes);

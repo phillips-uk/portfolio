@@ -135,7 +135,7 @@ function fixtures() {
     deal(6, 'Example Brewery Ltd', 'Proposal sent', { contact: 'Robin Example', email: 'robin@example.com', nextStep: 'Follow up', nextDate: day(-2), values: [{ id: 'f6', label: 'Shopping feed', amount: 700, basis: 'one-off' }], history: [{ to: 'Lead', at: at(-20) }, { from: 'Talking', to: 'Proposal sent', at: at(-3, 15, 40) }], updatedAt: at(-3, 15, 40) }),
     deal(7, 'Example Opticians', 'Proposal sent', { contact: '', email: LONG_EMAIL, nextStep: 'Waiting on their reply', values: [{ id: 'f7', label: 'Google Ads', amount: 900, basis: 'one-off' }] }),
     deal(8, 'Example Estate Agents', 'Refining proposal', { contact: 'Kim Example', nextStep: 'Revised proposal with the second option priced on its own, plus the tracking audit as a one-off; they want it before their board meets on Thursday so the figures can go in the pack', nextDate: day(7), values: [{ id: 'f8', label: 'Ads and tracking', amount: 1300, basis: 'one-off' }] }),
-    deal(9, 'Example Kitchens Ltd', 'Won', { contact: 'Dee Example', values: [{ id: 'f9', label: 'Google Ads', amount: 500, basis: 'monthly' }] }),
+    deal(9, 'Example Kitchens Ltd', 'Won', { contact: 'Dee Example', email: 'dee@example.com', values: [{ id: 'f9', label: 'Google Ads', amount: 500, basis: 'monthly' }] }),
     deal(10, 'Example Tutors', 'Lost', { contact: 'Mo Example', nextStep: 'Went with someone else' }),
     deal(11, 'Example Printers Ltd', 'Talking', { contact: 'Lee Example', nextStep: 'Wait for the new year', archivedAt: at(-2), labels: [LBL[0].id] }),
   ];
@@ -498,6 +498,28 @@ function server() {
     m = p.match(/^\/admin\/api\/billing\/([^/]+)(\/former)?$/);
     if (m && post) { const b = await readBody(req); F.billing.clients[m[1]] = m[2] ? { ...F.billing.clients[m[1]], former: b.former, formerAt: b.former ? new Date().toISOString() : null } : { ...F.billing.clients[m[1]], ...b, fee: b.fee === '' ? null : Number(b.fee), day: Number(b.day) || null }; return json(res, F.billing); }
     if (p === '/admin/api/xero/sync') return json(res, F.billing);
+    // Set up in Xero on a Won card (cloudflare/src/xero-setup.js). PREVIEW_XERO=read-only or =off shows the reconnect / connect notice.
+    m = p.match(/^\/admin\/api\/xero\/setup\/(d_[a-f0-9]{16})$/);
+    if (m) {
+      F.setups = F.setups || {};
+      const d = F.deals.find(x => x.id === m[1]) || {};
+      const mode = process.env.PREVIEW_XERO || 'write';
+      const xero = { connected: mode !== 'off', canWrite: mode === 'write', connectUrl: '/admin/xero/connect' };
+      const [first, ...rest] = String(d.contact || '').split(' ');
+      const prefill = { name: d.name || '', first: first || '', last: rest.join(' '), email: d.email || '', address1: '', address2: '', city: '', postcode: '', terms: 7, date: day(0),
+        fees: (d.values || []).filter(v => v.amount > 0).map(v => ({ id: v.id, label: v.label, amount: v.amount, basis: v.basis, tick: v.basis !== 'daily' })), reference: ((d.values || [])[0] || {}).label || '' };
+      if (!post) return json(res, { xero, setup: F.setups[m[1]] || null, prefill, match: null });
+      const b = await readBody(req);
+      for (const [k, label] of [['name', 'business name'], ['first', 'first name'], ['email', 'email for invoices'], ['address1', 'first line of the address'], ['city', 'town or city'], ['postcode', 'postcode']]) {
+        if (!b[k]) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: 'Enter the ' + label + '.', field: k })); }
+      }
+      const total = (d.values || []).filter(v => (b.fees || []).includes(v.id)).reduce((t, v) => t + v.amount, 0);
+      const terms = b.terms === '' ? 7 : Number(b.terms);
+      const due = new Date(new Date(b.date + 'T12:00:00Z').getTime() + terms * 864e5).toISOString().slice(0, 10);
+      F.setups[m[1]] = { dealId: m[1], contactId: 'x9', contactName: b.name, at: new Date().toISOString(), terms, slug: 'example-kitchens-ltd', folder: b.name, folderMade: null, contactUrl: 'https://go.xero.com/Contacts/View/x9',
+        ...(b.invoice ? { invoiceId: 'i9', number: 'INV-0043', total, date: b.date, due, status: b.send ? 'AUTHORISED' : 'DRAFT', sentAt: b.send ? new Date().toISOString() : null, invoiceUrl: 'https://go.xero.com/AccountsReceivable/View.aspx?InvoiceID=i9' } : {}) };
+      return json(res, { ok: true, xero, setup: F.setups[m[1]], prefill });
+    }
     if (p === '/admin/api/settings') return json(res, { email: { month: day(0).slice(0, 7), sent: 142, cap: 900 } });
     // the data shape check (cloudflare/src/shape-check.js): one table to fix, one as expected, one not checked
     if (p === '/admin/api/health/shape') { if (post) F.shape.ranAt = new Date().toISOString(), F.shape.by = 'now'; return json(res, { result: F.shape }); }
