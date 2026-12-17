@@ -90,7 +90,10 @@ for (const fn of ['openPart', 'renderSitePage', 'pictureField', 'listBlock', 'sa
 for (const s of ['.se-grid', '.se-panel', '.se-fit {', 'se-tbox']) assert.ok(!html.includes(s), s + ' is in the platform’s styles now');
 assert.ok(html.includes("window.PhillipsEditor.adminAdapter(api)"));
 assert.match(html, /toast: toast, ask: ask, listRow: listRow,/);
-assert.match(html, /toastLink: function \(text, label, href\) \{ toast\(text, false, \{ label: label, fn: function \(\) \{ window\.open\(href, '_blank', 'noopener'\); \} \}\); lastUndo = null; \}/, 'Open the site is a link, never an undo');
+assert.match(html, /toastLink: function \(text, label, href\) \{ toast\(text, false, \{ label: label, href: href \}\); \}/, 'Open the site is a link, never an undo');
+// a real link in a new tab, so the admin stays open (Editor Tester fixes 4, rule 10: the E7 blind tester lost the editor)
+assert.ok(html.includes("var a = el('a', 'toast-act', act.label); a.href = act.href; a.target = '_blank'; a.rel = 'noopener';"));
+assert.ok(!/act\.href[\s\S]{0,200}lastUndo = act/.test(html.slice(html.indexOf('function toast('), html.indexOf('function toast(') + 900)), 'never an undo');
 assert.match(html, /site: \{ host: 'phillips-uk\.com', initial: 'P', me: 'LP', url: '\/', mark: '<svg /);
 assert.ok(html.includes("place: document.querySelector('[data-pane=\"editor\"]'),"));
 assert.ok(html.includes("base: '#editor',"));

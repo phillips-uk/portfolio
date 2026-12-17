@@ -372,7 +372,7 @@ function server() {
       page.settings = { draft: false, end: ' | Phillips.', google: { title: SS['seo.title'] + ' | Phillips.', description: SS['seo.description'], site: 'Phillips.' }, fields: [
         Object.assign(field('seo.title', 'Page title', SS['seo.title'], 60, 'chars'), { help: 'Google usually shows this title. Your site name is added for you.' }),
         Object.assign(field('seo.description', 'Description', SS['seo.description'], 155, 'chars', true), { help: 'The two lines under it.' }),
-        { id: 'seo.picture', kind: 'picture', label: 'Picture when shared', help: 'It can appear in messages or posts that share the page.', value: SS.pic, live: null, alt: { max: 25, unit: 'words' }, spot: 'share', onPage: false, minWidth: 1200, draft: false,
+        { id: 'seo.picture', kind: 'picture', label: 'Picture when this page is shared', help: 'It can appear in messages or posts that share the page.', value: SS.pic, live: null, alt: { max: 25, unit: 'words' }, spot: 'share', onPage: false, minWidth: 1200, draft: false,
           shapes: [{ name: 'share', ratio: [1200, 630], width: 1200, height: 630, scales: [1], type: 'image/jpeg' }], history: [] },
       ] };
       const faqPart = page.parts.find(x => x.key === 'faq'), items = [];

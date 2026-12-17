@@ -962,7 +962,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .adm-key kbd { min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); box-shadow: 0 1px 0 var(--line-2); font: 600 13px/22px var(--body); color: var(--text); text-align: center; }
 /* the toast's action (Undo) on ink, and its tick */
 .toast .dash-i { width: 20px; height: 20px; flex: none; }
-.toast-act { padding: 0; border: 0; background: none; color: var(--brand-on-ink); font: 600 15px/1.45 var(--body); cursor: pointer; white-space: nowrap; }
+.toast-act { padding: 0; border: 0; background: none; color: var(--brand-on-ink); font: 600 15px/1.45 var(--body); cursor: pointer; white-space: nowrap; text-decoration: none; }
 .toast-act:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 619.98px) { .toast-act { font-size: 14px; } }
 /* the open card: In {stage} and its save line, labels and their picker, Done under the next step, the checklist */
@@ -4004,7 +4004,12 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var t = $('toast'); t.innerHTML = '';
     if (act) t.insertAdjacentHTML('beforeend', icon('tick'));
     t.appendChild(el('span', null, text));
-    if (act) {
+    if (act && act.href) {
+      // a link (Open the site): a real new tab, so the admin stays open (Editor Tester fixes 4, rule 10)
+      var a = el('a', 'toast-act', act.label); a.href = act.href; a.target = '_blank'; a.rel = 'noopener';
+      a.addEventListener('click', function () { t.className = 'toast'; });
+      t.appendChild(a); lastUndo = null;
+    } else if (act) {
       var b = el('button', 'toast-act', act.label); b.type = 'button';
       b.addEventListener('click', function () { t.className = 'toast'; lastUndo = null; act.fn(); });
       t.appendChild(b); lastUndo = act;
@@ -5800,7 +5805,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     ui: {
       toast: toast, ask: ask, listRow: listRow,
       // a message with one link: not an undo, so Cmd+Z never follows it
-      toastLink: function (text, label, href) { toast(text, false, { label: label, fn: function () { window.open(href, '_blank', 'noopener'); } }); lastUndo = null; },
+      toastLink: function (text, label, href) { toast(text, false, { label: label, href: href }); },
       // Need a hand? (Editor E7, P08): the site's contact form, with the screen named in what it sends
       contact: function (screen) { window.open('/?from=' + encodeURIComponent(screen) + '#contact', '_blank', 'noopener'); }
     },
