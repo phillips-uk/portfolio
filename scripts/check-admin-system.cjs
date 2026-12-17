@@ -80,6 +80,8 @@ const SCREENS = [
   ['prospects', 'card drawer', "document.querySelector('.adm-deal').click()", { h1: 'Prospects', layer: 'dw', see: ['Example Cafe Ltd', S.EMAIL] }],
   // the Trello-style parts (5 Dec 2026): the card menu, the filter panel (a sheet on phones), the Archived tab and an
   // archived card, the label picker, and the shortcuts list (desktop only: below 1024 there is no button for it)
+  // a Won card's Set up in Xero section (cloudflare/src/xero-setup.js), scrolled into view
+  ['prospects', 'won card xero set-up', "location.hash = '#prospects/d_10090123456789ab'; setTimeout(() => document.getElementById('dw-xr-sec').scrollIntoView(), 500)", { h1: 'Prospects', layer: 'dw', see: ['Set up in Xero', 'Payment terms', 'Approve and email', 'Example Kitchens Ltd'] }],
   ['prospects', 'card menu', "document.querySelector('.adm-deal-mn').click()", { h1: 'Prospects', on: TAB('.adm-deal-mn'), see: ['Open card', 'Move to', 'Mark next step done', 'Archive'] }],
   ['prospects', 'filter panel', "document.getElementById('p-filter').click()", { h1: 'Prospects', on: TAB('#p-filter'), see: ['Filter cards', 'Referral', 'No changes for 14 days or more'] }],
   ['prospects', 'archived tab', "document.querySelector('#p-tabs [data-t=archived]').click()", { h1: 'Prospects', on: "document.getElementById('board').dataset.tab === 'archived'", see: ['Example Printers Ltd'] }],

@@ -2,7 +2,8 @@
 // Phillips. invoices read from Xero once a day, for the revenue tiles on Overview. Clients can be moved to "former
 // clients" here (their Obsidian folder is never touched).
 //
-// Xero: read only (invoices and contacts), through The Director's Office Xero app (Starter tier, free, one of its five
+// Xero: reads invoices and contacts; since 17 Dec 2026 it can also add a contact and an invoice for a won deal
+// (xero-setup.js, Lewis's button only; needs the connection made again once to grant the write scopes), through The Director's Office Xero app (Starter tier, free, one of its five
 // connections; redirect address https://www.phillips-uk.com/admin/xero/callback added 22 Nov 2026). Secrets set on this
 // Worker: XERO_CLIENT_ID, XERO_CLIENT_SECRET (the app's second secret) and XERO_TOKEN_KEY (seals the tokens in R2).
 // Only invoice lines tagged Brand = "Phillips." count, so The Director's Office work in the same books stays out.
@@ -11,7 +12,10 @@ import { seal, unseal } from './seal.js';
 const BILLING = 'admin/client-billing.json';
 const XERO = 'admin/xero.json';
 const INVOICES = 'admin/xero-invoices.json';
-const SCOPES = 'offline_access accounting.invoices.read accounting.contacts.read'; // contacts kept for linking later
+// Write scopes (accounting.invoices, accounting.contacts) for the Won-to-Xero set-up; a connection made before 17 Dec 2026
+// holds only the read ones, which canWrite() reports so the admin asks Lewis to reconnect.
+const SCOPES = 'offline_access accounting.invoices.read accounting.contacts.read accounting.invoices accounting.contacts';
+export const WRITE_SCOPES = ['accounting.invoices', 'accounting.contacts'];
 const LOGIN = 'https://login.xero.com/identity/connect/authorize';
 const TOKEN = 'https://identity.xero.com/connect/token';
 const REVOKE = 'https://identity.xero.com/connect/revocation';
@@ -54,6 +58,9 @@ export function cleanBilling(b) {
   out.xeroContactName = out.xeroContactId ? String(b.xeroContactName || '').slice(0, 120) : null;
   out.deskId = b.deskId && /^[A-Za-z0-9_-]{6,64}$/.test(String(b.deskId)) ? String(b.deskId) : null;
   out.deskName = out.deskId ? String(b.deskName || '').slice(0, 120) : null;
+  const terms = b.terms === '' || b.terms == null ? null : Number(b.terms);
+  if (terms != null && !(Number.isInteger(terms) && terms >= 0 && terms <= 120)) return { error: 'Payment terms are a number of days, 0 to 120.' };
+  out.terms = terms;
   out.note = String(b.note || '').slice(0, 300);
   return { value: out };
 }
@@ -135,7 +142,7 @@ async function tokenCall(env, body) {
   const j = await res.json().catch(() => ({}));
   if (res.status === 400 && /invalid_grant/.test(j.error || '')) throw new Error('Xero ended the connection. Connect it again.');
   if (!res.ok || !j.access_token) throw new Error('Xero sign-in failed (' + res.status + (j.error ? ', ' + j.error : '') + ')');
-  return { access: j.access_token, refresh: j.refresh_token, expires_at: Date.now() + Number(j.expires_in || 1800) * 1000 };
+  return { access: j.access_token, refresh: j.refresh_token, expires_at: Date.now() + Number(j.expires_in || 1800) * 1000, scope: String(j.scope || '') };
 }
 async function xeroGet(url, access, tenantId) {
   const headers = { Authorization: 'Bearer ' + access, Accept: 'application/json' };
@@ -161,6 +168,37 @@ async function readConnection(env) {
 async function saveConnection(env, c) {
   const { tokens, ...rest } = c;
   await putJSON(env, XERO, { ...rest, sealed: await seal(env.XERO_TOKEN_KEY, tokens) });
+}
+
+/** True when the granted scopes include every write scope (a scope list Xero sends back, space separated). */
+export const canWrite = scope => { const got = new Set(String(scope || '').split(/\s+/)); return WRITE_SCOPES.every(s => got.has(s)); };
+
+/** The connection as the Won-to-Xero set-up needs it: connected, may write, and an authorised caller. Never throws. */
+export async function xeroSession(env) {
+  if (!xeroReady(env)) return { connected: false, canWrite: false };
+  let c;
+  try { c = await readConnection(env); } catch { return { connected: false, canWrite: false }; }
+  if (!c) return { connected: false, canWrite: false };
+  const out = { connected: true, canWrite: canWrite(c.tokens.scope), tenantName: c.tenantName || '' };
+  out.call = async (method, path, body, idempotencyKey) => {
+    if (!c.tokens.expires_at || c.tokens.expires_at < Date.now() + 60e3) {
+      c.tokens = await tokenCall(env, { grant_type: 'refresh_token', refresh_token: c.tokens.refresh });
+      await saveConnection(env, c);
+    }
+    const headers = { Authorization: 'Bearer ' + c.tokens.access, Accept: 'application/json', 'xero-tenant-id': c.tenantId };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
+    const res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    if (res.status === 204) return {};
+    const j = await res.json().catch(() => null);
+    if (res.ok) return j || {};
+    if (res.status === 401 || res.status === 403) throw new Error('Xero refused the connection. Reconnect it.');
+    if (res.status === 429) throw new Error('Xero asked us to slow down. Try again in a minute.');
+    const ve = j && j.Elements && j.Elements[0] && j.Elements[0].ValidationErrors;
+    const why = (ve && ve.map(v => v.Message).join(' ')) || (j && (j.Detail || j.Message || j.Title)) || ('error ' + res.status);
+    throw new Error(String(why).slice(0, 240));
+  };
+  return out;
 }
 
 /** Reads the last two years of sales invoices and the customer list, keeps the Phillips. part. Never throws. */

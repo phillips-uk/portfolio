@@ -1055,6 +1055,19 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .link-note { padding: 12px 16px; border-radius: 12px; background: var(--sunk); font: 400 15px/1.5 var(--body); color: var(--text-2); }
 .link-note a { color: var(--brand); }
 .hint { font: 400 13px/1.5 var(--body); color: var(--muted); }
+/* Set up in Xero (a Won card; Copy Desk ui-admin-xero-setup, Figma page 18 "Admin · P. Xero set-up") */
+#xr-body, #xr-inv { display: flex; flex-direction: column; gap: 16px; }
+#xr-inv[hidden] { display: none; }
+#dw-xr-sec .xr-h { margin: 8px 0 0; font: 700 15px/1.3 var(--body); color: var(--text); }
+#dw-xr-sec .xr-terms { max-width: 200px; }
+#dw-xr-sec .xr-fees { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+#dw-xr-sec .xr-sum { font: 600 15px/1.4 var(--body); color: var(--text); }
+#dw-xr-sec .xr-go { align-self: flex-start; }
+#dw-xr-sec .xr-err { margin: 0; font: 600 14px/1.45 var(--body); color: var(--bad); }
+#dw-xr-sec .xr-rows { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+#dw-xr-sec .xr-rows li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 400 15px/1.45 var(--body); color: var(--text); }
+#dw-xr-sec .dash-notice p { margin: 0; flex: 1 1 240px; }
+@media (max-width: 619.98px) { #dw-xr-sec .xr-h, #dw-xr-sec .xr-sum, #dw-xr-sec .xr-rows li, #dw-xr-sec .xr-err { font-size: 16px; } }
 .msg { font: 400 15px/1.45 var(--body); color: var(--text); }
 .msg:not(:empty)::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 2px 0; border-radius: 50%; background: var(--brand); }
 @media (max-width: 619.98px) {
@@ -1887,6 +1900,11 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
           <label class="fld" for="dw-proposal">Proposal link<input type="url" id="dw-proposal" maxlength="500" placeholder="https://"></label>
           <label class="fld" for="dw-invite">Invite link<select id="dw-invite"></select></label>
         </div>
+      </div>
+      <div class="adm-sec" id="dw-xr-sec" hidden>
+        <h3>Set up in Xero</h3>
+        <p class="hint">Adds the client to Xero and, if you choose, raises their first invoice.</p>
+        <div id="xr-body"></div>
       </div>
       <div class="adm-sec" id="dw-ck-sec">
         <div class="adm-sec-h"><h3>Checklist</h3><span id="dw-ck-n"></span></div>
@@ -4243,8 +4261,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   // The open card saves each change as it is made (Lewis, 5 Dec 2026): the line under the name says Saving…, Saved, or
   // Not saved with the reason and Try again. A new card is still added with its button. Writes to a card go one at a
   // time, in order; `cur` holds the open card's id, which changes when a note card is saved for the first time.
-  var SEC_CARD = ['dw-lb-sec', 'dw-st-sec', 'dw-ck-sec', 'dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
-  var SEC_NEW = ['dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-st-sec', 'dw-lb-sec', 'dw-ck-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
+  var SEC_CARD = ['dw-lb-sec', 'dw-st-sec', 'dw-xr-sec', 'dw-ck-sec', 'dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
+  var SEC_NEW = ['dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-st-sec', 'dw-xr-sec', 'dw-lb-sec', 'dw-ck-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
   var cur = { id: null }, drawerRun = 0, saveTimer = null, saveState = '', writing = Promise.resolve(), queued = 0;
   function enqueue(fn) { var p = writing.then(fn, fn); writing = p.then(function () {}, function () {}); return p; }
   function writeCard(t, body) {
@@ -4382,7 +4400,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('dw').hidden && $('cf').hidden) closeDrawer(false); });
   $('dw-form').addEventListener('submit', function (e) { e.preventDefault(); if (editing) autoSave(); else save(); });
   // changes to the card's fields save by themselves: typing after a pause, a choice or a field left at once
-  function ownSave(t) { return !t.closest || t.closest('#dw-cm-sec, #dw-att-sec, #dw-ck-sec, #dw-lb-sec, #dw-done-row') || t.id === 'dw-preset'; }
+  function ownSave(t) { return !t.closest || t.closest('#dw-cm-sec, #dw-att-sec, #dw-ck-sec, #dw-lb-sec, #dw-done-row, #dw-xr-sec') || t.id === 'dw-preset'; }
   $('dw-form').addEventListener('input', function (e) {
     if (!editing || ownSave(e.target)) return;
     if (e.target.id === 'dw-next') syncDone();
@@ -4608,7 +4626,143 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     if (open) { editing = saved; drawCardExtras(); }
     afterChange();
   }
-  function drawCardExtras() { drawComments(); drawFiles(); drawJump(); drawLabels(); drawPicker(); drawChecklist(); drawHistory(); drawFoot(); }
+  function drawCardExtras() { drawComments(); drawFiles(); drawJump(); drawLabels(); drawPicker(); drawChecklist(); drawHistory(); drawFoot(); drawXero(); }
+
+  // ---- Set up in Xero: shown on a card at Won (xero-setup.js; words: Copy Desk ui-admin-xero-setup) ----
+  var xr = { run: 0, id: null, data: null, send: true, busy: false };
+  function xrPath(id) { return '/admin/api/xero/setup/' + encodeURIComponent(id); }
+  function xrDay(s) { return s ? new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+  function xrAdd(s, n) { var d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function drawXero() {
+    var sec = $('dw-xr-sec'), d = editing;
+    var won = !!(d && d.id && stageOf($('dw-stage').value) === 'Won');
+    sec.hidden = !won;
+    if (!won) return;
+    if (xr.id === d.id && xr.data) { xrRender(); return; }
+    var run = ++xr.run; xr.id = d.id; xr.data = null;
+    var body = $('xr-body'); body.innerHTML = ''; body.appendChild(el('p', 'hint', 'Loading…'));
+    api(xrPath(d.id)).then(function (data) { if (run === xr.run) { xr.data = data; xrRender(); } }, function (err) {
+      if (run !== xr.run) return; body.innerHTML = ''; body.appendChild(el('p', 'xr-err', errText(err)));
+    });
+  }
+  function xrNotice(text, label, href) {
+    var n = el('div', 'dash-notice'); n.innerHTML = icon('info'); n.appendChild(el('p', null, text));
+    var a = link(href, label, 'btn sm'); a.target = ''; a.rel = ''; n.appendChild(a); return n;
+  }
+  function xrRender(error) {
+    var body = $('xr-body'), data = xr.data; body.innerHTML = '';
+    if (!data) return;
+    var st = data.setup;
+    if (st && st.contactId && (st.invoiceId || st.noInvoice) && !error) { xrDone(body, st); return; }
+    if (!data.xero.connected) { body.appendChild(xrNotice("Xero isn't connected. Connect it to set up clients here.", 'Connect Xero', data.xero.connectUrl)); return; }
+    if (!data.xero.canWrite) { body.appendChild(xrNotice("The admin's Xero connection is read-only. Reconnect it to add contacts and invoices.", 'Reconnect Xero', data.xero.connectUrl)); return; }
+    if (st && st.contactId) { xrDone(body, st, true); }
+    xrForm(body, data.prefill, st, data.match);
+    if (error) { var e = el('p', 'xr-err', error); e.setAttribute('role', 'alert'); body.appendChild(e); }
+  }
+  function xrField(id, label, value, type, extra) {
+    var l = el('label', 'fld'); l.htmlFor = id; l.appendChild(document.createTextNode(label));
+    var i = el('input'); i.id = id; i.type = type || 'text'; i.value = value == null ? '' : value;
+    Object.keys(extra || {}).forEach(function (k) { i.setAttribute(k, extra[k]); });
+    l.appendChild(i); return l;
+  }
+  function xrForm(body, pf, st, match) {
+    var hasContact = !!(st && st.contactId);
+    if (!hasContact) {
+      if (match) {
+        var m = el('p', 'hint', 'Already in Xero as ' + match.name + '.'); body.appendChild(m);
+        var mc = el('label', 'adm-chk'); var mi = el('input'); mi.type = 'checkbox'; mi.id = 'xr-use'; mi.checked = true; mi.value = match.id; mc.appendChild(mi); mc.appendChild(document.createTextNode('Use this contact')); body.appendChild(mc);
+      }
+      body.appendChild(el('h4', 'xr-h', 'Client'));
+      body.appendChild(xrField('xr-name', 'Business name', pf.name, 'text', { maxlength: 120, autocomplete: 'organization' }));
+      var g1 = el('div', 'adm-g2'); g1.appendChild(xrField('xr-first', 'First name', pf.first, 'text', { maxlength: 60 })); g1.appendChild(xrField('xr-last', 'Last name', pf.last, 'text', { maxlength: 60 })); body.appendChild(g1);
+      body.appendChild(xrField('xr-email', 'Email for invoices', pf.email, 'email', { maxlength: 160, inputmode: 'email' }));
+      var g2 = el('div', 'adm-g2'); g2.appendChild(xrField('xr-a1', 'Address line 1', pf.address1, 'text', { maxlength: 120 })); g2.appendChild(xrField('xr-a2', 'Address line 2', pf.address2, 'text', { maxlength: 120 })); body.appendChild(g2);
+      var g3 = el('div', 'adm-g2'); g3.appendChild(xrField('xr-city', 'Town or city', pf.city, 'text', { maxlength: 60 })); g3.appendChild(xrField('xr-pc', 'Postcode', pf.postcode, 'text', { maxlength: 12, autocapitalize: 'characters' })); body.appendChild(g3);
+      var t = xrField('xr-terms', 'Payment terms', pf.terms, 'number', { min: 0, max: 120, step: 1, inputmode: 'numeric' }); t.classList.add('xr-terms'); body.appendChild(t);
+      body.appendChild(el('p', 'hint', 'Days from invoice date. Default: 7.'));
+    }
+    var invWrap = el('div'); invWrap.id = 'xr-inv';
+    invWrap.appendChild(el('h4', 'xr-h', 'First invoice'));
+    invWrap.appendChild(el('p', 'hint', 'Tick the fees to bill now.'));
+    var ul = el('ul', 'xr-fees');
+    (pf.fees || []).forEach(function (f) {
+      var li = el('li'), lb = el('label', 'adm-chk'), cb = el('input'); cb.type = 'checkbox'; cb.value = f.id; cb.checked = !!f.tick; cb.className = 'xr-fee'; cb.setAttribute('data-amount', f.amount);
+      lb.appendChild(cb); lb.appendChild(document.createTextNode(f.label + ', ' + gbp(f.amount) + (f.basis === 'monthly' ? ' a month' : f.basis === 'daily' ? ' a day' : ''))); li.appendChild(lb); ul.appendChild(li);
+    });
+    invWrap.appendChild(ul);
+    var g4 = el('div', 'adm-g2'); g4.appendChild(xrField('xr-date', 'Invoice date', pf.date, 'date')); g4.appendChild(xrField('xr-ref', 'Reference', pf.reference, 'text', { maxlength: 100 })); invWrap.appendChild(g4);
+    var sum = el('p', 'xr-sum'); sum.id = 'xr-sum'; invWrap.appendChild(sum);
+    var seg = el('div', 'adm-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'What happens to the invoice');
+    [['draft', 'Save as draft'], ['send', 'Approve and email']].forEach(function (o) {
+      var b = el('button', null, o[1]); b.type = 'button'; b.setAttribute('data-v', o[0]); b.setAttribute('aria-pressed', String((o[0] === 'send') === xr.send));
+      b.addEventListener('click', function () { xr.send = o[0] === 'send'; seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); xrSum(); });
+      seg.appendChild(b);
+    });
+    invWrap.appendChild(seg);
+    var sh = el('p', 'hint'); sh.id = 'xr-sendhint'; invWrap.appendChild(sh);
+    body.appendChild(invWrap);
+    if (!hasContact) {
+      var nc = el('label', 'adm-chk'), ni = el('input'); ni.type = 'checkbox'; ni.id = 'xr-none'; nc.appendChild(ni); nc.appendChild(document.createTextNode('Set up without an invoice')); body.appendChild(nc);
+      ni.addEventListener('change', function () { invWrap.hidden = ni.checked; });
+    }
+    var go = el('button', 'btn primary xr-go', 'Set up in Xero'); go.type = 'button'; go.id = 'xr-go'; go.addEventListener('click', xrSubmit); body.appendChild(go);
+    body.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', xrSum); i.addEventListener('change', xrSum); });
+    xrSum();
+  }
+  function xrVal(id) { var e = $(id); return e ? e.value.trim() : ''; }
+  function xrSum() {
+    var sum = $('xr-sum'); if (!sum) return;
+    var total = 0; document.querySelectorAll('#dw-xr-sec .xr-fee').forEach(function (c) { if (c.checked) total += Number(c.getAttribute('data-amount')) || 0; });
+    var terms = $('xr-terms') ? parseInt(xrVal('xr-terms'), 10) : (xr.data.setup && xr.data.setup.terms);
+    if (!(terms >= 0)) terms = 7;
+    var date = xrVal('xr-date');
+    sum.textContent = (date ? 'Due ' + xrDay(xrAdd(date, terms)) + ' · ' : '') + 'Total ' + gbp(total);
+    var email = $('xr-email') ? xrVal('xr-email') : (xr.data.prefill.email || '');
+    $('xr-sendhint').textContent = xr.send ? 'Xero emails the invoice to ' + (email || 'the client') + ' straight away.' : 'Edit, delete or send the draft in Xero.';
+  }
+  function xrDone(body, st, partial) {
+    if (!partial) body.appendChild(el('p', 'hint', 'Set up in Xero on ' + xrDay(String(st.at || '').slice(0, 10)) + '.'));
+    var ul = el('ul', 'xr-rows');
+    function row(text, href) { var li = el('li'); li.appendChild(el('span', null, text)); if (href) li.appendChild(link(href, 'Open in Xero', 'btn sm')); ul.appendChild(li); }
+    row('Contact: ' + (st.contactName || ''), st.contactUrl);
+    if (st.invoiceId) {
+      var amount = gbp(st.total);
+      row(st.sentAt ? 'Invoice ' + st.number + ', ' + amount + ', emailed, due ' + xrDay(st.due) : st.status === 'AUTHORISED' ? 'Invoice ' + st.number + ', ' + amount + ', approved, due ' + xrDay(st.due) : 'Invoice ' + st.number + ', ' + amount + ', draft', st.invoiceUrl);
+    }
+    if (!partial && st.slug) row(st.folderMade ? 'Client folder: ' + st.folderMade : 'Client folder: pending next sync');
+    body.appendChild(ul);
+  }
+  function xrSubmit() {
+    if (xr.busy || !editing) return;
+    var d = editing, data = xr.data, none = $('xr-none') && $('xr-none').checked;
+    var fees = []; document.querySelectorAll('#dw-xr-sec .xr-fee').forEach(function (c) { if (c.checked) fees.push(c.value); });
+    var st = data.setup || {};
+    var b = $('xr-name') ? {
+      name: xrVal('xr-name'), first: xrVal('xr-first'), last: xrVal('xr-last'), email: xrVal('xr-email'), address1: xrVal('xr-a1'), address2: xrVal('xr-a2'),
+      city: xrVal('xr-city'), postcode: xrVal('xr-pc'), terms: xrVal('xr-terms'), useContactId: $('xr-use') && $('xr-use').checked ? $('xr-use').value : null,
+    } : Object.assign({}, st.form || {});
+    b.invoice = !none; b.send = !none && xr.send; b.fees = fees; b.date = xrVal('xr-date'); b.reference = xrVal('xr-ref');
+    var total = 0; document.querySelectorAll('#dw-xr-sec .xr-fee').forEach(function (c) { if (c.checked) total += Number(c.getAttribute('data-amount')) || 0; });
+    var terms = parseInt(b.terms, 10); if (!(terms >= 0)) terms = st.terms != null ? st.terms : 7;
+    var confirm = b.send ? ask('Email the invoice now?', 'Xero emails an invoice for ' + gbp(total) + ' to ' + (b.email || '') + ', due ' + xrDay(xrAdd(b.date, terms)) + '. You can’t undo this from here.', 'Cancel', 'Send now', false) : Promise.resolve(true);
+    confirm.then(function (yes) {
+      if (!yes) return;
+      var go = $('xr-go'), run = xr.run; xr.busy = true; go.disabled = true; go.textContent = 'Setting up…';
+      fetch(xrPath(d.id), { method: 'POST', headers: { 'X-Admin': '1', 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(b) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+        .then(function (res) {
+          xr.busy = false; if (run !== xr.run) return;
+          if (res.status === 401) { showSignin(); return; }
+          if (res.j.setup !== undefined) { xr.data = { xero: res.j.xero || data.xero, setup: res.j.setup, prefill: data.prefill, match: data.match }; if (xr.data.setup && !xr.data.setup.form) xr.data.setup.form = b; }
+          if (res.ok) { if (none && xr.data.setup) xr.data.setup.noInvoice = true; xrRender(); toast(((xr.data.setup && xr.data.setup.contactName) || b.name) + ' is set up in Xero.'); return; }
+          xrRender(res.j.error || 'Something went wrong. Try again.');
+          var f = res.j.field && { name: 'xr-name', first: 'xr-first', email: 'xr-email', address1: 'xr-a1', city: 'xr-city', postcode: 'xr-pc', terms: 'xr-terms', date: 'xr-date' }[res.j.field];
+          if (f && $(f)) $(f).focus();
+        }, function () { xr.busy = false; if (run === xr.run) { xrRender('Something went wrong. Try again.'); } });
+    });
+  }
+  $('dw-stage').addEventListener('change', function () { drawXero(); });
 
   /* comments and files on the open card: these save at once, apart from the form */
   function cardPath(d, rest) { return '/admin/api/deals/' + encodeURIComponent(d.id) + (rest || ''); }
