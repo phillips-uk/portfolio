@@ -262,7 +262,9 @@ function server() {
     // The Website editor (Site place, Pages tab): example answers shaped like the Site Platform's door
     // the Editor's pages (stage E1): each page's waiting changes, the footer's apart, and the last publish
     // stage E4: the site's page designs, a new page still in draft, and a page taken down (each page's links counted)
-    if (p === '/admin/api/site/pages') return json(res, { groups: ['Main pages', 'Services', 'Legal'], drafts: 2, days: [], footer: { drafts: 1, changedAt: at(0, 3) }, publishedAt: at(-2, 18, 20),
+    if (p === '/admin/api/site/pages') return json(res, { groups: ['Main pages', 'Services', 'Legal'], drafts: 2, days: [], footer: { drafts: 1, changedAt: at(0, 3), unfinished: [] }, publishedAt: at(-2, 18, 20),
+      // stage E5: the top bar's changes apart from the footer's, and the pages the host serves for Goes to
+      top: { drafts: 0, changedAt: null }, linkPages: [{ path: '/free-checks', href: '/free-checks/', name: 'All free checks', group: 'Free checks' }],
       designs: [['service', 'Service page', 'For one service, like Google Ads.', 'Services'], ['guide', 'Guide', 'A how-to article with a contents list.', 'Services'], ['simple', 'Simple page', 'Headings and text, like Privacy.', 'Main pages']].map(([id, name, line, group]) => ({ id, name, line, group, thumb: id })),
       pageGroups: ['Main pages', 'Services', 'Legal'], groupMain: { 'Main pages': '/', Services: '/', Legal: '/' }, pages: [
       { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', drafts: 1, changedAt: at(0, 2), visits: [3, 5, 4, 6, 2, 7, 5, 4, 8, 6, 5, 7, 9, 6], visitsTotal: 77, down: '', next: null, links: 0 },
@@ -285,6 +287,8 @@ function server() {
     if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo' || p === '/admin/api/site/layout' || p === '/admin/api/site/list' || p === '/admin/api/site/drafts') {
       const field = (id, label, value, max, unit, area) => ({ id, type: 'text', label, help: '', unit, max, area: !!area, value, live: value, draft: false, count: 0, history: [] });
       const page = { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', drafts: 1, savedAt: at(0, 2), google: { title: 'Example page title', description: 'Two example lines under it.', site: 'Phillips.' }, parts: [
+        { key: 'top', move: 'fixed-first', hidden: false, label: 'Top bar, on every page', first: 'Free checks', draft: false, note: 'Changes here show on every page once you publish.', shared: true, onPage: true, google: false,
+          fields: [Object.assign(field('top.button', 'Button text', 'Free checks', 4, 'words'), { type: 'button' }), Object.assign(field('top.to', 'Goes to', '/free-checks/', 200, 'chars'), { type: 'link' })] },
         { key: 'hero', move: 'fixed-first', hidden: false, label: 'Top of the page', first: 'An example heading for the page', draft: true, note: '', shared: false, onPage: true, google: false, fields: [field('hero.heading', 'Heading', 'An example heading for the page', 10, 'words'), Object.assign(field('hero.lede', 'Line under the heading', 'An example line under the heading.', 30, 'words', true), { history: [{ id: 2, value: 'An earlier example line under the heading.', at: at(-7, 0), by: 'example' }, { id: 1, value: 'The first example line.', at: at(-21, 0), by: 'example' }] })] },
         { key: 'ways', move: 'yes', hidden: false, label: 'Two ways to work together', first: 'Two ways to work together.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [
           { id: 'ways.photo', kind: 'picture', label: 'Picture', value: { src: '/images/home/ely-1000.jpg', alt: 'Ely Cathedral above the trees, seen across the fen' }, alt: { max: 25, unit: 'words' }, count: '9 / 25 words', spot: 'band', minWidth: 2384, draft: false,
@@ -294,7 +298,11 @@ function server() {
         { key: 'how', move: 'linked', hidden: false, label: 'How I work', first: 'How I work.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [field('how.heading', 'Heading', 'How I work.', 10, 'words')] },
         { key: 'faq', move: 'yes', hidden: false, label: 'Common questions', first: 'Common questions.', draft: false, note: '', shared: false, onPage: true, google: false, fields: [field('faq.section', 'Heading', 'Common questions.', 6, 'words')] },
         { key: 'experience', move: 'yes', hidden: false, label: 'Track record', first: 'An example figure', draft: false, note: '', shared: false, onPage: true, google: false, fields: [] },
-        { key: 'foot', move: 'fixed-last', hidden: false, label: 'Footer', first: 'Example footer line', draft: false, note: '', shared: true, onPage: true, google: false, fields: [field('foot.line', 'Line', 'Example footer line', 20, 'words')] },
+        // stage E5: the footer's column of links (Text and Goes to) and the top bar's button, each kept once for every page
+        { key: 'foot', move: 'fixed-last', hidden: false, label: 'Footer, on every page', first: 'Example footer line', draft: false, note: 'Changes here show on every page once you publish.', fixed: 'Privacy, Terms, Cookie settings, "Powered by Phillips." and the group links can\'t be removed.', shared: true, onPage: true, google: false,
+          fields: [field('foot.line', 'Line under the logo', 'Example footer line', 20, 'words'), field('foot.1.title', 'Column title 1', 'Services', 8, 'words'),
+            ...[['Web design', '/web-design/'], ['About', '/about/'], ['Contact form', '#contact']].flatMap(([t, to], i) => [field('foot1.' + (i + 1) + '.text', 'Text ' + (i + 1), t, 5, 'words'), Object.assign(field('foot1.' + (i + 1) + '.to', 'Goes to ' + (i + 1), to, 200, 'chars'), { type: 'link' })])],
+          lists: [{ key: 'foot1', name: 'Links', item: 'link', fixed: false, add: true, min: 1, max: 6, column: 'foot.1.title', shown: 3, items: [['Web design', 'web design'], ['About', 'about'], ['Contact form', 'contact']].map(([t], i) => ({ id: String(i + 1), title: t, words: '', hidden: false, added: false, fields: ['foot1.' + (i + 1) + '.text', 'foot1.' + (i + 1) + '.to'] })) }] },
       ] };
       // Page settings: the Google title (without the site's name ending), description and picture when shared
       const SS = SITE_SET || (SITE_SET = { 'seo.title': 'Example page title', 'seo.description': 'Two example lines under it, about what the page offers.', pic: null });
@@ -348,7 +356,7 @@ function server() {
       });
       const mvp = L.order.map(k => page.parts.find(x => x.key === k)).filter(Boolean);
       mvp.forEach(x => { x.hidden = L.hidden.includes(x.key); });
-      page.parts = [page.parts[0], ...mvp, ...page.parts.filter(x => x.move === 'fixed-last' || x.move === null)];
+      page.parts = [...page.parts.filter(x => x.move === 'fixed-first'), ...mvp, ...page.parts.filter(x => x.move === 'fixed-last' || x.move === null)];
       page.layout = L;
       // the rows the page shows, as the Editor keeps them for Undo and Redo (stage E2)
       page.snap = { own: { 'hero.heading': 'An example heading for the page', _layout: SITE_LAYOUT ? JSON.stringify(SITE_LAYOUT) : null }, shared: { 'foot.line': null } };
