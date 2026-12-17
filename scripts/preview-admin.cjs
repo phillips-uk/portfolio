@@ -267,7 +267,9 @@ function server() {
       { path: '/web-design', name: 'Web design', group: 'Services', status: 'Live', drafts: 0, changedAt: null, visits: Array(14).fill(0), visitsTotal: 0 },
       { path: '/privacy', name: 'Privacy', group: 'Legal', status: 'Live', drafts: 0, changedAt: null, visits: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], visitsTotal: 2 },
     ] });
-    if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo' || p === '/admin/api/site/layout' || p === '/admin/api/site/list') {
+    // Share preview (stage E2): one example link, to the end of 24 Dec 2026
+    if (p === '/admin/api/site/share') { const b = await readBody(req); return json(res, { link: b.act === 'stop' ? null : { token: 'k7Qm2xR9exampleLink0Aa', until: '2026-12-24', path: '/_p/preview/k7Qm2xR9exampleLink0Aa' } }); }
+    if (p === '/admin/api/site/page' || p === '/admin/api/site/save' || p === '/admin/api/site/undo' || p === '/admin/api/site/layout' || p === '/admin/api/site/list' || p === '/admin/api/site/drafts') {
       const field = (id, label, value, max, unit, area) => ({ id, type: 'text', label, help: '', unit, max, area: !!area, value, live: value, draft: false, count: 0, history: [] });
       const page = { path: '/', name: 'Home', group: 'Main pages', status: 'Draft', drafts: 1, savedAt: at(0, 2), google: { title: 'Example page title', description: 'Two example lines under it.', site: 'Phillips.' }, parts: [
         { key: 'hero', move: 'fixed-first', hidden: false, label: 'Top of the page', first: 'An example heading for the page', draft: true, note: '', shared: false, onPage: true, google: false, fields: [field('hero.heading', 'Heading', 'An example heading for the page', 10, 'words'), Object.assign(field('hero.lede', 'Line under the heading', 'An example line under the heading.', 30, 'words', true), { history: [{ id: 2, value: 'An earlier example line under the heading.', at: at(-7, 0), by: 'example' }, { id: 1, value: 'The first example line.', at: at(-21, 0), by: 'example' }] })] },
@@ -323,7 +325,10 @@ function server() {
       mvp.forEach(x => { x.hidden = L.hidden.includes(x.key); });
       page.parts = [page.parts[0], ...mvp, ...page.parts.filter(x => x.move === 'fixed-last' || x.move === null)];
       page.layout = L;
-      if (p === '/admin/api/site/layout') return json(res, { errors: {}, page });
+      // the rows the page shows, as the Editor keeps them for Undo and Redo (stage E2)
+      page.snap = { own: { 'hero.heading': 'An example heading for the page', _layout: SITE_LAYOUT ? JSON.stringify(SITE_LAYOUT) : null }, shared: { 'foot.line': null } };
+      if (p === '/admin/api/site/layout' || p === '/admin/api/site/drafts') return json(res, { errors: {}, page });
+      if (p === '/admin/api/site/undo') return json(res, { ok: true, page });
       if (p === '/admin/api/site/list') return json(res, Object.assign(listOut, { page }));
       return json(res, p === '/admin/api/site/save' ? { saved: 1, errors: {}, page } : page);
     }

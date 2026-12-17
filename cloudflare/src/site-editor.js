@@ -8,7 +8,9 @@
 //   GET  /admin/api/site/page?path=/about    one page's parts and fields
 //   POST /admin/api/site/save    { path, values: { fieldId: text } }
 //   POST /admin/api/site/publish
-//   POST /admin/api/site/undo    { path }
+//   POST /admin/api/site/undo    { path }  Discard all changes: this page's own drafts, never the footer's (E2)
+//   POST /admin/api/site/drafts  { path, drafts: { own, shared } }  Undo and Redo (E2)
+//   POST /admin/api/site/share   { path, act: get | make | stop }  Share preview (E2)
 //   POST /admin/api/site/picture multipart: path, id, file (each shape 1x and 2x, made in the browser) -> { ref }
 //   GET  /admin/site/frame?page=/about       the page with its drafts in, for the click-to-edit frame and Preview
 import { FRONT_PAGES } from './front-door.js';
@@ -122,9 +124,26 @@ async function editorCall(request, url, env, email) {
         if (!/^[a-z][a-z0-9-]{0,39}$/.test(key) || !LIST_ACTS.includes(act) || !/^[a-z0-9-]{0,40}$/.test(id) || (act !== 'add' && !id)) return json({ error: 'Bad request' }, 400);
         return json(await site.siteList(p, key, act, act === 'add' ? '' : id, email));
       }
+      // Discard all changes (Editor E2): this page's own drafts; the footer's stay. Returns { ok, page }.
       if (path === '/admin/api/site/undo') {
         const p = pagePath(body.path);
         return p ? json(await site.siteUndo(p, email)) : json({ error: 'Not found' }, 404);
+      }
+      // Undo and Redo (Editor E2): a page's drafts put back exactly as the Editor kept them before or after one change
+      if (path === '/admin/api/site/drafts') {
+        const p = pagePath(body.path);
+        if (!p) return json({ error: 'Not found' }, 404);
+        if (typeof site.siteDrafts !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const drafts = cleanDrafts(body.drafts);
+        return drafts ? json(await site.siteDrafts(p, drafts, email)) : json({ error: 'Bad request' }, 400);
+      }
+      // Share preview (Editor E2): the page's link (get), a link (make: the one that works, never a second), or stop
+      if (path === '/admin/api/site/share') {
+        const p = pagePath(body.path), act = String(body.act || '');
+        if (!p) return json({ error: 'Not found' }, 404);
+        if (typeof site.siteShare !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        if (!['get', 'make', 'stop'].includes(act)) return json({ error: 'Bad request' }, 400);
+        return json(await site.siteShare(p, act, email));
       }
     }
   } catch (err) {
@@ -137,6 +156,23 @@ async function editorCall(request, url, env, email) {
 // A new picture for a picture field. The browser has already fitted and resized it into every shape the spot needs;
 // only those small files come here. Checked here (type, size, names) and again by the platform, which keeps them in R2.
 const LIST_ACTS = ['up', 'down', 'hide', 'show', 'add'];
+// Drafts put back by Undo and Redo: { own, shared }, each { fieldId: text or null }. The platform checks every field
+// belongs to the page and every value's format; this only keeps junk out.
+export function cleanDrafts(d) {
+  if (!d || typeof d !== 'object') return null;
+  const out = { own: {}, shared: {} };
+  let n = 0;
+  for (const side of ['own', 'shared']) {
+    const v = d[side];
+    if (v == null) continue;
+    if (typeof v !== 'object' || Array.isArray(v)) return null;
+    for (const [k, x] of Object.entries(v)) {
+      if (!/^[\w.-]{1,80}$/.test(k) || !(x === null || (typeof x === 'string' && x.length <= 20000)) || ++n > 400) return null;
+      out[side][k] = x;
+    }
+  }
+  return out;
+}
 // A layout is the page's part keys in order and the hidden ones: short plain keys, each once, hidden ones among them.
 // The platform checks them against the page (fixed and linked parts); this only keeps junk out.
 const PART_KEY = /^[a-z0-9][a-z0-9-]{0,39}$/;
