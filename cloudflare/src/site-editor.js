@@ -22,6 +22,9 @@
 //   GET  /admin/api/site/details             Site details (Editor E6)
 //   POST /admin/api/site/details { values }  kept as drafts, like words
 //   GET  /admin/site/frame?page=/about       the page with its drafts in, for the click-to-edit frame and Preview
+//   GET  /admin/site/frame?page=/about&at=T  the page as published at T ('built': as first built), View version
+//   GET  /admin/api/site/versions?path=/about&offset=0  Earlier versions of this page (Tester fixes 1), 20 at a time
+//   POST /admin/api/site/versions/put { path, at }  put that version back as the page's drafts -> { errors, page }
 import { FRONT_PAGES } from './front-door.js';
 
 const NO_INDEX = { 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' };
@@ -96,7 +99,10 @@ async function editorCall(request, url, env, email) {
     if (path === '/admin/site/frame' && method === 'GET') {
       const p = pagePath(url.searchParams.get('page'));
       if (!p) return new Response('Not found', { status: 404, headers: NO_INDEX });
-      const html = await site.sitePreview(p);
+      // View version (Tester fixes 1): at, one of the page's Publish times or 'built'; the platform checks it is one
+      const at = url.searchParams.get('at');
+      if (at != null && !VERSION_AT(at)) return new Response('Not found', { status: 404, headers: NO_INDEX });
+      const html = at != null ? await site.sitePreview(p, at) : await site.sitePreview(p);
       // Same origin only: the admin reaches into this frame to outline and select the parts of the page.
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
     }
@@ -109,6 +115,11 @@ async function editorCall(request, url, env, email) {
     // Pictures and Site details (Editor E6)
     if (path === '/admin/api/site/pictures' && method === 'GET') return typeof site.sitePictures === 'function' ? json(await site.sitePictures()) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/pictures/add' && method === 'POST') return await libraryUpload(request, site, email);
+    if (path === '/admin/api/site/versions' && method === 'GET') {
+      const p = pagePath(url.searchParams.get('path')), off = Number(url.searchParams.get('offset') || 0);
+      if (!p || !Number.isInteger(off) || off < 0 || off > 100000) return json({ error: 'Not found' }, 404);
+      return typeof site.siteVersions === 'function' ? json(await site.siteVersions(p, off)) : json({ error: 'Something went wrong. Try again.' }, 503);
+    }
     if (path === '/admin/api/site/details' && method === 'GET') return typeof site.siteDetails === 'function' ? json(await site.siteDetails()) : json({ error: 'Something went wrong. Try again.' }, 503);
     // the browser's own times for one picture swap (read, make, send, save, in ms), logged and nothing kept
     if (path === '/admin/api/site/timing' && method === 'POST') {
@@ -155,6 +166,13 @@ async function editorCall(request, url, env, email) {
         return p ? json(await site.siteUndo(p, email)) : json({ error: 'Not found' }, 404);
       }
       // Undo and Redo (Editor E2): a page's drafts put back exactly as the Editor kept them before or after one change
+      // Earlier versions of this page (Tester fixes 1): put one back as the page's drafts
+      if (path === '/admin/api/site/versions/put') {
+        const p = pagePath(body.path), at = String(body.at || '');
+        if (!p || !VERSION_AT(at)) return json({ error: 'Not found' }, 404);
+        if (typeof site.siteVersionPut !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        return json(await site.siteVersionPut(p, at, email));
+      }
       if (path === '/admin/api/site/drafts') {
         const p = pagePath(body.path);
         if (!p) return json({ error: 'Not found' }, 404);
@@ -253,6 +271,8 @@ export function cleanLayout(l) {
   return { order: [...order], hidden: [...hidden], ...(added && Object.keys(added).length ? { added: { ...added } } : {}) };
 }
 
+// A version of a page (Tester fixes 1): a Publish time as the platform keeps it, or 'built' (as first built)
+export const VERSION_AT = v => typeof v === 'string' && (v === 'built' || /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(v));
 // A picture in Pictures (Editor E6): one added there, one the site was built with (its address), or a ref
 export const PIC_ID = v => (typeof v === 'string' && (/^lib:[0-9a-f]{32}\.(webp|jpg|png)$/.test(v) || /^[0-9a-f]{32}\.(webp|jpg)$/.test(v) || /^\/[\w./-]{1,200}\.(webp|jpe?g|png)$/i.test(v)) ? v : null);
 // Site details as typed: short text boxes and at most 6 social links; the platform checks each one
