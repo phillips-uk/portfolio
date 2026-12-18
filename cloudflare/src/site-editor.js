@@ -19,6 +19,7 @@
 //   POST /admin/api/site/picture multipart: path, id, file (each shape 1x and 2x, made in the browser) -> { ref }
 //   GET  /admin/api/site/pictures            Pictures (Editor E6): every picture, where each is used, counts
 //   POST /admin/api/site/pictures/add  multipart: file (the original, at most 3000 wide), tile? (480 wide JPEG) -> { picture, existing? }
+//   POST /admin/api/site/pictures/tile multipart: id, tile (an older picture's 480 wide JPEG) -> { ok } | { error }
 //   POST /admin/api/site/pictures/words  { id, alt }  set on every page that uses it, as drafts -> { picture, pages } | { error }
 //   POST /admin/api/site/pictures/remove { id, act: remove | back } -> { ok } | { error }
 //   GET  /admin/api/site/details             Site details (Editor E6)
@@ -142,6 +143,13 @@ async function editorCall(request, url, env, email) {
     // Pictures and Site details (Editor E6)
     if (path === '/admin/api/site/pictures' && method === 'GET') return typeof site.sitePictures === 'function' ? json(await site.sitePictures()) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/pictures/add' && method === 'POST') return await libraryUpload(request, site, email);
+    // a picture added before tiles: the tile the editor made from its original (Editor E10 round blind run)
+    if (path === '/admin/api/site/pictures/tile' && method === 'POST') {
+      if (typeof site.sitePictureTile !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+      let form; try { form = await request.formData(); } catch { return json({ error: 'Bad request' }, 400); }
+      const t = form.get('tile');
+      return json(await site.sitePictureTile(String(form.get('id') || ''), t && typeof t === 'object' && t.size <= 300 * 1024 ? await t.arrayBuffer() : null));
+    }
     if (path === '/admin/api/site/versions' && method === 'GET') {
       const p = pagePath(url.searchParams.get('path')), off = Number(url.searchParams.get('offset') || 0);
       if (!p || !Number.isInteger(off) || off < 0 || off > 100000) return json({ error: 'Not found' }, 404);
