@@ -18,10 +18,21 @@ const LABEL_MAX = 40;
 const MAX_CARD_LABELS = 10;
 const MAX_CHECKLIST = 50;
 const CHECK_MAX = 200;
+// Table and timeline parts (Lewis, 18 Dec 2026): owner names to pick from, a start and a due date on each card, and up to
+// 12 custom fields for the board (text, number, date or choice). Each card keeps its custom values under the field's id.
+const MAX_OWNERS = 30;
+const OWNER_MAX = 60;
+const MAX_FIELDS = 12;
+const FIELD_NAME_MAX = 40;
+const FIELD_TEXT_MAX = 200;
+const FIELD_OPTION_MAX = 40;
+const FIELD_OPTIONS_MAX = 12;
+const FIELD_TYPES = ['text', 'number', 'date', 'choice'];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 // Shown in the browser. Anything else downloads, so an uploaded web page or SVG never runs on this site.
 const INLINE = ['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'text/plain'];
 
-const TEXT_MAX = { name: 120, contact: 120, role: 80, email: 160, phone: 40, website: 200, source: 120, markets: 160, proposal: 500, invite: 80, nextStep: 200 };
+const TEXT_MAX = { name: 120, contact: 120, role: 80, email: 160, phone: 40, website: 200, source: 120, markets: 160, proposal: 500, invite: 80, nextStep: 200, owner: OWNER_MAX };
 
 class BadInput extends Error {}
 
@@ -87,6 +98,11 @@ function cleanFields(body) {
     out.nextDate = String(body.nextDate || '');
     if (out.nextDate && !/^\d{4}-\d{2}-\d{2}$/.test(out.nextDate)) throw new BadInput('The next step date is not a date.');
   }
+  for (const f of ['startDate', 'dueDate']) {
+    if (!(f in body)) continue;
+    out[f] = String(body[f] || '');
+    if (out[f] && !DATE_RE.test(out[f])) throw new BadInput(f === 'startDate' ? 'The start date is not a date.' : 'The due date is not a date.');
+  }
   if ('pricing' in body) out.pricing = body.pricing === 'choose' ? 'choose' : 'all';
   if ('values' in body) out.values = cleanFees(body.values);
   if ('checklist' in body) out.checklist = cleanChecklist(body.checklist);
@@ -105,6 +121,61 @@ function cleanChecklist(list) {
     text: oneLine(v && v.text, CHECK_MAX),
     done: !!(v && v.done),
   })).filter(v => v.text);
+}
+
+// The board's owner names (suggestions for a card's owner; a card can also be left with a name not on the list).
+function cleanOwners(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  return list.map(v => oneLine(v, OWNER_MAX)).filter(n => {
+    const k = n.toLowerCase();
+    if (!n || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).slice(0, MAX_OWNERS);
+}
+
+// The board's custom fields: each has an id (kept when sent back, else new), a name, a type and, for a choice, its options.
+function cleanFieldDefs(list, existing) {
+  if (!Array.isArray(list)) return [];
+  const known = new Set((existing || []).map(d => d.id));
+  const used = new Set();
+  return list.slice(0, MAX_FIELDS).map(v => {
+    const name = oneLine(v && v.name, FIELD_NAME_MAX);
+    if (!name) throw new BadInput('Name the field first.');
+    const type = FIELD_TYPES.includes(v && v.type) ? v.type : 'text';
+    const options = type === 'choice' && Array.isArray(v.options)
+      ? [...new Set(v.options.map(o => oneLine(o, FIELD_OPTION_MAX)).filter(Boolean))].slice(0, FIELD_OPTIONS_MAX)
+      : [];
+    if (type === 'choice' && !options.length) throw new BadInput('A choice field needs at least one option.');
+    let id = v && typeof v.id === 'string' && /^x[a-f0-9]{6}$/.test(v.id) && known.has(v.id) && !used.has(v.id) ? v.id : 'x' + hex(3);
+    used.add(id);
+    return { id, name, type, options };
+  });
+}
+
+// A card's custom values: only fields the board has, each value checked for its type. Empty values are left out.
+function cleanCustom(input, defs) {
+  const out = {};
+  for (const d of defs || []) {
+    const raw = input && input[d.id];
+    if (raw == null || raw === '') continue;
+    if (d.type === 'number') {
+      const n = Number(raw);
+      if (!isFinite(n)) throw new BadInput(d.name + ' has to be a number.');
+      out[d.id] = Math.round(n * 100) / 100;
+    } else if (d.type === 'date') {
+      const s = String(raw);
+      if (!DATE_RE.test(s)) throw new BadInput(d.name + ' is not a date.');
+      out[d.id] = s;
+    } else if (d.type === 'choice') {
+      if (d.options.includes(String(raw))) out[d.id] = String(raw);
+    } else {
+      const s = oneLine(raw, FIELD_TEXT_MAX);
+      if (s) out[d.id] = s;
+    }
+  }
+  return out;
 }
 
 // A card's labels: ids of the board's labels, each once, in the board's order.
@@ -161,7 +232,15 @@ export async function dealById(env, id) {
 async function listDeals(env, invite) {
   const [{ data }, { notes, syncedAt }] = await Promise.all([loadRecords(env), loadNotes(env)]);
   const deals = mergeDeals(data.deals, notes);
-  return { deals: await withInvites(env, deals, invite), labels: labelsOf(data), syncedAt, savedAt: data.updatedAt || null };
+  return {
+    deals: await withInvites(env, deals, invite), labels: labelsOf(data), syncedAt, savedAt: data.updatedAt || null,
+    owners: Array.isArray(data.owners) ? data.owners : [], customFields: Array.isArray(data.customFields) ? data.customFields : [],
+  };
+}
+
+// Start and due dates in the right order (a card's start can't come after its due date).
+function checkDates(start, due) {
+  if (start && due && due < start) throw new BadInput('The due date is before the start date.');
 }
 
 async function createDeal(env, input, invite) {
@@ -172,9 +251,11 @@ async function createDeal(env, input, invite) {
     if (data.deals.length >= MAX_DEALS) throw new BadInput('The funnel is full. Delete some old lost deals first.');
     const stage = fields.stage || 'Lead';
     const inStage = data.deals.filter(d => stageOf(d.stage) === stage && typeof d.rank === 'number');
+    checkDates(fields.startDate, fields.dueDate);
     const rec = {
       id: newId(), noteKey: null, name: '', contact: '', role: '', email: '', phone: '', website: '', source: '', markets: '',
       proposal: '', invite: '', nextStep: '', nextDate: '', about: '', pricing: 'all', values: [],
+      owner: '', startDate: '', dueDate: '', custom: cleanCustom(input.custom, data.customFields),
       ...fields, stage,
       rank: typeof input.rank === 'number' && isFinite(input.rank) ? input.rank : (inStage.length ? Math.min(...inStage.map(d => d.rank)) - 1 : 0),
       createdAt: now, updatedAt: now, at: {}, history: [{ at: now, from: null, to: stage }],
@@ -303,6 +384,8 @@ async function updateDeal(env, id, input, invite) {
   const saved = await mutate(env, data => {
     const { rec, current } = recordFor(data, notes, id, now);
     if ('labels' in input) fields.labels = cleanCardLabels(input.labels, data.labels);
+    if ('custom' in input) fields.custom = cleanCustom(input.custom, data.customFields);
+    checkDates('startDate' in fields ? fields.startDate : current.startDate, 'dueDate' in fields ? fields.dueDate : current.dueDate);
     if (input.doneStep === true) {
       const step = String(current.nextStep || '').trim();
       if (!step) throw new BadInput('This card has no next step to mark done.');
@@ -545,6 +628,23 @@ const renameLabel = (env, lid, input) => mutate(env, data => {
   return { label, labels: list };
 });
 
+// The owner names, replaced as a whole. Cards keep the name they have.
+const setOwners = (env, input) => mutate(env, data => {
+  data.owners = cleanOwners(input.owners);
+  return { owners: data.owners };
+});
+
+// The custom fields, replaced as a whole. A field that goes is taken off every card, and a choice card value
+// that is no longer one of the field's options is cleared.
+const setFields = (env, input) => mutate(env, data => {
+  const defs = cleanFieldDefs(input.fields, data.customFields);
+  data.customFields = defs;
+  for (const card of data.deals) {
+    if (card.custom && typeof card.custom === 'object') card.custom = cleanCustom(card.custom, defs);
+  }
+  return { customFields: defs };
+});
+
 // Removes the label from the board and from every card; the cards stay.
 const deleteLabel = (env, lid) => mutate(env, data => {
   const list = labelsOf(data);
@@ -557,6 +657,8 @@ const deleteLabel = (env, lid) => mutate(env, data => {
 // Routes under /admin/api/deals. `invite` turns an invite token into its public summary (or null); `who` is the
 // signed-in admin email, kept on comments and files.
 const LABEL_PATH = /^\/admin\/api\/deals\/labels(?:\/(l[a-f0-9]{8})(\/delete)?)?$/;
+const OWNERS_PATH = '/admin/api/deals/owners';
+const FIELDS_PATH = '/admin/api/deals/fields';
 const CARD_PATH = /^\/admin\/api\/deals\/([a-z]_[a-f0-9]{16})(?:\/(delete|comments|links|files)(?:\/([a-z][a-f0-9]{12,16})(\/delete)?)?)?$/;
 
 export async function deals(request, path, env, headers, invite, who) {
@@ -564,6 +666,8 @@ export async function deals(request, path, env, headers, invite, who) {
   try {
     if (path === '/admin/api/deals' && method === 'GET') return json(await listDeals(env, invite), 200, headers);
     if (path === '/admin/api/deals' && method === 'POST') return json(await createDeal(env, await body(request), invite), 201, headers);
+    if (path === OWNERS_PATH && method === 'POST') return json(await setOwners(env, await body(request)), 200, headers);
+    if (path === FIELDS_PATH && method === 'POST') return json(await setFields(env, await body(request)), 200, headers);
     const lm = path.match(LABEL_PATH);
     if (lm) {
       if (method !== 'POST') return json({ error: 'Not found' }, 404, headers);
