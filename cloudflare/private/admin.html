@@ -964,6 +964,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .toast .dash-i { width: 20px; height: 20px; flex: none; }
 .toast-act { padding: 0; border: 0; background: none; color: var(--brand-on-ink); font: 600 15px/1.45 var(--body); cursor: pointer; white-space: nowrap; text-decoration: none; }
 .toast-act:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* phones: the message runs the width of the screen, so its words don't stack one to a line (E10 blind run) */
+@media (max-width: 619.98px) { .toast { left: 16px; right: 16px; max-width: none; transform: translateY(16px); } .toast.show { transform: none; } .toast > span { flex: 1 1 auto; } }
 @media (max-width: 619.98px) { .toast-act { font-size: 14px; } }
 /* the open card: In {stage} and its save line, labels and their picker, Done under the next step, the checklist */
 .adm-dw-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
