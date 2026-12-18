@@ -18,7 +18,7 @@
 //   POST /admin/api/site/down    { path, to }  take a page down (to: where visitors go) or put it back (to '') (E4)
 //   POST /admin/api/site/picture multipart: path, id, file (each shape 1x and 2x, made in the browser) -> { ref }
 //   GET  /admin/api/site/pictures            Pictures (Editor E6): every picture, where each is used, counts
-//   POST /admin/api/site/pictures/add  multipart: file (the original, at most 3000 wide) -> { picture, existing? }
+//   POST /admin/api/site/pictures/add  multipart: file (the original, at most 3000 wide), tile? (480 wide JPEG) -> { picture, existing? }
 //   POST /admin/api/site/pictures/words  { id, alt }  set on every page that uses it, as drafts -> { picture, pages } | { error }
 //   POST /admin/api/site/pictures/remove { id, act: remove | back } -> { ok } | { error }
 //   GET  /admin/api/site/details             Site details (Editor E6)
@@ -419,7 +419,10 @@ async function libraryUpload(request, site, email) {
   const b = new Uint8Array(data.slice(0, 8));
   const png = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
   if (!pictureMagic(data) && !png) return json({ error: 'We can\u2019t use this file. Choose a JPEG, PNG or WebP picture.' }, 400);
-  try { return json(await site.sitePictureAdd(data, email)); } catch (err) { return json({ error: (err && err.message) || 'Something went wrong. Try again.' }, 400); }
+  // the small tile the browser made (Editor E10 round build note); the platform keeps it only if it is a JPEG
+  const t = form.get('tile');
+  const tile = t && typeof t === 'object' && t.size <= 300 * 1024 ? await t.arrayBuffer() : null;
+  try { return json(await site.sitePictureAdd(data, email, tile)); } catch (err) { return json({ error: (err && err.message) || 'Something went wrong. Try again.' }, 400); }
 }
 
 const PIC_MAX_FILES = 12, PIC_MAX_BYTES = 1.5 * 1024 * 1024;
