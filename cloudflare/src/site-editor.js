@@ -277,6 +277,13 @@ async function editorCall(request, url, env, email) {
         const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(want) && await hostOwns('/' + want, env) ? HOST_NAME : null;
         return json(await site.siteArticlesPlace(name, slug, email, owned));
       }
+      // the list page's link in the footer (Editor E10 design round): act add or remove, a waiting change
+      if (path === '/admin/api/site/features/link') {
+        if (typeof site.siteArticlesFooterLink !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const act = body.act === 'add' || body.act === 'remove' ? body.act : null;
+        if (!act) return json({ error: 'Bad request' }, 400);
+        return json(await site.siteArticlesFooterLink(act, email));
+      }
       // Articles (Editor E10): ids are the platform's own
       if (path.startsWith('/admin/api/site/article')) {
         if (typeof site.siteArticleCreate !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
