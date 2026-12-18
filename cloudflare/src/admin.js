@@ -297,7 +297,7 @@ async function getDoc(env, id) {
 }
 
 export function isAdminPath(path) {
-  return path === '/admin' || path.startsWith('/admin/api/') || path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/') || path === '/admin/site/frame' || isEditorAsset(path);
+  return path === '/admin' || path.startsWith('/admin/api/') || path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/') || path === '/admin/site/frame' || path === '/admin/site/article-frame' || isEditorAsset(path);
 }
 
 export async function admin(request, url, env) {
@@ -324,7 +324,7 @@ export async function admin(request, url, env) {
   // LinkedIn's return, the same way (linkedin.js): the Monday Brief's daily posts from Lewis's own profile
   if (path === '/admin/linkedin/callback' && method === 'GET') return linkedinRoutes(request, url, env, null);
   const email = await adminEmail(request, env);
-  if (!email) return path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/') || path === '/admin/site/frame' ? Response.redirect(url.origin + '/admin', 302) : json({ error: 'Signed out' }, 401);
+  if (!email) return path.startsWith('/admin/xero/') || path.startsWith('/admin/linkedin/') || path === '/admin/site/frame' || path === '/admin/site/article-frame' ? Response.redirect(url.origin + '/admin', 302) : json({ error: 'Signed out' }, 401);
   if (path.startsWith('/admin/linkedin/') && method === 'GET') return linkedinRoutes(request, url, env, email);
 
   // Xero's sign-in round trip for client billing (cloudflare/src/client-billing.js)
