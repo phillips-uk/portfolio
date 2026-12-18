@@ -4032,8 +4032,14 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       b.addEventListener('click', function () { t.className = 'toast'; lastUndo = null; act.fn(); });
       t.appendChild(b); lastUndo = act;
     } else if (!bad) lastUndo = null;
+    if (act && act.stay) {
+      // stays until closed or another message takes its place (E9 round blind run: Undo after Publish)
+      var x = el('button', 'toast-act', 'Close'); x.type = 'button';
+      x.addEventListener('click', function () { t.className = 'toast'; });
+      t.appendChild(x);
+    }
     t.className = 'toast show' + (bad ? ' bad' : '');
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = 'toast' + (bad ? ' bad' : ''); }, act ? 6000 : bad ? 4200 : 2200);
+    clearTimeout(toastTimer); if (!(act && act.stay)) toastTimer = setTimeout(function () { t.className = 'toast' + (bad ? ' bad' : ''); }, act ? 6000 : bad ? 4200 : 2200);
   }
   // Swap a deal in (a note card gets a new id the first time it is saved); an archived card goes to its own list.
   function putDeal(oldId, deal) {
