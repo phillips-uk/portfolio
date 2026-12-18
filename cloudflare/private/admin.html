@@ -908,6 +908,28 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
   #board.more-l, #board.more-r { -webkit-mask-image: none; mask-image: none; }
 }
 
+/* Prospects: the view tabs, the table and the timeline (18 Dec 2026; Figma page 18 "Admin · P. Prospects table" and "timeline") */
+.adm-viewtabs { margin-right: 8px; }
+.adm-ptable { padding-top: 8px; }
+.adm-tl { display: grid; padding: 8px 0 16px; }
+.adm-tl-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+.adm-tl-row.adm-tl-head { cursor: default; border-bottom: 1px solid var(--line); font: 600 13px/1.2 var(--body); color: var(--muted); }
+.adm-tl-row:not(.adm-tl-head):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.adm-tl-name { font: 600 15px/1.35 var(--body); color: var(--text); overflow-wrap: anywhere; }
+.adm-tl-track { position: relative; display: block; height: 28px; }
+.adm-tl-track small { position: absolute; top: 6px; font: 400 13px/1.2 var(--body); color: var(--muted); }
+.adm-tl-from { left: 0; }
+.adm-tl-to { right: 0; }
+.adm-tl-bar { position: absolute; top: 8px; height: 12px; border-radius: 999px; background: var(--brand); }
+.adm-tl-none { margin: 16px 0; font: 400 15px/1.45 var(--body); color: var(--text-2); }
+.adm-tl-h { margin: 24px 0 8px; font: 600 13px/1.2 var(--body); color: var(--muted); }
+.adm-tl-undated { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.adm-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.adm-cf { display: grid; gap: 12px; }
+@media (max-width: 899.98px) { .adm-tl-row { grid-template-columns: 140px minmax(0, 1fr); } .adm-dates { grid-template-columns: minmax(0, 1fr); } }
+/* the phone type scale has 16 and no 15 (the check, Admin Kit A) */
+@media (max-width: 619.98px) { .adm-tl-name, .adm-tl-none { font-size: 16px; } }
+
 /* Prospects: the filter chip and panel, the board line, the shortcuts button (Figma page 18) */
 .adm-fwrap { position: relative; flex: none; margin-bottom: 8px; }
 .adm-chip { display: inline-flex; align-items: center; gap: 6px; height: var(--dash-control); padding: 0 14px 0 18px; border: 1px solid var(--line-2); border-radius: var(--r-pill); background: var(--surface); color: var(--text); font: 400 15px/1 var(--body); white-space: nowrap; cursor: pointer; transition: border-color var(--d2), background-color var(--d2); }
@@ -1544,6 +1566,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       <section data-pane="prospects" hidden>
         <div class="ph"><div><h1>Prospects</h1><p class="lede">Your sales funnel. <span class="on-desk">Drag a card to the next stage, or open it to edit.</span><span class="on-phone">Open a card to edit it, or move it from its menu.</span></p></div><div class="acts"><button type="button" class="btn primary" id="p-new">New lead</button></div></div>
         <div class="adm-tabrow">
+          <div class="dash-tabs adm-viewtabs" role="tablist" aria-label="View" id="p-views"><button type="button" role="tab" data-v="board" aria-selected="true">Board</button><button type="button" role="tab" data-v="table" aria-selected="false">Table</button><button type="button" role="tab" data-v="timeline" aria-selected="false">Timeline</button></div>
           <div class="dash-tabs adm-opentabs" role="tablist" aria-label="Deals" id="p-tabs"><button type="button" role="tab" data-t="open" aria-selected="true">Open <em id="p-n-open"></em></button><button type="button" role="tab" data-t="won" aria-selected="false">Won <em id="p-n-won"></em></button><button type="button" role="tab" data-t="lost" aria-selected="false">Lost <em id="p-n-lost"></em></button><button type="button" role="tab" data-t="archived" aria-selected="false">Archived <em id="p-n-arch"></em></button></div>
           <div class="dash-tabs adm-stagetabs" role="tablist" aria-label="Stage" id="p-stagetabs"></div>
           <div class="dash-search"><svg class="dash-i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="p-find" placeholder="Find a company or contact" aria-label="Find a company or contact" autocomplete="off"></div>
@@ -1566,6 +1589,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
         </div>
         <div class="adm-fline" id="p-fline" hidden><p id="p-fline-t"></p><button type="button" class="btn" id="p-fline-x">Clear filters</button></div>
         <div class="adm-board" id="board" data-tab="open"></div>
+        <div class="adm-ptable" id="p-table" hidden></div>
+        <div class="adm-tl" id="p-timeline" hidden></div>
       </section>
 
       <!-- Products (Lewis, 22 Nov 2026: Index Point added), in the group order -->
@@ -1891,6 +1916,16 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       <div class="adm-sec" id="dw-lb-sec">
         <h3>Labels</h3>
         <div class="adm-lbls" id="dw-labels"></div>
+      </div>
+      <div class="adm-sec" id="dw-plan-sec">
+        <div class="adm-sec-h"><h3>Plan</h3></div>
+        <label class="fld" for="dw-owner">Owner<input type="text" id="dw-owner" maxlength="60" list="dw-owners" placeholder="Who runs this card"></label>
+        <datalist id="dw-owners"></datalist>
+        <div class="adm-dates">
+          <label class="fld" for="dw-start">Start<input type="date" id="dw-start"></label>
+          <label class="fld" for="dw-due">Due<input type="date" id="dw-due"></label>
+        </div>
+        <div class="adm-cf" id="dw-custom"></div>
       </div>
       <div class="adm-sec" id="dw-st-sec">
         <h3>Stage and next step</h3>
@@ -2382,7 +2417,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       if (r[0]) { state.allClients = (r[0].clients || []).map(function (c) { c.name = String(c.name || '').replace(/^Client Profile:\s*/i, ''); return c; }); splitFormer(); state.syncedAt = r[0].syncedAt; state.metricsAt = r[0].metricsAt; state.period = r[0].metricsPeriod; }
       if (r[1]) { state.invites = r[1].invites || []; state.deskDemo = r[1].deskDemo || null; }
       if (r[2]) state.site = r[2];
-      if (r[3]) { setDeals(r[3].deals); state.labels = r[3].labels || []; }
+      if (r[3]) { setDeals(r[3].deals); state.labels = r[3].labels || []; state.owners = r[3].owners || []; state.customFields = r[3].customFields || []; }
       else toast('The funnel did not load. Refresh to try again.', true);
       renderAll();
       if (pendingOpen) { var id = pendingOpen; pendingOpen = null; openDrawer(id); }
@@ -3515,7 +3550,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     clip: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.6 6.6 7.2 11a3 3 0 0 1-4.2-4.2l4.6-4.6a2 2 0 0 1 2.8 2.8L5.8 9.6a1 1 0 0 1-1.4-1.4l4-4"/></svg>',
     link: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6.8 9.2a2.8 2.8 0 0 0 4 0l2-2a2.8 2.8 0 0 0-4-4l-.9.9"/><path d="M9.2 6.8a2.8 2.8 0 0 0-4 0l-2 2a2.8 2.8 0 0 0 4 4l.9-.9"/></svg>'
   };
-  var pTab = 'open', pStage = 'Lead', findText = '', pendingOpen = null;   // the Open, Won, Lost or Archived tab; on phones one stage at a time
+  var pTab = 'open', pStage = 'Lead', findText = '', pendingOpen = null, pView = 'board', pTableSort = { key: 'name', dir: 'asc' };   // the Open, Won, Lost or Archived tab; on phones one stage at a time
   var pStageChosen = false;   // phones: until a stage tab is tapped, show the first stage in the tab that has cards
   var SHORT = { 'Proposal drafted': 'Drafted', 'Proposal sent': 'Sent', 'Refining proposal': 'Refining' };
   // The Trello-style parts (Lewis, 5 Dec 2026; Figma page 18 "Admin · P. Prospects board"; words: Copy Desk
@@ -3683,6 +3718,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     boardEdges();
     renderFunnelKpis();
     renderFline();
+    renderOtherViews();
     if (compFocus) focusComposer();
     else if (focusId) { var again = board.querySelector('.adm-deal[data-id="' + focusId + '"]'); if (again && again.offsetParent) again.focus({ preventScroll: true }); }
   }
@@ -3727,6 +3763,116 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var all = tabDeals();
     $('p-fline-t').textContent = 'Showing ' + all.filter(shows).length + ' of ' + plural(all.length, 'card', 'cards') + '.';
   }
+  // The Board, Table and Timeline views (18 Dec 2026). The Table and Timeline read the same cards as the board: the same
+  // search, filter and Open, Won, Lost or Archived tab. A row or a bar opens the card.
+  function dayKey(ms) { var d = new Date(ms); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function openRow(tr, id) {
+    tr.tabIndex = 0; tr.setAttribute('role', 'button');
+    tr.addEventListener('click', function () { openDrawer(id); });
+    tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(id); } });
+  }
+  function renderOtherViews() {
+    var v = pView, views = $('p-views');
+    $('board').hidden = v !== 'board'; $('p-stagetabs').hidden = v !== 'board';
+    $('p-tabs').hidden = v === 'timeline';
+    $('p-table').hidden = v !== 'table'; $('p-timeline').hidden = v !== 'timeline';
+    views.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-v') === v)); });
+    if (v === 'table') renderTable();
+    if (v === 'timeline') renderTimeline();
+  }
+  function renderTable() {
+    var box = $('p-table'); box.innerHTML = '';
+    var cards = tabDeals().filter(shows).map(function (d) {
+      var t = totals(d);
+      return { id: d.id, name: d.name || 'No name', sub: [d.contact, d.role].filter(Boolean).join(', '), stage: stageOf(d.stage), owner: d.owner || '', value: cardValue(d), worth: t.oneOff + t.monthly, nextStep: d.nextStep || '', due: d.nextDate || '' };
+    });
+    var holder = el('div', 'adm-sorted');
+    function draw(focus) {
+      pTableSort.on = function (key, kb) { admSortNext(pTableSort, key, key === 'worth' || key === 'due' ? 'asc' : 'desc'); draw(kb ? '[data-sort="' + key + '"]' : null); };
+      var rows = admSorted(cards, pTableSort.key, pTableSort.dir, 'worth', 'name');
+      holder.textContent = '';
+      if (!rows.length) { holder.appendChild(el('p', 'adm-tl-none', findText || fltCount() ? 'No matches' : 'No cards in this view yet.')); return; }
+      var tbl = admTable([['Name'], ['Stage', '', 'stage', 'asc'], ['Owner', '', 'owner', 'asc'], ['Value', 'r n', 'worth'], ['Next step', '', 'nextStep', 'asc'], ['Due', '', 'due', 'asc']],
+        rows.map(function (r) { return { name: r.name, sub: r.sub, cells: [['', r.stage], ['', r.owner || 'No owner'], ['r n', r.value || 'No value yet'], ['', r.nextStep || 'No next step'], ['', r.due ? fmt(r.due) : 'No date']] }; }),
+        { stack: true, sort: pTableSort });
+      var trs = tbl.querySelectorAll('tbody tr');
+      rows.forEach(function (r, i) { if (trs[i]) openRow(trs[i], r.id); });
+      holder.appendChild(tbl);
+      var f = focus ? holder.querySelector(focus) : null; if (f) f.focus();
+    }
+    draw();
+    box.appendChild(holder);
+  }
+  function renderTimeline() {
+    var box = $('p-timeline'); box.innerHTML = '';
+    var list = state.prospects.filter(function (d) { return isOpenStage(stageOf(d.stage)) && shows(d); });
+    var dated = list.filter(function (d) { return d.startDate || d.dueDate; }).sort(function (a, b) {
+      return String(a.startDate || a.dueDate).localeCompare(String(b.startDate || b.dueDate)) || String(a.name).localeCompare(String(b.name));
+    });
+    var undated = list.filter(function (d) { return !d.startDate && !d.dueDate; });
+    if (!dated.length) box.appendChild(el('p', 'adm-tl-none', 'No open card has a start or due date yet. Add one on a card.'));
+    else {
+      var DAY = 86400000, pts = [];
+      dated.forEach(function (d) { pts.push(toDate(d.startDate || d.dueDate).getTime(), toDate(d.dueDate || d.startDate).getTime()); });
+      var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts);
+      if (hi - lo < 30 * DAY) hi = lo + 30 * DAY;   // at least a month on screen
+      var span = hi - lo;
+      var head = el('div', 'adm-tl-row adm-tl-head');
+      head.appendChild(el('span', 'adm-tl-name', 'Card'));
+      var ht = el('span', 'adm-tl-track');
+      ht.appendChild(el('small', 'adm-tl-from', fmt(dayKey(lo))));
+      ht.appendChild(el('small', 'adm-tl-to', fmt(dayKey(hi))));
+      head.appendChild(ht); box.appendChild(head);
+      dated.forEach(function (d) {
+        var s = toDate(d.startDate || d.dueDate).getTime(), e = toDate(d.dueDate || d.startDate).getTime();
+        var row = el('div', 'adm-tl-row'); openRow(row, d.id);
+        row.appendChild(el('span', 'adm-tl-name', d.name || 'No name'));
+        var tr = el('span', 'adm-tl-track'), bar = el('span', 'adm-tl-bar');
+        bar.style.left = ((s - lo) / span * 100) + '%';
+        bar.style.width = Math.max(1.5, (e + DAY - s) / span * 100) + '%';
+        bar.title = (d.startDate ? 'Starts ' + fmt(d.startDate) : 'No start date') + '. ' + (d.dueDate ? 'Due ' + fmt(d.dueDate) : 'No due date') + '.';
+        tr.appendChild(bar); row.appendChild(tr); box.appendChild(row);
+      });
+    }
+    if (undated.length) {
+      box.appendChild(el('h3', 'adm-tl-h', 'No dates yet'));
+      var ul = el('ul', 'adm-tl-undated');
+      undated.forEach(function (d) {
+        var li = el('li'), b = el('button', 'btn sm', d.name || 'No name'); b.type = 'button';
+        b.addEventListener('click', function () { openDrawer(d.id); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+  }
+  $('p-views').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    pView = b.getAttribute('data-v'); renderOtherViews();
+  });
+  // The card's Plan section: owner, start and due dates, and the board's custom fields
+  function ownerOptions() { var dl = $('dw-owners'); dl.innerHTML = ''; (state.owners || []).forEach(function (n) { var o = el('option'); o.value = n; dl.appendChild(o); }); }
+  function drawCustom(d) {
+    var box = $('dw-custom'); box.innerHTML = '';
+    var vals = (d && d.custom) || {};
+    (state.customFields || []).forEach(function (f) {
+      var lab = el('label', 'fld'); lab.appendChild(el('span', null, f.name));
+      var inp;
+      if (f.type === 'choice') {
+        inp = el('select'); inp.appendChild(el('option', null, 'None')).value = '';
+        f.options.forEach(function (o) { inp.appendChild(el('option', null, o)).value = o; });
+      } else {
+        inp = el('input');
+        inp.type = f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text';
+        if (f.type === 'number') { inp.step = '0.01'; inp.inputMode = 'decimal'; }
+        if (f.type === 'text') inp.maxLength = 200;
+      }
+      inp.value = vals[f.id] != null ? String(vals[f.id]) : '';
+      inp.setAttribute('data-fid', f.id);
+      lab.appendChild(inp); box.appendChild(lab);
+    });
+  }
+  function readCustom() { var out = {}; $('dw-custom').querySelectorAll('[data-fid]').forEach(function (i) { out[i.getAttribute('data-fid')] = i.value.trim(); }); return out; }
+
   // V5 Admin deal card: labels, the company, who, the next step with its date and due tag, the value, its badges, quiet
   function prospectCard(d) {
     var arch = !!d.archivedAt;
@@ -4214,7 +4360,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       var o = el('option'); o.value = v; dl.appendChild(o);
     });
   }
-  var FIELD_IDS = { name: 'dw-name', website: 'dw-website', source: 'dw-source', markets: 'dw-markets', contact: 'dw-contact', role: 'dw-role', email: 'dw-email', phone: 'dw-phone', about: 'dw-about', stage: 'dw-stage', nextDate: 'dw-date', nextStep: 'dw-next', proposal: 'dw-proposal', invite: 'dw-invite' };
+  var FIELD_IDS = { name: 'dw-name', website: 'dw-website', source: 'dw-source', markets: 'dw-markets', contact: 'dw-contact', role: 'dw-role', email: 'dw-email', phone: 'dw-phone', about: 'dw-about', stage: 'dw-stage', nextDate: 'dw-date', nextStep: 'dw-next', proposal: 'dw-proposal', invite: 'dw-invite', owner: 'dw-owner', startDate: 'dw-start', dueDate: 'dw-due' };
   function pricing() { return $('dw-pricing').querySelector('[aria-pressed="true"]').getAttribute('data-v'); }
   function setPricing(v) { $('dw-pricing').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v ? 'true' : 'false'); }); $('dw-fees').classList.toggle('choose', v === 'choose'); }
   $('dw-pricing').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; setPricing(b.getAttribute('data-v')); drawFees(); scheduleSave(0); });
@@ -4267,6 +4413,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function formValues() {
     var out = {};
     Object.keys(FIELD_IDS).forEach(function (f) { out[f] = $(FIELD_IDS[f]).value.trim(); });
+    out.custom = readCustom();
     out.pricing = pricing();
     out.values = fees.filter(function (f) { return (f.label || '').trim() || Number(f.amount) > 0; }).map(function (f) { return { id: f.id, label: (f.label || '').trim(), amount: Number(f.amount) || 0, basis: f.basis || 'one-off', qty: Number(f.qty) || null, expected: !!f.expected }; });
     return out;
@@ -4274,8 +4421,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   // The open card saves each change as it is made (Lewis, 5 Dec 2026): the line under the name says Saving…, Saved, or
   // Not saved with the reason and Try again. A new card is still added with its button. Writes to a card go one at a
   // time, in order; `cur` holds the open card's id, which changes when a note card is saved for the first time.
-  var SEC_CARD = ['dw-lb-sec', 'dw-st-sec', 'dw-xr-sec', 'dw-ck-sec', 'dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
-  var SEC_NEW = ['dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-st-sec', 'dw-xr-sec', 'dw-lb-sec', 'dw-ck-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
+  var SEC_CARD = ['dw-lb-sec', 'dw-plan-sec', 'dw-st-sec','dw-xr-sec', 'dw-ck-sec', 'dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
+  var SEC_NEW = ['dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-plan-sec', 'dw-st-sec','dw-xr-sec', 'dw-lb-sec', 'dw-ck-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
   var cur = { id: null }, drawerRun = 0, saveTimer = null, saveState = '', writing = Promise.resolve(), queued = 0;
   function enqueue(fn) { var p = writing.then(fn, fn); writing = p.then(function () {}, function () {}); return p; }
   function writeCard(t, body) {
@@ -4318,6 +4465,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var v = formValues(), last = JSON.parse(snapshot || '{}'), out = {};
     Object.keys(FIELD_IDS).forEach(function (f) { if (v[f] !== last[f]) out[f] = v[f]; });
     if (v.pricing !== last.pricing || JSON.stringify(v.values) !== JSON.stringify(last.values)) { out.pricing = v.pricing; out.values = v.values; }
+    if (JSON.stringify(v.custom) !== JSON.stringify(last.custom)) out.custom = v.custom;
     return { v: v, out: out, any: Object.keys(out).length > 0 };
   }
   function scheduleSave(ms) { if (!editing) return; clearTimeout(saveTimer); if (saveState !== 'fail') saveLine('saving'); saveTimer = setTimeout(function () { saveTimer = null; autoSave(); }, ms == null ? 900 : ms); }
@@ -4344,6 +4492,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     clearTimeout(saveTimer); saveTimer = null;
     sourceOptions(); inviteOptions(d ? d.invite : '');
     Object.keys(FIELD_IDS).forEach(function (f) { if (f !== 'invite') $(FIELD_IDS[f]).value = d ? (d[f] || '') : ''; });
+    ownerOptions(); drawCustom(d);
     $('dw-stage').value = d ? stageOf(d.stage) : (stage || 'Lead');
     fees = d ? (d.values || []).map(function (v) { return { id: v.id || newFeeId(), label: v.label, amount: v.amount, basis: v.basis, qty: v.qty, expected: v.expected }; }) : [];
     setPricing(d && d.pricing === 'choose' ? 'choose' : 'all');

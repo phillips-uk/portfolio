@@ -88,6 +88,9 @@ const SCREENS = [
   ['prospects', 'archived card drawer', "document.querySelector('#p-tabs [data-t=archived]').click(); document.querySelector('.adm-stage[data-stage=Archived] .adm-deal').click()", { h1: 'Prospects', layer: 'dw', see: ['Example Printers Ltd', 'This card is archived.', 'Restore card', 'Delete for good'] }],
   ['prospects', 'label picker', "document.querySelector('.adm-deal').click(); document.getElementById('dw-lb-add').click()", { h1: 'Prospects', layer: 'dw', see: ['Example Cafe Ltd', 'Labels are shared across cards.', 'Ecommerce', '1 of 3'] }],
   ['prospects', 'shortcuts', "innerWidth >= 1024 ? document.getElementById('p-keys').click() : 0", { h1: 'Prospects', on: "innerWidth < 1024 || !document.getElementById('p-keysdlg').hidden", see: ['Example Cafe Ltd'] }],
+  // the Table and the Timeline views (18 Dec 2026): the same cards as the board; a row or a bar opens the card
+  ['prospects', 'table view', "document.querySelector('#p-views [data-v=table]').click()", { h1: 'Prospects', on: "!document.getElementById('p-table').hidden", see: ['Example Cafe Ltd', 'Owner', 'Next step'] }],
+  ['prospects', 'timeline view', "document.querySelector('#p-views [data-v=timeline]').click()", { h1: 'Prospects', on: "!document.getElementById('p-timeline').hidden", see: ['Example Cafe Ltd', 'No dates yet'] }],
   ['products', '', '', { h1: 'Products', see: ['Search Desk'] }],
   ['links', '', '', { h1: 'Invite links', see: ['Example Dental Practice', S.CHOICE], wide: [S.REF] }],
   ['links', 'rows ticked', "document.querySelectorAll('#invites .adm-check')[0].click(); document.querySelectorAll('#invites .adm-check')[1].click()", { h1: 'Invite links', on: "document.getElementById('lk-bulk')", see: ['Example Dental Practice'] }],
