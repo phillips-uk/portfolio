@@ -7,7 +7,9 @@
 //   GET  /admin/api/site/pages               every page, its status, last change and 14 days of visits
 //   GET  /admin/api/site/page?path=/about    one page's parts and fields
 //   POST /admin/api/site/save    { path, values: { fieldId: text } }
-//   POST /admin/api/site/publish
+//   POST /admin/api/site/publish { units? }  only the ticked pages and parts go live (E9 design round, 18 Dec 2026)
+//   GET  /admin/api/site/waiting             Choose what goes live: one row a page or part, who changed it and when
+//   POST /admin/api/site/unpublish { at }    Undo a publish while nothing on it has changed since -> { ok } | { error }
 //   POST /admin/api/site/undo    { path }  Discard all changes: this page's own drafts, never the footer's (E2)
 //   POST /admin/api/site/drafts  { path, drafts: { own, shared } }  Undo and Redo (E2)
 //   POST /admin/api/site/share   { path, act: get | make | stop }  Share preview (E2)
@@ -107,6 +109,11 @@ async function editorCall(request, url, env, email) {
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
     }
     if (path === '/admin/api/site/pages' && method === 'GET') return json(await site.sitePages());
+    // Choose what goes live (E9 design round): a site Worker from before it answers 404, and the Editor then publishes all
+    if (path === '/admin/api/site/waiting' && method === 'GET') {
+      if (typeof site.siteWaiting !== 'function') return json({ error: 'Not found' }, 404);
+      return json(await site.siteWaiting(email));
+    }
     if (path === '/admin/api/site/page' && method === 'GET') {
       const p = pagePath(url.searchParams.get('path'));
       return p ? json(await site.sitePage(p)) : json({ error: 'Not found' }, 404);
@@ -140,7 +147,18 @@ async function editorCall(request, url, env, email) {
         if (!p) return json({ error: 'Not found' }, 404);
         return json(await site.siteSave(p, cleanValues(body.values), email));
       }
-      if (path === '/admin/api/site/publish') return json(await site.sitePublish(email));
+      if (path === '/admin/api/site/publish') {
+        // units: the pages ('/about') and parts on every page ('top', 'footer', 'details', 'deals') ticked to go live
+        const u = body.units;
+        if (u != null && !(Array.isArray(u) && u.length && u.length <= 500 && u.every(x => typeof x === 'string' && x.length < 300))) return json({ error: 'Bad request' }, 400);
+        return json(await site.sitePublish(email, u || null));
+      }
+      // Undo a publish (P08), from its toast
+      if (path === '/admin/api/site/unpublish') {
+        const at = String(body.at || '').slice(0, 40);
+        if (!at || typeof site.siteUnpublish !== 'function') return json({ error: 'Not found' }, 404);
+        return json(await site.siteUnpublish(email, at));
+      }
       // moving, hiding and showing parts (Copy Desk ui-admin-site-move-parts): the page's new order and hidden parts
       if (path === '/admin/api/site/layout') {
         const p = pagePath(body.path);

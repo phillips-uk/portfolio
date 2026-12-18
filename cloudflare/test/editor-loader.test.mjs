@@ -118,9 +118,10 @@ else {
   assert.ok(isSiteEditorPath(new URL(ORIGIN + A.frame('/about')).pathname));
   // the options admin.html passes are the ones the mount reads
   const read = new Set([...src.slice(src.indexOf('function mount('), src.indexOf("// Our admin's calls")).matchAll(/\bopts\.(\w+)/g)].map(m => m[1]));
-  const given = ['adapter', 'ui', 'place', 'base', 'site'];
-  for (const k of read) assert.ok(given.includes(k), 'the mount reads opts.' + k + ', which admin.html does not give');
-  assert.equal(read.size, given.length, 'the mount reads ' + [...read].join(', '));
+  // office: only a client's office gives it (Editor E9); our admin leaves it out
+  const given = ['adapter', 'ui', 'place', 'base', 'site'], optional = ['office'];
+  for (const k of read) assert.ok(given.includes(k) || optional.includes(k), 'the mount reads opts.' + k + ', which admin.html does not give');
+  for (const k of given) assert.ok(read.has(k), 'the mount no longer reads opts.' + k);
   for (const k of given) assert.ok(new RegExp('\\b' + k + ': ').test(html.slice(html.indexOf('PhillipsEditor.mount('))), k);
   // the ui parts the mount uses are the ones the admin gives
   const uiRead = new Set([...src.matchAll(/\bUI\.(\w+)/g)].map(m => m[1]));
