@@ -69,7 +69,7 @@ export async function editorAsset(request, url, env) {
 }
 
 export function isSiteEditorPath(path) {
-  return path === '/admin/site/frame' || path.startsWith('/admin/api/site/');
+  return path === '/admin/site/frame' || path === '/admin/site/article-frame' || path.startsWith('/admin/api/site/');
 }
 
 // Values typed in the editor: only short strings, keyed by field id. The platform checks each against its field.
@@ -106,6 +106,26 @@ async function editorCall(request, url, env, email) {
       // Same origin only: the admin reaches into this frame to outline and select the parts of the page.
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
     }
+    // an article as it would look (Editor E10): its draft, or an earlier version (v)
+    if (path === '/admin/site/article-frame' && method === 'GET') {
+      const id = ART_ID(url.searchParams.get('id')), v = url.searchParams.get('v');
+      if (!id || typeof site.siteArticlePreview !== 'function' || (v != null && !/^\d{1,9}$/.test(v))) return new Response('Not found', { status: 404, headers: NO_INDEX });
+      const html = await site.siteArticlePreview(id, v == null ? null : Number(v));
+      return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
+    }
+    // Features and Articles (Editor E10)
+    if (path === '/admin/api/site/features' && method === 'GET') return typeof site.siteFeatures === 'function' ? json(await site.siteFeatures()) : json({ error: 'Something went wrong. Try again.' }, 503);
+    if (path === '/admin/api/site/articles' && method === 'GET') return typeof site.siteArticles === 'function' ? json(await site.siteArticles()) : json({ error: 'Something went wrong. Try again.' }, 503);
+    if (path === '/admin/api/site/article' && method === 'GET') {
+      const id = ART_ID(url.searchParams.get('id'));
+      return id && typeof site.siteArticle === 'function' ? json(await site.siteArticle(id) || { error: 'Not found' }) : json({ error: 'Not found' }, 404);
+    }
+    if (path === '/admin/api/site/article/versions' && method === 'GET') {
+      const id = ART_ID(url.searchParams.get('id')), off = Number(url.searchParams.get('offset') || 0);
+      if (!id || !Number.isInteger(off) || off < 0 || off > 100000) return json({ error: 'Not found' }, 404);
+      return json(await site.siteArticleVersions(id, off));
+    }
+    if (path === '/admin/api/site/article/picture' && method === 'POST') return await articlePictureUpload(request, site, email);
     if (path === '/admin/api/site/pages' && method === 'GET') return json(await site.sitePages());
     if (path === '/admin/api/site/page' && method === 'GET') {
       const p = pagePath(url.searchParams.get('path'));
@@ -225,6 +245,48 @@ async function editorCall(request, url, env, email) {
         const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && '/' + slug !== p && await hostOwns('/' + slug, env) ? HOST_NAME : null;
         return json(await site.siteAddress(p, slug, email, owned));
       }
+      // Features (Editor E10): a switch, and the list page's name and address
+      if (path === '/admin/api/site/features') {
+        if (typeof site.siteFeatureSet !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const id = String(body.id || '');
+        if (!/^[a-z]{1,20}$/.test(id) || typeof body.on !== 'boolean') return json({ error: 'Bad request' }, 400);
+        return json(await site.siteFeatureSet(id, body.on, email));
+      }
+      if (path === '/admin/api/site/features/place') {
+        if (typeof site.siteArticlesPlace !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const name = String(body.name || '').slice(0, 200), slug = body.slug == null ? null : SLUG(body.slug);
+        const want = slug || slugFrom(name);
+        const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(want) && await hostOwns('/' + want, env) ? HOST_NAME : null;
+        return json(await site.siteArticlesPlace(name, slug, email, owned));
+      }
+      // Articles (Editor E10): ids are the platform's own
+      if (path.startsWith('/admin/api/site/article')) {
+        if (typeof site.siteArticleCreate !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        if (path === '/admin/api/site/article/new') return json(await site.siteArticleCreate(email));
+        const id = ART_ID(body.id);
+        if (!id) return json({ error: 'Not found' }, 404);
+        if (path === '/admin/api/site/article/save') {
+          const a = body.article === null ? null : cleanArticle(body.article);
+          if (a === undefined) return json({ error: 'Bad request' }, 400);
+          return json(await site.siteArticleSave(id, a, email));
+        }
+        if (path === '/admin/api/site/article/address') return json(await site.siteArticleAddress(id, SLUG(body.slug), email));
+        if (path === '/admin/api/site/article/publish') {
+          const act = String(body.act || '');
+          if (!['now', 'schedule', 'draft'].includes(act)) return json({ error: 'Bad request' }, 400);
+          const day = act === 'schedule' ? String(body.day || '').slice(0, 10) : null, time = act === 'schedule' ? String(body.time || '').slice(0, 5) : null;
+          return json(await site.siteArticlePublish(id, act, email, day, time));
+        }
+        if (path === '/admin/api/site/article/down') return json(await site.siteArticleDown(id, !!body.down, email));
+        if (path === '/admin/api/site/article/versions/put') {
+          if (!Number.isInteger(body.vid) || body.vid < 1) return json({ error: 'Not found' }, 404);
+          return json(await site.siteArticleVersionPut(id, body.vid, email));
+        }
+        if (path === '/admin/api/site/article/share') {
+          if (!['get', 'make', 'stop'].includes(body.act)) return json({ error: 'Bad request' }, 400);
+          return json(await site.siteArticleShare(id, body.act, email));
+        }
+      }
       // Take a page down, or put it back (Editor E4): to is a page of the site, or '' to put it back
       if (path === '/admin/api/site/down') {
         const p = pagePath(body.path), to = body.to === '' ? '' : pagePath(body.to);
@@ -238,6 +300,37 @@ async function editorCall(request, url, env, email) {
     return json({ error: 'Something went wrong. Try again.' }, 502);
   }
   return json({ error: 'Not found' }, 404);
+}
+
+// Articles (Editor E10): an article's id, and what was typed. The platform tidies and checks every word; this only keeps
+// junk out (plain strings, a few hundred blocks at most).
+export const ART_ID = v => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : null);
+const slugFrom = n => String(n || '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+export function cleanArticle(a) {
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return undefined;
+  const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+  const pic = p => (p && typeof p === 'object' ? { ...(typeof p.ref === 'string' ? { ref: p.ref.slice(0, 60) } : {}), ...(typeof p.src === 'string' ? { src: p.src.slice(0, 300) } : {}), alt: str(p.alt, 1000), ...(typeof p.pic === 'string' ? { pic: p.pic.slice(0, 300) } : {}) } : null);
+  if (a.body != null && (!Array.isArray(a.body) || a.body.length > 300)) return undefined;
+  const body = (a.body || []).filter(b => b && typeof b === 'object').map(b => b.t === 'ul' ? { t: 'ul', items: (Array.isArray(b.items) ? b.items : []).slice(0, 50).map(i => str(i, 1000)) } : b.t === 'pic' ? { t: 'pic', ...pic(b) } : { t: str(b.t, 4), x: str(b.x, 8000) });
+  return { title: str(a.title, 1000), summary: str(a.summary, 2000), pic: pic(a.pic), body };
+}
+async function articlePictureUpload(request, site, email) {
+  if (typeof site.siteArticlePicture !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+  let form;
+  try { form = await request.formData(); } catch { return json({ error: 'Something went wrong. Try again.' }, 400); }
+  const spot = form.get('spot') === 'body' ? 'body' : 'main';
+  const files = form.getAll('file');
+  if (!files.length || files.length > PIC_MAX_FILES) return json({ error: 'Something went wrong. Try again.' }, 400);
+  const out = [];
+  for (const f of files) {
+    const m = typeof f === 'object' && f && PIC_NAME.exec(f.name || '');
+    if (!m || f.size > PIC_MAX_BYTES) return json({ error: 'Something went wrong. Try again.' }, 400);
+    const data = await f.arrayBuffer();
+    const type = pictureMagic(data);
+    if (!type || (type === 'image/webp') !== (m[3] === 'webp')) return json({ error: 'Something went wrong. Try again.' }, 400);
+    out.push({ shape: m[1], width: Number(m[2]), type, data });
+  }
+  return json(await site.siteArticlePicture(spot, out, email));
 }
 
 // A new picture for a picture field. The browser has already fitted and resized it into every shape the spot needs;

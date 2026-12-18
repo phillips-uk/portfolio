@@ -96,11 +96,12 @@ export async function frontDoor(request, url, env, { tag, finish } = {}) {
   return tag ? tag(res) : res;
 }
 
-// Pages made in the editor (Editor E4, 17 Dec 2026): a single-part address such as /google-ads-for-trades that no file
+// Pages made in the editor (Editor E4, 17 Dec 2026), and Articles (E10): a one or two part address such as /google-ads-for-trades that no file
 // here answers. route() in worker.js asks the platform for it last, only when this Worker's own files have nothing there.
 export function madeKind(pathname) {
   const p = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
-  return /^\/[a-z0-9]+(-[a-z0-9]+)*$/.test(p) && p.length <= 61 && !PAGE_SET.has(p);
+  // one part (a made page, or the articles' list page) or two (an article, Editor E10: /news/<slug>)
+  return /^\/[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)?$/.test(p) && p.length <= 130 && !PAGE_SET.has(p);
 }
 // The platform's answer for such an address, or null (not one of its pages, or the switch is off): a page (with GTM via
 // tag, the address with its trailing slash as every page here), or the temporary move of a page taken down.
