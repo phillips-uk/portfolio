@@ -105,7 +105,10 @@ async function editorCall(request, url, env, email) {
       // View version (Tester fixes 1): at, one of the page's Publish times or 'built'; the platform checks it is one
       const at = url.searchParams.get('at');
       if (at != null && !VERSION_AT(at)) return new Response('Not found', { status: 404, headers: NO_INDEX });
-      const html = at != null ? await site.sitePreview(p, at) : await site.sitePreview(p);
+      // the footer's or top bar's own versions (D1 blind fixes F01): every names their sections; the platform checks them
+      const every = url.searchParams.get('every');
+      if (every != null && !EVERY(every)) return new Response('Not found', { status: 404, headers: NO_INDEX });
+      const html = every != null ? await site.sitePreview(p, at, every) : at != null ? await site.sitePreview(p, at) : await site.sitePreview(p);
       // Same origin only: the admin reaches into this frame to outline and select the parts of the page.
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
     }
@@ -153,7 +156,9 @@ async function editorCall(request, url, env, email) {
     if (path === '/admin/api/site/versions' && method === 'GET') {
       const p = pagePath(url.searchParams.get('path')), off = Number(url.searchParams.get('offset') || 0);
       if (!p || !Number.isInteger(off) || off < 0 || off > 100000) return json({ error: 'Not found' }, 404);
-      return typeof site.siteVersions === 'function' ? json(await site.siteVersions(p, off)) : json({ error: 'Something went wrong. Try again.' }, 503);
+      const every = url.searchParams.get('every');
+      if (every != null && !EVERY(every)) return json({ error: 'Not found' }, 404);
+      return typeof site.siteVersions === 'function' ? json(every != null ? await site.siteVersions(p, off, every) : await site.siteVersions(p, off)) : json({ error: 'Something went wrong. Try again.' }, 503);
     }
     // the Overview and All changes (Editor E7): the signed-in address, so their own changes say "You"
     if (path === '/admin/api/site/overview' && method === 'GET') return typeof site.siteOverview === 'function' ? json(await site.siteOverview(email)) : json({ error: 'Something went wrong. Try again.' }, 503);
@@ -220,7 +225,9 @@ async function editorCall(request, url, env, email) {
         const p = pagePath(body.path), at = String(body.at || '');
         if (!p || !VERSION_AT(at)) return json({ error: 'Not found' }, 404);
         if (typeof site.siteVersionPut !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
-        return json(await site.siteVersionPut(p, at, email));
+        const every = body.every == null ? null : String(body.every);
+        if (every != null && !EVERY(every)) return json({ error: 'Not found' }, 404);
+        return json(every != null ? await site.siteVersionPut(p, at, email, every) : await site.siteVersionPut(p, at, email));
       }
       if (path === '/admin/api/site/drafts') {
         const p = pagePath(body.path);
@@ -408,6 +415,8 @@ export function cleanLayout(l) {
 
 // A version of a page (Tester fixes 1): a Publish time as the platform keeps it, or 'built' (as first built)
 export const VERSION_AT = v => typeof v === 'string' && (v === 'built' || /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(v));
+// the footer's or top bar's sections, for their own Earlier versions (D1 blind fixes F01): 'foot,foot1' or 'top'
+export const EVERY = v => typeof v === 'string' && /^[a-z][a-z0-9]{0,30}(,[a-z][a-z0-9]{0,30}){0,9}$/.test(v);
 // A picture in Pictures (Editor E6): one added there, one the site was built with (its address), or a ref
 export const PIC_ID = v => (typeof v === 'string' && (/^lib:[0-9a-f]{32}\.(webp|jpg|png)$/.test(v) || /^[0-9a-f]{32}\.(webp|jpg)$/.test(v) || /^\/[\w./-]{1,200}\.(webp|jpe?g|png)$/i.test(v)) ? v : null);
 // Site details as typed: short text boxes and at most 6 social links; the platform checks each one
