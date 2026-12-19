@@ -90,8 +90,8 @@ const SCREENS = [
   ['prospects', 'shortcuts', "innerWidth >= 1024 ? document.getElementById('p-keys').click() : 0", { h1: 'Prospects', on: "innerWidth < 1024 || !document.getElementById('p-keysdlg').hidden", see: ['Example Cafe Ltd'] }],
   // the Table and the Timeline views (18 Dec 2026): the same cards as the board; a row or a bar opens the card
   ['prospects', 'owners and fields', "document.getElementById('p-setup').click()", { h1: 'Prospects', layer: 'p-setdlg', see: ['Owners and fields', 'Custom fields', 'Add field'] }],
-  ['prospects', 'table view', "document.querySelector('#p-views [data-v=table]').click()", { h1: 'Prospects', on: "!document.getElementById('p-table').hidden", see: ['Example Cafe Ltd', 'Owner', 'Next step'] }],
-  ['prospects', 'timeline view', "document.querySelector('#p-views [data-v=timeline]').click()", { h1: 'Prospects', on: "!document.getElementById('p-timeline').hidden", see: ['Example Cafe Ltd', 'No dates yet'] }],
+  ['prospects', 'table view', "document.querySelector('#p-views [data-v=table]').click()", { h1: 'Prospects', on: "!document.getElementById('p-table').hidden", see: ['Example Cafe Ltd', '£600'] }],
+  ['prospects', 'timeline view', "document.querySelector('#p-views [data-v=timeline]').click()", { h1: 'Prospects', on: "!document.getElementById('p-timeline').hidden", see: ['Example Cafe Ltd', 'No dates'] }],
   ['products', '', '', { h1: 'Products', see: ['Search Desk'] }],
   ['links', '', '', { h1: 'Invite links', see: ['Example Dental Practice', S.CHOICE], wide: [S.REF] }],
   ['links', 'rows ticked', "document.querySelectorAll('#invites .adm-check')[0].click(); document.querySelectorAll('#invites .adm-check')[1].click()", { h1: 'Invite links', on: "document.getElementById('lk-bulk')", see: ['Example Dental Practice'] }],

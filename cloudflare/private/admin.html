@@ -816,10 +816,6 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .adm-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .adm-tools .dash-tabs { flex: 1 1 auto; }
 .adm-tools .dash-search { width: 280px; }
-.adm-tabrow { display: flex; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--line); }
-.adm-tabrow .dash-tabs { flex: 1; border-bottom: 0; }
-.adm-tabrow .dash-search { margin-bottom: 8px; width: 260px; }
-@media (max-width: 899.98px) { .adm-tabrow { flex-wrap: wrap; border-bottom: 0; } .adm-tabrow .dash-tabs { flex: 1 1 100%; border-bottom: 1px solid var(--line); } .adm-tabrow .dash-search { order: -1; width: 100%; margin: 0; } }
 
 /* Overview, the commercial view (Lewis, 28 Nov 2026; vault note 160): kit parts only. The meter's label row is the V5 Dash
    meter's own (as Before You Pay's dash.css has it); sources and search sit in two equal columns from 1200; the chart is
@@ -912,27 +908,110 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
   #board.more-l, #board.more-r { -webkit-mask-image: none; mask-image: none; }
 }
 
+/* Prospects: the toolbar (Figma part "V5 Admin prospects toolbar" 2123:1660, view switch 2122:71458).
+   Computer: the Open, Won, Lost, Archived tabs, then search 240, Filter, the view switch and More on one row.
+   Tablet: search, Filter and More; then the tabs and the view switch. Phone: search, Filter and More;
+   the view switch across the width; then the stage tabs (board) or the Open, Won, Lost, Archived tabs. */
+.adm-ptools { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 12px; }
+.adm-ptools > .dash-tabs { flex: 1 1 auto; min-width: 0; border-bottom: 0; }
+.adm-ptools > .dash-search { width: 240px; }
+.adm-ptools .adm-fwrap { margin: 0; }
+.adm-ptools-br { display: none; }
+.adm-views { display: inline-flex; flex: none; gap: 4px; padding: 4px; border: 1px solid var(--line-2); border-radius: var(--r-pill); background: var(--surface); }
+.adm-views button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: none; color: var(--text-2); font: 600 15px/1 var(--body); white-space: nowrap; cursor: pointer; transition: background-color var(--d2), color var(--d2); }
+.adm-views button:hover { color: var(--text); }
+.adm-views button[aria-selected="true"] { background: var(--dash-stone); color: var(--text); }
+.adm-views button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.adm-views .dash-i { width: 16px; height: 16px; }
+.adm-pmore { flex: none; }
+.adm-pmore .dash-ib { border: 1px solid var(--line-2); background: var(--surface); }
+.adm-pmore .dash-ib:hover { border-color: var(--brand); }
+@media (max-width: 1023.98px) {
+  .adm-ptools > .dash-search { order: 1; flex: 1 1 0; width: auto; min-width: 0; }
+  .adm-ptools .adm-fwrap { order: 2; }
+  .adm-ptools .adm-pmore { order: 3; }
+  .adm-ptools { row-gap: 8px; }
+  .adm-ptools-br { display: block; order: 4; flex: 1 1 100%; height: 0; }
+  .adm-ptools > .dash-tabs { order: 5; }
+  .adm-ptools .adm-views { order: 6; }
+  .adm-keysitem { display: none !important; }
+}
+@media (max-width: 619.98px) {
+  .adm-ptools { gap: 16px 8px; }
+  .adm-ptools-br { display: none; }
+  .adm-ptools .adm-views { order: 4; flex: 1 1 100%; }
+  .adm-views button { flex: 1 1 0; padding: 0 8px; font-size: 14px; }
+  .adm-ptools > .dash-tabs { order: 5; flex: 1 1 100%; }
+  #p-tools[data-view="board"] .adm-opentabs { display: none !important; }
+  #p-tools:not([data-view="board"]) .adm-stagetabs { display: none !important; }
+  #p-tools:not([data-view="board"]) .adm-opentabs { display: flex !important; }
+}
+
 /* Prospects: the view tabs, the table and the timeline (18 Dec 2026; Figma page 18 "Admin · P. Prospects table" and "timeline") */
-.adm-viewtabs { margin-right: 8px; }
-.adm-ptable { padding-top: 8px; }
-.adm-tl { display: grid; padding: 8px 0 16px; }
-.adm-tl-row { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
-.adm-tl-row.adm-tl-head { cursor: default; border-bottom: 1px solid var(--line); font: 600 13px/1.2 var(--body); color: var(--muted); }
-.adm-tl-row:not(.adm-tl-head):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.adm-tl-name { font: 600 15px/1.35 var(--body); color: var(--text); overflow-wrap: anywhere; }
-.adm-tl-track { position: relative; display: block; height: 28px; }
-.adm-tl-track small { position: absolute; top: 6px; font: 400 13px/1.2 var(--body); color: var(--muted); }
-.adm-tl-from { left: 0; }
-.adm-tl-to { right: 0; }
-.adm-tl-bar { position: absolute; top: 8px; height: 12px; border-radius: 999px; background: var(--brand); }
+.adm-ptable, .adm-tl { display: block; }
+.adm-ptable > .dash-panel { gap: 0; }
+.adm-ptable .adm-table th:first-child, .adm-ptable .adm-table td:first-child { padding-left: 0; }
+.adm-ptable .adm-table th:last-child, .adm-ptable .adm-table td:last-child { padding-right: 0; }
+.adm-ptable .adm-table tbody tr:first-child td { padding-top: 16px; }
+.adm-ptable .adm-table { table-layout: fixed; }
+.adm-ptable .adm-table .st { width: 168px; }
+.adm-ptable .adm-table .ow { width: 160px; }
+.adm-ptable .adm-table .nx { width: 240px; }
+.adm-ptable .adm-table .n { width: 104px; }
+.adm-ptable .adm-table td.ow, .adm-ptable .adm-table td.nx { color: var(--text); }
+.adm-pt-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.adm-ptable .adm-table td.lead b, .adm-ptable .adm-table td.lead span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-ptable .adm-pt-none { color: var(--muted); }
+.adm-ptable .adm-table tbody tr:focus-visible td { background: var(--surface-2); }
+.adm-ptable .adm-table tbody tr:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.adm-pt-list { display: none; }
+.adm-pt-ph { display: none !important; }
+.adm-pt-list .dash-row-tx > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-pt-chev { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--icon); }
+.adm-pt-chev .dash-i { width: 20px; height: 20px; }
+.adm-pt-list > .dash-rows, .adm-tl-list .dash-rows { margin: 0; padding: 0; list-style: none; }
+.adm-tl-wide { gap: 0; overflow: hidden; }
+.adm-tl-wide > * { margin: 0 calc(-1 * var(--dash-panel-pad)); }
+.adm-tl-wide > :first-child { margin-top: calc(-1 * var(--dash-panel-pad)); }
+.adm-tl-wide > :last-child { margin-bottom: calc(-1 * var(--dash-panel-pad)); }
+.adm-tl-row { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: stretch; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+.adm-tl-row:last-child { border-bottom: 0; }
+.adm-tl-row:not(.adm-tl-head):hover { background: var(--surface-2); }
+.adm-tl-row:not(.adm-tl-head):focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.adm-tl-row.adm-tl-head { cursor: default; border-bottom: 1px solid var(--line); }
+.adm-tl-name { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 56px; padding: 8px 16px 8px 24px; min-width: 0; }
+.adm-tl-head .adm-tl-name { min-height: 40px; font: 600 13px/1.2 var(--body); color: var(--text-2); }
+.adm-tl-name b { font: 600 15px/1.35 var(--body); color: var(--text); overflow-wrap: anywhere; }
+.adm-tl-name small { font: 400 13px/1.5 var(--body); color: var(--muted); }
+.adm-tl-track { position: relative; display: block; margin-right: 24px; }
+.adm-tl-wk { position: absolute; top: 50%; transform: translate(8px, -50%); font: 600 13px/1.2 var(--body); color: var(--text-2); white-space: nowrap; }
+.adm-tl-week { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line-soft); }
+.adm-tl-today { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--brand); z-index: 1; }
+.adm-tl-head .adm-tl-today { top: 50%; }
+.adm-tl-pill { position: absolute; top: 50%; z-index: 2; transform: translate(-50%, -50%); padding: 2px 8px; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font: 600 13px/16px var(--body); white-space: nowrap; }
+.adm-tl-bar { position: absolute; top: 50%; height: 12px; margin-top: -6px; border-radius: var(--r-pill); background: var(--brand); z-index: 1; }
+.adm-tl-band { padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line-soft); font: 600 13px/16px var(--body); color: var(--text-2); }
+.adm-tl-add { align-self: center; font: 500 13px/1.5 var(--body); color: var(--muted); }
 .adm-tl-none { margin: 16px 0; font: 400 15px/1.45 var(--body); color: var(--text-2); }
-.adm-tl-h { margin: 24px 0 8px; font: 600 13px/1.2 var(--body); color: var(--muted); }
-.adm-tl-undated { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.adm-tl-list { display: none; }
+.adm-tl-gh { margin: 24px 0 8px; font: 600 13px/1.2 var(--body); color: var(--text-2); }
+.adm-tl-gh:first-child { margin-top: 0; }
+@media (max-width: 1023.98px) {
+  .adm-pt-wide { display: none; }
+  .adm-pt-list { display: flex; padding-top: 8px; padding-bottom: 8px; }
+  .adm-tl-row { grid-template-columns: 200px minmax(0, 1fr); }
+}
+@media (max-width: 619.98px) {
+  .adm-pt-list .dash-tag, .adm-pt-list .dash-row-tx > span:not(.adm-pt-ph) { display: none; }
+  .adm-pt-list .adm-pt-ph { display: block !important; }
+  .adm-tl-wide { display: none; }
+  .adm-tl-list { display: block; }
+  .adm-tl-none { font-size: 14px; }
+}
 .adm-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.adm-cf { display: grid; gap: 12px; }
-@media (max-width: 899.98px) { .adm-tl-row { grid-template-columns: 140px minmax(0, 1fr); } .adm-dates { grid-template-columns: minmax(0, 1fr); } }
+.adm-cf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 619.98px) { .adm-dates, .adm-cf { grid-template-columns: minmax(0, 1fr); } }
 /* the phone type scale has 16 and no 15 (the check, Admin Kit A) */
-@media (max-width: 619.98px) { .adm-tl-name, .adm-tl-none { font-size: 16px; } }
 
 /* Prospects: the filter chip and panel, the board line, the shortcuts button (Figma page 18) */
 .adm-fwrap { position: relative; flex: none; margin-bottom: 8px; }
@@ -941,7 +1020,6 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .adm-chip.on { border-color: transparent; background: var(--brand-wash); color: var(--brand); }
 .adm-chip .dash-i { width: 20px; height: 20px; }
 .adm-chip .adm-chip-ic { display: none; }
-.adm-keysbtn.dash-ib { flex: none; margin-bottom: 8px; }
 .adm-fp.dash-menu { top: calc(100% + 8px); right: 0; width: 320px; padding: 24px; gap: 16px; border-radius: 20px; z-index: 40; }
 .adm-fp-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .adm-fp-h h2 { font: 700 19px/1.3 var(--display); letter-spacing: -.01em; color: var(--text); }
@@ -954,10 +1032,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .adm-fline { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; }
 .adm-fline[hidden] { display: none; }
 .adm-fline p { font: 400 15px/1.45 var(--body); color: var(--text-2); }
-@media (max-width: 1023.98px) { .adm-keysbtn.dash-ib { display: none; } }
-@media (max-width: 899.98px) { .adm-fwrap { order: -1; margin: 0; } .adm-tabrow .dash-search { width: auto; flex: 1 1 0; } }
 @media (max-width: 619.98px) {
-  .adm-chip { width: 48px; height: 48px; padding: 0; justify-content: center; }
+  .adm-chip { width: var(--dash-control); height: var(--dash-control); padding: 0; justify-content: center; }
   .adm-chip > span, .adm-chip .down { display: none; }
   .adm-chip .adm-chip-ic { display: block; }
   .adm-fline p { font-size: 14px; }
@@ -1397,6 +1473,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   <symbol id="i-keys" viewBox="0 0 24 24"><path d="M3 8C3 7.46957 3.21071 6.96086 3.58579 6.58579C3.96086 6.21071 4.46957 6 5 6H19C19.5304 6 20.0391 6.21071 20.4142 6.58579C20.7893 6.96086 21 7.46957 21 8V16C21 16.5304 20.7893 17.0391 20.4142 17.4142C20.0391 17.7893 19.5304 18 19 18H5C4.46957 18 3.96086 17.7893 3.58579 17.4142C3.21071 17.0391 3 16.5304 3 16V8Z"/><path d="M7 10H8M11 10H13M16 10H17M8 14H16"/></symbol>
   <symbol id="i-filter" viewBox="-2.5 -4.1 20 20"><path d="M0.875 0.875H14.2083M3.375 5.875H11.7083M5.875 10.875H9.20833"/></symbol>
   <symbol id="i-info" viewBox="-1.6 -1.6 20 20"><path d="M8.375 7.54167V11.7083M8.375 5.04167V5.20833M8.375 0.875C12.5171 0.875 15.875 4.23286 15.875 8.375C15.875 12.5171 12.5171 15.875 8.375 15.875C4.23286 15.875 0.875 12.5171 0.875 8.375C0.875 4.23286 4.23286 0.875 8.375 0.875Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5H20M9 12H20M9 17.5H20M4.5 6.5H4.51M4.5 12H4.51M4.5 17.5H4.51"/></symbol>
   <symbol id="i-clock" viewBox="0 0 16 16"><path d="M8 4.66667V8L10 9.33333M14 8C14 11.3137 11.3137 14 8 14C4.68629 14 2 11.3137 2 8C2 4.68629 4.68629 2 8 2C11.3137 2 14 4.68629 14 8Z"/></symbol>
 </defs></svg>
 
@@ -1587,12 +1664,11 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 
       <!-- Prospects: the sales funnel -->
       <section data-pane="prospects" hidden>
-        <div class="ph"><div><h1>Prospects</h1><p class="lede">Your sales funnel. <span class="on-desk">Drag a card to the next stage, or open it to edit.</span><span class="on-phone">Open a card to edit it, or move it from its menu.</span></p></div><div class="acts"><button type="button" class="btn" id="p-setup" aria-haspopup="dialog">Owners and fields</button><button type="button" class="btn primary" id="p-new">New lead</button></div></div>
-        <div class="adm-tabrow">
-          <div class="dash-tabs adm-viewtabs" role="tablist" aria-label="View" id="p-views"><button type="button" role="tab" data-v="board" aria-selected="true">Board</button><button type="button" role="tab" data-v="table" aria-selected="false">Table</button><button type="button" role="tab" data-v="timeline" aria-selected="false">Timeline</button></div>
+        <div class="ph"><div><h1>Prospects</h1><p class="lede">Your sales funnel. <span class="on-desk">Drag a card to the next stage, or open it to edit.</span><span class="on-phone">Open a card to edit it, or move it from its menu.</span></p></div><div class="acts"><button type="button" class="btn primary" id="p-new">New lead</button></div></div>
+        <div class="adm-ptools" id="p-tools">
           <div class="dash-tabs adm-opentabs" role="tablist" aria-label="Deals" id="p-tabs"><button type="button" role="tab" data-t="open" aria-selected="true">Open <em id="p-n-open"></em></button><button type="button" role="tab" data-t="won" aria-selected="false">Won <em id="p-n-won"></em></button><button type="button" role="tab" data-t="lost" aria-selected="false">Lost <em id="p-n-lost"></em></button><button type="button" role="tab" data-t="archived" aria-selected="false">Archived <em id="p-n-arch"></em></button></div>
           <div class="dash-tabs adm-stagetabs" role="tablist" aria-label="Stage" id="p-stagetabs"></div>
-          <div class="dash-search"><svg class="dash-i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="p-find" placeholder="Find a company or contact" aria-label="Find a company or contact" autocomplete="off"></div>
+          <div class="dash-search"><svg class="dash-i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="p-find" placeholder="Search prospects" aria-label="Search prospects" autocomplete="off"></div>
           <div class="adm-fwrap">
             <button type="button" class="adm-chip" id="p-filter" aria-expanded="false" aria-controls="p-fpanel" aria-label="Filter"><svg class="dash-i adm-chip-ic" aria-hidden="true"><use href="#i-filter"/></svg><span>Filter</span><svg class="dash-i down" aria-hidden="true"><use href="#i-chev"/></svg></button>
             <div class="dash-menu adm-fp" id="p-fpanel" role="dialog" aria-labelledby="p-fp-t" hidden>
@@ -1608,7 +1684,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
               <button type="button" class="btn" id="p-fp-clear">Clear filters</button>
             </div>
           </div>
-          <button type="button" class="dash-ib adm-keysbtn" id="p-keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg class="dash-i" aria-hidden="true"><use href="#i-keys"/></svg></button>
+          <div class="adm-views" role="tablist" aria-label="View" id="p-views"><button type="button" role="tab" data-v="board" aria-selected="true"><svg class="dash-i" aria-hidden="true"><use href="#i-board"/></svg>Board</button><button type="button" role="tab" data-v="table" aria-selected="false"><svg class="dash-i" aria-hidden="true"><use href="#i-list"/></svg>Table</button><button type="button" role="tab" data-v="timeline" aria-selected="false"><svg class="dash-i" aria-hidden="true"><use href="#i-clock"/></svg>Timeline</button></div>
+          <span class="adm-pmore" id="p-moreslot"></span>
+          <span class="adm-ptools-br" aria-hidden="true"></span>
         </div>
         <div class="adm-fline" id="p-fline" hidden><p id="p-fline-t"></p><button type="button" class="btn" id="p-fline-x">Clear filters</button></div>
         <div class="adm-board" id="board" data-tab="open"></div>
@@ -1948,6 +2026,9 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
           <label class="fld" for="dw-start">Start<input type="date" id="dw-start"></label>
           <label class="fld" for="dw-due">Due<input type="date" id="dw-due"></label>
         </div>
+      </div>
+      <div class="adm-sec" id="dw-cf-sec" hidden>
+        <div class="adm-sec-h"><h3>Details</h3></div>
         <div class="adm-cf" id="dw-custom"></div>
       </div>
       <div class="adm-sec" id="dw-st-sec">
@@ -2076,7 +2157,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 <div class="scrim" id="p-setdlg" hidden>
   <div class="adm-keys adm-setup" role="dialog" aria-modal="true" aria-labelledby="p-set-t">
     <div class="adm-keys-h"><h2 id="p-set-t">Owners and fields</h2><button type="button" class="dash-ib" id="p-set-x" aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-    <p class="adm-setup-lede">Owners are suggested on each card. Custom fields show on the card.</p>
+    <p class="adm-setup-lede">Each card suggests owners and shows custom fields.</p>
     <h3>Owners</h3>
     <div class="adm-setup-list" id="p-set-owners"></div>
     <div><button type="button" class="btn" id="p-set-addowner">Add owner</button></div>
@@ -3812,76 +3893,135 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function renderOtherViews() {
     var v = pView, views = $('p-views');
     $('board').hidden = v !== 'board'; $('p-stagetabs').hidden = v !== 'board';
-    $('p-tabs').hidden = v === 'timeline';
+    $('p-tools').setAttribute('data-view', v);
     $('p-table').hidden = v !== 'table'; $('p-timeline').hidden = v !== 'timeline';
     views.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-v') === v)); });
     if (v === 'table') renderTable();
     if (v === 'timeline') renderTimeline();
   }
+  // a card's stage as the kit's brand tag; a card's dates as one short line ("16 to 23 Dec", "20 Dec to 1 Jan")
+  function stageTag(d) { return el('span', 'dash-tag brand', stageOf(d.stage)); }
+  function nextLine(d) { return d.nextStep ? d.nextStep + (d.nextDate ? ', ' + fmt(d.nextDate) : '') : 'No next step'; }
+  function dateRange(d) {
+    if (d.startDate && d.dueDate) {
+      if (d.startDate === d.dueDate) return fmt(d.dueDate);
+      var a = toDate(d.startDate), b = toDate(d.dueDate);
+      if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) return a.getDate() + ' to ' + fmt(d.dueDate);
+      return fmt(d.startDate) + ' to ' + fmt(d.dueDate);
+    }
+    return d.startDate ? 'Starts ' + fmt(d.startDate) : d.dueDate ? 'Due ' + fmt(d.dueDate) : '';
+  }
+  function chev() { var c = el('span', 'adm-pt-chev'); c.innerHTML = icon('chev'); return c; }
+  // The Table (Figma 2085:68964, tablet 2124:71054, phone 2124:71350): a white panel. On a computer a table
+  // (Name, Stage, Owner, Next step, Value); on tablets and phones a list of rows that open the card.
   function renderTable() {
     var box = $('p-table'); box.innerHTML = '';
-    var cards = tabDeals().filter(shows).map(function (d) {
+    var list = tabDeals().filter(shows);
+    var cards = list.map(function (d) {
       var t = totals(d);
-      return { id: d.id, name: d.name || 'No name', sub: [d.contact, d.role].filter(Boolean).join(', '), stage: stageOf(d.stage), owner: d.owner || '', value: cardValue(d), worth: t.oneOff + t.monthly, nextStep: d.nextStep || '', due: d.nextDate || '' };
+      return { d: d, id: d.id, name: d.name || 'No name', sub: [d.contact, d.role].filter(Boolean).join(', '), stage: stageOf(d.stage), owner: d.owner || '', value: cardValue(d), worth: t.oneOff + t.monthly, due: d.nextDate || '' };
     });
-    var holder = el('div', 'adm-sorted');
+    if (!cards.length) { box.appendChild(el('p', 'adm-tl-none', findText || fltCount() ? 'No matches' : 'No cards in this view yet.')); return; }
+    var wide = el('section', 'dash-panel adm-pt-wide'), holder = el('div', 'adm-sorted');
     function draw(focus) {
-      pTableSort.on = function (key, kb) { admSortNext(pTableSort, key, key === 'worth' || key === 'due' ? 'asc' : 'desc'); draw(kb ? '[data-sort="' + key + '"]' : null); };
+      pTableSort.on = function (key, kb) { admSortNext(pTableSort, key, key === 'worth' ? 'desc' : 'asc'); draw(kb ? '[data-sort="' + key + '"]' : null); };
       var rows = admSorted(cards, pTableSort.key, pTableSort.dir, 'worth', 'name');
       holder.textContent = '';
-      if (!rows.length) { holder.appendChild(el('p', 'adm-tl-none', findText || fltCount() ? 'No matches' : 'No cards in this view yet.')); return; }
-      var tbl = admTable([['Name'], ['Stage', '', 'stage', 'asc'], ['Owner', '', 'owner', 'asc'], ['Value', 'r n', 'worth'], ['Next step', '', 'nextStep', 'asc'], ['Due', '', 'due', 'asc']],
-        rows.map(function (r) { return { name: r.name, sub: r.sub, cells: [['', r.stage], ['', r.owner || 'No owner'], ['r n', r.value || 'No value yet'], ['', r.nextStep || 'No next step'], ['', r.due ? fmt(r.due) : 'No date']] }; }),
-        { stack: true, sort: pTableSort });
+      var tbl = admTable([['Name'], ['Stage', 'st', 'stage', 'asc'], ['Owner', 'ow', 'owner', 'asc'], ['Next step', 'nx', 'due', 'asc'], ['Value', 'r n', 'worth']],
+        rows.map(function (r) {
+          var own = el('span', r.owner ? null : 'adm-pt-none', r.owner || 'No owner');
+          return { name: r.name, sub: r.sub, cells: [['st', stageTag(r.d)], ['ow', own], ['nx', el('span', 'adm-pt-clamp', nextLine(r.d)), nextLine(r.d)], ['r num', r.value || 'No value yet']] };
+        }), { sort: pTableSort });
       var trs = tbl.querySelectorAll('tbody tr');
-      rows.forEach(function (r, i) { if (trs[i]) openRow(trs[i], r.id); });
+      rows.forEach(function (r, i) { if (trs[i]) { trs[i].classList.add('click'); openRow(trs[i], r.id); } });
       holder.appendChild(tbl);
       var f = focus ? holder.querySelector(focus) : null; if (f) f.focus();
     }
-    draw();
-    box.appendChild(holder);
+    draw(); wide.appendChild(holder); box.appendChild(wide);
+    var narrow = el('section', 'dash-panel adm-pt-list'), ul = el('ul', 'dash-rows');
+    admSorted(cards, pTableSort.key, pTableSort.dir, 'worth', 'name').forEach(function (r) {
+      var li = listRow({ icon: 'doc', title: r.name, sub: nextLine(r.d), tag: stageTag(r.d), meta: r.value || 'No value yet', act: chev(), click: function () { openDrawer(r.id); } });
+      li.querySelector('.dash-row-tx').appendChild(el('span', 'adm-pt-ph', r.stage + ' · ' + (r.owner || 'No owner')));
+      ul.appendChild(li);
+    });
+    narrow.appendChild(ul); box.appendChild(narrow);
   }
+  // The Timeline (Figma 2085:69427, tablet 2124:71835, phone 2124:72064). The cards of the tab in view.
+  // Computer and tablet: a white panel with weeks across the top, a Today line, a bar from start to due for each
+  // dated card, then "No dates" with the rest. Phone: the dated cards grouped This week, Next week and Later.
   function renderTimeline() {
     var box = $('p-timeline'); box.innerHTML = '';
-    var list = state.prospects.filter(function (d) { return isOpenStage(stageOf(d.stage)) && shows(d); });
+    var list = tabDeals().filter(shows);
+    if (!list.length) { box.appendChild(el('p', 'adm-tl-none', findText || fltCount() ? 'No matches' : 'No cards in this view yet.')); return; }
     var dated = list.filter(function (d) { return d.startDate || d.dueDate; }).sort(function (a, b) {
       return String(a.startDate || a.dueDate).localeCompare(String(b.startDate || b.dueDate)) || String(a.name).localeCompare(String(b.name));
     });
-    var undated = list.filter(function (d) { return !d.startDate && !d.dueDate; });
-    if (!dated.length) box.appendChild(el('p', 'adm-tl-none', 'No open card has a start or due date yet. Add one on a card.'));
-    else {
-      var DAY = 86400000, pts = [];
-      dated.forEach(function (d) { pts.push(toDate(d.startDate || d.dueDate).getTime(), toDate(d.dueDate || d.startDate).getTime()); });
-      var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts);
-      if (hi - lo < 30 * DAY) hi = lo + 30 * DAY;   // at least a month on screen
-      var span = hi - lo;
-      var head = el('div', 'adm-tl-row adm-tl-head');
-      head.appendChild(el('span', 'adm-tl-name', 'Card'));
-      var ht = el('span', 'adm-tl-track');
-      ht.appendChild(el('small', 'adm-tl-from', fmt(dayKey(lo))));
-      ht.appendChild(el('small', 'adm-tl-to', fmt(dayKey(hi))));
-      head.appendChild(ht); box.appendChild(head);
+    var undated = list.filter(function (d) { return !d.startDate && !d.dueDate; }).sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+    var DAY = 86400000, WEEK = 7 * DAY;
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    var mon = new Date(now); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
+    function startOf(d) { return toDate(d.startDate || d.dueDate).getTime(); }
+    function endOf(d) { return toDate(d.dueDate || d.startDate).getTime() + DAY; }
+    // computer and tablet
+    var wide = el('section', 'dash-panel adm-tl-wide');
+    if (dated.length) {
+      var first = Math.min(now.getTime(), Math.min.apply(null, dated.map(startOf)));
+      var lo = new Date(first); lo.setDate(lo.getDate() - (lo.getDay() + 6) % 7); lo = lo.getTime();
+      var last = Math.max.apply(null, dated.map(endOf)), weeks = Math.max(5, Math.ceil((last - lo) / WEEK));
+      var hi = lo + weeks * WEEK, span = hi - lo, step = weeks > 16 ? 4 : weeks > 8 ? 2 : 1;
+      var pc = function (t) { return ((t - lo) / span * 100) + '%'; };
+      var todayAt = now.getTime() + DAY / 2;
+      var grid = function (track, head) {
+        for (var w = 0; w < weeks; w += step) {
+          var x = lo + w * WEEK;
+          if (head) { var lab = el('small', 'adm-tl-wk', fmt(dayKey(x))); lab.style.left = pc(x); track.appendChild(lab); }
+          else if (w) { var ln = el('i', 'adm-tl-week'); ln.style.left = pc(x); track.appendChild(ln); }
+        }
+        var tl = el('i', 'adm-tl-today'); tl.style.left = pc(todayAt); track.appendChild(tl);
+        if (head) { var tp = el('span', 'adm-tl-pill', 'Today'); tp.style.left = pc(todayAt); track.appendChild(tp); }
+      };
+      var head = el('div', 'adm-tl-row adm-tl-head'), ht = el('span', 'adm-tl-track');
+      head.appendChild(el('span', 'adm-tl-name', 'Name')); grid(ht, true); head.appendChild(ht); wide.appendChild(head);
       dated.forEach(function (d) {
-        var s = toDate(d.startDate || d.dueDate).getTime(), e = toDate(d.dueDate || d.startDate).getTime();
         var row = el('div', 'adm-tl-row'); openRow(row, d.id);
-        row.appendChild(el('span', 'adm-tl-name', d.name || 'No name'));
-        var tr = el('span', 'adm-tl-track'), bar = el('span', 'adm-tl-bar');
-        bar.style.left = ((s - lo) / span * 100) + '%';
-        bar.style.width = Math.max(1.5, (e + DAY - s) / span * 100) + '%';
+        var nm = el('span', 'adm-tl-name'); nm.appendChild(el('b', null, d.name || 'No name')); nm.appendChild(el('small', null, dateRange(d))); row.appendChild(nm);
+        var tr = el('span', 'adm-tl-track'); grid(tr, false);
+        var s0 = startOf(d), bar = el('span', 'adm-tl-bar');
+        bar.style.left = pc(s0); bar.style.width = 'max(12px, ' + ((endOf(d) - s0) / span * 100) + '%)';
         bar.title = (d.startDate ? 'Starts ' + fmt(d.startDate) : 'No start date') + '. ' + (d.dueDate ? 'Due ' + fmt(d.dueDate) : 'No due date') + '.';
-        tr.appendChild(bar); row.appendChild(tr); box.appendChild(row);
+        tr.appendChild(bar); row.appendChild(tr); wide.appendChild(row);
       });
     }
     if (undated.length) {
-      box.appendChild(el('h3', 'adm-tl-h', 'No dates yet'));
-      var ul = el('ul', 'adm-tl-undated');
+      wide.appendChild(el('h3', 'adm-tl-band', 'No dates'));
       undated.forEach(function (d) {
-        var li = el('li'), b = el('button', 'btn sm', d.name || 'No name'); b.type = 'button';
-        b.addEventListener('click', function () { openDrawer(d.id); });
-        li.appendChild(b); ul.appendChild(li);
+        var row = el('div', 'adm-tl-row'); openRow(row, d.id);
+        var nm = el('span', 'adm-tl-name'); nm.appendChild(el('b', null, d.name || 'No name')); row.appendChild(nm);
+        row.appendChild(el('span', 'adm-tl-add', 'Add dates')); wide.appendChild(row);
       });
-      box.appendChild(ul);
     }
+    box.appendChild(wide);
+    // a week label under the Today pill steps aside
+    var pill = wide.querySelector('.adm-tl-pill');
+    if (pill && pill.offsetWidth) {
+      var pr = pill.getBoundingClientRect();
+      wide.querySelectorAll('.adm-tl-wk').forEach(function (l) { var r = l.getBoundingClientRect(); if (r.right > pr.left - 4 && r.left < pr.right + 4) l.style.visibility = 'hidden'; });
+    }
+    // phone
+    var phone = el('div', 'adm-tl-list'), groups = [['This week', []], ['Next week', []], ['Later', []]];
+    dated.forEach(function (d) { var s0 = startOf(d); groups[s0 < mon.getTime() + WEEK ? 0 : s0 < mon.getTime() + 2 * WEEK ? 1 : 2][1].push(d); });
+    if (undated.length) groups.push(['No dates', undated]);
+    groups.forEach(function (g) {
+      if (!g[1].length) return;
+      phone.appendChild(el('h3', 'adm-tl-gh', g[0]));
+      var p = el('section', 'dash-panel'), ul = el('ul', 'dash-rows');
+      g[1].forEach(function (d) {
+        var dr = dateRange(d);
+        ul.appendChild(listRow({ icon: 'doc', title: d.name || 'No name', sub: dr ? dr + ' · ' + stageOf(d.stage) : 'Add dates', act: chev(), click: function () { openDrawer(d.id); } }));
+      });
+      p.appendChild(ul); phone.appendChild(p);
+    });
+    box.appendChild(phone);
   }
   $('p-views').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -3891,6 +4031,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function ownerOptions() { var dl = $('dw-owners'); dl.innerHTML = ''; (state.owners || []).forEach(function (n) { var o = el('option'); o.value = n; dl.appendChild(o); }); }
   function drawCustom(d) {
     var box = $('dw-custom'); box.innerHTML = '';
+    $('dw-cf-sec').hidden = !(state.customFields || []).length;
     var vals = (d && d.custom) || {};
     (state.customFields || []).forEach(function (f) {
       var lab = el('label', 'fld'); lab.appendChild(el('span', null, f.name));
@@ -4141,8 +4282,13 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   /* keyboard shortcuts on the board (desktop; ? shows them) */
   function openKeys() { $('p-keysdlg').hidden = false; setTimeout(function () { $('p-keys-x').focus(); }, 30); }
   function closeKeys() { $('p-keysdlg').hidden = true; }
-  $('p-keys').addEventListener('click', openKeys);
-  $('p-keys-x').addEventListener('click', function () { closeKeys(); $('p-keys').focus(); });
+  // the More menu (Figma page 18 "Admin · P. Prospects board · Desktop · More"): Owners and fields, Keyboard shortcuts
+  var pMore = moreMenu([{ label: 'Owners and fields', fn: openSetup }, { label: 'Keyboard shortcuts', fn: openKeys }], 'More');
+  $('p-moreslot').appendChild(pMore);
+  var pMoreBtn = pMore.querySelector('.dash-ib'), pMoreItems = pMore.querySelectorAll('.dash-menu > button');
+  pMoreItems[0].id = 'p-setup'; pMoreItems[0].setAttribute('aria-haspopup', 'dialog');
+  pMoreItems[1].id = 'p-keys'; pMoreItems[1].className = 'adm-keysitem'; pMoreItems[1].setAttribute('aria-haspopup', 'dialog');
+  $('p-keys-x').addEventListener('click', function () { closeKeys(); pMoreBtn.focus(); });
   $('p-keysdlg').addEventListener('click', function (e) { if (e.target === this) closeKeys(); });
 
   // Owners and custom fields: one dialog for the whole board, saved as two lists (routes in pipeline.js)
@@ -4194,16 +4340,15 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var btn = $('p-set-save'); btn.disabled = true;
     api('/admin/api/deals/owners', { method: 'POST', body: { owners: owners } })
       .then(function (res) { state.owners = res.owners || []; return api('/admin/api/deals/fields', { method: 'POST', body: { fields: fields } }); })
-      .then(function (res) { state.customFields = res.customFields || []; btn.disabled = false; closeSetup(); renderBoard(); toast('Owners and fields saved.'); $('p-setup').focus(); })
+      .then(function (res) { state.customFields = res.customFields || []; btn.disabled = false; closeSetup(); renderBoard(); toast('Owners and fields saved.'); pMoreBtn.focus(); })
       .catch(function (err) { btn.disabled = false; toast(errText(err), true); });
   }
-  $('p-setup').addEventListener('click', openSetup);
-  $('p-set-x').addEventListener('click', function () { closeSetup(); $('p-setup').focus(); });
-  $('p-set-cancel').addEventListener('click', function () { closeSetup(); $('p-setup').focus(); });
+  $('p-set-x').addEventListener('click', function () { closeSetup(); pMoreBtn.focus(); });
+  $('p-set-cancel').addEventListener('click', function () { closeSetup(); pMoreBtn.focus(); });
   $('p-set-save').addEventListener('click', saveSetup);
   $('p-set-addowner').addEventListener('click', function () { SET.owners.push(''); drawSetup(); $('p-set-owners').lastChild.querySelector('input').focus(); });
   $('p-set-addfield').addEventListener('click', function () { SET.fields.push({ id: '', name: '', type: 'text', options: [] }); drawSetup(); $('p-set-fields').lastChild.querySelector('input').focus(); });
-  $('p-setdlg').addEventListener('click', function (e) { if (e.target === this) { closeSetup(); $('p-setup').focus(); } });
+  $('p-setdlg').addEventListener('click', function (e) { if (e.target === this) { closeSetup(); pMoreBtn.focus(); } });
   function onProspects() { var p = document.querySelector('[data-pane="prospects"]'); return !!(p && !p.hidden); }
   function typing(t) { return !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))); }
   function currentCard() {
@@ -4233,8 +4378,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     if ($('p-menu')) { e.preventDefault(); e.stopPropagation(); var b = menuOpen && menuOpen.btn; closePMenus(); if (b && document.contains(b)) b.focus(); return; }
     if ($('dw-lp')) { e.preventDefault(); e.stopPropagation(); closeLabelPicker(); var a = $('dw-lb-add'); if (a) a.focus(); return; }
     if (!$('p-fpanel').hidden) { e.preventDefault(); e.stopPropagation(); closeFilter(); $('p-filter').focus(); return; }
-    if (!$('p-setdlg').hidden) { e.preventDefault(); e.stopPropagation(); closeSetup(); $('p-setup').focus(); return; }
-    if (!$('p-keysdlg').hidden) { e.preventDefault(); e.stopPropagation(); closeKeys(); $('p-keys').focus(); return; }
+    if (!$('p-setdlg').hidden) { e.preventDefault(); e.stopPropagation(); closeSetup(); pMoreBtn.focus(); return; }
+    if (!$('p-keysdlg').hidden) { e.preventDefault(); e.stopPropagation(); closeKeys(); pMoreBtn.focus(); return; }
     if (composeStage && $('dw').hidden && onProspects()) { e.preventDefault(); e.stopPropagation(); closeComposer(); }
   }, true);
   document.addEventListener('keydown', function (e) {
@@ -4520,8 +4665,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   // The open card saves each change as it is made (Lewis, 5 Dec 2026): the line under the name says Saving…, Saved, or
   // Not saved with the reason and Try again. A new card is still added with its button. Writes to a card go one at a
   // time, in order; `cur` holds the open card's id, which changes when a note card is saved for the first time.
-  var SEC_CARD = ['dw-lb-sec', 'dw-plan-sec', 'dw-st-sec','dw-xr-sec', 'dw-ck-sec', 'dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
-  var SEC_NEW = ['dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-plan-sec', 'dw-st-sec','dw-xr-sec', 'dw-lb-sec', 'dw-ck-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
+  var SEC_CARD = ['dw-lb-sec', 'dw-st-sec', 'dw-plan-sec', 'dw-cf-sec', 'dw-xr-sec', 'dw-ck-sec', 'dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
+  var SEC_NEW = ['dw-co-sec', 'dw-ct-sec', 'dw-ab-sec', 'dw-va-sec', 'dw-st-sec', 'dw-plan-sec', 'dw-cf-sec', 'dw-xr-sec', 'dw-lb-sec', 'dw-ck-sec', 'dw-cm-sec', 'dw-att-sec', 'dw-meta-sec'];
   var cur = { id: null }, drawerRun = 0, saveTimer = null, saveState = '', writing = Promise.resolve(), queued = 0;
   function enqueue(fn) { var p = writing.then(fn, fn); writing = p.then(function () {}, function () {}); return p; }
   function writeCard(t, body) {
