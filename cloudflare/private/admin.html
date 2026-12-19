@@ -985,6 +985,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .adm-setup-row.field { grid-template-columns: minmax(0, 1fr) auto auto; }
 .adm-setup-row.field:has(.adm-setup-opts) { grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1.5fr); }
 .adm-setup-f { display: flex; justify-content: flex-end; gap: 12px; }
+/* desktop: the panel is 720 wide, as in the Figma desktop frame (2090:67866); the shortcuts dialog keeps 640 */
+@media (min-width: 1024px) { #p-setdlg .adm-setup { width: min(720px, 100%); } }
 /* tablet: the panel is 680 wide, as in the Figma tablet frame (2090:68040) */
 @media (min-width: 620px) and (max-width: 1023.98px) { #p-setdlg .adm-setup { width: min(680px, 100%); } }
 /* phone: a full-height sheet with 20px sides, as in the Figma phone frame (2090:68101) */
