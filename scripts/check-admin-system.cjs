@@ -89,6 +89,7 @@ const SCREENS = [
   ['prospects', 'label picker', "document.querySelector('.adm-deal').click(); document.getElementById('dw-lb-add').click()", { h1: 'Prospects', layer: 'dw', see: ['Example Cafe Ltd', 'Labels are shared across cards.', 'Ecommerce', '1 of 3'] }],
   ['prospects', 'shortcuts', "innerWidth >= 1024 ? document.getElementById('p-keys').click() : 0", { h1: 'Prospects', on: "innerWidth < 1024 || !document.getElementById('p-keysdlg').hidden", see: ['Example Cafe Ltd'] }],
   // the Table and the Timeline views (18 Dec 2026): the same cards as the board; a row or a bar opens the card
+  ['prospects', 'owners and fields', "document.getElementById('p-setup').click()", { h1: 'Prospects', layer: 'p-setdlg', see: ['Owners and fields', 'Custom fields', 'Add field'] }],
   ['prospects', 'table view', "document.querySelector('#p-views [data-v=table]').click()", { h1: 'Prospects', on: "!document.getElementById('p-table').hidden", see: ['Example Cafe Ltd', 'Owner', 'Next step'] }],
   ['prospects', 'timeline view', "document.querySelector('#p-views [data-v=timeline]').click()", { h1: 'Prospects', on: "!document.getElementById('p-timeline').hidden", see: ['Example Cafe Ltd', 'No dates yet'] }],
   ['products', '', '', { h1: 'Products', see: ['Search Desk'] }],
@@ -220,7 +221,7 @@ const LOADED = (want, on) => {
   if (panes.length !== 1 || pane.dataset.pane !== want.pane) return [`the router showed ${panes.map(p => '"' + p.dataset.pane + '"').join(' and ') || 'no place'}, not "${want.pane}" (an address it doesn't know falls back to the Overview)`];
   const h1 = [...pane.querySelectorAll('h1')].find(vis), head = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
   if (!new RegExp('^(?:' + want.h1 + ')$').test(head)) miss.push(head ? `its heading reads "${head.slice(0, 40)}", not "${want.h1}"` : 'it has no heading');
-  const open = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, #se-pk, #se-np, #se-td, #se-pp, #se-cp, #se-hp, .adm-dw-wrap')].filter(e => !e.hidden && vis(e)), layer = open[open.length - 1] || null;
+  const open = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, #se-pk, #se-np, #se-td, #se-pp, #se-cp, #se-hp, #p-setdlg, .adm-dw-wrap')].filter(e => !e.hidden && vis(e)), layer = open[open.length - 1] || null;
   if (want.layer && (!layer || layer.id !== want.layer)) miss.push(`the ${want.layer} drawer or card did not open${layer ? ' (#' + layer.id + ' is open instead)' : ''}`);
   if (!want.layer && layer) miss.push(`#${layer.id} is open on a screen meant to have no drawer or card`);
   if (want.on) { const got = on(), els = got === true || got === false ? null : got instanceof Element ? [got] : got ? [...got] : [];
@@ -257,7 +258,7 @@ const AUDIT = async (SYS) => {
       if (Math.abs((r.left - m.left) - (mr - r.right)) > 2) out.push(`wide window: the page sits ${Math.round(r.left - m.left)}px from the left and ${Math.round(m.right - r.right)}px from the right`);
     } }
   // an open drawer or centred card is the screen: only it is checked for main buttons and words
-  const layer = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, #se-pk, #se-np, #se-td, #se-pp, #se-cp, #se-hp, .adm-dw-wrap')].filter(e => !e.hidden).pop() || null;
+  const layer = [...document.querySelectorAll('#cf, #lc, #se-rv, #se-cf, #se-sh, #se-pk, #se-np, #se-td, #se-pp, #se-cp, #se-hp, #p-setdlg, .adm-dw-wrap')].filter(e => !e.hidden).pop() || null;
   const texts = []; { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = tw.nextNode());) { const el = n.parentElement; if (!n.textContent.trim() || !el || !vis(el) || el.closest('script, style, [aria-hidden="true"], .dash-sr, #signin')) continue;
       if (parseFloat(getComputedStyle(el).fontSize) === 0) continue;

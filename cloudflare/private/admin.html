@@ -977,6 +977,15 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .adm-keys-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .adm-keys-h h2 { font: 700 19px/1.3 var(--display); letter-spacing: -.01em; color: var(--text); }
 .adm-keys-h .dash-ib { margin: -8px -8px -8px 0; }
+.adm-setup { max-height: 88vh; overflow: auto; }
+.adm-setup h3 { font: 700 17px/1.3 var(--display); color: var(--text); }
+.adm-setup-lede { font: 400 17px/1.45 var(--body); color: var(--text-2); }
+.adm-setup-list { display: grid; gap: 12px; }
+.adm-setup-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.adm-setup-row.field { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; }
+.adm-setup-row.field .adm-setup-opts { grid-column: 1 / -1; }
+.adm-setup-f { display: flex; justify-content: flex-end; gap: 12px; }
+@media (max-width: 619.98px) { .adm-setup-row.field { grid-template-columns: minmax(0, 1fr) auto; } .adm-setup-row.field > input:first-child { grid-column: 1 / -1; } }
 .adm-keys-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; }
 .adm-keys-g > div { display: flex; flex-direction: column; gap: 12px; }
 .adm-key { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 400 15px/1.45 var(--body); color: var(--text-2); }
@@ -1564,7 +1573,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 
       <!-- Prospects: the sales funnel -->
       <section data-pane="prospects" hidden>
-        <div class="ph"><div><h1>Prospects</h1><p class="lede">Your sales funnel. <span class="on-desk">Drag a card to the next stage, or open it to edit.</span><span class="on-phone">Open a card to edit it, or move it from its menu.</span></p></div><div class="acts"><button type="button" class="btn primary" id="p-new">New lead</button></div></div>
+        <div class="ph"><div><h1>Prospects</h1><p class="lede">Your sales funnel. <span class="on-desk">Drag a card to the next stage, or open it to edit.</span><span class="on-phone">Open a card to edit it, or move it from its menu.</span></p></div><div class="acts"><button type="button" class="btn" id="p-setup" aria-haspopup="dialog">Owners and fields</button><button type="button" class="btn primary" id="p-new">New lead</button></div></div>
         <div class="adm-tabrow">
           <div class="dash-tabs adm-viewtabs" role="tablist" aria-label="View" id="p-views"><button type="button" role="tab" data-v="board" aria-selected="true">Board</button><button type="button" role="tab" data-v="table" aria-selected="false">Table</button><button type="button" role="tab" data-v="timeline" aria-selected="false">Timeline</button></div>
           <div class="dash-tabs adm-opentabs" role="tablist" aria-label="Deals" id="p-tabs"><button type="button" role="tab" data-t="open" aria-selected="true">Open <em id="p-n-open"></em></button><button type="button" role="tab" data-t="won" aria-selected="false">Won <em id="p-n-won"></em></button><button type="button" role="tab" data-t="lost" aria-selected="false">Lost <em id="p-n-lost"></em></button><button type="button" role="tab" data-t="archived" aria-selected="false">Archived <em id="p-n-arch"></em></button></div>
@@ -2046,6 +2055,21 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     <p id="lc-s"></p>
     <div class="br-lc-row" id="lc-row" role="radiogroup" aria-label="Card layout"></div>
     <div class="dash-card-acts"><button type="button" class="btn" id="lc-no">Cancel</button></div>
+  </div>
+</div>
+
+<!-- Prospects: owners and custom fields for the board (18 Dec 2026) -->
+<div class="scrim" id="p-setdlg" hidden>
+  <div class="adm-keys adm-setup" role="dialog" aria-modal="true" aria-labelledby="p-set-t">
+    <div class="adm-keys-h"><h2 id="p-set-t">Owners and fields</h2><button type="button" class="dash-ib" id="p-set-x" aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <p class="adm-setup-lede">Owners are suggested on each card. Custom fields show on every card, in the table and on the timeline.</p>
+    <h3>Owners</h3>
+    <div class="adm-setup-list" id="p-set-owners"></div>
+    <div><button type="button" class="btn" id="p-set-addowner">Add owner</button></div>
+    <h3>Custom fields</h3>
+    <div class="adm-setup-list" id="p-set-fields"></div>
+    <div><button type="button" class="btn" id="p-set-addfield">Add field</button></div>
+    <div class="adm-setup-f"><button type="button" class="btn" id="p-set-cancel">Cancel</button><button type="button" class="btn primary" id="p-set-save">Save</button></div>
   </div>
 </div>
 
@@ -4106,6 +4130,66 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   $('p-keys').addEventListener('click', openKeys);
   $('p-keys-x').addEventListener('click', function () { closeKeys(); $('p-keys').focus(); });
   $('p-keysdlg').addEventListener('click', function (e) { if (e.target === this) closeKeys(); });
+
+  // Owners and custom fields: one dialog for the whole board, saved as two lists (routes in pipeline.js)
+  var SET = { owners: [], fields: [] };
+  var SET_TYPES = [['text', 'Text'], ['number', 'Number'], ['date', 'Date'], ['choice', 'Choice']];
+  function openSetup() {
+    SET.owners = (state.owners || []).slice();
+    SET.fields = (state.customFields || []).map(function (f) { return { id: f.id, name: f.name, type: f.type, options: (f.options || []).slice() }; });
+    drawSetup(); $('p-setdlg').hidden = false; setTimeout(function () { $('p-set-x').focus(); }, 30);
+  }
+  function closeSetup() { $('p-setdlg').hidden = true; }
+  function drawSetup() {
+    var ow = $('p-set-owners'), fl = $('p-set-fields');
+    ow.innerHTML = ''; fl.innerHTML = '';
+    SET.owners.forEach(function (name, i) {
+      var row = el('div', 'adm-setup-row');
+      var inp = el('input'); inp.type = 'text'; inp.maxLength = 60; inp.value = name; inp.setAttribute('aria-label', 'Owner ' + (i + 1));
+      inp.addEventListener('input', function () { SET.owners[i] = inp.value; });
+      var rm = el('button', 'btn', 'Remove'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove owner ' + (name.trim() || (i + 1)));
+      rm.addEventListener('click', function () { SET.owners.splice(i, 1); drawSetup(); $('p-set-addowner').focus(); });
+      row.appendChild(inp); row.appendChild(rm); ow.appendChild(row);
+    });
+    SET.fields.forEach(function (f, i) {
+      var row = el('div', 'adm-setup-row field');
+      var name = el('input'); name.type = 'text'; name.maxLength = 40; name.value = f.name; name.placeholder = 'Field name'; name.setAttribute('aria-label', 'Field ' + (i + 1) + ' name');
+      name.addEventListener('input', function () { f.name = name.value; });
+      var type = el('select'); type.setAttribute('aria-label', 'Field ' + (i + 1) + ' type');
+      SET_TYPES.forEach(function (t) { var o = el('option', null, t[1]); o.value = t[0]; if (t[0] === f.type) o.selected = true; type.appendChild(o); });
+      type.addEventListener('change', function () { f.type = type.value; drawSetup(); });
+      var rm = el('button', 'btn', 'Remove'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove field ' + (f.name.trim() || (i + 1)));
+      rm.addEventListener('click', function () { SET.fields.splice(i, 1); drawSetup(); $('p-set-addfield').focus(); });
+      row.appendChild(name); row.appendChild(type); row.appendChild(rm);
+      if (f.type === 'choice') {
+        var opts = el('input'); opts.type = 'text'; opts.maxLength = 400; opts.value = f.options.join(', ');
+        opts.placeholder = 'Options, separated by commas'; opts.setAttribute('aria-label', 'Field ' + (i + 1) + ' options');
+        opts.addEventListener('input', function () { f.options = opts.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean); });
+        var wrap = el('div', 'adm-setup-opts'); wrap.appendChild(opts); row.appendChild(wrap);
+      }
+      fl.appendChild(row);
+    });
+    $('p-set-addowner').disabled = SET.owners.length >= 30;
+    $('p-set-addfield').disabled = SET.fields.length >= 12;
+  }
+  function saveSetup() {
+    var owners = SET.owners.map(function (x) { return x.trim(); }).filter(Boolean);
+    var fields = SET.fields.map(function (f) { return { id: f.id, name: f.name.trim(), type: f.type, options: f.type === 'choice' ? f.options : [] }; });
+    if (fields.some(function (f) { return !f.name; })) { toast('Name every field first.', true); return; }
+    if (fields.some(function (f) { return f.type === 'choice' && !f.options.length; })) { toast('A choice field needs at least one option.', true); return; }
+    var btn = $('p-set-save'); btn.disabled = true;
+    api('/admin/api/deals/owners', { method: 'POST', body: { owners: owners } })
+      .then(function (res) { state.owners = res.owners || []; return api('/admin/api/deals/fields', { method: 'POST', body: { fields: fields } }); })
+      .then(function (res) { state.customFields = res.customFields || []; btn.disabled = false; closeSetup(); renderBoard(); toast('Owners and fields saved.'); $('p-setup').focus(); })
+      .catch(function (err) { btn.disabled = false; toast(errText(err), true); });
+  }
+  $('p-setup').addEventListener('click', openSetup);
+  $('p-set-x').addEventListener('click', function () { closeSetup(); $('p-setup').focus(); });
+  $('p-set-cancel').addEventListener('click', function () { closeSetup(); $('p-setup').focus(); });
+  $('p-set-save').addEventListener('click', saveSetup);
+  $('p-set-addowner').addEventListener('click', function () { SET.owners.push(''); drawSetup(); $('p-set-owners').lastChild.querySelector('input').focus(); });
+  $('p-set-addfield').addEventListener('click', function () { SET.fields.push({ id: '', name: '', type: 'text', options: [] }); drawSetup(); $('p-set-fields').lastChild.querySelector('input').focus(); });
+  $('p-setdlg').addEventListener('click', function (e) { if (e.target === this) { closeSetup(); $('p-setup').focus(); } });
   function onProspects() { var p = document.querySelector('[data-pane="prospects"]'); return !!(p && !p.hidden); }
   function typing(t) { return !!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))); }
   function currentCard() {
@@ -4135,12 +4219,13 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     if ($('p-menu')) { e.preventDefault(); e.stopPropagation(); var b = menuOpen && menuOpen.btn; closePMenus(); if (b && document.contains(b)) b.focus(); return; }
     if ($('dw-lp')) { e.preventDefault(); e.stopPropagation(); closeLabelPicker(); var a = $('dw-lb-add'); if (a) a.focus(); return; }
     if (!$('p-fpanel').hidden) { e.preventDefault(); e.stopPropagation(); closeFilter(); $('p-filter').focus(); return; }
+    if (!$('p-setdlg').hidden) { e.preventDefault(); e.stopPropagation(); closeSetup(); $('p-setup').focus(); return; }
     if (!$('p-keysdlg').hidden) { e.preventDefault(); e.stopPropagation(); closeKeys(); $('p-keys').focus(); return; }
     if (composeStage && $('dw').hidden && onProspects()) { e.preventDefault(); e.stopPropagation(); closeComposer(); }
   }, true);
   document.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || drag) return;
-    if (!onProspects() || !$('dw').hidden || !$('cf').hidden || !$('p-keysdlg').hidden || $('p-menu')) return;
+    if (!onProspects() || !$('dw').hidden || !$('cf').hidden || !$('p-keysdlg').hidden || !$('p-setdlg').hidden || $('p-menu')) return;
     if (typing(e.target)) return;
     var k = e.key, card = currentCard(), d = card ? dealById(card.getAttribute('data-id')) : null, live = d && !d.archivedAt;
     if (/^Arrow(Up|Down|Left|Right)$/.test(k)) { e.preventDefault(); moveFocus(document.activeElement && document.activeElement.closest && document.activeElement.closest('#board .adm-deal'), k); return; }
