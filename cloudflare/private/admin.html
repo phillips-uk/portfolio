@@ -1428,8 +1428,10 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
    Site Platform's (site-platform src/editor/, stage E0, 16 Dec 2026), handed on by the admin at /admin/site/editor.css
    (cloudflare/src/site-editor.js) and loaded below; only the Site place's own tabs and the admin's bars in full screen stay here. */
 .se-tp { display: flex; flex-direction: column; gap: var(--dash-block-gap); }
-@media (min-width: 620px) {
-  body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: none !important; }
+/* every width: phones too since E37 (Editor on phones, 19 Dec 2026) */
+body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: none !important; }
+@media (max-width: 619.98px) {
+  body.se-full #adm-page { padding-top: 16px; padding-bottom: 32px; }
 }
 @media (min-width: 620px) and (max-width: 1023.98px) {
   body.se-full #adm-page { padding-top: 0; padding-bottom: 32px; }
