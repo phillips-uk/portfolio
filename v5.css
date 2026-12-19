@@ -213,6 +213,8 @@ body.v5{background:var(--surface);color:var(--text)}
 /* ── Panels: big rounded colour panels, one job each ── */
 .v5 .vp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:64px;align-items:end;padding:72px 72px 0;border-radius:32px;background:var(--brand-wash);overflow:hidden}
 .v5 .vp.rev{grid-template-columns:minmax(0,480px) minmax(0,1fr)}
+/* a Text and button box on a stone section is white, so two in a row never look the same (D1 blind run 2, Figma 2120:2002; Lewis "Approve both", 19 Dec 2026) */
+.v5 .bg-stone .vp.solo{background:var(--surface)}
 .v5 .vp .v-h2{font-size:clamp(28px,3vw,40px)}
 .v5 .vh.bg-brand .v-h1{font-size:clamp(34px,3.6vw,52px)}
 .v5 .vp-text{padding-bottom:72px;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
