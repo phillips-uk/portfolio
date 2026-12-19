@@ -972,8 +972,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
   .adm-pop.adm-sheet > button { min-height: 48px; font-size: 16px; }
   .adm-sheet .adm-sub.dash-menu { position: static; min-width: 0; margin: 0 0 4px 32px; padding: 0; border: 0; box-shadow: none; }
 }
-/* keyboard shortcuts: a centred panel in two columns, each key as a keycap */
-.adm-keys { width: min(640px, 100%); padding: 28px; border-radius: 28px; background: var(--surface); box-shadow: var(--dash-shadow-card); display: flex; flex-direction: column; gap: 20px; }
+/* keyboard shortcuts: a centred panel in two columns, each key as a keycap; 720 wide, as in the Figma shortcuts panel (1572:979) */
+.adm-keys { width: min(720px, 100%); padding: 28px; border-radius: 28px; background: var(--surface); box-shadow: var(--dash-shadow-card); display: flex; flex-direction: column; gap: 20px; }
 .adm-keys-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .adm-keys-h h2 { font: 700 19px/1.3 var(--display); letter-spacing: -.01em; color: var(--text); }
 .adm-keys-h .dash-ib { margin: -8px -8px -8px 0; }
@@ -985,8 +985,6 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .adm-setup-row.field { grid-template-columns: minmax(0, 1fr) auto auto; }
 .adm-setup-row.field:has(.adm-setup-opts) { grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1.5fr); }
 .adm-setup-f { display: flex; justify-content: flex-end; gap: 12px; }
-/* desktop: the panel is 720 wide, as in the Figma desktop frame (2090:67866); the shortcuts dialog keeps 640 */
-@media (min-width: 1024px) { #p-setdlg .adm-setup { width: min(720px, 100%); } }
 /* tablet: the panel is 680 wide, as in the Figma tablet frame (2090:68040) */
 @media (min-width: 620px) and (max-width: 1023.98px) { #p-setdlg .adm-setup { width: min(680px, 100%); } }
 /* phone: a full-height sheet with 20px sides, as in the Figma phone frame (2090:68101) */
