@@ -87,7 +87,7 @@ console.log('cards: owner, dates and custom values saved; wrong kinds refused or
 // 4. dates: a due date before the start is refused, on create and on edit; a bad date is refused
 r = await call('/admin/api/deals', { name: 'Example Late Ltd', stage: 'Lead', startDate: '2026-12-30', dueDate: '2026-12-01' });
 assert.equal(r.status, 400);
-assert.equal(r.body.error, 'The due date is before the start date.');
+assert.equal(r.body.error, 'Set the due date on or after the start date.');
 r = await call('/admin/api/deals/' + cafe, { dueDate: '2026-12-01' });
 assert.equal(r.status, 400, 'moving the due date before the start is refused');
 r = await call('/admin/api/deals/' + cafe, { startDate: '2026-12-31' });

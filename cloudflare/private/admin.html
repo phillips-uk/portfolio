@@ -2062,7 +2062,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 <div class="scrim" id="p-setdlg" hidden>
   <div class="adm-keys adm-setup" role="dialog" aria-modal="true" aria-labelledby="p-set-t">
     <div class="adm-keys-h"><h2 id="p-set-t">Owners and fields</h2><button type="button" class="dash-ib" id="p-set-x" aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-    <p class="adm-setup-lede">Owners are suggested on each card. Custom fields show on every card, in the table and on the timeline.</p>
+    <p class="adm-setup-lede">Owners are suggested on each card. Custom fields show on the card.</p>
     <h3>Owners</h3>
     <div class="adm-setup-list" id="p-set-owners"></div>
     <div><button type="button" class="btn" id="p-set-addowner">Add owner</button></div>
@@ -4163,7 +4163,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       row.appendChild(name); row.appendChild(type); row.appendChild(rm);
       if (f.type === 'choice') {
         var opts = el('input'); opts.type = 'text'; opts.maxLength = 400; opts.value = f.options.join(', ');
-        opts.placeholder = 'Options, separated by commas'; opts.setAttribute('aria-label', 'Field ' + (i + 1) + ' options');
+        opts.placeholder = 'Options separated by commas'; opts.setAttribute('aria-label', 'Field ' + (i + 1) + ' options');
         opts.addEventListener('input', function () { f.options = opts.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean); });
         var wrap = el('div', 'adm-setup-opts'); wrap.appendChild(opts); row.appendChild(wrap);
       }
@@ -4175,8 +4175,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function saveSetup() {
     var owners = SET.owners.map(function (x) { return x.trim(); }).filter(Boolean);
     var fields = SET.fields.map(function (f) { return { id: f.id, name: f.name.trim(), type: f.type, options: f.type === 'choice' ? f.options : [] }; });
-    if (fields.some(function (f) { return !f.name; })) { toast('Name every field first.', true); return; }
-    if (fields.some(function (f) { return f.type === 'choice' && !f.options.length; })) { toast('A choice field needs at least one option.', true); return; }
+    if (fields.some(function (f) { return !f.name; })) { toast('Enter a name for each field.', true); return; }
+    if (fields.some(function (f) { return f.type === 'choice' && !f.options.length; })) { toast('Add at least one option to each choice field.', true); return; }
     var btn = $('p-set-save'); btn.disabled = true;
     api('/admin/api/deals/owners', { method: 'POST', body: { owners: owners } })
       .then(function (res) { state.owners = res.owners || []; return api('/admin/api/deals/fields', { method: 'POST', body: { fields: fields } }); })

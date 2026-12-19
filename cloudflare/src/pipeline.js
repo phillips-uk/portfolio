@@ -147,7 +147,7 @@ function cleanFieldDefs(list, existing) {
     const options = type === 'choice' && Array.isArray(v.options)
       ? [...new Set(v.options.map(o => oneLine(o, FIELD_OPTION_MAX)).filter(Boolean))].slice(0, FIELD_OPTIONS_MAX)
       : [];
-    if (type === 'choice' && !options.length) throw new BadInput('A choice field needs at least one option.');
+    if (type === 'choice' && !options.length) throw new BadInput('Add at least one option to each choice field.');
     let id = v && typeof v.id === 'string' && /^x[a-f0-9]{6}$/.test(v.id) && known.has(v.id) && !used.has(v.id) ? v.id : 'x' + hex(3);
     used.add(id);
     return { id, name, type, options };
@@ -240,7 +240,7 @@ async function listDeals(env, invite) {
 
 // Start and due dates in the right order (a card's start can't come after its due date).
 function checkDates(start, due) {
-  if (start && due && due < start) throw new BadInput('The due date is before the start date.');
+  if (start && due && due < start) throw new BadInput('Set the due date on or after the start date.');
 }
 
 async function createDeal(env, input, invite) {
