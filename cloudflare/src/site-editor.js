@@ -288,7 +288,8 @@ async function editorCall(request, url, env, email) {
       // the list page's link in the footer (Editor E10 design round): act add or remove, a waiting change
       if (path === '/admin/api/site/features/link') {
         if (typeof site.siteArticlesFooterLink !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
-        const act = body.act === 'add' || body.act === 'remove' ? body.act : null;
+        // publish: only the News link goes live; with:<id> / without: it goes live with a scheduled first article (19 Dec 2026)
+        const act = /^(add|remove|publish|without|with:[a-f0-9]{16})$/.test(String(body.act || '')) ? body.act : null;
         if (!act) return json({ error: 'Bad request' }, 400);
         return json(await site.siteArticlesFooterLink(act, email));
       }
