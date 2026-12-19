@@ -6,7 +6,7 @@ The `/free-checks/`, Insights (`/guides/`), `/google-ads/`, `/local-seo/` and ni
 
 `guide-bidding.jpg` is cropped from a tall photo. The Monday Brief sign-up hero (`/updates/`, `brief.jpg`) is landscape (1600 and 800), with a book title blurred on a shelf at the left edge.
 
-Downloaded from Pexels at 1600px wide on 29 Nov 2026 (`brief.jpg` on 30 Nov), with Lewis's approval each time in the session. Industry photos were cropped square (1400 and 700). Photos were colour graded in Phillips. tones.
+Downloaded from Pexels at 1600px wide on 29 Nov 2026 (`brief.jpg` on 30 Nov), with Lewis's approval each time in the session. On 19 Dec 2026 the free-checks photo was downloaded again at 2000px wide (Lewis's yes in the session) and graded to match `free-checks.jpg`, for the first News article's main picture; that copy lives in the Editor's picture library (R2), not in this folder. Industry photos were cropped square (1400 and 700). Photos were colour graded in Phillips. tones.
 
 The Pexels licence allows free use, including commercial use, without requiring credit. Credits are listed below.
 
