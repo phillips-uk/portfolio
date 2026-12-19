@@ -850,6 +850,7 @@ body.v5{--mono:var(--body)}
 .v5 .vread{max-width:720px}
 .v5 .vread>.v-h2{margin-bottom:24px}
 .v5 .vread h3{margin:32px 0 0;font:700 19px/1.3 var(--display);letter-spacing:-.01em;color:var(--text)}
+.v5 .vread>.v-h3{margin-top:32px}   /* News article subheadings (h2.v-h3 from the Editor) get the same space above as a guide's h3 (19 Dec 2026) */
 .v5 .vread p,.v5 .vread li{font:400 17px/1.6 var(--body);color:var(--text-2)}
 .v5 .vread p{margin:12px 0 0}
 .v5 .vread ul,.v5 .vread ol{margin:12px 0 0;padding-left:22px}.v5 .vread li+li{margin-top:8px}
