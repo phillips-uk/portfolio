@@ -1074,7 +1074,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
   #p-setdlg .adm-setup-f { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 4px; background: var(--surface); }
   .adm-setup-row.field { display: flex; flex-wrap: wrap; }
   .adm-setup-row.field > input:first-child, .adm-setup-row.field > .adm-setup-opts { flex: 1 1 100%; }
-  .adm-setup-row.field > select, .adm-setup-row.field > .btn { width: auto; flex: 0 0 auto; }
+  .adm-setup-row.field > select { width: auto; flex: 1 1 0; min-width: 0; }
+  .adm-setup-row.field > .btn { width: auto; flex: 0 0 auto; }
 }
 .adm-keys-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; }
 .adm-keys-g > div { display: flex; flex-direction: column; gap: 12px; }
