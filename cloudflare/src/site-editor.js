@@ -13,6 +13,7 @@
 //   POST /admin/api/site/undo    { path }  Discard all changes: this page's own drafts, never the footer's (E2)
 //   POST /admin/api/site/drafts  { path, drafts: { own, shared } }  Undo and Redo (E2)
 //   POST /admin/api/site/share   { path, act: get | make | stop }  Share preview (E2)
+//   POST /admin/api/site/topmove { path, dir: foot | top, id }  a top bar link to the footer, or back (E26)
 //   POST /admin/api/site/newpage { design, name, slug, group }  New page (E4) -> { path } or { error, name? }
 //   POST /admin/api/site/address { path, slug }  a new page's address before its first publish (E4)
 //   POST /admin/api/site/down    { path, to }  take a page down (to: where visitors go) or put it back (to '') (E4)
@@ -266,6 +267,15 @@ async function editorCall(request, url, env, email) {
         if (typeof site.siteDrafts !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
         const drafts = cleanDrafts(body.drafts);
         return drafts ? json(await site.siteDrafts(p, drafts, email)) : json({ error: 'Bad request' }, 400);
+      }
+      // Top bar links (Editor E26): a link moves to the footer (dir foot, id the link's), or a footer link to the top bar
+      // (dir top, id '<column>:<item>')
+      if (path === '/admin/api/site/topmove') {
+        const p = pagePath(body.path), dir = String(body.dir || ''), id = String(body.id || '');
+        if (!p) return json({ error: 'Not found' }, 404);
+        if (typeof site.siteTopMove !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        if (!['foot', 'top'].includes(dir) || !/^(foot\d:)?[0-9]{1,3}$/.test(id)) return json({ error: 'Bad request' }, 400);
+        return json(await site.siteTopMove(dir, id, p, email));
       }
       // Share preview (Editor E2): the page's link (get), a link (make: the one that works, never a second), or stop
       if (path === '/admin/api/site/share') {
