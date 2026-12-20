@@ -689,8 +689,13 @@ button.adm-h:hover .adm-h-body b { color: var(--brand); }
 /* the Ledger board (Lewis chose draft A, 20 Dec 2026; Figma V5 Admin ledger stage 2155:74884, ledger card 2154:7135):
    no box round a stage, a hairline on its right, the name and count, the stage total in DM Mono over a 2px rule
    (ink, or the stage's colour), then plain cards */
-.adm-stage { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 0 16px 0 0; border-right: 1px solid var(--line-2); background: none; transition: box-shadow var(--d2); }
-.adm-stage.over { box-shadow: inset 0 0 0 2px var(--brand); border-radius: var(--r-xs); }
+.adm-stage { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 0 16px 0 0; border-right: 1px solid var(--line-2); background: none; }
+/* the drop ring sits 8px clear of the stage's words and cards on every side (Lewis, 20 Dec 2026: it clashed with the
+   text; Figma "Desktop · Dragging" 2179:72411); the board gets 8px of room round its edge, taken back with a negative
+   margin, so the ring isn't cut off on the first column or at the top, and nothing else moves */
+#board { margin: -8px -8px 0; padding: 8px 8px 8px; }
+.adm-stage::after { content: ''; position: absolute; inset: -8px 8px -8px -8px; border: 2px solid var(--brand); border-radius: var(--r-xs); opacity: 0; pointer-events: none; transition: opacity var(--d2); }
+.adm-stage.over::after { opacity: 1; }
 .adm-stage-h { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; border-bottom: 2px solid var(--text); }
 .adm-stage[data-c] .adm-stage-h { border-bottom-color: var(--mk); }
 .adm-stage-t { display: flex; align-items: center; gap: 8px; min-height: 24px; }
@@ -940,6 +945,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
   .adm-opentabs { display: none !important; }
   .adm-board { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); overflow: visible; }
   .adm-board .adm-stage { padding: 0; border-right: 0; }
+  .adm-board .adm-stage::after { right: -8px; }
   .adm-board .adm-stage:not(.cur) { display: none; }
   .adm-stage-sum { font-size: 24px; }
   .adm-deal-t b { font-size: 14px; }
