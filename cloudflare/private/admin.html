@@ -4442,9 +4442,15 @@ body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: n
       x.addEventListener('click', function () { t.className = 'toast'; });
       t.appendChild(x);
     }
-    t.className = 'toast show' + (bad ? ' bad' : '');
-    clearTimeout(toastTimer); if (!(act && act.stay)) toastTimer = setTimeout(function () { t.className = 'toast' + (bad ? ' bad' : ''); }, 5000);
+    t.className = 'toast show' + (bad ? ' bad' : ''); t.dataset.stay = act && act.stay ? '1' : '';
+    // Editor tester fixes 7 (T703): a message with an action stays 6 seconds, a plain one 3; a tap anywhere else hides it
+    clearTimeout(toastTimer); if (!(act && act.stay)) toastTimer = setTimeout(function () { t.className = 'toast' + (bad ? ' bad' : ''); }, act ? 6000 : 3000);
   }
+  document.addEventListener('pointerdown', function (e) {
+    // a message that waits to be closed (Undo after Publish) stays
+    var t = $('toast'); if (!t || !t.classList.contains('show') || t.dataset.stay || t.contains(e.target)) return;
+    clearTimeout(toastTimer); t.className = 'toast' + (t.classList.contains('bad') ? ' bad' : '');
+  }, true);
   // Swap a deal in (a note card gets a new id the first time it is saved); an archived card goes to its own list.
   function putDeal(oldId, deal) {
     var from = null, at = -1;
