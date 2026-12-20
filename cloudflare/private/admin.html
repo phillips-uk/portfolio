@@ -361,11 +361,11 @@ a.dash-stat:hover { border-color: var(--line-2); }
 .dash-tag.plain[data-c]::before { display: block; width: 8px; height: 8px; background: var(--mk); }
 .adm-mk-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--mk); }
 .adm-cm-g { display: grid; grid-template-columns: repeat(5, 32px); gap: 8px; padding: 8px; }
-.adm-sw { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; }
-.adm-sw::before { content: ""; width: 24px; height: 24px; border-radius: 50%; background: var(--mk); }
-.adm-sw.none::before { box-sizing: border-box; background: linear-gradient(135deg, transparent calc(50% - 1px), var(--line-2) calc(50% - 1px), var(--line-2) calc(50% + 1px), transparent calc(50% + 1px)), var(--surface); border: 1px solid var(--line-2); }
-.adm-sw[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--text); }
-.adm-sw:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.adm-swatch { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; }
+.adm-swatch::before { content: ""; width: 24px; height: 24px; border-radius: 50%; background: var(--mk); }
+.adm-swatch.none::before { box-sizing: border-box; background: linear-gradient(135deg, transparent calc(50% - 1px), var(--line-2) calc(50% - 1px), var(--line-2) calc(50% + 1px), transparent calc(50% + 1px)), var(--surface); border: 1px solid var(--line-2); }
+.adm-swatch[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--text); }
+.adm-swatch:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .adm-cm > button[role="menuitem"] .dash-i:last-child { margin-left: auto; }
 .btn.adm-cbtn { display: inline-flex; align-items: center; gap: 8px; }
 .btn.adm-cbtn .dash-i { width: 16px; height: 16px; transform: rotate(90deg); }
@@ -697,8 +697,8 @@ button.adm-h:hover .adm-h-body b { color: var(--brand); }
 .adm-stage-t b { flex: 1; min-width: 0; font: 600 13px/1.3 var(--body); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .adm-stage-t em { font: 400 13px/1 var(--mono); font-style: normal; color: var(--text-2); }
 .adm-stage-t .dash-ib { width: 32px; height: 32px; margin: -4px -8px -4px 0; }
-.adm-stage-sum { font: 500 22px/1.2 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.adm-stage-sum.none { font: 400 13px/1.85 var(--body); color: var(--muted); }
+.adm-stage-sum { font: 500 22px/28px var(--mono); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-stage-sum.none { font: 400 13px/28px var(--body); color: var(--muted); }   /* same line height as a total, so every stage's rule lines up */
 /* a stage's foot: Add a card, or the card composer (Enter adds, Esc closes) */
 .adm-addcard { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--text-2); font: 600 15px/1 var(--body); text-align: left; cursor: pointer; transition: background-color var(--d2); }
 .adm-addcard:hover { background: color-mix(in oklab, var(--sunk), var(--text) 4%); }
@@ -4297,7 +4297,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     }
     var g = el('div', 'adm-cm-g'); g.setAttribute('role', 'group');
     (forCard ? COLOURS : [''].concat(COLOURS)).forEach(function (c) {
-      var w = el('button', 'adm-sw' + (c ? '' : ' none')); w.type = 'button'; w.setAttribute('role', 'menuitemradio');
+      var w = el('button', 'adm-swatch' + (c ? '' : ' none')); w.type = 'button'; w.setAttribute('role', 'menuitemradio');
       w.setAttribute('aria-checked', String(c === (cur || ''))); w.setAttribute('aria-label', c ? COLOUR_NAME[c] : 'No colour'); w.title = c ? COLOUR_NAME[c] : 'No colour';
       setMark(w, c);
       w.addEventListener('click', function (e) { e.stopPropagation(); done(c); });
