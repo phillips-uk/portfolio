@@ -283,8 +283,10 @@ body.v5{background:var(--surface);color:var(--text)}
 .v5 .vbar{display:none}
 
 /* ── Motion: a soft fade as blocks come into view; nothing tilts, drifts or rises line by line ── */
-.v5.js [data-v5]{opacity:0;transform:translateY(8px);transition:opacity .5s var(--ease-out,ease),transform .5s var(--ease-out,ease)}
-.v5.js [data-v5].in{opacity:1;transform:none}
+/* Editor tester fixes 10 (U13, approved by Lewis 20 Dec 2026): headings and text appear at full strength and only move;
+   they never start near invisible (phone blind run 5: a heading dark grey on black until it faded in) */
+.v5.js [data-v5]{transform:translateY(8px);transition:transform .5s var(--ease-out,ease)}
+.v5.js [data-v5].in{transform:none}
 @media (prefers-reduced-motion:reduce){.v5.js [data-v5]{opacity:1;transform:none;transition:none}}
 
 /* ── Tablet: the hero and panels stack ── */

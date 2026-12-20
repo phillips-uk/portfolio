@@ -1,5 +1,5 @@
 // v5.js: the "plain and proven" pages (body.v5; Obsidian note 146). Four jobs, nothing else:
-// 1. A soft fade as blocks marked data-v5 come into view (off for reduced motion; without JS everything just shows).
+// 1. A short rise as blocks marked data-v5 come into view, at full strength from the start (tester fixes 10, U13; off for reduced motion; without JS everything just shows).
 // 2. The phone action bar (.vbar): shows once the element marked data-vbar-after has scrolled away; hides over a closing strip or the footer.
 // 3. "Show all" buttons (data-v5-more="#list", or empty for the button's own parent): take .cap off the list, then go.
 // 4. Swipe rows (.vswipe, phones and tablets): the page dot after the row follows the card in view, and the row takes
