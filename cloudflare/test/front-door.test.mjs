@@ -8,7 +8,7 @@ import { homedir, tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { FRONT_PAGES, frontKind, frontDoor, frontDoorOn } from '../src/front-door.js';
+import { FRONT_PAGES, frontKind, frontDoor, frontDoorOn, frontOld } from '../src/front-door.js';
 
 const ORIGIN = 'https://www.phillips-uk.com';
 const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
@@ -133,6 +133,18 @@ assert.equal(await go({ PHILLIPS_SITE: site({ status: 404 }) }, '/about/'), null
   assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
   assert.equal((await go({ PHILLIPS_SITE: site({ fail: true }) }, '/_p/v', { method: 'POST', body: '{}' })).status, 503);
   assert.equal(env.PHILLIPS_SITE.seen[0].body, '{"p":"/"}');
+}
+
+// Old addresses (Editor E24): an address nothing here answers is asked of the platform once; only its move comes back
+{
+  const moving = { seen: [], async fetch(req) { this.seen.push(req.url); const p = new URL(req.url).pathname; return p === '/our-services.html' ? new Response(null, { status: 301, headers: { Location: '/web-design/' } }) : new Response('Not found', { status: 404 }); } };
+  const env = { PHILLIPS_SITE: moving };
+  const r = await frontOld(new Request(ORIGIN + '/our-services.html'), new URL(ORIGIN + '/our-services.html'), env);
+  assert.equal(r.status, 301); assert.equal(r.headers.get('Location'), '/web-design/');
+  assert.equal(await frontOld(new Request(ORIGIN + '/nothing'), new URL(ORIGIN + '/nothing'), env), null);
+  assert.equal(await frontOld(new Request(ORIGIN + '/x', { method: 'POST', body: 'a' }), new URL(ORIGIN + '/x'), env), null);
+  assert.equal(await frontOld(new Request(ORIGIN + '/x'), new URL(ORIGIN + '/x'), { PHILLIPS_SITE: site({ fail: true }) }), null);
+  assert.equal(moving.seen.length, 2);
 }
 
 console.log('front-door: all passed');

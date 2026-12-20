@@ -4431,7 +4431,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       t.appendChild(x);
     }
     t.className = 'toast show' + (bad ? ' bad' : '');
-    clearTimeout(toastTimer); if (!(act && act.stay)) toastTimer = setTimeout(function () { t.className = 'toast' + (bad ? ' bad' : ''); }, act ? 6000 : bad ? 4200 : 2200);
+    clearTimeout(toastTimer); if (!(act && act.stay)) toastTimer = setTimeout(function () { t.className = 'toast' + (bad ? ' bad' : ''); }, act ? (act.time || 6000) : bad ? 4200 : 2200);
   }
   // Swap a deal in (a note card gets a new id the first time it is saved); an archived card goes to its own list.
   function putDeal(oldId, deal) {

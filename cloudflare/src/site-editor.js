@@ -164,6 +164,8 @@ async function editorCall(request, url, env, email) {
     if (path === '/admin/api/site/overview' && method === 'GET') return typeof site.siteOverview === 'function' ? json(await site.siteOverview(email)) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/changes' && method === 'GET') return typeof site.siteChanges === 'function' ? json(await site.siteChanges(email)) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/details' && method === 'GET') return typeof site.siteDetails === 'function' ? json(await site.siteDetails()) : json({ error: 'Something went wrong. Try again.' }, 503);
+    // Old addresses (Editor E24): the tab
+    if (path === '/admin/api/site/addresses' && method === 'GET') return typeof site.siteAddresses === 'function' ? json(await site.siteAddresses()) : json({ error: 'Something went wrong. Try again.' }, 503);
     // the browser's own times for one picture swap (read, make, send, save, in ms), logged and nothing kept
     if (path === '/admin/api/site/timing' && method === 'POST') {
       let t = {};
@@ -277,6 +279,36 @@ async function editorCall(request, url, env, email) {
         if (typeof site.siteAddress !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
         const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && '/' + slug !== p && await hostOwns('/' + slug, env) ? HOST_NAME : null;
         return json(await site.siteAddress(p, slug, email, owned));
+      }
+      // Old addresses (Editor E24): the tab and its changes, which the site checks again; a live page's new address can't be
+      // one this Worker answers itself
+      if (path.startsWith('/admin/api/site/addresses/')) {
+        if (typeof site.siteAddressSave !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const A = v => (typeof v === 'string' && v.length <= 500 ? v : '');
+        const act = path.slice('/admin/api/site/addresses/'.length);
+        if (act === 'save') {
+          const o = { path: A(body.path), was: body.was ? A(body.was) : null };
+          if (body.url != null) o.url = A(body.url); else o.page = pagePath(body.page);
+          return json(await site.siteAddressSave(o, email));
+        }
+        if (act === 'remove') return json(await site.siteAddressRemove(A(body.path), email));
+        if (act === 'restore') {
+          const r = body.row && typeof body.row === 'object' ? body.row : null;
+          return json(await site.siteAddressRestore(r ? { path: A(r.path), to_page: r.to_page ? pagePath(r.to_page) : null, to_url: r.to_url ? A(r.to_url) : null, made: String(r.made || ''), at: A(r.at) } : null, email));
+        }
+        if (act === 'hide') return json(await site.siteAddressHide(A(body.path), !!body.on));
+        if (act === 'sheet') {
+          const rows = Array.isArray(body.rows) ? body.rows.slice(0, 5000).map(r => (Array.isArray(r) ? [A(r[0]), A(r[1])] : ['', ''])) : [];
+          return json(await site.siteAddressSheet(rows, !!body.apply, email));
+        }
+        return json({ error: 'Not found' }, 404);
+      }
+      if (path === '/admin/api/site/address/live') {
+        const p = pagePath(body.path), slug = SLUG(body.slug);
+        if (!p) return json({ error: 'Not found' }, 404);
+        if (typeof site.siteAddressLive !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && '/' + slug !== p && await hostOwns('/' + slug, env) ? HOST_NAME : null;
+        return json(await site.siteAddressLive(p, slug, email, owned));
       }
       // Features (Editor E10): a switch, and the list page's name and address
       if (path === '/admin/api/site/features') {

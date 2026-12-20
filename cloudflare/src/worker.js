@@ -18,7 +18,7 @@ import { isAdsCheckPath, adsCheck, cleanupAdsChecks, keepAdsReport } from './goo
 import { isSignInPath, googleSignIn } from './google-signin.js';
 import { cleanupToolRates } from './tools-gate.js';
 import { CONSENT_HEAD, CONSENT_TAG, consentChoice } from './consent.js';
-import { frontDoor, frontMade, madeKind, sitemapPages, FRONT_PAGES } from './front-door.js';
+import { frontDoor, frontMade, frontOld, madeKind, sitemapPages, FRONT_PAGES } from './front-door.js';
 import { registerHostOwns } from './site-editor.js';
 import { foldMatches } from './pipeline.js';
 
@@ -266,6 +266,12 @@ async function route(request, env, ctx) {
   if (res.status === 404 && madeKind(url.pathname)) {
     const made = await frontMade(request, url, env, { tag: withGtm });
     if (made) { if (res.body) res.body.cancel().catch(() => {}); return made; }
+  }
+  // An old address (Editor E24): the platform sends visitors on, or counts the address as tried (a one or two part
+  // address has already been asked above, where a move comes back too)
+  if (res.status === 404 && !madeKind(url.pathname)) {
+    const moved = await frontOld(request, url, env);
+    if (moved) { if (res.body) res.body.cancel().catch(() => {}); return moved; }
   }
   return withGtm(res);
 }
