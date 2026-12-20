@@ -28,6 +28,8 @@
 //   GET  /admin/api/site/bankholidays?region= GOV.UK's bank holidays (Editor E23)
 //   GET  /admin/api/site/privacy             Cookies and privacy (Editor E28)
 //   POST /admin/api/site/privacy { values }  the notice's four answers, kept as drafts
+//   GET  /admin/api/site/sharepic            the site's sharing picture (Editor E29)
+//   POST /admin/api/site/sharepic { value }  kept as a draft with the site details; /sharepic/send takes its shapes
 //   GET  /admin/site/frame?page=/about       the page with its drafts in, for the click-to-edit frame and Preview
 //   GET  /admin/site/frame?page=/about&at=T  the page as published at T ('built': as first built), View version
 //   GET  /admin/api/site/versions?path=/about&offset=0  Earlier versions of this page (Tester fixes 1), 20 at a time
@@ -169,6 +171,8 @@ async function editorCall(request, url, env, email) {
       return p ? json(await site.sitePage(p)) : json({ error: 'Not found' }, 404);
     }
     if (path === '/admin/api/site/picture' && method === 'POST') return await pictureUpload(request, site, email);
+    if (path === '/admin/api/site/sharepic/send' && method === 'POST') return typeof site.siteSharePicSend === 'function' ? await pictureUpload(request, site, email, files => site.siteSharePicSend(files, email)) : json({ error: 'Something went wrong. Try again.' }, 503);
+    if (path === '/admin/api/site/sharepic' && method === 'GET') return typeof site.siteSharePic === 'function' ? json(await site.siteSharePic()) : json({ error: 'Something went wrong. Try again.' }, 503);
     // Pictures and Site details (Editor E6)
     if (path === '/admin/api/site/pictures' && method === 'GET') return typeof site.sitePictures === 'function' ? json(await site.sitePictures()) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/pictures/add' && method === 'POST') return await libraryUpload(request, site, email);
@@ -314,6 +318,12 @@ async function editorCall(request, url, env, email) {
         const v = cleanDetails(body.values);
         if (!v) return json({ error: 'Bad request' }, 400);
         return json(await site.siteDetailsSave(v, email));
+      }
+      if (path === '/admin/api/site/sharepic') {
+        const x = body.value;
+        const v = x === '' ? '' : x && typeof x === 'object' ? { ref: String(x.ref || '').slice(0, 200), alt: String(x.alt || '').slice(0, 1000), ...(typeof x.pic === 'string' ? { pic: x.pic.slice(0, 80) } : {}) } : null;
+        if (v === null) return json({ error: 'Bad request' }, 400);
+        return typeof site.siteSharePicSave === 'function' ? json(await site.siteSharePicSave(v, email)) : json({ error: 'Something went wrong. Try again.' }, 503);
       }
       // New page (Editor E4): a copy of one of the site's page designs at /<slug>
       if (path === '/admin/api/site/newpage') {
@@ -559,13 +569,13 @@ export function pictureMagic(bytes) {
   if (String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP') return 'image/webp';
   return null;
 }
-async function pictureUpload(request, site, email) {
-  if (typeof site.sitePicture !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+async function pictureUpload(request, site, email, send = null) {
+  if (!send && typeof site.sitePicture !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
   let form;
   try { form = await request.formData(); } catch { return json({ error: 'Something went wrong. Try again.' }, 400); }
   const p = pagePath(form.get('path'));
   const id = String(form.get('id') || '');
-  if (!p || !/^[\w.-]{1,80}$/.test(id)) return json({ error: 'Not found' }, 404);
+  if (!send && (!p || !/^[\w.-]{1,80}$/.test(id))) return json({ error: 'Not found' }, 404);
   const files = form.getAll('file');
   if (!files.length || files.length > PIC_MAX_FILES) return json({ error: 'Something went wrong. Try again.' }, 400);
   const out = [];
@@ -577,5 +587,5 @@ async function pictureUpload(request, site, email) {
     if (!type || (type === 'image/webp') !== (m[3] === 'webp')) return json({ error: 'Something went wrong. Try again.' }, 400);
     out.push({ shape: m[1], width: Number(m[2]), type, data });
   }
-  return json(await site.sitePicture(p, id, out, email));
+  return json(await (send ? send(out) : site.sitePicture(p, id, out, email)));
 }
