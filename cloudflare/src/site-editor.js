@@ -462,7 +462,9 @@ export function cleanArticle(a) {
   const pic = p => (p && typeof p === 'object' ? { ...(typeof p.ref === 'string' ? { ref: p.ref.slice(0, 60) } : {}), ...(typeof p.src === 'string' ? { src: p.src.slice(0, 300) } : {}), alt: str(p.alt, 1000), ...(typeof p.pic === 'string' ? { pic: p.pic.slice(0, 300) } : {}) } : null);
   if (a.body != null && (!Array.isArray(a.body) || a.body.length > 300)) return undefined;
   const body = (a.body || []).filter(b => b && typeof b === 'object').map(b => b.t === 'ul' ? { t: 'ul', items: (Array.isArray(b.items) ? b.items : []).slice(0, 50).map(i => str(i, 1000)) } : b.t === 'pic' ? { t: 'pic', ...pic(b) } : { t: str(b.t, 4), x: str(b.x, 8000) });
-  return { title: str(a.title, 1000), summary: str(a.summary, 2000), pic: pic(a.pic), body };
+  // the article's own sharing picture (E29 article, Lewis 20 Dec 2026), passed on only when it has a picture
+  const share = a.share && typeof a.share === 'object' && typeof a.share.ref === 'string' ? pic(a.share) : null;
+  return { title: str(a.title, 1000), summary: str(a.summary, 2000), pic: pic(a.pic), ...(share ? { share } : {}), body };
 }
 async function articlePictureUpload(request, site, email) {
   if (typeof site.siteArticlePicture !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
