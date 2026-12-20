@@ -334,6 +334,8 @@ export default {
     if (controller.cron === '15 5 * * *') ctx.waitUntil(runSeoSnapshot(env, { by: 'daily' }));
     // The Editor's weekly check of the links to other websites on phillips-uk.com (Editor E7, H03g; Monday's 08:00 UTC
     // run only, so it needs no Cron Trigger of its own). A note shows after two failed weeks in a row.
+    // Bookings (E12): the day-before reminders, once a day in this run (no Cron Trigger of the site's own)
+    if (controller.cron === '0 8 * * *' && env.PHILLIPS_SITE && typeof env.PHILLIPS_SITE.siteBookingReminders === 'function') ctx.waitUntil(env.PHILLIPS_SITE.siteBookingReminders().then(r => console.log('booking reminders', JSON.stringify(r))).catch(err => console.error('booking reminders', err && err.message)));
     if (controller.cron === '0 8 * * *' && new Date(controller.scheduledTime || Date.now()).getUTCDay() === 1 && env.PHILLIPS_SITE) ctx.waitUntil(env.PHILLIPS_SITE.siteLinkCheck().then(r => console.log('site links', JSON.stringify(r))).catch(err => console.error('site links', err && err.message)));
     // Weekly tidy of the free tools' saved reports and counters, and old account sign-in links (Monday's 08:00 UTC run only)
     if (controller.cron === '0 8 * * *' && new Date(controller.scheduledTime || Date.now()).getUTCDay() === 1) ctx.waitUntil(Promise.all([cleanupWebsiteChecks(env), cleanupAdsChecks(env), cleanupToolRates(env), cleanupAccounts(env)]).catch(err => console.error('tools cleanup', err && err.message)));
