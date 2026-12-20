@@ -185,6 +185,15 @@ function cleanCardLabels(list, board) {
   return (board || []).filter(l => want.has(l.id)).map(l => l.id).slice(0, MAX_CARD_LABELS);
 }
 
+// Colour coding (Lewis, 20 Dec 2026): a label, a card or a stage can carry one of eight colours. A card with none
+// takes the colour of its first coloured label. '' means no colour (for a card: follow its labels).
+export const COLOURS = ['green', 'teal', 'blue', 'purple', 'pink', 'red', 'orange', 'grey'];
+function cleanColour(v) {
+  if (v == null || v === '') return '';
+  if (typeof v !== 'string' || !COLOURS.includes(v)) throw new BadInput('Choose a colour.');
+  return v;
+}
+
 function hex(bytes) {
   return Array.from(crypto.getRandomValues(new Uint8Array(bytes)), x => x.toString(16).padStart(2, '0')).join('');
 }
@@ -235,6 +244,7 @@ async function listDeals(env, invite) {
   return {
     deals: await withInvites(env, deals, invite), labels: labelsOf(data), syncedAt, savedAt: data.updatedAt || null,
     owners: Array.isArray(data.owners) ? data.owners : [], customFields: Array.isArray(data.customFields) ? data.customFields : [],
+    stageColours: stageColoursOf(data),
   };
 }
 
@@ -385,6 +395,7 @@ async function updateDeal(env, id, input, invite) {
     const { rec, current } = recordFor(data, notes, id, now);
     if ('labels' in input) fields.labels = cleanCardLabels(input.labels, data.labels);
     if ('custom' in input) fields.custom = cleanCustom(input.custom, data.customFields);
+    if ('colour' in input) fields.colour = cleanColour(input.colour);
     checkDates('startDate' in fields ? fields.startDate : current.startDate, 'dueDate' in fields ? fields.dueDate : current.dueDate);
     if (input.doneStep === true) {
       const step = String(current.nextStep || '').trim();
@@ -615,6 +626,7 @@ const addLabel = (env, input) => mutate(env, data => {
   const list = labelsOf(data);
   if (list.length >= MAX_LABELS) throw new BadInput('The board holds as many labels as it can. Delete one first.');
   const label = { id: 'l' + hex(4), name: cleanLabelName(input.name, list) };
+  const c = cleanColour(input.colour); if (c) label.colour = c;
   data.labels = [...list, label];
   return { label, labels: data.labels };
 });
@@ -623,9 +635,24 @@ const renameLabel = (env, lid, input) => mutate(env, data => {
   const list = labelsOf(data);
   const label = list.find(l => l.id === lid);
   if (!label) throw new BadInput('That label has been deleted.');
-  label.name = cleanLabelName(input.name, list, lid);
+  if ('name' in input) label.name = cleanLabelName(input.name, list, lid);
+  if ('colour' in input) { const c = cleanColour(input.colour); if (c) label.colour = c; else delete label.colour; }
   data.labels = list;
   return { label, labels: list };
+});
+
+// Stage colours: { stage: colour } for the board's stages only.
+function stageColoursOf(data) {
+  const out = {}, src = data.stageColours && typeof data.stageColours === 'object' ? data.stageColours : {};
+  for (const st of STAGES) if (COLOURS.includes(src[st])) out[st] = src[st];
+  return out;
+}
+const setStageColour = (env, input) => mutate(env, data => {
+  if (!STAGES.includes(input.stage)) throw new BadInput('That stage is not on the board.');
+  const c = cleanColour(input.colour), all = stageColoursOf(data);
+  if (c) all[input.stage] = c; else delete all[input.stage];
+  data.stageColours = all;
+  return { stageColours: all };
 });
 
 // The owner names, replaced as a whole. Cards keep the name they have.
@@ -659,6 +686,7 @@ const deleteLabel = (env, lid) => mutate(env, data => {
 const LABEL_PATH = /^\/admin\/api\/deals\/labels(?:\/(l[a-f0-9]{8})(\/delete)?)?$/;
 const OWNERS_PATH = '/admin/api/deals/owners';
 const FIELDS_PATH = '/admin/api/deals/fields';
+const STAGE_COLOUR_PATH = '/admin/api/deals/stage-colour';
 const CARD_PATH = /^\/admin\/api\/deals\/([a-z]_[a-f0-9]{16})(?:\/(delete|comments|links|files)(?:\/([a-z][a-f0-9]{12,16})(\/delete)?)?)?$/;
 
 export async function deals(request, path, env, headers, invite, who) {
@@ -668,6 +696,7 @@ export async function deals(request, path, env, headers, invite, who) {
     if (path === '/admin/api/deals' && method === 'POST') return json(await createDeal(env, await body(request), invite), 201, headers);
     if (path === OWNERS_PATH && method === 'POST') return json(await setOwners(env, await body(request)), 200, headers);
     if (path === FIELDS_PATH && method === 'POST') return json(await setFields(env, await body(request)), 200, headers);
+    if (path === STAGE_COLOUR_PATH && method === 'POST') return json(await setStageColour(env, await body(request)), 200, headers);
     const lm = path.match(LABEL_PATH);
     if (lm) {
       if (method !== 'POST') return json({ error: 'Not found' }, 404, headers);

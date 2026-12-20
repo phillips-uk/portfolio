@@ -106,6 +106,16 @@
   --brand-on-ink-pin: #D9925E;   /* light amber: accents on ink (eyebrows, the full stop, the focus edge) */
   --brand-sd: #2A5185;           /* Search Desk blue (Design Spec v3 1b, 8.03:1 with white), only where Search Desk is offered */
   --brand-sd-hover: #1F3D66;     /* Search Desk blue, darker: its button hover */
+  /* colour coding on the Prospects board (Lewis, 20 Dec 2026; Figma Colour collection mark/<colour>/bar and /wash):
+     labels, cards and stages a person colours. Never a status: status is said in words (calm record). */
+  --mark-green: #2E8B57; --mark-green-wash: #E5F3EA;
+  --mark-teal: #1A8A8F; --mark-teal-wash: #E0F2F3;
+  --mark-blue: #2F6DB5; --mark-blue-wash: #E5EEF9;
+  --mark-purple: #7B52B9; --mark-purple-wash: #EFE8F8;
+  --mark-pink: #B94A86; --mark-pink-wash: #F8E8F1;
+  --mark-red: #C24A3C; --mark-red-wash: #F9E7E4;
+  --mark-orange: #C46A1E; --mark-orange-wash: #FAEDDF;
+  --mark-grey: #6E737B; --mark-grey-wash: #EEEFF1;
 }
 
 /* ── tokens/device.css ── */

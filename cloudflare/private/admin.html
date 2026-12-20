@@ -112,6 +112,16 @@
   --brand-on-ink-pin: #D9925E;   /* light amber: accents on ink (eyebrows, the full stop, the focus edge) */
   --brand-sd: #2A5185;           /* Search Desk blue (Design Spec v3 1b, 8.03:1 with white), only where Search Desk is offered */
   --brand-sd-hover: #1F3D66;     /* Search Desk blue, darker: its button hover */
+  /* colour coding on the Prospects board (Lewis, 20 Dec 2026; Figma Colour collection mark/<colour>/bar and /wash):
+     labels, cards and stages a person colours. Never a status: status is said in words (calm record). */
+  --mark-green: #2E8B57; --mark-green-wash: #E5F3EA;
+  --mark-teal: #1A8A8F; --mark-teal-wash: #E0F2F3;
+  --mark-blue: #2F6DB5; --mark-blue-wash: #E5EEF9;
+  --mark-purple: #7B52B9; --mark-purple-wash: #EFE8F8;
+  --mark-pink: #B94A86; --mark-pink-wash: #F8E8F1;
+  --mark-red: #C24A3C; --mark-red-wash: #F9E7E4;
+  --mark-orange: #C46A1E; --mark-orange-wash: #FAEDDF;
+  --mark-grey: #6E737B; --mark-grey-wash: #EEEFF1;
 }
 /* tokens:end */
 /* D1 direction C (Figma page 27, kit 2081:644; Lewis 19 Dec 2026): the Editor's calmer tokens, used under .se-c only */
@@ -332,6 +342,34 @@ a.dash-stat:hover { border-color: var(--line-2); }
 .dash-tag.solid::before { background: var(--brand-ink); }
 .dash-tag.plain { padding-left: 12px; }
 .dash-tag.plain::before { display: none; }
+/* colour coding (Lewis, 20 Dec 2026; Figma page 15 V5 Admin label, colour mark, swatch, colour menu, colour button):
+   data-c names one of eight colours; never a status colour, so status stays in words */
+[data-c="green"] { --mk: var(--mark-green); --mkw: var(--mark-green-wash); }
+[data-c="teal"] { --mk: var(--mark-teal); --mkw: var(--mark-teal-wash); }
+[data-c="blue"] { --mk: var(--mark-blue); --mkw: var(--mark-blue-wash); }
+[data-c="purple"] { --mk: var(--mark-purple); --mkw: var(--mark-purple-wash); }
+[data-c="pink"] { --mk: var(--mark-pink); --mkw: var(--mark-pink-wash); }
+[data-c="red"] { --mk: var(--mark-red); --mkw: var(--mark-red-wash); }
+[data-c="orange"] { --mk: var(--mark-orange); --mkw: var(--mark-orange-wash); }
+[data-c="grey"] { --mk: var(--mark-grey); --mkw: var(--mark-grey-wash); }
+.dash-tag.plain[data-c] { padding-left: 10px; gap: 6px; background: var(--mkw); border-color: var(--mkw); color: var(--text); }
+.dash-tag.plain[data-c]::before { display: block; width: 8px; height: 8px; background: var(--mk); }
+.adm-mk-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--mk); }
+.adm-cm-g { display: grid; grid-template-columns: repeat(5, 32px); gap: 8px; padding: 8px; }
+.adm-sw { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; }
+.adm-sw::before { content: ""; width: 24px; height: 24px; border-radius: 50%; background: var(--mk); }
+.adm-sw.none::before { box-sizing: border-box; background: linear-gradient(135deg, transparent calc(50% - 1px), var(--line-2) calc(50% - 1px), var(--line-2) calc(50% + 1px), transparent calc(50% + 1px)), var(--surface); border: 1px solid var(--line-2); }
+.adm-sw[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--text); }
+.adm-sw:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.adm-cm > button[role="menuitem"] .dash-i:last-child { margin-left: auto; }
+.btn.adm-cbtn { display: inline-flex; align-items: center; gap: 8px; }
+.btn.adm-cbtn .dash-i { width: 16px; height: 16px; transform: rotate(90deg); }
+.fld > .btn.adm-cbtn { align-self: flex-start; }
+.adm-lc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.adm-deal[data-c] { background-image: linear-gradient(var(--mk), var(--mk)); background-size: 4px 100%; background-repeat: no-repeat; }
+.adm-stage[data-c] { background-image: linear-gradient(var(--mk), var(--mk)); background-size: 100% 4px; background-repeat: no-repeat; }
+.adm-tl-bar[data-c] { background: var(--mk); }
+td.lead .adm-mk-dot, .adm-tl-name .adm-mk-dot { display: inline-block; margin-right: 8px; vertical-align: 1px; }
 .dash-tag:empty { display: none; }
 
 /* V5 Dash tab: a row of tabs with an underline under the current one, each with a count */
@@ -1065,14 +1103,20 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .adm-setup-row.field { grid-template-columns: minmax(0, 1fr) auto auto; }
 .adm-setup-row.field:has(.adm-setup-opts) { grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1.5fr); }
 .adm-setup-f { display: flex; justify-content: flex-end; gap: 12px; }
+/* the footer stays in view while the settings scroll (Figma: Head, Body, pinned Footer on every size) */
+#p-setdlg .adm-setup { --sp: 28px; }
+#p-setdlg .adm-keys-h { position: sticky; top: calc(-1 * var(--sp)); z-index: 1; margin: calc(-1 * var(--sp)) calc(-1 * var(--sp)) 0; padding: var(--sp) var(--sp) 12px; background: var(--surface); }
+#p-setdlg .adm-setup-f { position: sticky; bottom: calc(-1 * var(--sp)); z-index: 1; margin: auto calc(-1 * var(--sp)) calc(-1 * var(--sp)); padding: 12px var(--sp) var(--sp); background: var(--surface); }
+.adm-setup-sec { display: grid; gap: 12px; }
+.adm-setup-hint { font: 400 15px/1.45 var(--body); color: var(--text-2); }
 /* tablet: the panel is 680 wide, as in the Figma tablet frame (2090:68040) */
 @media (min-width: 620px) and (max-width: 1023.98px) { #p-setdlg .adm-setup { width: min(680px, 100%); } }
 /* phone: a full-height sheet with 20px sides, as in the Figma phone frame (2090:68101) */
 @media (max-width: 619.98px) {
   #p-setdlg { padding: 0 20px; }
-  #p-setdlg .adm-setup { width: 100%; height: 100%; max-height: 100%; padding: 20px; }
-  #p-setdlg .adm-setup-f { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 4px; background: var(--surface); }
+  #p-setdlg .adm-setup { width: 100%; height: 100%; max-height: 100%; padding: 20px; --sp: 20px; }
   .adm-setup-row.field { display: flex; flex-wrap: wrap; }
+  .adm-setup-hint { font-size: 14px; }
   .adm-setup-row.field > input:first-child, .adm-setup-row.field > .adm-setup-opts { flex: 1 1 100%; }
   .adm-setup-row.field > select { width: auto; flex: 1 1 0; min-width: 0; }
   .adm-setup-row.field > .btn { width: auto; flex: 0 0 auto; }
@@ -1446,6 +1490,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   <symbol id="i-board" viewBox="0 0 24 24"><path d="M4.5 4H7C7.55228 4 8 4.44772 8 5V19C8 19.5523 7.55228 20 7 20H4.5C3.94772 20 3.5 19.5523 3.5 19V5C3.5 4.44772 3.94772 4 4.5 4ZM10.75 4H13.25C13.8023 4 14.25 4.44772 14.25 5V14C14.25 14.5523 13.8023 15 13.25 15H10.75C10.1977 15 9.75 14.5523 9.75 14V5C9.75 4.44772 10.1977 4 10.75 4ZM17 4H19.5C20.0523 4 20.5 4.44772 20.5 5V10C20.5 10.5523 20.0523 11 19.5 11H17C16.4477 11 16 10.5523 16 10V5C16 4.44772 16.4477 4 17 4Z"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14C10.3715 14.3719 10.8126 14.6669 11.2982 14.8682C11.7838 15.0695 12.3043 15.1731 12.83 15.1731C13.3557 15.1731 13.8762 15.0695 14.3618 14.8682C14.8474 14.6669 15.2885 14.3719 15.66 14L18.66 11C19.4106 10.2494 19.8322 9.23146 19.8322 8.17C19.8322 7.10854 19.4106 6.09056 18.66 5.34C17.9094 4.58944 16.8915 4.16778 15.83 4.16778C14.7685 4.16778 13.7506 4.58944 13 5.34L12 6.34M14 10C13.6285 9.62809 13.1874 9.33306 12.7018 9.13176C12.2162 8.93046 11.6957 8.82685 11.17 8.82685C10.6443 8.82685 10.1238 8.93046 9.63824 9.13176C9.15265 9.33306 8.71149 9.62809 8.34 10L5.34 13C4.58944 13.7506 4.16778 14.7685 4.16778 15.83C4.16778 16.8915 4.58944 17.9094 5.34 18.66C6.09056 19.4106 7.10854 19.8322 8.17 19.8322C9.23146 19.8322 10.2494 19.4106 11 18.66L12 17.66"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 7.5V16.5L12 21L20 16.5V7.5L12 3L4 7.5ZM20 7.5L12 12M12 21V12M4 7.5L12 12"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.75C12 3.75 6 9.85 6 14.25A6 6 0 0 0 18 14.25C18 9.85 12 3.75 12 3.75Z"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4H11L20 13L12 21L3 12ZM8.75 7.5C8.75 8.19036 8.19036 8.75 7.5 8.75C6.80964 8.75 6.25 8.19036 6.25 7.5C6.25 6.80964 6.80964 6.25 7.5 6.25C8.19036 6.25 8.75 6.80964 8.75 7.5Z"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3.5 7L12 13L20.5 7M5 5H19C20.1046 5 21 5.89543 21 7V17C21 18.1046 20.1046 19 19 19H5C3.89543 19 3 18.1046 3 17V7C3 5.89543 3.89543 5 5 5Z"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><path d="M21 12C21 16.9706 16.9706 21 12 21M21 12C21 7.02944 16.9706 3 12 3M21 12H3M12 21C7.02944 21 3 16.9706 3 12M12 21C14.5 18.2 15.8 15.2 15.8 12C15.8 8.8 14.5 5.8 12 3M12 21C9.5 18.2 8.2 15.2 8.2 12C8.2 8.8 9.5 5.8 12 3M3 12C3 7.02944 7.02944 3 12 3"/></symbol>
@@ -2027,6 +2072,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
           <label class="fld" for="dw-start">Start<input type="date" id="dw-start"></label>
           <label class="fld" for="dw-due">Due<input type="date" id="dw-due"></label>
         </div>
+        <div class="fld"><span id="dw-colour-l">Colour</span><button type="button" class="btn adm-cbtn" id="dw-colour" aria-haspopup="menu" aria-expanded="false" aria-labelledby="dw-colour-l dw-colour"></button></div>
       </div>
       <div class="adm-sec" id="dw-cf-sec" hidden>
         <div class="adm-sec-h"><h3>Details</h3></div>
@@ -2157,11 +2203,16 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
 <!-- Prospects: owners and custom fields for the board (18 Dec 2026) -->
 <div class="scrim" id="p-setdlg" hidden>
   <div class="adm-keys adm-setup" role="dialog" aria-modal="true" aria-labelledby="p-set-t">
-    <div class="adm-keys-h"><h2 id="p-set-t">Owners and fields</h2><button type="button" class="dash-ib" id="p-set-x" aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="adm-keys-h"><h2 id="p-set-t">Board settings</h2><button type="button" class="dash-ib" id="p-set-x" aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div>
     <p class="adm-setup-lede">Each card suggests owners and shows custom fields.</p>
     <h3>Owners</h3>
     <div class="adm-setup-list" id="p-set-owners"></div>
     <div><button type="button" class="btn" id="p-set-addowner">Add owner</button></div>
+    <div class="adm-setup-sec" id="p-set-lcsec">
+      <h3>Label colours</h3>
+      <p class="adm-setup-hint">Cards use the colour of their first coloured label unless you set a card colour.</p>
+      <div class="adm-setup-list" id="p-set-colours"></div>
+    </div>
     <h3>Custom fields</h3>
     <div class="adm-setup-list" id="p-set-fields"></div>
     <div><button type="button" class="btn" id="p-set-addfield">Add field</button></div>
@@ -2537,7 +2588,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       if (r[0]) { state.allClients = (r[0].clients || []).map(function (c) { c.name = String(c.name || '').replace(/^Client Profile:\s*/i, ''); return c; }); splitFormer(); state.syncedAt = r[0].syncedAt; state.metricsAt = r[0].metricsAt; state.period = r[0].metricsPeriod; }
       if (r[1]) { state.invites = r[1].invites || []; state.deskDemo = r[1].deskDemo || null; }
       if (r[2]) state.site = r[2];
-      if (r[3]) { setDeals(r[3].deals); state.labels = r[3].labels || []; state.owners = r[3].owners || []; state.customFields = r[3].customFields || []; }
+      if (r[3]) { setDeals(r[3].deals); state.labels = r[3].labels || []; state.owners = r[3].owners || []; state.customFields = r[3].customFields || []; state.stageColours = r[3].stageColours || {}; }
       else toast('The funnel did not load. Refresh to try again.', true);
       renderAll();
       if (pendingOpen) { var id = pendingOpen; pendingOpen = null; openDrawer(id); }
@@ -3694,6 +3745,19 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function dealById(id) { return state.prospects.concat(state.archived).filter(function (d) { return d.id === id; })[0] || null; }
   function labelById(id) { return (state.labels || []).filter(function (l) { return l.id === id; })[0] || null; }
   function cardLabels(d) { return (d.labels || []).map(labelById).filter(Boolean); }
+  // colour coding (Lewis, 20 Dec 2026): a label, card or stage can have one of eight colours; a card with none takes
+  // the colour of its first coloured label (words: Copy Desk ui-admin-prospects-board section 7)
+  var COLOURS = ['green', 'teal', 'blue', 'purple', 'pink', 'red', 'orange', 'grey'];
+  var COLOUR_NAME = { green: 'Green', teal: 'Teal', blue: 'Blue', purple: 'Purple', pink: 'Pink', red: 'Red', orange: 'Orange', grey: 'Grey' };
+  function cardColour(d) {
+    if (d && COLOUR_NAME[d.colour]) return d.colour;
+    var l = cardLabels(d || {}).filter(function (x) { return COLOUR_NAME[x.colour]; })[0];
+    return l ? l.colour : '';
+  }
+  function setMark(node, c) { if (COLOUR_NAME[c]) node.setAttribute('data-c', c); else node.removeAttribute('data-c'); return node; }
+  function labelTag(l) { return setMark(el('span', 'dash-tag plain', l.name), l.colour); }
+  function markDot(c) { var i = el('i', 'adm-mk-dot'); i.setAttribute('aria-hidden', 'true'); return setMark(i, c); }
+  function stageColour(stage) { return (state.stageColours || {})[stage] || ''; }
   function gbp(v) { return '£' + Number(v || 0).toLocaleString('en-GB', { maximumFractionDigits: 2 }); }
   function gbpShort(v) {
     v = Number(v || 0);
@@ -3796,6 +3860,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       var items = all.filter(shows);
       var fold = !arch && pTab === 'open' && isOpenStage(stage) && folded[stage];
       var col = el('div', 'adm-stage' + (stage === pStage ? ' cur' : '') + (fold ? ' collapsed' : '')); col.setAttribute('data-stage', stage);
+      if (!fold) setMark(col, stageColour(stage));
       if (fold) {
         var strip = el('button', 'adm-strip'); strip.type = 'button';
         strip.setAttribute('aria-label', 'Expand ' + stage + ', ' + plural(items.length, 'card', 'cards'));
@@ -3934,7 +3999,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
           return { name: r.name, sub: r.sub, cells: [['st', stageTag(r.d)], ['ow', own], ['nx', el('span', 'adm-pt-clamp', nextLine(r.d)), nextLine(r.d)], ['r num', r.value || 'No value yet']] };
         }), { sort: pTableSort });
       var trs = tbl.querySelectorAll('tbody tr');
-      rows.forEach(function (r, i) { if (trs[i]) { trs[i].classList.add('click'); openRow(trs[i], r.id); } });
+      rows.forEach(function (r, i) { if (trs[i]) { trs[i].classList.add('click'); openRow(trs[i], r.id); var c = cardColour(r.d), b = c && trs[i].querySelector('td.lead > b'); if (b) b.insertBefore(markDot(c), b.firstChild); } });
       holder.appendChild(tbl);
       var f = focus ? holder.querySelector(focus) : null; if (f) f.focus();
     }
@@ -3987,7 +4052,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
         var row = el('div', 'adm-tl-row'); openRow(row, d.id);
         var nm = el('span', 'adm-tl-name'); nm.appendChild(el('b', null, d.name || 'No name')); nm.appendChild(el('small', null, dateRange(d))); row.appendChild(nm);
         var tr = el('span', 'adm-tl-track'); grid(tr, false);
-        var s0 = startOf(d), bar = el('span', 'adm-tl-bar');
+        var s0 = startOf(d), bar = setMark(el('span', 'adm-tl-bar'), cardColour(d));
         bar.style.left = pc(s0); bar.style.width = 'max(12px, ' + ((endOf(d) - s0) / span * 100) + '%)';
         bar.title = (d.startDate ? 'Starts ' + fmt(d.startDate) : 'No start date') + '. ' + (d.dueDate ? 'Due ' + fmt(d.dueDate) : 'No due date') + '.';
         tr.appendChild(bar); row.appendChild(tr); wide.appendChild(row);
@@ -4059,7 +4124,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var card = el('article', 'adm-deal'); card.setAttribute('data-id', d.id); card.tabIndex = 0; card.setAttribute('role', 'button');
     card.setAttribute('aria-label', d.name + ', ' + stageOf(d.stage) + ((d.comments || []).length ? ', ' + plural(d.comments.length, 'comment', 'comments') : '') + '. Open to edit.');
     var labs = cardLabels(d);
-    if (labs.length) { var lr = el('div', 'adm-deal-lb'); labs.forEach(function (l) { lr.appendChild(el('span', 'dash-tag plain', l.name)); }); card.appendChild(lr); }
+    if (labs.length) { var lr = el('div', 'adm-deal-lb'); labs.forEach(function (l) { lr.appendChild(labelTag(l)); }); card.appendChild(lr); }
+    setMark(card, cardColour(d));
     card.appendChild(el('b', null, d.name || 'No name'));
     var who = [d.contact, d.role].filter(Boolean).join(', ');
     var cp = el('p', null, who || d.email || d.phone || 'No contact yet'); cp.title = cp.textContent; card.appendChild(cp);
@@ -4188,6 +4254,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       { label: 'Open card', icon: 'ext', fn: function () { closePMenus(); openDrawer(d.id); } },
       { label: 'Move to', icon: 'board', fn: function (b) { moveMenu(d, b); } },
       { label: 'Edit labels', icon: 'tag', fn: function () { closePMenus(); openDrawer(d.id); setTimeout(openLabelPicker, 60); } },
+      { label: 'Colour', icon: 'drop', fn: function (b) { colourMenu(b, COLOUR_NAME[d.colour] ? d.colour : '', true, function (c) { setCardColour(d, c); }); } },
       { label: 'Set next step date', icon: 'cal', fn: function () { closePMenus(); openDrawer(d.id); setTimeout(focusDate, 60); } },
       { label: 'Mark next step done', icon: 'tick', disabled: !String(d.nextStep || '').trim(), fn: function () { closePMenus(); markDone(d); } },
       { label: 'Archive', icon: 'box', fn: function () { closePMenus(); archiveCard(d); } }
@@ -4205,9 +4272,67 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     else { document.body.appendChild(s); placeMenu(s, b.getBoundingClientRect(), true); }
     s.querySelector('button').focus({ preventScroll: true });
   }
+  // The Colour submenu (Figma "V5 Admin colour menu"): for a card, From labels and the eight colours; for a stage or a
+  // label, No colour and the eight. Beside a menu item it opens like Move to; from a button it opens below it.
+  function colourMenu(b, cur, forCard, pick) {
+    var old = $('p-submenu');
+    if (old) { var same = old._from === b; old.remove(); b.setAttribute('aria-expanded', 'false'); if (same) return; }
+    var s = el('div', 'dash-menu adm-pop adm-sub adm-cm'); s.id = 'p-submenu'; s._from = b; s.setAttribute('role', 'menu'); s.setAttribute('aria-label', 'Colour');
+    function done(c) { var inMenu = !!b.closest('#p-menu'); closePMenus(); s.remove(); b.setAttribute('aria-expanded', 'false'); if (!inMenu) b.focus({ preventScroll: true }); pick(c); }
+    if (forCard) {
+      var f = menuItem({ label: 'From labels', on: !cur, fn: function () { done(''); } });
+      if (!cur) f.insertAdjacentHTML('beforeend', icon('tick'));
+      s.appendChild(f);
+    }
+    var g = el('div', 'adm-cm-g'); g.setAttribute('role', 'group');
+    (forCard ? COLOURS : [''].concat(COLOURS)).forEach(function (c) {
+      var w = el('button', 'adm-sw' + (c ? '' : ' none')); w.type = 'button'; w.setAttribute('role', 'menuitemradio');
+      w.setAttribute('aria-checked', String(c === (cur || ''))); w.setAttribute('aria-label', c ? COLOUR_NAME[c] : 'No colour'); w.title = c ? COLOUR_NAME[c] : 'No colour';
+      setMark(w, c);
+      w.addEventListener('click', function (e) { e.stopPropagation(); done(c); });
+      g.appendChild(w);
+    });
+    s.appendChild(g);
+    b.setAttribute('aria-expanded', 'true');
+    var inMenu = !!b.closest('#p-menu');
+    if (inMenu && phone()) b.parentNode.insertBefore(s, b.nextSibling);
+    else { document.body.appendChild(s); placeMenu(s, b.getBoundingClientRect(), inMenu); }
+    if (!inMenu) { menuOpen = { btn: b }; if (phone()) $('p-scrim').hidden = false; }
+    (s.querySelector('[aria-checked="true"]') || s.querySelector('button')).focus({ preventScroll: true });
+  }
+  function setCardColour(d, c) {
+    var t = editing && editing.id === d.id ? cur : { id: d.id };
+    writeCard(t, { colour: c }).then(function (saved) { if (editing && editing.id === saved.id) drawColour(); }).catch(function (err) { toast(errText(err), true); });
+  }
+  function setStageColour(stage, c) {
+    api('/admin/api/deals/stage-colour', { method: 'POST', body: { stage: stage, colour: c } })
+      .then(function (res) { state.stageColours = res.stageColours || {}; renderBoard(); })
+      .catch(function (err) { toast(errText(err), true); });
+  }
+  function setLabelColour(l, c) {
+    return api('/admin/api/deals/labels/' + l.id, { method: 'POST', body: { colour: c } }).then(function (res) { labelsChanged(res.labels); });
+  }
+  // the Colour button (Figma "V5 Admin colour button"): a dot, the colour's name and a chevron
+  function colourButton(c, none) {
+    var b = el('button', 'btn adm-cbtn'); b.type = 'button'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false');
+    fillColourButton(b, c, none); return b;
+  }
+  function fillColourButton(b, c, none) {
+    b.textContent = '';
+    if (c) b.appendChild(markDot(c));
+    b.appendChild(document.createTextNode(c ? COLOUR_NAME[c] : (none || 'No colour')));
+    b.insertAdjacentHTML('beforeend', icon('chev'));
+  }
+  function drawColour() {
+    var b = $('dw-colour'); if (!b) return;
+    var own = editing && COLOUR_NAME[editing.colour] ? editing.colour : '';
+    fillColourButton(b, own, 'From labels');
+    b.disabled = !editing || !editing.id;
+  }
   function stageMenu(stage, btn) {
     if ($('p-menu') && menuOpen && menuOpen.btn === btn) { closePMenus(); return; }
-    var items = [{ label: 'Add a card', icon: 'plus', fn: function () { closePMenus(); openComposer(stage); } }];
+    var items = [{ label: 'Add a card', icon: 'plus', fn: function () { closePMenus(); openComposer(stage); } },
+      { label: 'Colour', icon: 'drop', fn: function (b) { colourMenu(b, stageColour(stage), false, function (c) { setStageColour(stage, c); }); } }];
     if (isOpenStage(stage) && pTab === 'open') items.push({ label: 'Collapse stage', icon: 'chev', iconCls: 'flip', fn: function () { closePMenus(); folded[stage] = 1; if (composeStage === stage) composeStage = null; saveFolds(); renderBoard(); } });
     openMenu(btn, items, stage);
   }
@@ -4283,8 +4408,8 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   /* keyboard shortcuts on the board (desktop; ? shows them) */
   function openKeys() { $('p-keysdlg').hidden = false; setTimeout(function () { $('p-keys-x').focus(); }, 30); }
   function closeKeys() { $('p-keysdlg').hidden = true; }
-  // the More menu (Figma page 18 "Admin · P. Prospects board · Desktop · More"): Owners and fields, Keyboard shortcuts
-  var pMore = moreMenu([{ label: 'Owners and fields', fn: openSetup }, { label: 'Keyboard shortcuts', fn: openKeys }], 'More');
+  // the More menu (Figma page 18 "Admin · P. Prospects board · Desktop · More"): Board settings, Keyboard shortcuts
+  var pMore = moreMenu([{ label: 'Board settings', fn: openSetup }, { label: 'Keyboard shortcuts', fn: openKeys }], 'More');
   $('p-moreslot').appendChild(pMore);
   var pMoreBtn = pMore.querySelector('.dash-ib'), pMoreItems = pMore.querySelectorAll('.dash-menu > button');
   pMoreItems[0].id = 'p-setup'; pMoreItems[0].setAttribute('aria-haspopup', 'dialog');
@@ -4293,10 +4418,11 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   $('p-keysdlg').addEventListener('click', function (e) { if (e.target === this) closeKeys(); });
 
   // Owners and custom fields: one dialog for the whole board, saved as two lists (routes in pipeline.js)
-  var SET = { owners: [], fields: [] };
+  var SET = { owners: [], fields: [], colours: {} };
   var SET_TYPES = [['text', 'Text'], ['number', 'Number'], ['date', 'Date'], ['choice', 'Choice']];
   function openSetup() {
     SET.owners = (state.owners || []).slice();
+    SET.colours = {}; (state.labels || []).forEach(function (l) { SET.colours[l.id] = COLOUR_NAME[l.colour] ? l.colour : ''; });
     SET.fields = (state.customFields || []).map(function (f) { return { id: f.id, name: f.name, type: f.type, options: (f.options || []).slice() }; });
     drawSetup(); $('p-setdlg').hidden = false; setTimeout(function () { $('p-set-x').focus(); }, 30);
   }
@@ -4330,6 +4456,15 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
       }
       fl.appendChild(row);
     });
+    var lc = $('p-set-colours'); lc.innerHTML = '';
+    $('p-set-lcsec').hidden = !(state.labels || []).length;
+    (state.labels || []).forEach(function (l) {
+      var row = el('div', 'adm-lc-row'), c = SET.colours[l.id] || '';
+      row.appendChild(labelTag({ name: l.name, colour: c }));
+      var b = colourButton(c, ''); b.setAttribute('aria-label', 'Colour for ' + l.name + ': ' + (c ? COLOUR_NAME[c] : 'No colour'));
+      b.addEventListener('click', function () { colourMenu(b, c, false, function (v) { SET.colours[l.id] = v; drawSetup(); var nb = $('p-set-colours').querySelectorAll('.adm-cbtn')[(state.labels || []).indexOf(l)]; if (nb) nb.focus(); }); });
+      row.appendChild(b); lc.appendChild(row);
+    });
     $('p-set-addowner').disabled = SET.owners.length >= 30;
     $('p-set-addfield').disabled = SET.fields.length >= 12;
   }
@@ -4341,7 +4476,12 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     var btn = $('p-set-save'); btn.disabled = true;
     api('/admin/api/deals/owners', { method: 'POST', body: { owners: owners } })
       .then(function (res) { state.owners = res.owners || []; return api('/admin/api/deals/fields', { method: 'POST', body: { fields: fields } }); })
-      .then(function (res) { state.customFields = res.customFields || []; btn.disabled = false; closeSetup(); renderBoard(); toast('Owners and fields saved.'); pMoreBtn.focus(); })
+      .then(function (res) {
+        state.customFields = res.customFields || [];
+        var changed = (state.labels || []).filter(function (l) { return (SET.colours[l.id] || '') !== (COLOUR_NAME[l.colour] ? l.colour : ''); });
+        return changed.reduce(function (pr, l) { return pr.then(function () { return setLabelColour(l, SET.colours[l.id] || ''); }); }, Promise.resolve());
+      })
+      .then(function () { btn.disabled = false; closeSetup(); renderBoard(); toast('Board settings saved.'); pMoreBtn.focus(); })
       .catch(function (err) { btn.disabled = false; toast(errText(err), true); });
   }
   $('p-set-x').addEventListener('click', function () { closeSetup(); pMoreBtn.focus(); });
@@ -4815,6 +4955,10 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   });
   $('dw-form').addEventListener('change', function (e) { if (editing && !ownSave(e.target)) scheduleSave(0); });
   $('dw-save').addEventListener('click', save);
+  $('dw-colour').addEventListener('click', function () {
+    var b = this, d = editing; if (!d || !d.id) return;
+    colourMenu(b, COLOUR_NAME[d.colour] ? d.colour : '', true, function (c) { setCardColour(d, c); });
+  });
   function save() {
     if (editing) { if (editing.archivedAt) restoreCard(editing); else autoSave(); return; }
     var v = formValues(), msg = $('dw-msg');
@@ -4870,7 +5014,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
   function drawLabels() {
     var box = $('dw-labels'); box.innerHTML = '';
     var d = editing; if (!d) return;
-    cardLabels(d).forEach(function (l) { box.appendChild(el('span', 'dash-tag plain', l.name)); });
+    cardLabels(d).forEach(function (l) { box.appendChild(labelTag(l)); });
     var add = el('button', 'btn sm', 'Add a label'); add.type = 'button'; add.id = 'dw-lb-add';
     add.setAttribute('aria-haspopup', 'dialog'); add.setAttribute('aria-expanded', String(!!$('dw-lp')));
     add.addEventListener('click', function () { if ($('dw-lp')) closeLabelPicker(); else openLabelPicker(); });
@@ -4908,6 +5052,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
         if ($('p-menu') && menuOpen && menuOpen.btn === more) { closePMenus(); return; }
         openMenu(more, [
           { label: 'Rename label', fn: function () { closePMenus(); renameRow(row, l); } },
+          { label: 'Colour', fn: function (b) { colourMenu(b, COLOUR_NAME[l.colour] ? l.colour : '', false, function (c) { setLabelColour(l, c).catch(function (err) { toast(errText(err), true); }); }); } },
           { label: 'Delete label', fn: function () { closePMenus(); removeLabel(l); } }
         ], l.name);
       });
@@ -5033,7 +5178,7 @@ section[data-pane="pricing"] { padding-bottom: 96px; }
     if (open) { editing = saved; drawCardExtras(); }
     afterChange();
   }
-  function drawCardExtras() { drawComments(); drawFiles(); drawJump(); drawLabels(); drawPicker(); drawChecklist(); drawHistory(); drawFoot(); drawXero(); }
+  function drawCardExtras() { drawColour(); drawComments(); drawFiles(); drawJump(); drawLabels(); drawPicker(); drawChecklist(); drawHistory(); drawFoot(); drawXero(); }
 
   // ---- Set up in Xero: shown on a card at Won (xero-setup.js; words: Copy Desk ui-admin-xero-setup) ----
   var xr = { run: 0, id: null, data: null, send: true, busy: false };

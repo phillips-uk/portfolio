@@ -89,7 +89,9 @@ const SCREENS = [
   ['prospects', 'label picker', "document.querySelector('.adm-deal').click(); document.getElementById('dw-lb-add').click()", { h1: 'Prospects', layer: 'dw', see: ['Example Cafe Ltd', 'Labels are shared across cards.', 'Ecommerce', '1 of 3'] }],
   ['prospects', 'shortcuts', "innerWidth >= 1024 ? document.getElementById('p-keys').click() : 0", { h1: 'Prospects', on: "innerWidth < 1024 || !document.getElementById('p-keysdlg').hidden", see: ['Example Cafe Ltd'] }],
   // the Table and the Timeline views (18 Dec 2026): the same cards as the board; a row or a bar opens the card
-  ['prospects', 'owners and fields', "document.getElementById('p-setup').click()", { h1: 'Prospects', layer: 'p-setdlg', see: ['Owners and fields', 'Custom fields', 'Add field'] }],
+  ['prospects', 'board settings', "document.getElementById('p-setup').click()", { h1: 'Prospects', layer: 'p-setdlg', see: ['Board settings', 'Label colours', 'Custom fields', 'Add field'] }],
+  // colour coding (Lewis, 20 Dec 2026): the card menu's Colour submenu, From labels and eight swatches
+  ['prospects', 'colour menu', "document.querySelector('.adm-deal-mn').click(); [...document.querySelectorAll('#p-menu button')].find(b => b.textContent.trim() === 'Colour').click()", { h1: 'Prospects', on: "!!document.getElementById('p-submenu')", see: ['From labels', 'Referral'] }],
   ['prospects', 'table view', "document.querySelector('#p-views [data-v=table]').click()", { h1: 'Prospects', on: "!document.getElementById('p-table').hidden", see: ['Example Cafe Ltd', '£600'] }],
   ['prospects', 'timeline view', "document.querySelector('#p-views [data-v=timeline]').click()", { h1: 'Prospects', on: "!document.getElementById('p-timeline').hidden", see: ['Example Cafe Ltd', 'No dates'] }],
   ['products', '', '', { h1: 'Products', see: ['Search Desk'] }],
