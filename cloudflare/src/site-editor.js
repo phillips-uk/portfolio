@@ -23,7 +23,8 @@
 //   POST /admin/api/site/pictures/words  { id, alt }  set on every page that uses it, as drafts -> { picture, pages } | { error }
 //   POST /admin/api/site/pictures/remove { id, act: remove | back } -> { ok } | { error }
 //   GET  /admin/api/site/details             Site details (Editor E6)
-//   POST /admin/api/site/details { values }  kept as drafts, like words
+//   POST /admin/api/site/details { values }  kept as drafts, like words (E23: values.hours, the opening hours as JSON)
+//   GET  /admin/api/site/bankholidays?region= GOV.UK's bank holidays (Editor E23)
 //   GET  /admin/site/frame?page=/about       the page with its drafts in, for the click-to-edit frame and Preview
 //   GET  /admin/site/frame?page=/about&at=T  the page as published at T ('built': as first built), View version
 //   GET  /admin/api/site/versions?path=/about&offset=0  Earlier versions of this page (Tester fixes 1), 20 at a time
@@ -164,6 +165,12 @@ async function editorCall(request, url, env, email) {
     if (path === '/admin/api/site/overview' && method === 'GET') return typeof site.siteOverview === 'function' ? json(await site.siteOverview(email)) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/changes' && method === 'GET') return typeof site.siteChanges === 'function' ? json(await site.siteChanges(email)) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/details' && method === 'GET') return typeof site.siteDetails === 'function' ? json(await site.siteDetails()) : json({ error: 'Something went wrong. Try again.' }, 503);
+    // Opening hours (Editor E23, H08): GOV.UK's bank holidays for one part of the UK, read by the site at most once a day
+    if (path === '/admin/api/site/bankholidays' && method === 'GET') {
+      const region = String(url.searchParams.get('region') || '');
+      if (!/^[a-z-]{0,40}$/.test(region)) return json({ error: 'Not found' }, 404);
+      return typeof site.siteBankHolidays === 'function' ? json(await site.siteBankHolidays(region)) : json({ error: 'Something went wrong. Try again.' }, 503);
+    }
     // the browser's own times for one picture swap (read, make, send, save, in ms), logged and nothing kept
     if (path === '/admin/api/site/timing' && method === 'POST') {
       let t = {};
@@ -443,6 +450,8 @@ export function cleanDetails(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const out = {};
   for (const k of DETAIL_TEXT) if (k in v) { if (typeof v[k] !== 'string' || v[k].length > 400) return null; out[k] = v[k]; }
+  // Opening hours (Editor E23): JSON text; the site checks every part (src/hours.js)
+  if ('hours' in v) { if (typeof v.hours !== 'string' || v.hours.length > 12000) return null; out.hours = v.hours; }
   if ('social' in v) {
     if (!Array.isArray(v.social) || v.social.length > 6) return null;
     if (!v.social.every(x => x && typeof x.site === 'string' && x.site.length <= 40 && typeof x.url === 'string' && x.url.length <= 500)) return null;

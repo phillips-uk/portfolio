@@ -3,7 +3,7 @@
 // A fake door: no network, no credentials.
 // Run: node cloudflare/test/site-editor.test.mjs
 import assert from 'node:assert/strict';
-import { siteEditor, isSiteEditorPath, pagePath, pictureMagic, cleanLayout } from '../src/site-editor.js';
+import { siteEditor, isSiteEditorPath, pagePath, pictureMagic, cleanLayout, cleanDetails } from '../src/site-editor.js';
 
 const ORIGIN = 'https://www.phillips-uk.com';
 const WHO = 'lewis@phillips-group.uk';
@@ -198,3 +198,15 @@ console.log('site-editor E3: all passed');
   assert.deepEqual(env.PHILLIPS_SITE.calls[1], ['place', 'Appointments', null, WHO]);
 }
 console.log('site-editor: bookings ok');
+
+// Opening hours (Editor E23): the hours travel as JSON text in Site details; the bank holidays ask the site with a region
+{
+  assert.deepEqual(cleanDetails({ phone: '01', hours: '{"week":{}}' }), { phone: '01', hours: '{"week":{}}' });
+  assert.equal(cleanDetails({ hours: { week: {} } }), null, 'hours are text');
+  assert.equal(cleanDetails({ hours: 'x'.repeat(12001) }), null, 'and not too long');
+  const env = { PHILLIPS_SITE: { calls: [], async sitePages() { return {}; }, async siteBankHolidays(r) { this.calls.push(['bank', r]); return { region: r, days: [] }; } } };
+  assert.equal((await call(env, '/admin/api/site/bankholidays?region=scotland')).status, 200);
+  assert.deepEqual(env.PHILLIPS_SITE.calls[0], ['bank', 'scotland']);
+  assert.equal((await call(env, '/admin/api/site/bankholidays?region=%3Cb%3E')).status, 404);
+}
+console.log('site-editor: opening hours ok');
