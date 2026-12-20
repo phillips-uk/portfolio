@@ -292,6 +292,22 @@ async function editorCall(request, url, env, email) {
         const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(want) && await hostOwns('/' + want, env) ? HOST_NAME : null;
         return json(await site.siteArticlesPlace(name, slug, email, owned));
       }
+      // Bookings (Editor E12): one call for every screen (the platform's src/bookings/door.js names them), and the
+      // booking page's name and address (the Features tab)
+      if (path === '/admin/api/site/bookings') {
+        if (typeof site.siteBookings !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const call = typeof body.call === 'string' && BOOKING_CALLS.includes(body.call) ? body.call : null;
+        const args = body.args == null ? {} : body.args;
+        if (!call || !args || typeof args !== 'object' || Array.isArray(args) || JSON.stringify(args).length > 8000) return json({ error: 'Bad request' }, 400);
+        return json(await site.siteBookings(call, args, email));
+      }
+      if (path === '/admin/api/site/bookings/place') {
+        if (typeof site.siteBookingsPlace !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const name = String(body.name || '').slice(0, 200), slug = body.slug == null ? null : SLUG(body.slug);
+        const want = slug || slugFrom(name);
+        const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(want) && await hostOwns('/' + want, env) ? HOST_NAME : null;
+        return json(await site.siteBookingsPlace(name, slug, email, owned));
+      }
       // the list page's link in the footer (Editor E10 design round): act add or remove, a waiting change
       if (path === '/admin/api/site/features/link') {
         if (typeof site.siteArticlesFooterLink !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
@@ -346,6 +362,8 @@ async function editorCall(request, url, env, email) {
 // Articles (Editor E10): an article's id, and what was typed. The platform tidies and checks every word; this only keeps
 // junk out (plain strings, a few hundred blocks at most).
 export const ART_ID = v => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : null);
+// the Bookings calls the platform's door takes (site-platform src/bookings/door.js CALLS; keep the two lists the same)
+const BOOKING_CALLS = ['state', 'serviceSave', 'serviceTaking', 'rulesSave', 'hoursSave', 'personSave', 'personRemove', 'offSave', 'offRemove', 'day', 'list', 'booking', 'free', 'add', 'block', 'blockRemove', 'move', 'cancel', 'noshow', 'notes', 'resend', 'seen', 'reminders'];
 const slugFrom = n => String(n || '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
 export function cleanArticle(a) {
   if (!a || typeof a !== 'object' || Array.isArray(a)) return undefined;

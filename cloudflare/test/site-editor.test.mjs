@@ -185,3 +185,16 @@ console.log('site-editor: all passed');
   assert.deepEqual(env.PHILLIPS_SITE.calls.at(-1), ['siteLayout', '/', { order: ['add-k3x9q2', 'how'], hidden: ['add-k3x9q2'], added: { 'add-k3x9q2': 'steps' } }, WHO]);
 }
 console.log('site-editor E3: all passed');
+
+// Bookings (Editor E12): a known call and a small plain object go to the door with the signed-in address as who
+{
+  const env = { PHILLIPS_SITE: { calls: [], async sitePages() { return {}; }, async siteBookings(c, a, who) { this.calls.push([c, a, who]); return { ok: true }; }, async siteBookingsPlace(n, s, who, host) { this.calls.push(['place', n, s, who]); return { bookings: { name: n } }; } } };
+  const post = (path, body) => call(env, path, { method: 'POST', body: JSON.stringify(body) });
+  assert.equal((await post('/admin/api/site/bookings', { call: 'day', args: { day: '2026-12-21' } })).status, 200);
+  assert.deepEqual(env.PHILLIPS_SITE.calls[0], ['day', { day: '2026-12-21' }, WHO]);
+  for (const bad of [{ call: 'drop' }, { call: 'day', args: [] }, { call: 'day', args: 'x' }, { call: 'add', args: { name: 'x'.repeat(9000) } }]) assert.equal((await post('/admin/api/site/bookings', bad)).status, 400, JSON.stringify(bad).slice(0, 40));
+  assert.equal(env.PHILLIPS_SITE.calls.length, 1);
+  assert.equal((await post('/admin/api/site/bookings/place', { name: 'Appointments' })).status, 200);
+  assert.deepEqual(env.PHILLIPS_SITE.calls[1], ['place', 'Appointments', null, WHO]);
+}
+console.log('site-editor: bookings ok');
