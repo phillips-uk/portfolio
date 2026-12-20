@@ -158,7 +158,7 @@ async function editorCall(request, url, env, email) {
       if (!p || !Number.isInteger(off) || off < 0 || off > 100000) return json({ error: 'Not found' }, 404);
       const every = url.searchParams.get('every');
       if (every != null && !EVERY(every)) return json({ error: 'Not found' }, 404);
-      return typeof site.siteVersions === 'function' ? json(every != null ? await site.siteVersions(p, off, every) : await site.siteVersions(p, off)) : json({ error: 'Something went wrong. Try again.' }, 503);
+      return typeof site.siteVersions === 'function' ? json(await site.siteVersions(p, off, every, email)) : json({ error: 'Something went wrong. Try again.' }, 503);
     }
     // the Overview and All changes (Editor E7): the signed-in address, so their own changes say "You"
     if (path === '/admin/api/site/overview' && method === 'GET') return typeof site.siteOverview === 'function' ? json(await site.siteOverview(email)) : json({ error: 'Something went wrong. Try again.' }, 503);
