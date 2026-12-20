@@ -26,6 +26,8 @@
 //   GET  /admin/api/site/details             Site details (Editor E6)
 //   POST /admin/api/site/details { values }  kept as drafts, like words (E23: values.hours, the opening hours as JSON)
 //   GET  /admin/api/site/bankholidays?region= GOV.UK's bank holidays (Editor E23)
+//   GET  /admin/api/site/privacy             Cookies and privacy (Editor E28)
+//   POST /admin/api/site/privacy { values }  the notice's four answers, kept as drafts
 //   GET  /admin/site/frame?page=/about       the page with its drafts in, for the click-to-edit frame and Preview
 //   GET  /admin/site/frame?page=/about&at=T  the page as published at T ('built': as first built), View version
 //   GET  /admin/api/site/versions?path=/about&offset=0  Earlier versions of this page (Tester fixes 1), 20 at a time
@@ -196,6 +198,8 @@ async function editorCall(request, url, env, email) {
     }
     // Old addresses (Editor E24): the tab
     if (path === '/admin/api/site/addresses' && method === 'GET') return typeof site.siteAddresses === 'function' ? json(await site.siteAddresses()) : json({ error: 'Something went wrong. Try again.' }, 503);
+    // Cookies and privacy (Editor E28): what the site uses, the banner and the notice's four answers
+    if (path === '/admin/api/site/privacy' && method === 'GET') return typeof site.sitePrivacy === 'function' ? json(await site.sitePrivacy()) : json({ error: 'Something went wrong. Try again.' }, 503);
     // the browser's own times for one picture swap (read, make, send, save, in ms), logged and nothing kept
     if (path === '/admin/api/site/timing' && method === 'POST') {
       let t = {};
@@ -299,6 +303,12 @@ async function editorCall(request, url, env, email) {
       if (path === '/admin/api/site/overview') {
         if (!['look', 'hide', 'show'].includes(body.act)) return json({ error: 'Not found' }, 404);
         return typeof site.siteOverviewMark === 'function' ? json(await site.siteOverviewMark(body.act, email)) : json({ error: 'Something went wrong. Try again.' }, 503);
+      }
+      // Cookies and privacy (Editor E28): the four answers as typed, kept as drafts; the site checks each one
+      if (path === '/admin/api/site/privacy') {
+        const v = body.values && typeof body.values === 'object' ? Object.fromEntries(Object.entries(body.values).filter(([k, x]) => ['name', 'address', 'ico', 'keep'].includes(k) && typeof x === 'string').map(([k, x]) => [k, x.slice(0, 400)])) : null;
+        if (!v) return json({ error: 'Bad request' }, 400);
+        return typeof site.sitePrivacySave === 'function' ? json(await site.sitePrivacySave(v, email)) : json({ error: 'Something went wrong. Try again.' }, 503);
       }
       if (path === '/admin/api/site/details') {
         const v = cleanDetails(body.values);
