@@ -117,6 +117,20 @@ export async function frontMade(request, url, env, { tag } = {}) {
   return tag ? tag(res) : res;
 }
 
+// Old addresses (Editor E24, 20 Dec 2026): any other address nothing here answers goes to the platform once, which sends
+// visitors on from an old address (a permanent 301), or counts the address as tried for the editor's Old addresses tab
+// (junk such as /wp-admin is never counted). Only a move comes back; anything else stays this Worker's own 404 page.
+export async function frontOld(request, url, env) {
+  if (!frontDoorOn(env) || request.method !== 'GET' || url.pathname.length > 300 || url.pathname.startsWith('/_p/')) return null;
+  let res = null;
+  try { res = await env.PHILLIPS_SITE.fetch(forwardRequest(request, url, 'page')); }
+  catch (err) { console.error('phillips-site failed', url.pathname, err && err.message); }
+  if (!res) return null;
+  if (res.status === 301 || res.status === 302) return res;
+  if (res.body) res.body.cancel().catch(() => {});
+  return null;
+}
+
 // sitemap.xml with the editor's changes (E4): a page taken down leaves it, a page made in the editor joins it once live.
 // xml: this Worker's own sitemap. If the platform can't say, the sitemap is served as it is.
 export async function sitemapPages(xml, env, site = 'https://www.phillips-uk.com') {
