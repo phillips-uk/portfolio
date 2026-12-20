@@ -75,7 +75,7 @@ const SCREENS = [
   ['client/example-builders', 'reports tab', "document.querySelector('#c-tabs [data-t=reports]').click()", { h1: 'Example Builders Ltd', on: TAB('#c-tabs [data-t=reports]'), see: ['October searches'] }],
   ['client/example-builders', 'edit billing drawer', "document.querySelector('#c-actions .btn.primary').click()", { h1: 'Example Builders Ltd', layer: 'bill-dw', see: ['Edit billing', S.CHOICE] }],
   ['doc/a10123456789abcd/example-builders', '', '', { h1: 'Week of .+', see: ['Search, Builders', S.SITE] }],
-  ['prospects', '', '', { h1: 'Prospects', see: ['Example Cafe Ltd', S.SITE], wide: [S.EMAIL] }],
+  ['prospects', '', '', { h1: 'Prospects', see: ['Example Cafe Ltd', S.SITE] }],   // the Ledger card (20 Dec 2026) shows no contact line; the long email is checked in the card drawer
   ['prospects', 'won tab', "document.querySelector('#p-tabs [data-t=won]').click()", { h1: 'Prospects', on: "document.getElementById('board').dataset.tab === 'won'", see: ['Example Kitchens Ltd'] }],   // phones show stage tabs instead, so the board says which tab is on
   ['prospects', 'card drawer', "document.querySelector('.adm-deal').click()", { h1: 'Prospects', layer: 'dw', see: ['Example Cafe Ltd', S.EMAIL] }],
   // the Trello-style parts (5 Dec 2026): the card menu, the filter panel (a sheet on phones), the Archived tab and an
@@ -91,7 +91,7 @@ const SCREENS = [
   // the Table and the Timeline views (18 Dec 2026): the same cards as the board; a row or a bar opens the card
   ['prospects', 'board settings', "document.getElementById('p-setup').click()", { h1: 'Prospects', layer: 'p-setdlg', see: ['Board settings', 'Label colours', 'Custom fields', 'Add field'] }],
   // colour coding (Lewis, 20 Dec 2026): the card menu's Colour submenu, From labels and eight swatches
-  ['prospects', 'colour menu', "document.querySelector('.adm-deal-mn').click(); [...document.querySelectorAll('#p-menu button')].find(b => b.textContent.trim() === 'Colour').click()", { h1: 'Prospects', on: "!!document.getElementById('p-submenu')", see: ['From labels', 'Referral'] }],
+  ['prospects', 'colour menu', "document.querySelector('.adm-deal-mn').click(); [...document.querySelectorAll('#p-menu button')].find(b => b.textContent.trim() === 'Colour').click()", { h1: 'Prospects', on: "!!document.getElementById('p-submenu')", see: ['From labels', 'Example Cafe Ltd'] }],   // Ledger cards show labels as colour strips, so the label name is no longer on screen
   ['prospects', 'table view', "document.querySelector('#p-views [data-v=table]').click()", { h1: 'Prospects', on: "!document.getElementById('p-table').hidden", see: ['Example Cafe Ltd', '£600'] }],
   ['prospects', 'timeline view', "document.querySelector('#p-views [data-v=timeline]').click()", { h1: 'Prospects', on: "!document.getElementById('p-timeline').hidden", see: ['Example Cafe Ltd', 'No dates'] }],
   ['products', '', '', { h1: 'Products', see: ['Search Desk'] }],
