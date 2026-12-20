@@ -124,12 +124,12 @@ function fixtures() {
     xero: { ready: true, connected: true, tenantName: 'Example Group Ltd', connectedAt: at(-30), syncedAt: at(0, 5, 15), lastError: null, untagged: 0, contacts: [{ id: 'x1', name: 'Example Builders Ltd' }, { id: 'x2', name: 'Example Bakery Ltd' }, { id: 'x3', name: 'Example Dental Practice' }, { id: 'x4', name: LONG_CHOICE }] },
   };
   // shared labels on the board (ids as the Worker makes them)
-  const LBL = [{ id: 'l1a2b3c4d', name: 'Referral' }, { id: 'l5e6f7a8b', name: 'Agency' }, { id: 'l9c0d1e2f', name: 'Ecommerce' }];
+  const LBL = [{ id: 'l1a2b3c4d', name: 'Referral', colour: 'green' }, { id: 'l5e6f7a8b', name: 'Agency', colour: 'blue' }, { id: 'l9c0d1e2f', name: 'Ecommerce' }];
   const deal = (n, name, stage, o) => ({ id: 'd_' + id16(0x1000 + n), name, stage, rank: n, saved: true, values: [], pricing: 'all', comments: [], files: [], history: [{ to: 'Lead', at: at(-20) }], updatedAt: at(-3), ...o });
   const deals = [
     deal(1, 'Example Cafe Ltd', 'Lead', { contact: 'Sam Example', role: 'Owner', email: LONG_EMAIL, nextStep: 'Call back', nextDate: day(0), owner: 'Lewis Phillips', startDate: day(-3), dueDate: day(4), custom: { x100000: 'Referral', x100007: 600 }, labels: [LBL[0].id], checklist: [{ id: 'k0a0b01', text: 'Send the rate card', done: true }, { id: 'k0a0b02', text: 'Book the call', done: false }, { id: 'k0a0b03', text: 'Check their Google Ads account', done: false }], values: [{ id: 'f1', label: 'Google Ads set-up', amount: 600, basis: 'one-off' }] }),
     deal(2, 'Example Gym Ltd', 'Lead', { contact: 'Alex Example', nextStep: 'Reply to their enquiry about ' + LONG_SITE + 'contact-us/', website: LONG_SITE, values: [{ id: 'f2', label: 'Website and local search', amount: 1100, basis: 'one-off' }], source: 'Website Check' }),
-    deal(3, 'Example Salon', 'Talking', { contact: 'Jo Example', nextStep: 'Meeting', nextDate: day(1), owner: 'Jo Example', startDate: day(1), dueDate: day(12), custom: { x10000e: 'Medium' }, labels: [LBL[1].id, LBL[2].id], values: [{ id: 'f3', label: 'Local search', amount: 4500, basis: 'monthly' }], comments: [{ id: 'c1', text: 'Wants to start in January. Their order ref is ' + LONG_REF, at: at(-4) }], /* every badge on, as Figma's board shows: they wrap under the value */ rateCard: { views: 3, createdAt: at(-5), link: 'http://127.0.0.1/rate-card?invite=example-salon' }, checklist: [{ id: 'k0a0c01', text: 'Send the rate card', done: true }, { id: 'k0a0c02', text: 'Book the meeting', done: true }, { id: 'k0a0c03', text: 'Draft the plan', done: false }, { id: 'k0a0c04', text: 'Price it', done: false }, { id: 'k0a0c05', text: 'Send the proposal', done: false }], files: [{ id: 'fl3', kind: 'file', name: 'Menu.pdf', type: 'application/pdf', size: 180000, at: at(-4) }], note: { link: 'obsidian://open?vault=Example&file=Example%20Salon', updated: at(-4) } }),
+    deal(3, 'Example Salon', 'Talking', { colour: 'orange', contact: 'Jo Example', nextStep: 'Meeting', nextDate: day(1), owner: 'Jo Example', startDate: day(1), dueDate: day(12), custom: { x10000e: 'Medium' }, labels: [LBL[1].id, LBL[2].id], values: [{ id: 'f3', label: 'Local search', amount: 4500, basis: 'monthly' }], comments: [{ id: 'c1', text: 'Wants to start in January. Their order ref is ' + LONG_REF, at: at(-4) }], /* every badge on, as Figma's board shows: they wrap under the value */ rateCard: { views: 3, createdAt: at(-5), link: 'http://127.0.0.1/rate-card?invite=example-salon' }, checklist: [{ id: 'k0a0c01', text: 'Send the rate card', done: true }, { id: 'k0a0c02', text: 'Book the meeting', done: true }, { id: 'k0a0c03', text: 'Draft the plan', done: false }, { id: 'k0a0c04', text: 'Price it', done: false }, { id: 'k0a0c05', text: 'Send the proposal', done: false }], files: [{ id: 'fl3', kind: 'file', name: 'Menu.pdf', type: 'application/pdf', size: 180000, at: at(-4) }], note: { link: 'obsidian://open?vault=Example&file=Example%20Salon', updated: at(-4) } }),
     deal(4, 'Example Vets Ltd', 'Talking', { contact: 'Pat Example', nextStep: 'Send the rate card', nextDate: day(-1), values: [{ id: 'f4', label: 'Google Ads', amount: 800, basis: 'monthly' }], rateCard: { views: 0, createdAt: at(-6), link: 'http://127.0.0.1/rate-card?invite=example' } }),
     deal(5, 'Example Hotel Ltd', 'Proposal drafted', { contact: 'Chris Example', nextStep: 'Finish the draft', nextDate: day(4), updatedAt: at(-18), labels: [LBL[2].id], values: [{ id: 'f5', label: 'Website rebuild', amount: 2400, basis: 'one-off' }], files: [{ id: 'fl1', kind: 'file', name: 'Brief.pdf', type: 'application/pdf', size: 240000, at: at(-5) }] }),
     deal(6, 'Example Brewery Ltd', 'Proposal sent', { contact: 'Robin Example', email: 'robin@example.com', nextStep: 'Follow up', nextDate: day(-2), values: [{ id: 'f6', label: 'Shopping feed', amount: 700, basis: 'one-off' }], history: [{ to: 'Lead', at: at(-20) }, { from: 'Talking', to: 'Proposal sent', at: at(-3, 15, 40) }], updatedAt: at(-3, 15, 40) }),
@@ -444,7 +444,7 @@ function server() {
       return json(res, detOut(errors));
     }
     if (p === '/admin/site/frame') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Example</title><meta property="og:image" content="https://www.phillips-uk.com/images/og-agency.png"></head><body style="font:16px sans-serif;margin:0"><section data-fs="hero" style="padding:64px"><h1 data-f="hero.heading">An example heading for the page</h1><p data-f="hero.lede">An example line under the heading.</p></section><section data-fs="ways" style="padding:64px"><h2>Two ways to work together.</h2><figure style="margin:0"><img data-f="ways.photo" src="/images/home/ely-1000.jpg" width="1000" height="416" alt="Ely Cathedral above the trees, seen across the fen" style="display:block;width:100%;height:auto;aspect-ratio:21/8;object-fit:cover;border-radius:20px"></figure></section><section data-fs="how" style="padding:64px"><h2 data-f="how.heading">How I work.</h2></section><section data-fs="faq" style="padding:64px"><h2 data-f="faq.section">Common questions.</h2><p data-f="faq.1.q">An example question about the business?</p><p data-f="faq.2.q">A second example question?</p></section><footer data-fs="foot" style="padding:32px"><p data-f="foot.line">Example footer line</p></footer></body></html>'); }
-    if (p === '/admin/api/deals' && !post) return json(res, { deals: F.deals, labels: F.labels, owners: F.owners, customFields: F.customFields });
+    if (p === '/admin/api/deals' && !post) return json(res, { deals: F.deals, labels: F.labels, owners: F.owners, customFields: F.customFields, stageColours: F.stageColours || (F.stageColours = { 'Proposal drafted': 'teal' }) });
     // owners and custom fields, replaced as a whole, as the Worker does (a removed field goes off every card)
     if (p === '/admin/api/deals/owners' && post) { const b = await readBody(req); F.owners = (b.owners || []).filter(Boolean); return json(res, { owners: F.owners }); }
     if (p === '/admin/api/deals/fields' && post) {
@@ -453,10 +453,19 @@ function server() {
       F.deals.forEach(d => { if (d.custom) d.custom = Object.fromEntries(Object.entries(d.custom).filter(([k]) => F.customFields.some(f => f.id === k))); });
       return json(res, { customFields: F.customFields });
     }
+    // colours: one of eight, or none (pipeline.js COLOURS)
+    const COLOURS = ['green', 'teal', 'blue', 'purple', 'pink', 'red', 'orange', 'grey'];
+    if (p === '/admin/api/deals/stage-colour' && post) {
+      const b = await readBody(req); if (b.colour && !COLOURS.includes(b.colour)) return json(res, { error: 'Choose a colour.' }, 400);
+      F.stageColours = F.stageColours || {}; if (b.colour) F.stageColours[b.stage] = b.colour; else delete F.stageColours[b.stage];
+      return json(res, { stageColours: F.stageColours });
+    }
     // shared labels: add, rename, delete (deleting takes it off every card), as the Worker does
     m = p.match(/^\/admin\/api\/deals\/labels(?:\/(l[a-f0-9]{8})(\/delete)?)?$/);
     if (m && post) {
       const b = await readBody(req), name = String(b.name || '').trim().slice(0, 40);
+      if (b.colour && !COLOURS.includes(b.colour)) return json(res, { error: 'Choose a colour.' }, 400);
+      if (m[1] && !m[2] && !('name' in b) && 'colour' in b) { const l = F.labels.find(x => x.id === m[1]); if (!l) return json(res, { error: 'That label has been deleted.' }, 404); if (b.colour) l.colour = b.colour; else delete l.colour; return json(res, { label: l, labels: F.labels }); }
       if (m[2]) { F.labels = F.labels.filter(l => l.id !== m[1]); F.deals.forEach(d => { if (d.labels) d.labels = d.labels.filter(x => x !== m[1]); }); return json(res, { labels: F.labels }); }
       if (!name) return json(res, { error: 'Type the label first.' }, 400);
       if (F.labels.some(l => l.id !== m[1] && l.name.toLowerCase() === name.toLowerCase())) return json(res, { error: '"' + name + '" already exists. Try another name.' }, 400);
@@ -473,6 +482,7 @@ function server() {
         if (b.doneStep) { if (!d.nextStep) return json(res, { error: 'This card has no next step to mark done.' }, 400); d.history = (d.history || []).concat([{ at: now, done: d.nextStep }]); d.nextStep = ''; d.nextDate = ''; }
         if ('archived' in b) d.archivedAt = b.archived ? now : '';
         if (b.labels) b.labels = F.labels.map(l => l.id).filter(id => b.labels.includes(id));
+        if (b.colour && !COLOURS.includes(b.colour)) return json(res, { error: 'Choose a colour.' }, 400);
         delete b.doneStep; delete b.archived;
         if (b.stage && b.stage !== d.stage) d.history = (d.history || []).concat([{ from: d.stage, to: b.stage, at: now }]);
         Object.assign(d, b, { updatedAt: now });

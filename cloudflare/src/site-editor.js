@@ -13,6 +13,7 @@
 //   POST /admin/api/site/undo    { path }  Discard all changes: this page's own drafts, never the footer's (E2)
 //   POST /admin/api/site/drafts  { path, drafts: { own, shared } }  Undo and Redo (E2)
 //   POST /admin/api/site/share   { path, act: get | make | stop }  Share preview (E2)
+//   POST /admin/api/site/topmove { path, dir: foot | top, id }  a top bar link to the footer, or back (E26)
 //   POST /admin/api/site/newpage { design, name, slug, group }  New page (E4) -> { path } or { error, name? }
 //   POST /admin/api/site/address { path, slug }  a new page's address before its first publish (E4)
 //   POST /admin/api/site/down    { path, to }  take a page down (to: where visitors go) or put it back (to '') (E4)
@@ -23,7 +24,12 @@
 //   POST /admin/api/site/pictures/words  { id, alt }  set on every page that uses it, as drafts -> { picture, pages } | { error }
 //   POST /admin/api/site/pictures/remove { id, act: remove | back } -> { ok } | { error }
 //   GET  /admin/api/site/details             Site details (Editor E6)
-//   POST /admin/api/site/details { values }  kept as drafts, like words
+//   POST /admin/api/site/details { values }  kept as drafts, like words (E23: values.hours, the opening hours as JSON)
+//   GET  /admin/api/site/bankholidays?region= GOV.UK's bank holidays (Editor E23)
+//   GET  /admin/api/site/privacy             Cookies and privacy (Editor E28)
+//   POST /admin/api/site/privacy { values }  the notice's four answers, kept as drafts
+//   GET  /admin/api/site/sharepic            the site's sharing picture (Editor E29)
+//   POST /admin/api/site/sharepic { value }  kept as a draft with the site details; /sharepic/send takes its shapes
 //   GET  /admin/site/frame?page=/about       the page with its drafts in, for the click-to-edit frame and Preview
 //   GET  /admin/site/frame?page=/about&at=T  the page as published at T ('built': as first built), View version
 //   GET  /admin/api/site/versions?path=/about&offset=0  Earlier versions of this page (Tester fixes 1), 20 at a time
@@ -71,8 +77,11 @@ export async function editorAsset(request, url, env) {
   return new Response(res.status === 304 || request.method === 'HEAD' ? null : res.body, { status: res.status, headers: out });
 }
 
+// A form's id, as the platform makes them (Editor E17)
+const FORM_ID = v => (typeof v === 'string' && /^[a-f0-9]{12}$/.test(v) ? v : null);
+
 export function isSiteEditorPath(path) {
-  return path === '/admin/site/frame' || path === '/admin/site/article-frame' || path.startsWith('/admin/api/site/');
+  return path === '/admin/site/frame' || path === '/admin/site/article-frame' || path === '/admin/site/form-frame' || path.startsWith('/admin/api/site/');
 }
 
 // Values typed in the editor: only short strings, keyed by field id. The platform checks each against its field.
@@ -119,6 +128,25 @@ async function editorCall(request, url, env, email) {
       const html = await site.siteArticlePreview(id, v == null ? null : Number(v));
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
     }
+    // Forms (Editor E17): a form as visitors will see it, and every Forms call in one; the platform checks it all again
+    // (site-platform src/editor/formsapi.js): sub is the address after /forms, the query and body pass on as they are
+    if (path === '/admin/site/form-frame' && method === 'GET') {
+      const id = FORM_ID(url.searchParams.get('id'));
+      if (!id || typeof site.siteFormPreview !== 'function') return new Response('Not found', { status: 404, headers: NO_INDEX });
+      const html = await site.siteFormPreview(id);
+      return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
+    }
+    if (path === '/admin/api/site/forms' || path.startsWith('/admin/api/site/forms/')) {
+      if (typeof site.siteForms !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+      const sub = path.slice('/admin/api/site/forms'.length);
+      if (!/^(\/[a-z]{1,12})?$/.test(sub) || (method !== 'GET' && method !== 'POST')) return json({ error: 'Not found' }, 404);
+      let fb = {};
+      if (method === 'POST') { try { fb = await request.json(); } catch { /* empty */ } }
+      if (JSON.stringify(fb).length > 80000) return json({ error: 'Bad request' }, 400);
+      const query = {};
+      for (const [k, v] of url.searchParams) if (/^[a-z]{1,12}$/.test(k)) query[k] = String(v).slice(0, 40);
+      return json(await site.siteForms(method, sub, query, fb, email));
+    }
     // Features and Articles (Editor E10)
     if (path === '/admin/api/site/features' && method === 'GET') return typeof site.siteFeatures === 'function' ? json(await site.siteFeatures()) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/articles' && method === 'GET') return typeof site.siteArticles === 'function' ? json(await site.siteArticles()) : json({ error: 'Something went wrong. Try again.' }, 503);
@@ -143,6 +171,8 @@ async function editorCall(request, url, env, email) {
       return p ? json(await site.sitePage(p)) : json({ error: 'Not found' }, 404);
     }
     if (path === '/admin/api/site/picture' && method === 'POST') return await pictureUpload(request, site, email);
+    if (path === '/admin/api/site/sharepic/send' && method === 'POST') return typeof site.siteSharePicSend === 'function' ? await pictureUpload(request, site, email, files => site.siteSharePicSend(files, email)) : json({ error: 'Something went wrong. Try again.' }, 503);
+    if (path === '/admin/api/site/sharepic' && method === 'GET') return typeof site.siteSharePic === 'function' ? json(await site.siteSharePic()) : json({ error: 'Something went wrong. Try again.' }, 503);
     // Pictures and Site details (Editor E6)
     if (path === '/admin/api/site/pictures' && method === 'GET') return typeof site.sitePictures === 'function' ? json(await site.sitePictures()) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/pictures/add' && method === 'POST') return await libraryUpload(request, site, email);
@@ -164,6 +194,16 @@ async function editorCall(request, url, env, email) {
     if (path === '/admin/api/site/overview' && method === 'GET') return typeof site.siteOverview === 'function' ? json(await site.siteOverview(email)) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/changes' && method === 'GET') return typeof site.siteChanges === 'function' ? json(await site.siteChanges(email)) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/details' && method === 'GET') return typeof site.siteDetails === 'function' ? json(await site.siteDetails()) : json({ error: 'Something went wrong. Try again.' }, 503);
+    // Opening hours (Editor E23, H08): GOV.UK's bank holidays for one part of the UK, read by the site at most once a day
+    if (path === '/admin/api/site/bankholidays' && method === 'GET') {
+      const region = String(url.searchParams.get('region') || '');
+      if (!/^[a-z-]{0,40}$/.test(region)) return json({ error: 'Not found' }, 404);
+      return typeof site.siteBankHolidays === 'function' ? json(await site.siteBankHolidays(region)) : json({ error: 'Something went wrong. Try again.' }, 503);
+    }
+    // Old addresses (Editor E24): the tab
+    if (path === '/admin/api/site/addresses' && method === 'GET') return typeof site.siteAddresses === 'function' ? json(await site.siteAddresses()) : json({ error: 'Something went wrong. Try again.' }, 503);
+    // Cookies and privacy (Editor E28): what the site uses, the banner and the notice's four answers
+    if (path === '/admin/api/site/privacy' && method === 'GET') return typeof site.sitePrivacy === 'function' ? json(await site.sitePrivacy()) : json({ error: 'Something went wrong. Try again.' }, 503);
     // the browser's own times for one picture swap (read, make, send, save, in ms), logged and nothing kept
     if (path === '/admin/api/site/timing' && method === 'POST') {
       let t = {};
@@ -236,6 +276,15 @@ async function editorCall(request, url, env, email) {
         const drafts = cleanDrafts(body.drafts);
         return drafts ? json(await site.siteDrafts(p, drafts, email)) : json({ error: 'Bad request' }, 400);
       }
+      // Top bar links (Editor E26): a link moves to the footer (dir foot, id the link's), or a footer link to the top bar
+      // (dir top, id '<column>:<item>')
+      if (path === '/admin/api/site/topmove') {
+        const p = pagePath(body.path), dir = String(body.dir || ''), id = String(body.id || '');
+        if (!p) return json({ error: 'Not found' }, 404);
+        if (typeof site.siteTopMove !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        if (!['foot', 'top'].includes(dir) || !/^(foot\d:)?[0-9]{1,3}$/.test(id)) return json({ error: 'Bad request' }, 400);
+        return json(await site.siteTopMove(dir, id, p, email));
+      }
       // Share preview (Editor E2): the page's link (get), a link (make: the one that works, never a second), or stop
       if (path === '/admin/api/site/share') {
         const p = pagePath(body.path), act = String(body.act || '');
@@ -259,10 +308,22 @@ async function editorCall(request, url, env, email) {
         if (!['look', 'hide', 'show'].includes(body.act)) return json({ error: 'Not found' }, 404);
         return typeof site.siteOverviewMark === 'function' ? json(await site.siteOverviewMark(body.act, email)) : json({ error: 'Something went wrong. Try again.' }, 503);
       }
+      // Cookies and privacy (Editor E28): the four answers as typed, kept as drafts; the site checks each one
+      if (path === '/admin/api/site/privacy') {
+        const v = body.values && typeof body.values === 'object' ? Object.fromEntries(Object.entries(body.values).filter(([k, x]) => ['name', 'address', 'ico', 'keep'].includes(k) && typeof x === 'string').map(([k, x]) => [k, x.slice(0, 400)])) : null;
+        if (!v) return json({ error: 'Bad request' }, 400);
+        return typeof site.sitePrivacySave === 'function' ? json(await site.sitePrivacySave(v, email)) : json({ error: 'Something went wrong. Try again.' }, 503);
+      }
       if (path === '/admin/api/site/details') {
         const v = cleanDetails(body.values);
         if (!v) return json({ error: 'Bad request' }, 400);
         return json(await site.siteDetailsSave(v, email));
+      }
+      if (path === '/admin/api/site/sharepic') {
+        const x = body.value;
+        const v = x === '' ? '' : x && typeof x === 'object' ? { ref: String(x.ref || '').slice(0, 200), alt: String(x.alt || '').slice(0, 1000), ...(typeof x.pic === 'string' ? { pic: x.pic.slice(0, 80) } : {}) } : null;
+        if (v === null) return json({ error: 'Bad request' }, 400);
+        return typeof site.siteSharePicSave === 'function' ? json(await site.siteSharePicSave(v, email)) : json({ error: 'Something went wrong. Try again.' }, 503);
       }
       // New page (Editor E4): a copy of one of the site's page designs at /<slug>
       if (path === '/admin/api/site/newpage') {
@@ -278,6 +339,36 @@ async function editorCall(request, url, env, email) {
         const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && '/' + slug !== p && await hostOwns('/' + slug, env) ? HOST_NAME : null;
         return json(await site.siteAddress(p, slug, email, owned));
       }
+      // Old addresses (Editor E24): the tab and its changes, which the site checks again; a live page's new address can't be
+      // one this Worker answers itself
+      if (path.startsWith('/admin/api/site/addresses/')) {
+        if (typeof site.siteAddressSave !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const A = v => (typeof v === 'string' && v.length <= 500 ? v : '');
+        const act = path.slice('/admin/api/site/addresses/'.length);
+        if (act === 'save') {
+          const o = { path: A(body.path), was: body.was ? A(body.was) : null };
+          if (body.url != null) o.url = A(body.url); else o.page = pagePath(body.page);
+          return json(await site.siteAddressSave(o, email));
+        }
+        if (act === 'remove') return json(await site.siteAddressRemove(A(body.path), email));
+        if (act === 'restore') {
+          const r = body.row && typeof body.row === 'object' ? body.row : null;
+          return json(await site.siteAddressRestore(r ? { path: A(r.path), to_page: r.to_page ? pagePath(r.to_page) : null, to_url: r.to_url ? A(r.to_url) : null, made: String(r.made || ''), at: A(r.at) } : null, email));
+        }
+        if (act === 'hide') return json(await site.siteAddressHide(A(body.path), !!body.on));
+        if (act === 'sheet') {
+          const rows = Array.isArray(body.rows) ? body.rows.slice(0, 5000).map(r => (Array.isArray(r) ? [A(r[0]), A(r[1])] : ['', ''])) : [];
+          return json(await site.siteAddressSheet(rows, !!body.apply, email));
+        }
+        return json({ error: 'Not found' }, 404);
+      }
+      if (path === '/admin/api/site/address/live') {
+        const p = pagePath(body.path), slug = SLUG(body.slug);
+        if (!p) return json({ error: 'Not found' }, 404);
+        if (typeof site.siteAddressLive !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && '/' + slug !== p && await hostOwns('/' + slug, env) ? HOST_NAME : null;
+        return json(await site.siteAddressLive(p, slug, email, owned));
+      }
       // Features (Editor E10): a switch, and the list page's name and address
       if (path === '/admin/api/site/features') {
         if (typeof site.siteFeatureSet !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
@@ -291,6 +382,22 @@ async function editorCall(request, url, env, email) {
         const want = slug || slugFrom(name);
         const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(want) && await hostOwns('/' + want, env) ? HOST_NAME : null;
         return json(await site.siteArticlesPlace(name, slug, email, owned));
+      }
+      // Bookings (Editor E12): one call for every screen (the platform's src/bookings/door.js names them), and the
+      // booking page's name and address (the Features tab)
+      if (path === '/admin/api/site/bookings') {
+        if (typeof site.siteBookings !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const call = typeof body.call === 'string' && BOOKING_CALLS.includes(body.call) ? body.call : null;
+        const args = body.args == null ? {} : body.args;
+        if (!call || !args || typeof args !== 'object' || Array.isArray(args) || JSON.stringify(args).length > 8000) return json({ error: 'Bad request' }, 400);
+        return json(await site.siteBookings(call, args, email));
+      }
+      if (path === '/admin/api/site/bookings/place') {
+        if (typeof site.siteBookingsPlace !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const name = String(body.name || '').slice(0, 200), slug = body.slug == null ? null : SLUG(body.slug);
+        const want = slug || slugFrom(name);
+        const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(want) && await hostOwns('/' + want, env) ? HOST_NAME : null;
+        return json(await site.siteBookingsPlace(name, slug, email, owned));
       }
       // the list page's link in the footer (Editor E10 design round): act add or remove, a waiting change
       if (path === '/admin/api/site/features/link') {
@@ -346,6 +453,8 @@ async function editorCall(request, url, env, email) {
 // Articles (Editor E10): an article's id, and what was typed. The platform tidies and checks every word; this only keeps
 // junk out (plain strings, a few hundred blocks at most).
 export const ART_ID = v => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : null);
+// the Bookings calls the platform's door takes (site-platform src/bookings/door.js CALLS; keep the two lists the same)
+const BOOKING_CALLS = ['state', 'serviceSave', 'serviceTaking', 'rulesSave', 'hoursSave', 'personSave', 'personRemove', 'offSave', 'offRemove', 'day', 'list', 'booking', 'free', 'add', 'block', 'blockRemove', 'move', 'cancel', 'noshow', 'notes', 'resend', 'seen', 'reminders'];
 const slugFrom = n => String(n || '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
 export function cleanArticle(a) {
   if (!a || typeof a !== 'object' || Array.isArray(a)) return undefined;
@@ -425,6 +534,8 @@ export function cleanDetails(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const out = {};
   for (const k of DETAIL_TEXT) if (k in v) { if (typeof v[k] !== 'string' || v[k].length > 400) return null; out[k] = v[k]; }
+  // Opening hours (Editor E23): JSON text; the site checks every part (src/hours.js)
+  if ('hours' in v) { if (typeof v.hours !== 'string' || v.hours.length > 12000) return null; out.hours = v.hours; }
   if ('social' in v) {
     if (!Array.isArray(v.social) || v.social.length > 6) return null;
     if (!v.social.every(x => x && typeof x.site === 'string' && x.site.length <= 40 && typeof x.url === 'string' && x.url.length <= 500)) return null;
@@ -458,13 +569,13 @@ export function pictureMagic(bytes) {
   if (String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP') return 'image/webp';
   return null;
 }
-async function pictureUpload(request, site, email) {
-  if (typeof site.sitePicture !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+async function pictureUpload(request, site, email, send = null) {
+  if (!send && typeof site.sitePicture !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
   let form;
   try { form = await request.formData(); } catch { return json({ error: 'Something went wrong. Try again.' }, 400); }
   const p = pagePath(form.get('path'));
   const id = String(form.get('id') || '');
-  if (!p || !/^[\w.-]{1,80}$/.test(id)) return json({ error: 'Not found' }, 404);
+  if (!send && (!p || !/^[\w.-]{1,80}$/.test(id))) return json({ error: 'Not found' }, 404);
   const files = form.getAll('file');
   if (!files.length || files.length > PIC_MAX_FILES) return json({ error: 'Something went wrong. Try again.' }, 400);
   const out = [];
@@ -476,5 +587,5 @@ async function pictureUpload(request, site, email) {
     if (!type || (type === 'image/webp') !== (m[3] === 'webp')) return json({ error: 'Something went wrong. Try again.' }, 400);
     out.push({ shape: m[1], width: Number(m[2]), type, data });
   }
-  return json(await site.sitePicture(p, id, out, email));
+  return json(await (send ? send(out) : site.sitePicture(p, id, out, email)));
 }
