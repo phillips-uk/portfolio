@@ -71,8 +71,11 @@ export async function editorAsset(request, url, env) {
   return new Response(res.status === 304 || request.method === 'HEAD' ? null : res.body, { status: res.status, headers: out });
 }
 
+// A form's id, as the platform makes them (Editor E17)
+const FORM_ID = v => (typeof v === 'string' && /^[a-f0-9]{12}$/.test(v) ? v : null);
+
 export function isSiteEditorPath(path) {
-  return path === '/admin/site/frame' || path === '/admin/site/article-frame' || path.startsWith('/admin/api/site/');
+  return path === '/admin/site/frame' || path === '/admin/site/article-frame' || path === '/admin/site/form-frame' || path.startsWith('/admin/api/site/');
 }
 
 // Values typed in the editor: only short strings, keyed by field id. The platform checks each against its field.
@@ -118,6 +121,25 @@ async function editorCall(request, url, env, email) {
       if (!id || typeof site.siteArticlePreview !== 'function' || (v != null && !/^\d{1,9}$/.test(v))) return new Response('Not found', { status: 404, headers: NO_INDEX });
       const html = await site.siteArticlePreview(id, v == null ? null : Number(v));
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
+    }
+    // Forms (Editor E17): a form as visitors will see it, and every Forms call in one; the platform checks it all again
+    // (site-platform src/editor/formsapi.js): sub is the address after /forms, the query and body pass on as they are
+    if (path === '/admin/site/form-frame' && method === 'GET') {
+      const id = FORM_ID(url.searchParams.get('id'));
+      if (!id || typeof site.siteFormPreview !== 'function') return new Response('Not found', { status: 404, headers: NO_INDEX });
+      const html = await site.siteFormPreview(id);
+      return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
+    }
+    if (path === '/admin/api/site/forms' || path.startsWith('/admin/api/site/forms/')) {
+      if (typeof site.siteForms !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+      const sub = path.slice('/admin/api/site/forms'.length);
+      if (!/^(\/[a-z]{1,12})?$/.test(sub) || (method !== 'GET' && method !== 'POST')) return json({ error: 'Not found' }, 404);
+      let fb = {};
+      if (method === 'POST') { try { fb = await request.json(); } catch { /* empty */ } }
+      if (JSON.stringify(fb).length > 80000) return json({ error: 'Bad request' }, 400);
+      const query = {};
+      for (const [k, v] of url.searchParams) if (/^[a-z]{1,12}$/.test(k)) query[k] = String(v).slice(0, 40);
+      return json(await site.siteForms(method, sub, query, fb, email));
     }
     // Features and Articles (Editor E10)
     if (path === '/admin/api/site/features' && method === 'GET') return typeof site.siteFeatures === 'function' ? json(await site.siteFeatures()) : json({ error: 'Something went wrong. Try again.' }, 503);
