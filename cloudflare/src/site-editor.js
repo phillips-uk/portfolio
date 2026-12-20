@@ -72,7 +72,7 @@ export async function editorAsset(request, url, env) {
 }
 
 export function isSiteEditorPath(path) {
-  return path === '/admin/site/frame' || path === '/admin/site/article-frame' || path.startsWith('/admin/api/site/');
+  return path === '/admin/site/frame' || path === '/admin/site/article-frame' || path === '/admin/site/product-frame' || path.startsWith('/admin/api/site/');
 }
 
 // Values typed in the editor: only short strings, keyed by field id. The platform checks each against its field.
@@ -119,6 +119,24 @@ async function editorCall(request, url, env, email) {
       const html = await site.siteArticlePreview(id, v == null ? null : Number(v));
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
     }
+    // a product as it would look (Editor E11): its draft in the product page
+    if (path === '/admin/site/product-frame' && method === 'GET') {
+      const id = ART_ID(url.searchParams.get('id'));
+      if (!id || typeof site.siteProductPreview !== 'function') return new Response('Not found', { status: 404, headers: NO_INDEX });
+      const html = await site.siteProductPreview(id);
+      return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
+    }
+    // Products and Orders (Editor E11): reads
+    if (method === 'GET' && (path === '/admin/api/site/shop' || path === '/admin/api/site/product' || path === '/admin/api/site/shop/settings' || path === '/admin/api/site/orders' || path === '/admin/api/site/order')) {
+      if (typeof site.siteShop !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+      if (path === '/admin/api/site/shop') return json(await site.siteShop());
+      if (path === '/admin/api/site/shop/settings') return json(await site.siteShopSettings());
+      if (path === '/admin/api/site/orders') return json(await site.siteOrders());
+      const id = ART_ID(url.searchParams.get('id'));
+      if (!id) return json({ error: 'Not found' }, 404);
+      return json((path === '/admin/api/site/product' ? await site.siteProduct(id) : await site.siteOrder(id)) || { error: 'gone' });
+    }
+    if (path === '/admin/api/site/product/picture' && method === 'POST') return await productPictureUpload(request, site, email);
     // Features and Articles (Editor E10)
     if (path === '/admin/api/site/features' && method === 'GET') return typeof site.siteFeatures === 'function' ? json(await site.siteFeatures()) : json({ error: 'Something went wrong. Try again.' }, 503);
     if (path === '/admin/api/site/articles' && method === 'GET') return typeof site.siteArticles === 'function' ? json(await site.siteArticles()) : json({ error: 'Something went wrong. Try again.' }, 503);
@@ -300,6 +318,53 @@ async function editorCall(request, url, env, email) {
         if (!act) return json({ error: 'Bad request' }, 400);
         return json(await site.siteArticlesFooterLink(act, email));
       }
+      // Products and Orders (Editor E11): ids are the platform's own; what was typed is checked again by the platform
+      if (path.startsWith('/admin/api/site/product') || path.startsWith('/admin/api/site/shop/') || path.startsWith('/admin/api/site/order/')) {
+        if (typeof site.siteShop !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        if (path === '/admin/api/site/product/new') return json(await site.siteProductCreate(email));
+        if (path === '/admin/api/site/shop/place') {
+          const name = String(body.name || '').slice(0, 200), slug = body.slug == null ? null : SLUG(body.slug);
+          const want = slug || slugFrom(name);
+          const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(want) && await hostOwns('/' + want, env) ? HOST_NAME : null;
+          return json(await site.siteShopPlace(name, slug, email, owned));
+        }
+        if (path === '/admin/api/site/shop/settings') {
+          const v = body.values && typeof body.values === 'object' && JSON.stringify(body.values).length <= 20000 ? body.values : null;
+          if (!v) return json({ error: 'Bad request' }, 400);
+          return json(await site.siteShopSettingsSave(v, email));
+        }
+        // Connect Stripe: the owner comes back to this admin only
+        if (path === '/admin/api/site/shop/connect') {
+          const back = String(body.back || '');
+          if (!back.startsWith(url.origin + '/admin')) return json({ error: 'Bad request' }, 400);
+          return json(await site.siteShopConnect(back, email));
+        }
+        if (path === '/admin/api/site/shop/disconnect') return json(await site.siteShopDisconnect(email));
+        const id = ART_ID(body.id);
+        if (!id) return json({ error: 'Not found' }, 404);
+        if (path === '/admin/api/site/product/save') {
+          const pr = body.product === null ? null : body.product && typeof body.product === 'object' && JSON.stringify(body.product).length <= 30000 ? body.product : undefined;
+          if (pr === undefined) return json({ error: 'Bad request' }, 400);
+          return json(await site.siteProductSave(id, pr, email));
+        }
+        if (path === '/admin/api/site/product/address') return json(await site.siteProductAddress(id, SLUG(body.slug), email));
+        if (path === '/admin/api/site/product/publish') return json(await site.siteProductPublish(id, email));
+        if (path === '/admin/api/site/product/down') return json(await site.siteProductDown(id, !!body.down, email));
+        if (path === '/admin/api/site/product/copy') return json(await site.siteProductCopy(id, email));
+        if (path === '/admin/api/site/product/stock') {
+          const counts = {};
+          if (body.counts && typeof body.counts === 'object') for (const [k, n] of Object.entries(body.counts).slice(0, 40)) if (/^[a-z0-9]{0,16}$/.test(k) && Number.isInteger(n) && n >= 0 && n <= 99999) counts[k] = n;
+          return json(await site.siteProductStock(id, !!body.track, counts, email));
+        }
+        if (path === '/admin/api/site/order/act') {
+          const act = String(body.act || '');
+          if (!['sent', 'ready', 'collected', 'done', 'unsend', 'note', 'resend', 'refund'].includes(act)) return json({ error: 'Bad request' }, 400);
+          const a = body.args && typeof body.args === 'object' ? body.args : {};
+          const args = { tracking: String(a.tracking || '').slice(0, 120), text: String(a.text || '').slice(0, 2000), amount: Number.isInteger(a.amount) ? a.amount : 0, restock: !!a.restock };
+          return json(await site.siteOrderAct(id, act, args, email));
+        }
+        return json({ error: 'Not found' }, 404);
+      }
       // Articles (Editor E10): ids are the platform's own
       if (path.startsWith('/admin/api/site/article')) {
         if (typeof site.siteArticleCreate !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
@@ -355,6 +420,25 @@ export function cleanArticle(a) {
   const body = (a.body || []).filter(b => b && typeof b === 'object').map(b => b.t === 'ul' ? { t: 'ul', items: (Array.isArray(b.items) ? b.items : []).slice(0, 50).map(i => str(i, 1000)) } : b.t === 'pic' ? { t: 'pic', ...pic(b) } : { t: str(b.t, 4), x: str(b.x, 8000) });
   return { title: str(a.title, 1000), summary: str(a.summary, 2000), pic: pic(a.pic), body };
 }
+// A product's picture (Editor E11): the shapes of the shop's picture spot, made in the browser
+async function productPictureUpload(request, site, email) {
+  if (typeof site.siteProductPicture !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+  let form;
+  try { form = await request.formData(); } catch { return json({ error: 'Something went wrong. Try again.' }, 400); }
+  const files = form.getAll('file');
+  if (!files.length || files.length > PIC_MAX_FILES) return json({ error: 'Something went wrong. Try again.' }, 400);
+  const out = [];
+  for (const f of files) {
+    const m = typeof f === 'object' && f && PIC_NAME.exec(f.name || '');
+    if (!m || f.size > PIC_MAX_BYTES) return json({ error: 'Something went wrong. Try again.' }, 400);
+    const data = await f.arrayBuffer();
+    const type = pictureMagic(data);
+    if (!type || (type === 'image/webp') !== (m[3] === 'webp')) return json({ error: 'Something went wrong. Try again.' }, 400);
+    out.push({ shape: m[1], width: Number(m[2]), type, data });
+  }
+  return json(await site.siteProductPicture(out, email));
+}
+
 async function articlePictureUpload(request, site, email) {
   if (typeof site.siteArticlePicture !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
   let form;
