@@ -1747,3 +1747,18 @@ html:has(body.v5){scroll-padding-top:92px}
 @media (max-width: 760px) {
   .v5 .vh.bg-brand .v-h1, .v5 .vd-hero .v-h1 { font-size: 34px; }
 }
+
+/* Links to the service pages (22 Dec 2026, Copy Desk site-service-links-h1s; Figma page "05 Templates · Phillips.": the
+   homepage cards' "Links" rows, the Closing strip's Link, the "V5 Related links" row at the end of each service page FAQ).
+   Home service cards: one or two .v-go links at the foot of each card, level across a row (the wide card keeps its own). */
+.v5 .vgo-row{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:auto;padding-top:4px}
+.v5 .vgo-row .v-go{margin-top:0;padding-top:0}
+.v5 #services .vbento>li:not(.wide)>div{flex:1;justify-content:flex-start}
+/* Guides' closing strip: the button with a .v-go link under it (right-aligned on desktop, under the full-width button on phones) */
+.v5 .vt-side{display:flex;flex-direction:column;align-items:flex-end;gap:16px;flex:none}
+.v5 .vt-side .v-go{margin-top:0}
+@media (max-width:760px){.v5 .vt-side{width:100%;align-items:flex-start}.v5 .vt-side .vb{width:100%}}
+/* Service pages: "Related services." and two .v-go links in the questions column, 48 below the questions (the stack's gap) */
+.v5 .vrel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:100%;max-width:760px;margin:0 auto;font:400 15px/1.4 var(--body);color:var(--text-2)}
+.v5 .vrel .v-go{margin-top:0}
+@media (max-width:760px){.v5 .vrel{font-size:14px}}
