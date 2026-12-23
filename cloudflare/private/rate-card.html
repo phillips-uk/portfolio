@@ -101,9 +101,10 @@
   --card-glint: color-mix(in oklab, var(--brand) 6%, transparent);
   --scrim: rgba(18, 23, 29, .42);
   /* the app (Part B): the desk's light, table heads, fields, the sidebar frame, the top bar, the ink panel */
+  /* field edges: #858A82 (Figma line/field, neutral/380) so every field reads 3:1 or more on white and the desk (WCAG 1.4.11; Lewis, 23 Dec 2026) */
   --bg-art: radial-gradient(1200px 520px at 100% -10%, color-mix(in oklab, var(--brand) 7%, transparent), transparent 70%);
   --head: #FBFAF6;
-  --field: #FFFFFF; --field-line: var(--line-2); --field-shadow: inset 0 1px 2px rgba(20, 25, 31, .04);
+  --field: #FFFFFF; --field-line: #858A82; --field-shadow: inset 0 1px 2px rgba(20, 25, 31, .04);
   --side-bg: radial-gradient(420px 320px at 0% 0%, color-mix(in oklab, var(--brand) 22%, transparent), transparent 70%), #12171D;
   --side-line: #2C3744; --side-2: #1C242D; --side-text: #C9D1DA; --side-muted: #8995A2; --side-lbl: #5E6B78;
   --side-pill: #FFFFFF; --side-pill-text: #14191F; --side-pill-shadow: 0 6px 16px -8px rgba(0, 0, 0, .6);
