@@ -471,6 +471,8 @@ body.v5{background:var(--surface);color:var(--text)}
 .v5 .dir-trades.cap a:nth-of-type(n+12){display:none}
 .v5 .vd-more{padding:8px 14px;background:none;border:1px solid var(--line-2);border-radius:var(--r-pill);font:500 14px/1.2 var(--body);color:var(--text-2);cursor:pointer}
 .v5 .vd-more:hover{border-color:var(--brand);color:var(--brand)}
+/* phones: Show more is 44 tall, the label centred (Figma V5 Show more, Size=Phone; Lewis, 23 Dec 2026) */
+@media (max-width:760px){.v5 .vd-more{min-height:44px;align-items:center}}
 /* town cards, regions and steps on the trade and region pages */
 .v5 .dir-cities{margin-top:32px}
 .v5 .dir-city{padding:20px;border-radius:16px}
@@ -1331,7 +1333,8 @@ body.v5{margin:0;font-family:var(--body);-webkit-font-smoothing:antialiased;-web
 body.v5 *,body.v5 *::before,body.v5 *::after{box-sizing:border-box}
 body.v5 img{max-width:100%;height:auto}
 
-/* header: the logo, the site's own links, one small button (40 high) */
+/* header: the logo, the site's own links, one small button (40 high; 44 on phones, as Before You Pay and Figma V5 Header,
+   Lewis 23 Dec 2026) */
 .v5 .vhd{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
 .v5 .vhd-in{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:var(--maxw,1240px);height:76px;margin:0 auto;padding:0 var(--gutter,24px)}
 .v5 .vhd-logo{display:inline-flex;align-items:center;gap:10px;font:700 18px/1 var(--display);letter-spacing:-.02em;color:var(--text);text-decoration:none;white-space:nowrap}
@@ -1346,7 +1349,7 @@ html:has(body.v5){scroll-padding-top:92px}
   .v5 .vhd-in{height:64px;padding:0 16px}
   .v5 .vhd-nav{gap:16px}
   .v5 .vhd-nav a.wide:not(.vb){display:none}
-  .v5 .vhd .vb{padding:0 14px}
+  .v5 .vhd .vb{padding:0 14px;min-height:44px;height:44px} /* 44 on phones (Apple; WCAG 2.5.8), 23 Dec 2026 */
   html:has(body.v5){scroll-padding-top:76px}
 }
 /* small phones: the header row stays on the screen with every link and label. At 320 Index Point's Account and Contact us

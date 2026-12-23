@@ -50,7 +50,7 @@ const SYS = {
   h1: { home: 60, other: 52, phone: 34 },
   h2: { desk: 48, panel: 40, phone: 28 },
   strip: { desk: 32, tab: 28, phone: 24 },
-  button: 48, headerButton: 40,
+  button: 48, headerButton: { desk: 40, tab: 40, phone: 44 },   // header button: 44 on phones (Apple; 23 Dec 2026, Figma V5 Header), as Before You Pay
   faq: { pad: 24, desk: 19, phone: 17 },
   card: { desk: 32, phone: 24 },
   minText: 12,
@@ -172,7 +172,7 @@ const AUDIT = async (SYS) => {
   for (const p of [...document.querySelectorAll('.vt > p, .vd-strip-h')].filter(vis)) { const want = SYS.strip[size]; const f = px(getComputedStyle(p).fontSize); if (!near(f, want)) out.push(`strip text is ${f}px, system says ${want}`); }
   // buttons
   for (const b of [...document.querySelectorAll('main .vb')].filter(vis)) { const h = Math.round(b.getBoundingClientRect().height); if (!near(h, SYS.button)) out.push(`button "${b.textContent.trim().slice(0, 24)}" is ${h}px tall, system says ${SYS.button}`); }
-  const nb = document.querySelector('nav#site-nav .btn, .vhd .vb'); if (nb) { const h = Math.round(nb.getBoundingClientRect().height); if (!near(h, SYS.headerButton)) out.push(`header button is ${h}px tall, system says ${SYS.headerButton}`); }
+  const nb = document.querySelector('nav#site-nav .btn, .vhd .vb'); if (nb) { const h = Math.round(nb.getBoundingClientRect().height); if (!near(h, SYS.headerButton[size])) out.push(`header button is ${h}px tall, system says ${SYS.headerButton[size]}`); }
   // FAQ
   for (const d of [...document.querySelectorAll('.vq details')].filter(vis)) { const p = px(getComputedStyle(d).paddingTop), f = px(getComputedStyle(d.querySelector('summary')).fontSize), want = size === 'phone' ? SYS.faq.phone : SYS.faq.desk; if (p !== SYS.faq.pad || (size !== 'tab' && !near(f, want))) { out.push(`FAQ row padding ${p}, question ${f}px; system says ${SYS.faq.pad} and ${want}`); break; } }
   // cards
