@@ -244,7 +244,7 @@
   // the live site only, public pages only (never /admin, /desk, /tools/ or invite pages), statistics not turned off,
   // not an automated browser, and only after the first real input, once a page. Turning statistics off later stops it
   // from the next page on. Wrapped so it can never break the page or the banner.
-  var CF_BEACON_TOKEN = "";
+  var CF_BEACON_TOKEN = "4260b5766b0b44ceab838e0c37908659";
   var LIVE_HOSTS = { "www.phillips-uk.com": 1, "phillips-uk.com": 1 };
   var NOT_PUBLIC = /^\/(admin|desk|tools)(\/|$)/;
   var INPUTS = ["pointerdown", "pointermove", "touchstart", "wheel", "keydown"];
