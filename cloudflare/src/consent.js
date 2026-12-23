@@ -18,7 +18,10 @@ export const CONSENT_HEAD = `<script>window.dataLayer=window.dataLayer||[];funct
   `if(!s)window["ga-disable-${GA_ID}"]=true;` +
   `gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:s?"granted":"denied"});` +
   `gtag("set","ads_data_redaction",true);})();</script>`;
-export const CONSENT_TAG = `<script src="/consent.js?v=1" defer></script>`;
+export const CONSENT_TAG = `<script src="/consent.js?v=2" defer></script>`;
+// Public pages (withGtm in worker.js) also let /consent.js load Cloudflare Web Analytics (23 Dec 2026, D10); invite pages
+// (rate-card.js) use CONSENT_TAG and never load it.
+export const CONSENT_TAG_PUBLIC = `<script src="/consent.js?v=2" data-stats-beacon defer></script>`;
 
 // POST /api/consent: sets the visitor's cookie choice from the server, so it lasts its 180 days in Safari too.
 // Nothing is stored or logged.

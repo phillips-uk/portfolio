@@ -10,9 +10,14 @@
 // - A choice updates Google at once and goes to /api/consent, which sets the 180-day ph_consent cookie from the server
 //   (a cookie set by page script lasts 7 days at most in Safari). Nothing is recorded.
 // - Any element with data-cookie-settings opens Cookie settings (the footer link on every page).
+// - Cloudflare Web Analytics (23 Dec 2026, group decision D10, cookieless statistics): this file loads the beacon
+//   itself, under armBeacon() below. Cloudflare's automatic setup is off, so nothing else adds it.
 (function () {
   if (window.__phConsentUi) return;
   window.__phConsentUi = true;
+  // Only the public pages' tag carries data-stats-beacon (withGtm in cloudflare/src/worker.js); invite pages do not.
+  var me = document.currentScript;
+  var PUBLIC_PAGE = !!(me && me.hasAttribute && me.hasAttribute("data-stats-beacon"));
 
   var VERSION = "2026-11-22a";
   var GA_ID = "G-P8648KZWNP";
@@ -235,6 +240,44 @@
     h.focus();
   }
 
+  // Cloudflare Web Analytics (cookieless: no cookies, no storage). The same rules as the site's statistics: a token set,
+  // the live site only, public pages only (never /admin, /desk, /tools/ or invite pages), statistics not turned off,
+  // not an automated browser, and only after the first real input, once a page. Turning statistics off later stops it
+  // from the next page on. Wrapped so it can never break the page or the banner.
+  var CF_BEACON_TOKEN = "";
+  var LIVE_HOSTS = { "www.phillips-uk.com": 1, "phillips-uk.com": 1 };
+  var NOT_PUBLIC = /^\/(admin|desk|tools)(\/|$)/;
+  var INPUTS = ["pointerdown", "pointermove", "touchstart", "wheel", "keydown"];
+  function beaconAllowed() {
+    try {
+      return !!CF_BEACON_TOKEN && PUBLIC_PAGE && !!LIVE_HOSTS[location.hostname] && !NOT_PUBLIC.test(location.pathname) &&
+        c.stats !== false && !(navigator && navigator.webdriver);
+    } catch (e) { return false; }
+  }
+  function startBeacon() {
+    try {
+      if (window.__phCfBeacon || !beaconAllowed()) return;
+      if (document.querySelector('script[src*="cloudflareinsights.com/beacon"]')) return;
+      window.__phCfBeacon = true;
+      var s = document.createElement("script");
+      s.type = "module";
+      s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+      s.setAttribute("data-cf-beacon", JSON.stringify({ token: CF_BEACON_TOKEN }));
+      (document.head || document.documentElement).appendChild(s);
+    } catch (e) { /* never block the page */ }
+  }
+  function onInput(e) {
+    if (!e || e.isTrusted !== true || document.visibilityState === "hidden") return;   // a script's own events don't count
+    INPUTS.forEach(function (t) { window.removeEventListener(t, onInput, true); });
+    startBeacon();
+  }
+  function armBeacon() {
+    try {
+      if (!beaconAllowed() || !window.addEventListener) return;
+      INPUTS.forEach(function (t) { window.addEventListener(t, onInput, { capture: true, passive: true }); });
+    } catch (e) { /* never block the page */ }
+  }
+
   function start() {
     document.addEventListener("click", function (e) {
       var t = e.target && e.target.closest && e.target.closest("[data-cookie-settings]");
@@ -244,6 +287,7 @@
     });
     if (!c.chosen) showBanner();
   }
+  armBeacon();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

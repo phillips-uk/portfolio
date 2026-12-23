@@ -17,7 +17,7 @@ import { isAccountPath, accounts, cleanupAccounts } from './accounts.js';
 import { isAdsCheckPath, adsCheck, cleanupAdsChecks, keepAdsReport } from './google-ads-check.js';
 import { isSignInPath, googleSignIn } from './google-signin.js';
 import { cleanupToolRates } from './tools-gate.js';
-import { CONSENT_HEAD, CONSENT_TAG, consentChoice } from './consent.js';
+import { CONSENT_HEAD, CONSENT_TAG_PUBLIC, consentChoice } from './consent.js';
 import { frontDoor, frontMade, frontOld, madeKind, sitemapPages, FRONT_PAGES } from './front-door.js';
 import { registerHostOwns } from './site-editor.js';
 import { foldMatches } from './pipeline.js';
@@ -66,7 +66,7 @@ function withGtm(res) {
     })
     .on('head', { element(el) {
       el.prepend(CONSENT_HEAD, { html: true });
-      el.onEndTag(end => { end.before((has ? '' : GTM_HEAD) + CONSENT_TAG, { html: true }); });
+      el.onEndTag(end => { end.before((has ? '' : GTM_HEAD) + CONSENT_TAG_PUBLIC, { html: true }); });
     } })
     .on('body', { element(el) { if (!has) el.prepend(GTM_BODY, { html: true }); } })
     .transform(res);
