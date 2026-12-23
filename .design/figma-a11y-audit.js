@@ -1,4 +1,4 @@
-// figma-a11y-audit.js (v1.3, 23 Dec 2026: text clipped out of view is skipped, from Search Desk; v1.2: V5 Radio, Answer row and Error summary added from Phase 3 F2; v1.1: mixed stroke weights, ring read as first spread shadow less its white gap, control-only rows and Pressed on text boxes left out, from the Phase 3 F1 session): the accessibility half of the Figma check (Design Brain action plan, Phase 2
+// figma-a11y-audit.js (v1.4, 23 Dec 2026: Phase 3 F3 booking and choice parts, with Open and Active as the combobox's focus states; v1.3: text clipped out of view is skipped, from Search Desk; v1.2: V5 Radio, Answer row and Error summary added from Phase 3 F2; v1.1: mixed stroke weights, ring read as first spread shadow less its white gap, control-only rows and Pressed on text boxes left out, from the Phase 3 F1 session): the accessibility half of the Figma check (Design Brain action plan, Phase 2
 // step K2; Lewis, 23 Dec 2026: "start Phase 2"). The code twin is scripts/lib/a11y-check.cjs, called by
 // scripts/check-v5-system.cjs: same rules, same thresholds, same words, so Figma and code report the same findings.
 // READ ONLY: it changes nothing in the file (no writes, no plugin data, no page or selection changes it keeps).
@@ -55,16 +55,19 @@ const PICTURE = /^(Picture|Screenshot|Illustration|Diagram|Chart|Screen|Sketch) 
 const inPicture = (n, stop) => { for (let x = n; x && x !== stop; x = x.parent) if (PICTURE.test(x.name) || PICTURE.test(kind(x))) return true; return false; };
 const label = n => { const t = n.type === 'TEXT' ? n : (n.findOne ? n.findOne(x => x.type === 'TEXT' && x.visible !== false) : null); const words = t ? `"${t.characters.replace(/\s+/g, ' ').trim().slice(0, 28)}"` : ''; return n.type === 'TEXT' ? `text ${words} in ${n.parent ? (kind(n.parent) || n.parent.name).slice(0, 30) : ''}` : `${kind(n) || n.name}${words ? ' ' + words : ''}`; };
 // ── interactive parts: the component names that are links, buttons or controls ──
-const INTERACTIVE = /^(V5 (Button|Show more|Link chip|Search field|Question row|Region row|Numbered step|Field|Select|Text area|Choice card|Checkbox row|Upload zone|Audience switch|Footer directory|Back to top|Tool fold|Listing row|Arrow link|Breadcrumb|Nearby card|Town card|Guide row|Case card|Job card|Google sign-in button|Radio|Answer row|Error summary)|Logo)$/;
+const INTERACTIVE = /^(V5 (Button|Show more|Link chip|Search field|Question row|Region row|Numbered step|Field|Select|Text area|Choice card|Checkbox row|Upload zone|Audience switch|Footer directory|Back to top|Tool fold|Listing row|Arrow link|Breadcrumb|Nearby card|Town card|Guide row|Case card|Job card|Google sign-in button|Radio|Answer row|Error summary|Date input|Calendar day|Calendar nav|Time slot|Segment|Combobox|Combobox option)|Logo)$/;
 // Rows that only hold controls (V5 Report feedback, V5 Header · Phone audience row) are not targets themselves: their nested
 // V5 Button and V5 Audience switch are (Phase 3 F1 session, 23 Dec 2026). Text boxes have no Pressed state.
-const NO_PRESSED = /^V5 (Field|Select|Text area)$/;
+const NO_PRESSED = /^V5 (Field|Select|Text area|Date input|Combobox)$/;
 // The error summary takes focus on submit but is not pressed or hovered: it needs Default and Focus only (Phase 3 F2).
 const FOCUS_ONLY = /^V5 Error summary$/;
+// Parts whose focus state has another name (Phase 3 F3): the combobox shows its ring when Open; an option is Active while
+// focus stays in the text box.
+const FOCUS_AS = { 'V5 Combobox': 'Open', 'V5 Combobox option': 'Active' };
 // stroke weight, also when it is mixed (a bottom-only border)
 const SW = x => typeof x.strokeWeight === 'number' ? x.strokeWeight : Math.max(x.strokeTopWeight || 0, x.strokeBottomWeight || 0, x.strokeLeftWeight || 0, x.strokeRightWeight || 0);
-const CONTROL = /^V5 (Radio|Button|Search field|Field|Select|Text area|Choice card|Checkbox row|Question row|Show more|Footer directory|Upload zone|Google sign-in button|Region row|Numbered step|Tool fold)$/;
-const FIELD = /^V5 (Field|Select|Text area|Search field)$/;
+const CONTROL = /^V5 (Radio|Date input|Calendar day|Calendar nav|Time slot|Segment|Combobox|Combobox option|Button|Search field|Field|Select|Text area|Choice card|Checkbox row|Question row|Show more|Footer directory|Upload zone|Google sign-in button|Region row|Numbered step|Tool fold)$/;
+const FIELD = /^V5 (Field|Select|Text area|Search field|Date input|Combobox)$/;
 
 const page = figma.root.children.find(p => p.name === OPTS.templatesPage);
 await figma.setCurrentPageAsync(page);
@@ -140,10 +143,11 @@ if (OPTS.parts.D) {
     const parts = pg.findAll(n => (n.type === 'COMPONENT_SET' || (n.type === 'COMPONENT' && n.parent.type !== 'COMPONENT_SET')) && INTERACTIVE.test(n.name));
     for (const c of parts) {
       const defs = c.type === 'COMPONENT_SET' ? c.componentPropertyDefinitions : {}, states = Object.entries(defs).filter(([k, d]) => d.type === 'VARIANT' && /^State$/i.test(k)).flatMap(([k, d]) => d.variantOptions);
-      const missing = ['Focus', 'Hover', 'Pressed'].filter(s => !states.includes(s) && !(s === 'Pressed' && NO_PRESSED.test(c.name)) && !(s !== 'Focus' && FOCUS_ONLY.test(c.name)));
+      const fv = FOCUS_AS[c.name] || 'Focus', has = x => states.includes(x === 'Focus' ? fv : x);
+      const missing = ['Focus', 'Hover', 'Pressed'].filter(s => !has(s) && !(s === 'Pressed' && NO_PRESSED.test(c.name)) && !(s !== 'Focus' && FOCUS_ONLY.test(c.name)));
       if (missing.includes('Focus')) { components.push(`${c.name}: no Focus state (2.4.7)${states.length ? `; State has ${states.join(', ')}` : '; no State property'}; also missing ${missing.filter(s => s !== 'Focus').join(', ') || 'nothing else'}`); continue; }
       // a Focus variant: its ring is a stroke or a spread shadow, 2px or more, 3:1 against the page surfaces
-      for (const v of c.children.filter(v => /State=Focus/.test(v.name))) {
+      for (const v of c.children.filter(v => new RegExp(`State=${fv}(,|$)`).test(v.name))) {
         // the ring: the first spread shadow in a layer's effects (house focus ring, note 19 s27), else a stroke; a smaller
         // white spread shadow under it is the gap, so the ring's own width is its spread less the gap's
         const spreadOf = x => Array.isArray(x.effects) ? x.effects.filter(e => e.visible !== false && e.type === 'DROP_SHADOW' && e.spread > 0) : [];
