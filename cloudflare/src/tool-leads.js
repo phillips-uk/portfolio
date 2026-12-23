@@ -173,8 +173,10 @@ export function weekOf(day) {
 export async function usageByWeek(env, weeks = 12) {
   const from = new Date(Date.now() - weeks * 7 * 86400000);
   const firstWeek = weekOf(londonDay(from));
+  // Up to and including this week, compared by its Monday (a Monday-noon timestamp left this week out on Monday mornings)
+  const thisWeek = weekOf(londonDay());
   const rows = new Map();
-  for (let d = new Date(firstWeek + 'T12:00:00Z'); d <= new Date(); d.setUTCDate(d.getUTCDate() + 7)) {
+  for (let d = new Date(firstWeek + 'T12:00:00Z'); d.toISOString().slice(0, 10) <= thisWeek; d.setUTCDate(d.getUTCDate() + 7)) {
     const w = d.toISOString().slice(0, 10);
     rows.set(w, { week: w, tools: Object.fromEntries(Object.keys(TOOL_NAMES).map(t => [t, { ...blank() }])), cards: 0 });
   }
