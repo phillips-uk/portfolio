@@ -19,9 +19,18 @@
 // measured as if it were a page).
 // Swipe rows (2 Dec 2026): on phones a .vswipe card row's cards after the first are left out of the word budget, as folded
 // text is: they sit off to the side until swiped (Lewis: "Count in-view only"). The Figma check does the same.
+// Accessibility (23 Dec 2026, Design Brain action plan Phase 2 step K1, copied from Before You Pay main 74f0a16467; Lewis:
+// "Copy the checks to the other repos"): after the system rules, each page is loaded again with prefers-reduced-motion:
+// reduce at 1440, 768, 375 and 320 and measured by scripts/lib/a11y-check.cjs (reflow at 320, visible focus, WCAG text
+// contrast, field edges, 24px targets, clipped text under WCAG text spacing, reduced motion). Its findings are listed by page
+// and element but do not change the exit code until Phase 3 fixes them (Lewis's yes needed); --a11y-strict makes them count.
+// --a11y-only skips the system rules, --no-a11y skips accessibility, --json <file> writes every finding for comparing with the
+// Figma twin (.design/figma-a11y-audit.js). This copy keeps its own closing block (rule 0 and the tool templates) and adds
+// Before You Pay's accessibility loop to it, so rule 0 still runs, at every accessibility width too.
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const { spawn, execSync } = require('child_process');
+const { A11Y } = require('./lib/a11y-check.cjs');
 const ROOT = path.join(__dirname, '..');
 const WEB = ROOT;   // what the Worker serves (Workers Assets, the repo root)
 // The tool pages are Worker templates in cloudflare/private/: their address, and the file the check serves for it
@@ -52,8 +61,12 @@ const SYS = {
 };
 const WIDTHS = [1440, 768, 375];
 
+const FLAGS = new Set(process.argv.slice(2).filter(a => a.startsWith('--')));
+const JSON_OUT = (() => { const a = process.argv.slice(2), i = a.indexOf('--json'); return i >= 0 ? a[i + 1] : null; })();
+const A11Y_WIDTHS = [[1440, 'all'], [768, 'all'], [375, 'all'], [320, 'narrow']];
+
 function pages() {
-  const args = process.argv.slice(2);
+  const args = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--json');
   if (args.length) return args;
   const files = execSync(`grep -rlE --include='*.html' '<body class="([a-z0-9 -]* )?v5( [a-z0-9 -]*)?"|classList\\.add\\(.v5.\\)' "${ROOT}" --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.claude --exclude-dir=_design --exclude-dir=.wrangler || true`, { encoding: 'utf8' }).trim().split('\n').filter(Boolean).map(f => path.relative(ROOT, f));
   return files.filter(f => !f.startsWith('cloudflare/') || Object.values(TEMPLATES).includes(f));
@@ -278,15 +291,30 @@ const AUDIT = async (SYS) => {
   const list = pages();
   if (!list.length) { console.log(`STOP: no v5 page found, so nothing was checked\n\n${STOPPED}`); process.exit(2); }
   // a tool template that moved or lost body.v5 would drop out of the list unseen, so a full run needs all of them
-  const lost = process.argv.length > 2 ? [] : Object.entries(TEMPLATES).filter(([, f]) => !list.includes(f));
+  const lost = process.argv.slice(2).some((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--json') ? [] : Object.entries(TEMPLATES).filter(([, f]) => !list.includes(f));
   if (lost.length) { console.log(`STOP the tool templates: not found as v5 pages, so they would not be checked\n  - ${lost.map(([a, f]) => `${f} (served at ${a}) ${fs.existsSync(path.join(ROOT, f)) ? 'has no body.v5' : 'is not there'}`).join('\n  - ')}\n\n${STOPPED}`); process.exit(2); }
   const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}/`;
   const c = await chrome();
-  let total = 0, stopped = null;
+  let total = 0, stopped = null, a11yTotal = 0, a11yChecks = 0; const report = {};
+  const open = async (url, w) => {
+    await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 768 });
+    c.events.length = 0;
+    await c.send('Page.navigate', { url });
+    for (let i = 0; i < 100 && !c.events.includes('Page.loadEventFired'); i++) await new Promise(r => setTimeout(r, 50));
+    await new Promise(r => setTimeout(r, 600));
+  };
+  // rule 0: the page shows what its file says, waiting up to 6 seconds; returns what is missing
+  const loaded = async want => { let miss = [];
+    for (let i = 0; i < 24; i++) {
+      const r = await c.send('Runtime.evaluate', { expression: `(${LOADED.toString()})(${JSON.stringify(want)})`, returnByValue: true });
+      miss = (r.result && r.result.result && r.result.result.value) || [`could not ask the page: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 200)}`];
+      if (!miss.length) break; await new Promise(r => setTimeout(r, 250));
+    } return miss; };
   try {
     pages: for (const p of list) {
       const tpl = Object.keys(TEMPLATES).find(k => TEMPLATES[k] === p);
-      const url = (tpl ? base.replace(/\/$/, '') + tpl : base + p.replace(/index\.html$/, '').replace(/\.html$/, '')) + '?motion=off';
+      const plain = tpl ? base.replace(/\/$/, '') + tpl : base + p.replace(/index\.html$/, '').replace(/\.html$/, '');
+      const url = plain + '?motion=off';
       // rule 0: the file is there and holds one heading, and its address answers 200 with HTML
       let file = null; try { file = fs.readFileSync(path.join(ROOT, p), 'utf8'); } catch {}
       const h1s = file ? [...file.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)] : [];
@@ -294,28 +322,38 @@ const AUDIT = async (SYS) => {
       if (!miss.length) { const res = await fetch(url).catch(e => ({ status: 'no answer (' + e.message + ')', headers: new Map() }));
         if (res.status !== 200 || !/text\/html/.test(res.headers.get('content-type') || '')) miss.push(`its address ${url.replace(base, '/').replace('?motion=off', '')} answered ${res.status}${res.headers.get('content-type') ? ' ' + res.headers.get('content-type') : ''}, not 200 HTML`); }
       if (miss.length) { stopped = `STOP ${p}: the page did not open, so nothing on it was checked\n  - ${miss.join('\n  - ')}`; break; }
-      for (const w of WIDTHS) {
-        await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 768 });
-        c.events.length = 0;
-        await c.send('Page.navigate', { url });
-        for (let i = 0; i < 100 && !c.events.includes('Page.loadEventFired'); i++) await new Promise(r => setTimeout(r, 50));
-        await new Promise(r => setTimeout(r, 600));
-        // rule 0: the page shows what its file says, waiting up to 6 seconds
-        const want = { h1: h1s[0][1], sel: tpl ? TEMPLATE_WANT[tpl] || null : null };
-        for (let i = 0; i < 24; i++) {
-          const r = await c.send('Runtime.evaluate', { expression: `(${LOADED.toString()})(${JSON.stringify(want)})`, returnByValue: true });
-          miss = (r.result && r.result.result && r.result.result.value) || [`could not ask the page: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 200)}`];
-          if (!miss.length) break; await new Promise(r => setTimeout(r, 250));
-        }
+      const want = { h1: h1s[0][1], sel: tpl ? TEMPLATE_WANT[tpl] || null : null };
+      if (!FLAGS.has('--a11y-only')) for (const w of WIDTHS) {
+        await open(url, w);
+        miss = await loaded(want);
         if (miss.length) { stopped = `STOP ${p} @${w}: the page did not open, so nothing on it was checked\n  - ${miss.join('\n  - ')}`; break pages; }
         const r = await c.send('Runtime.evaluate', { expression: `(${AUDIT.toString()})(${JSON.stringify({ ...SYS, width: w })})`, awaitPromise: true, returnByValue: true });
         const found = (r.result && r.result.result && r.result.result.value) || [`could not measure: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 200)}`];
         total += found.length;
         console.log(`${found.length ? 'FAIL' : 'ok  '} ${p} @${w}${found.length ? '\n  - ' + found.join('\n  - ') : ''}`);
       }
+      if (FLAGS.has('--no-a11y')) continue;
+      // accessibility: loaded with reduced motion asked for (no ?motion=off: the page must honour the setting itself)
+      await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      for (const [w, part] of A11Y_WIDTHS) {
+        await open(plain, w);
+        miss = await loaded(want);
+        if (miss.length) { stopped = `STOP ${p} @${w} (accessibility): the page did not open, so nothing on it was checked\n  - ${miss.join('\n  - ')}`; break pages; }
+        // one real Tab press, so the browser treats focus as keyboard focus (:focus-visible) for the script's focus() calls
+        for (const type of ['keyDown', 'keyUp']) await c.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+        const r = await c.send('Runtime.evaluate', { expression: `(${A11Y.toString()})(${w}, ${JSON.stringify(part)})`, awaitPromise: true, returnByValue: true });
+        const v = r.result && r.result.result && r.result.result.value;
+        const finds = v ? v.finds : [`could not measure: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 300)}`], checks = v ? v.checks : [];
+        a11yTotal += finds.length; a11yChecks += checks.length; report[`${p} @${w}`] = v ? v.raw : { finds: [{ key: finds[0], items: [] }], checks: [] };
+        if (finds.length || checks.length) console.log(`a11y ${p} @${w}: ${finds.length} finding(s), ${checks.length} to check${finds.length ? '\n  - ' + finds.join('\n  - ') : ''}${checks.length ? '\n  ~ check: ' + checks.join('\n  ~ check: ') : ''}`);
+        else console.log(`a11y ${p} @${w}: nothing found`);
+      }
+      await c.send('Emulation.setEmulatedMedia', { features: [] });
     }
   } finally { c.close(); srv.close(); }
   if (stopped) { console.log(`${stopped}\n\n${STOPPED}`); process.exit(2); }
-  console.log(total ? `\n${total} finding(s): off the v5 system (note 146)` : `\nall ${list.length} page(s) opened and on the v5 system at ${WIDTHS.join(', ')}`);
-  process.exit(total ? 1 : 0);
+  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(report, null, 1));
+  if (!FLAGS.has('--a11y-only')) console.log(total ? `\n${total} finding(s): off the v5 system (note 146)` : `\nall ${list.length} page(s) opened and on the v5 system at ${WIDTHS.join(', ')}`);
+  if (!FLAGS.has('--no-a11y')) console.log(`accessibility: ${a11yTotal} finding(s) and ${a11yChecks} thing(s) to check across ${list.length} page(s) at ${A11Y_WIDTHS.map(x => x[0]).join(', ')}${FLAGS.has('--a11y-strict') ? '' : ' (listed only: they do not fail the check until Phase 3; --a11y-strict to count them)'}`);
+  process.exit(total || (FLAGS.has('--a11y-strict') && a11yTotal) ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -103,6 +103,7 @@ Each page family to its v5 template (Figma frames at 1440, 768 and 375):
 3. `node scripts/test-tokens.cjs` (with `v5-core.css` inside the tokens block) and `node scripts/build-tokens.js --check`.
 4. `node scripts/check-v5-system.cjs` (copied from the pilot when the build starts): every v5 page at 1440, 768 and 375, no findings.
 5. The Figma audit (`.design/figma-audit.js`) on "05 Templates · Phillips.", no findings (25 Nov 2026: 30 frames, none).
+   Accessibility (since 23 Dec 2026, Design Brain Phase 2, copied from Before You Pay): `check-v5-system.cjs` also loads every page with reduced motion at 1440, 768, 375 and 320 and runs `scripts/lib/a11y-check.cjs` (reflow, focus, text contrast, field edges, targets, clipped text, motion); `--a11y-only`, `--no-a11y`, `--json <file>`, `--a11y-strict`. Its Figma twin is `.design/figma-a11y-audit.js` (only `OPTS` differs from Before You Pay's), run read only with `use_figma`. Both list findings without failing until the Phase 3 fixes are agreed. First results: vault `00_Design Brain/Phase 2 findings - Phillips..md`.
 6. The repo's own tests (`node cloudflare/src/ads-check/rules.test.mjs`, the ads-check flow and Google sign-in tests) and the local Worker: the form sends with the Turnstile test keys, `generate_lead` fires with no personal data, the Brief sign-up, both tools to a report (on test data only: a real run calls paid APIs), the consent banner.
 
 ## Admin Overview: sortable Google search and landing page tables (8 Dec 2026, Lewis: same as Search Desk in every group admin)
