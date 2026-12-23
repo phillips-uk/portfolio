@@ -43,7 +43,7 @@ const SYS = {
   words: { phone: 60, desk: 90 }, screen: { phone: 812, tab: 1024, desk: 900 },
   // the v5 dark moments (--ink, --ink-text, --ink-muted, --ink-line), used by the dark sections since 26 Nov 2026;
   // plus --ink-2 (cards on ink) and --brand-on-ink-pin (amber on ink), both tokens, used by the dark steps (28 Nov 2026)
-  palette: ['f6f4ee', 'f5f2eb', 'ffffff', '14191f', '3a434e', '6e746c', '985830', 'f5ebd9', 'cfcbbf', 'e2dfd5', '12171d', 'b7c0ca', '8995a2', '2c3744', '1c242d', 'd9925e'],
+  palette: ['f6f4ee', 'f5f2eb', 'ffffff', '14191f', '3a434e', '616760', '985830', 'f5ebd9', 'cfcbbf', 'e2dfd5', '12171d', 'b7c0ca', '8995a2', '2c3744', '1c242d', 'd9925e'],
   // status colours (tone/* dot and text): allowed only inside a "Tag" frame, the small dot-and-word status mark on a
   // report or profile row. Never as a wash behind a row or card: the record stays calm (Lewis, 25 Nov 2026: "the useful
   // colours"; memory feedback-calm-record-no-verdict-colours)

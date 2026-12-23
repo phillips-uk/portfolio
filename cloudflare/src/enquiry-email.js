@@ -30,7 +30,7 @@ export const BRANDS = {
     // V5 (Figma 07 Emails): paper page, white card, ink text, amber accent
     name: 'Phillips.', site: 'phillips-uk.com', www: true, tile: 'https://www.phillips-uk.com/email/phillips-tile.png',
     page: '#F6F4EE', header: '#FFFFFF', headerText: '#14191F', headerMuted: '#985830', headerRule: true,
-    accent: '#985830', button: '#985830', buttonText: '#FFFFFF', tint: '#F6F4EE', line: '#E2DFD5', text: '#14191F', muted: '#6E746C',
+    accent: '#985830', button: '#985830', buttonText: '#FFFFFF', tint: '#F6F4EE', line: '#E2DFD5', text: '#14191F', muted: '#616760',
     legal: 'Phillips. is a trading name of PHILLIPSGROUPUK LIMITED, a company registered in England and Wales (company number 17567515). Registered office: 124-128 City Road, London, EC1V 2NX.',
   },
 };
