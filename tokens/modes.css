@@ -44,4 +44,8 @@
   --ink-panel: radial-gradient(520px 260px at 0% 0%, color-mix(in oklab, var(--brand) 30%, transparent), transparent 70%), linear-gradient(#12171D, #12171D);
   --ink-rim: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02));
   --orbs: 0;   /* the slow lights behind liquid glass, off */
+  /* chart colours (Design Brain Phase 5 A2, 23 Dec 2026; Figma chart/1 to chart/5): the same in every mode (test-tokens lets
+     --chart-* stay out of the dark and glass files). Series in this order, five at most; colour-blind safe against every brand (CIEDE2000 10.3 or more, protan, deutan, tritan); 3:1 or more
+     on the desk and white. No red, amber or green: status is in words. A single series keeps the brand ramp. */
+  --chart-1: var(--brand); --chart-2: #1F90E7; --chart-3: #512A50; --chart-4: #797979; --chart-5: #9B6198;
 }

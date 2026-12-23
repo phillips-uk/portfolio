@@ -30,7 +30,14 @@
   --r-sm: 12px; --r-nest: 16px; --r-md: 22px; --r-lg: 28px; --r-pill: 999px;
   /* sizes */
   --control-h: 44px; --control-h-sm: 36px; --side-w: 264px; --content: 1240px;
-  /* motion (section 1e): durations, curves, the gap between blocks arriving in turn */
+  /* motion, the v5 set (Design Brain Phase 5 A3, 23 Dec 2026; Figma motion/fast, motion/base, motion/slow, motion/ease):
+     three durations and one easing. Reduced motion is the default: they are 0ms here and get their length only in the
+     no-preference block at the end of this file, so anything timed with them stays still for people who ask for less motion.
+     fast: hover, press, focus; base: open, close, swap; slow: an element arriving on the page. */
+  --motion-fast: 0ms; --motion-base: 0ms; --motion-slow: 0ms;
+  --motion-ease: cubic-bezier(.2, .8, .2, 1);
+  /* motion, older names (spec v3 section 1e), still used by byp.css, the app and the admin. New work uses --motion-*;
+     the nearest matches are d1 and d2 to fast, d3 to base, d4 and d5 to slow, --ease-out to --motion-ease. */
   --d1: 120ms; --d2: 200ms; --d3: 320ms; --d4: 560ms; --d5: 900ms;
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
@@ -42,6 +49,9 @@
   --brand-glow: color-mix(in oklab, var(--brand) 55%, transparent);
   --brand-on-ink: var(--brand-on-ink-pin, color-mix(in oklab, var(--brand) 42%, #fff));
   --brand-ink: #FFFFFF;   /* text on the brand colour */
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root { --motion-fast: 110ms; --motion-base: 240ms; --motion-slow: 400ms; }
 }
 
 /* ── tokens/modes.css ── */
@@ -91,6 +101,10 @@
   --ink-panel: radial-gradient(520px 260px at 0% 0%, color-mix(in oklab, var(--brand) 30%, transparent), transparent 70%), linear-gradient(#12171D, #12171D);
   --ink-rim: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02));
   --orbs: 0;   /* the slow lights behind liquid glass, off */
+  /* chart colours (Design Brain Phase 5 A2, 23 Dec 2026; Figma chart/1 to chart/5): the same in every mode (test-tokens lets
+     --chart-* stay out of the dark and glass files). Series in this order, five at most; colour-blind safe against every brand (CIEDE2000 10.3 or more, protan, deutan, tritan); 3:1 or more
+     on the desk and white. No red, amber or green: status is in words. A single series keeps the brand ramp. */
+  --chart-1: var(--brand); --chart-2: #1F90E7; --chart-3: #512A50; --chart-4: #797979; --chart-5: #9B6198;
 }
 
 /* ── tokens/brand.css ── */
@@ -162,7 +176,7 @@ body.v5{background:var(--surface);color:var(--text)}
 .v5 .v-fine{margin:0;font:400 13px/1.5 var(--body);color:var(--muted)}
 
 /* ── Buttons: flat pills. Primary brand, Tint (the secondary), White on brand or outlined on stone ── */
-.v5 .vb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:14px 28px;border-radius:var(--r-pill);border:1px solid transparent;font:600 17px/1 var(--body);letter-spacing:0;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background var(--d2,.2s),color var(--d2,.2s),border-color var(--d2,.2s)}
+.v5 .vb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:14px 28px;border-radius:var(--r-pill);border:1px solid transparent;font:600 17px/1 var(--body);letter-spacing:0;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background var(--motion-fast,0ms) var(--motion-ease,ease),color var(--motion-fast,0ms) var(--motion-ease,ease),border-color var(--motion-fast,0ms) var(--motion-ease,ease)}
 .v5 .vb-p,body.v5 a.vb-p{background:var(--brand);color:var(--brand-ink)}
 .v5 .vb-p:hover{background:var(--brand-hover)}
 .v5 .vb-t,body.v5 a.vb-t{background:var(--brand-wash);color:var(--brand)}
@@ -225,8 +239,6 @@ body.v5{background:var(--surface);color:var(--text)}
 /* ── Panels: big rounded colour panels, one job each ── */
 .v5 .vp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:64px;align-items:end;padding:72px 72px 0;border-radius:32px;background:var(--brand-wash);overflow:hidden}
 .v5 .vp.rev{grid-template-columns:minmax(0,480px) minmax(0,1fr)}
-/* a Text and button box on a stone section is white, so two in a row never look the same (D1 blind run 2, Figma 2120:2002; Lewis "Approve both", 19 Dec 2026) */
-.v5 .bg-stone .vp.solo{background:var(--surface)}
 .v5 .vp .v-h2{font-size:clamp(28px,3vw,40px)}
 .v5 .vh.bg-brand .v-h1{font-size:clamp(34px,3.6vw,52px)}
 .v5 .vp-text{padding-bottom:72px;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
@@ -247,7 +259,7 @@ body.v5{background:var(--surface);color:var(--text)}
 .v5 .vq details{border-bottom:1px solid var(--line);padding:24px 0}
 .v5 .vq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;font:600 19px/1.35 var(--body);color:var(--text)}
 .v5 .vq summary::-webkit-details-marker{display:none}
-.v5 .vq summary::after{content:"";flex:none;width:9px;height:9px;margin-top:-5px;border-right:2px solid var(--text-2);border-bottom:2px solid var(--text-2);transform:rotate(45deg);transition:transform var(--d2,.2s)}
+.v5 .vq summary::after{content:"";flex:none;width:9px;height:9px;margin-top:-5px;border-right:2px solid var(--text-2);border-bottom:2px solid var(--text-2);transform:rotate(45deg);transition:transform var(--motion-base,0ms) var(--motion-ease,ease)}
 .v5 .vq details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
 .v5 .vq details p{margin:12px 0 0;font:400 17px/1.55 var(--body);color:var(--text-2);max-width:62ch}
 
@@ -283,7 +295,7 @@ body.v5{background:var(--surface);color:var(--text)}
 .v5 .vbar{display:none}
 
 /* ── Motion: a soft fade as blocks come into view; nothing tilts, drifts or rises line by line ── */
-.v5.js [data-v5]{opacity:0;transform:translateY(8px);transition:opacity .5s var(--ease-out,ease),transform .5s var(--ease-out,ease)}
+.v5.js [data-v5]{opacity:0;transform:translateY(8px);transition:opacity var(--motion-slow,0ms) var(--motion-ease,ease),transform var(--motion-slow,0ms) var(--motion-ease,ease)}
 .v5.js [data-v5].in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.v5.js [data-v5]{opacity:1;transform:none;transition:none}}
 
@@ -352,7 +364,7 @@ body.v5{background:var(--surface);color:var(--text)}
   .v5 .vq summary{font-size:17px}
   .v5 .vt p{font-size:24px}
   .v5 .vt .vb{width:100%}
-  .v5 .vbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);transform:translateY(110%);transition:transform var(--d3,.32s) var(--ease-out,ease)}
+  .v5 .vbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);transform:translateY(110%);transition:transform var(--motion-base,0ms) var(--motion-ease,ease)}
   .v5 .vbar.on{transform:none}
   .v5 .vbar .vb{width:100%}
   body.v5 footer#site-footer{--gf-clear:110px}
@@ -362,7 +374,7 @@ body.v5{background:var(--surface);color:var(--text)}
   body.v5 nav#site-nav .aud-row .aud a{flex:1}
   body.v5 nav#site-nav .inner{height:64px;padding:0 16px}
   body.v5 nav#site-nav .btn{padding:10px 14px}
-  body.v5 nav#site-nav{min-height:0}
+  body.v5 nav#site-nav{min-height:124px} /* the filled height (64px bar + audience row): site-nav.js is deferred, so this keeps the page from jumping on phones (W4, 23 Dec 2026) */
 }
 @media (prefers-reduced-motion:reduce){.v5 .vbar{transition:none}}
 @media (max-width:820px){body.v5 nav#site-nav .nav-link.wide{display:none}}
@@ -513,7 +525,7 @@ body.v5{background:var(--surface);color:var(--text)}
 /* One system (Lewis, 24 Nov 2026): deeper pages (with a breadcrumb) have a 52px title; the header button is the small size, 40px */
 .v5 .vd-hero .v-h1{font-size:clamp(34px,3.6vw,52px)}
 body.v5 nav#site-nav .btn{min-height:40px;height:40px;padding:0 18px;font-size:15px;line-height:1}
-@media (max-width:760px){body.v5 nav#site-nav .btn{padding:0 14px}.v5 .vt p,.v5 .vd-strip-h{font-size:24px}}
+@media (max-width:760px){body.v5 nav#site-nav .btn{padding:0 14px;min-height:44px;height:44px} /* 44 on phones (Apple; WCAG 2.5.8), 23 Dec 2026 */.v5 .vt p,.v5 .vd-strip-h{font-size:24px}}
 .v5 .qx-example-tag{font-size:12px}
 @media (min-width:761px) and (max-width:960px){.v5 .vp-sec.vp-gap{padding-top:96px}}
 @media (min-width:761px) and (max-width:960px){.v5 .vt p,.v5 .vd-strip-h{font-size:28px}}
@@ -737,7 +749,7 @@ body.v5{--mono:var(--body)}
    A note is a plain sentence; its action sits after it as .v-go (ink, an arrow, no underline) or as a button. */
 .v5 .v-note{margin-top:32px}.v5 .v-note .v-small{margin:0}
 .v5 .v-go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 15px/1.4 var(--body);color:var(--text);text-decoration:none}
-.v5 .v-go span{color:var(--brand);transition:transform .2s}.v5 .v-go:hover span{transform:translateX(3px)}
+.v5 .v-go span{color:var(--brand);transition:transform var(--motion-fast,0ms) var(--motion-ease,ease)}.v5 .v-go:hover span{transform:translateX(3px)}
 .v5 .vt-acts{display:flex;flex-wrap:wrap;gap:12px;flex:none}
 .v5 .vd-msg+.v-actions{margin-top:28px}
 @media (max-width:760px){.v5 .v-go{font-size:14px}.v5 .vt-acts{width:100%}.v5 .vt-acts .vb{flex:1 1 100%}}
@@ -756,8 +768,17 @@ body.v5{--mono:var(--body)}
 .v5 .vlists .vchk{margin-top:16px}
 .v5 .vf-grid .v-note{margin-top:24px}
 .v5 .vf-grid nav .dir-trades{margin-top:0}
+/* split with link chips (homepage "Had a quote from a tradesperson?", Figma Section · Split, Content=Links, 13 Dec 2026):
+   a small label 16 above each chip row, 40 after a row */
+.v5 .vl-k{margin:0 0 16px;font:600 15px/1 var(--body);color:var(--text-2)}
+.v5 .vlinks .dir-trades+.vl-k{margin-top:40px}
+@media (max-width:760px){.v5 .vl-k{font-size:14px}}
 /* the panel can hold a tick list in its text column (the directory's three steps) */
 .v5 .vp .vf{grid-template-columns:minmax(0,1fr);width:100%}
+/* Quote tool splits list their rows in one column beside the heading and picture, as the Figma "Section · Split"
+   (Content=Rows) draws them (Lewis, 13 Dec 2026: "One column"): the quote becomes the project (#after) and each
+   trade's own lines (#trade-lines, Obsidian 176 F11). */
+.v5 #after .vf-grid>.vf,.v5 #trade-lines .vf-grid>.vf{grid-template-columns:minmax(0,1fr)}
 .v5 .vp .vf li{border-top-color:color-mix(in oklab,var(--brand-wash),var(--text) 10%)}
 .v5 .vp .v-note{margin-top:0}
 /* a panel with two columns of text (the town in figures) */
@@ -862,7 +883,6 @@ body.v5{--mono:var(--body)}
 .v5 .vread{max-width:720px}
 .v5 .vread>.v-h2{margin-bottom:24px}
 .v5 .vread h3{margin:32px 0 0;font:700 19px/1.3 var(--display);letter-spacing:-.01em;color:var(--text)}
-.v5 .vread>.v-h3{margin-top:32px}   /* News article subheadings (h2.v-h3 from the Editor) get the same space above as a guide's h3 (19 Dec 2026) */
 .v5 .vread p,.v5 .vread li{font:400 17px/1.6 var(--body);color:var(--text-2)}
 .v5 .vread p{margin:12px 0 0}
 .v5 .vread ul,.v5 .vread ol{margin:12px 0 0;padding-left:22px}.v5 .vread li+li{margin-top:8px}
@@ -945,7 +965,7 @@ body.v5{--mono:var(--body)}
 .v5 .vm-foot{margin:40px 0 0;text-align:center}
 /* the case card: photo, title, a line, then the outcome and date (Figma "V5 Case card") */
 .v5 .cs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
-.v5 .cs-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);text-decoration:none;transition:border-color .2s}
+.v5 .cs-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);text-decoration:none;transition:border-color var(--motion-fast,0ms) var(--motion-ease,ease)}
 .v5 .cs-card:hover{border-color:var(--brand)}
 .v5 .cs-card[hidden]{display:none}
 .v5 .cs-img{aspect-ratio:3/2;overflow:hidden;background:var(--bg)}.v5 .cs-img img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%}
@@ -1064,6 +1084,21 @@ body.v5{--mono:var(--body)}
 .vsk-stat b{display:block;font-weight:800;font-size:calc(24*var(--u));line-height:1.2;margin-top:calc(8*var(--u))}
 .vsk-stat svg{display:block;width:100%;height:calc(28*var(--u));margin-top:calc(8*var(--u));fill:none;stroke:var(--brand);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .vsk-stat polyline{vector-effect:non-scaling-stroke}
+/* Scene (Figma "Sketch · Scene", V.scene; Lewis 2 Dec 2026): the key visual on a drawn screen, brand tokens only */
+.vsk-scene{display:block;width:100%;height:auto;flex:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.vsk-scene .vsc-card{fill:var(--surface);stroke:var(--line)}
+.vsk-scene .vsc-wash{fill:var(--brand-wash)}
+.vsk-scene .vsc-brand{fill:var(--brand)}
+.vsk-scene .vsc-stroke{stroke:var(--brand)}
+.vsk-scene .vsc-ink{fill:var(--text)}
+.vsk-scene .vsc-line{fill:var(--line)}
+.vsk-scene .vsc-rule{stroke:var(--line)}
+.vsk-scene .vsc-ok{fill:var(--ok-wash);stroke:var(--ok)}
+.vsk-scene .vsc-ok-wash{fill:var(--ok-wash)}
+.vsk-scene .vsc-ok-mark{stroke:var(--ok)}
+.vsk-scene .vsc-attn-wash{fill:var(--attn-wash)}
+.vsk-scene .vsc-attn-mark{stroke:var(--attn)}
+.vsk-scene .vsc-attn{fill:var(--attn)}
 /* a drawn phone screen: the space under the camera island, then a column */
 .vsk-ph{height:100%;padding:calc(46*var(--u)) calc(14*var(--u)) calc(26*var(--u));display:flex;flex-direction:column;gap:calc(10*var(--u));color:var(--text);text-align:left}
 .vsk-ph .vsk-row{justify-content:space-between;padding:calc(9*var(--u)) 0}
@@ -1087,21 +1122,46 @@ body.v5{--mono:var(--body)}
 @keyframes lvTap{0%{transform:scale(1)}35%{transform:scale(.96);filter:brightness(.86)}100%{transform:scale(1)}}
 @keyframes lvRing{0%{transform:scale(.3);opacity:.9}100%{transform:scale(2.6);opacity:0}}
 @keyframes lvFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
-/* Swipe row on phones (Lewis, 2 Dec 2026: "make use of the auto swipe"; Figma "Section · Card grid" Size=Phone swipe, from
-   phillips-uk.com). At 760 and under a card list with .vswipe is one sideways row: 280 cards, 16 apart, all the same
-   height, the next one peeking in, edge to edge, snapping card by card, with page dots below, one a card (v5.js keeps the
-   current one). From 761 up it stays the grid and the dots are hidden. Kept last so it wins over the list's own phone rules. */
+/* Swipe row on phones and tablets (Lewis, 2 Dec 2026: "make use of the auto swipe", then "Yes, all sites" for tablets; Figma
+   "Section · Card grid" Size=Phone swipe and the " · 768" frames; from phillips-uk.com). Up to 1023 a card list with .vswipe
+   is one sideways row, edge to edge, snapping card by card, with page dots below, one a card: 280 cards on phones, 320 on
+   tablets (they grow to share the width when all fit, and v5.js hides the dots when the row does not scroll). From 1024
+   it stays the grid and the dots are hidden. Kept last so it wins over the list's own rules. */
 .v5 .vswipe-dots{display:none}
-@media (max-width:760px){
-  .v5 .vswipe{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:16px;margin-left:-20px;margin-right:-20px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}
+@media (max-width:1023px){
+  .v5 .vswipe{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:16px;margin-left:-24px;margin-right:-24px;padding:0 24px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 24px;scrollbar-width:none;overscroll-behavior-x:contain}
   .v5 .vswipe::-webkit-scrollbar{display:none}
-  .v5 .vswipe>*{flex:0 0 280px;min-width:0;scroll-snap-align:start}
+  .v5 .vswipe>*{flex:1 0 320px;min-width:0;scroll-snap-align:start}
   .v5 .vswipe:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
   .v5 .vswipe-dots{display:flex;gap:8px;margin-top:32px}
-  .v5 .vswipe-dots i{width:8px;height:8px;border-radius:4px;background:var(--line-2);transition:width .2s ease,background-color .2s ease}
+  .v5 .vswipe-dots i{width:8px;height:8px;border-radius:4px;background:var(--line-2);transition:width var(--motion-fast,0ms) var(--motion-ease,ease),background-color var(--motion-fast,0ms) var(--motion-ease,ease)}
   .v5 .vswipe-dots i.on{width:24px;background:var(--brand)}
 }
+@media (max-width:760px){
+  .v5 .vswipe{margin-left:-20px;margin-right:-20px;padding:0 20px;scroll-padding:0 20px}
+  .v5 .vswipe>*{flex:0 0 280px}
+}
 @media (prefers-reduced-motion:reduce){.v5 .vswipe-dots i{transition:none}}
+/* Compact case list on phones and tablets (Lewis, 2 Dec 2026: "Yes, case hub", then "Yes, all sites"; from phillips-uk.com's
+   guide list; Figma "V5 Guide row" instances in "BYP Case files hub · 375" and " · 768"). Up to 1023 a .cs-grid.vlist is a
+   list of rows, two across on tablets and one on phones: the case photo flush on the left (112 wide, a line on its right),
+   then the title at 16. The line and the court and date are hidden there (the whole row is the link); desktop keeps the cards. */
+@media (max-width:1023px){
+  .v5 .cs-grid.vlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .v5 .vlist .cs-card{flex-direction:row;align-items:stretch;min-height:80px}
+  .v5 .vlist .cs-img{flex:0 0 112px;aspect-ratio:auto;border-right:1px solid var(--line)}
+  .v5 .vlist .cs-body{justify-content:center;gap:0;padding:14px 16px}
+  .v5 .vlist .cs-body p,.v5 .vlist .cs-meta{display:none}
+  .v5 .vlist .cs-body h3{font-size:16px;line-height:1.4}
+}
+@media (max-width:760px){.v5 .cs-grid.vlist{grid-template-columns:minmax(0,1fr)}}
+/* A split whose content is a list keeps its picture beside the list on tablets (Lewis, 2 Dec 2026: "Yes, all sites"; from
+   phillips-uk.com; Figma "Section · Split" Size=Tablet): heading, line and picture in a 300 column, the rows beside it.
+   Only a split with a picture (.vf-pic): a text-only split (About "How we work") gains nothing and its rows get cramped.
+   Splits holding anything else still stack; phones are unchanged. */
+@media (min-width:761px) and (max-width:960px){
+  .v5 .vf-grid:has(>ul.vf):has(>div>.vf-pic){grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px}
+}
 
 /* ===== From assets/v5-forms.css ===== */
 
@@ -1111,7 +1171,7 @@ body.v5{--mono:var(--body)}
 .v5 .field .opt,.v5 .vfield .opt{font:400 15px/1.4 var(--body);color:var(--muted);margin:0}
 .v5 .field input:not([type=checkbox]):not([type=radio]):not([type=file]),.v5 .field select,.v5 .vfield input:not([type=checkbox]):not([type=radio]):not([type=file]),.v5 .vfield select{
   box-sizing:border-box;width:100%;height:56px;padding:0 20px;font:400 17px/1.3 var(--body);color:var(--text);background:var(--surface);
-  border:1px solid var(--line-2);border-radius:999px;box-shadow:none;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
+  border:1px solid var(--line-2);border-radius:999px;box-shadow:none;outline:none;-webkit-appearance:none;appearance:none;transition:border-color var(--motion-fast,0ms) var(--motion-ease,ease),box-shadow var(--motion-fast,0ms) var(--motion-ease,ease)}
 .v5 .field textarea,.v5 .vfield textarea{box-sizing:border-box;width:100%;min-height:144px;padding:16px 20px;font:400 17px/1.5 var(--body);color:var(--text);background:var(--surface);border:1px solid var(--line-2);border-radius:20px;box-shadow:none;outline:none;resize:vertical}
 .v5 .field input::placeholder,.v5 .field textarea::placeholder,.v5 .vfield input::placeholder,.v5 .vfield textarea::placeholder{color:var(--muted)}
 .v5 .field input:focus,.v5 .field select:focus,.v5 .field textarea:focus,.v5 .vfield input:focus,.v5 .vfield select:focus,.v5 .vfield textarea:focus{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
@@ -1126,7 +1186,7 @@ body.v5{--mono:var(--body)}
 
 /* ── choice card (Figma "V5 Choice card") ── */
 .v5 .radio-group{display:flex;flex-direction:column;gap:12px}
-.v5 .radio-card,.v5 .vchoice{display:flex;align-items:flex-start;gap:16px;padding:20px 24px;background:var(--surface);border:1px solid var(--line-2);border-radius:20px;box-shadow:none;cursor:pointer;transition:border-color .15s,background .15s}
+.v5 .radio-card,.v5 .vchoice{display:flex;align-items:flex-start;gap:16px;padding:20px 24px;background:var(--surface);border:1px solid var(--line-2);border-radius:20px;box-shadow:none;cursor:pointer;transition:border-color var(--motion-fast,0ms) var(--motion-ease,ease),background var(--motion-fast,0ms) var(--motion-ease,ease)}
 .v5 .radio-card:hover{border-color:var(--text-2)}
 .v5 .radio-card.sel,.v5 .vchoice.on,.v5 .radio-card[aria-checked="true"]{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand);background:var(--brand-wash)}
 .v5 .radio-card .rc-dot{flex:none;width:22px;height:22px;margin-top:1px;border:1.5px solid var(--line-2);border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center}

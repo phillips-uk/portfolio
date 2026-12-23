@@ -39,7 +39,14 @@
   --r-sm: 12px; --r-nest: 16px; --r-md: 22px; --r-lg: 28px; --r-pill: 999px;
   /* sizes */
   --control-h: 44px; --control-h-sm: 36px; --side-w: 264px; --content: 1240px;
-  /* motion (section 1e): durations, curves, the gap between blocks arriving in turn */
+  /* motion, the v5 set (Design Brain Phase 5 A3, 23 Dec 2026; Figma motion/fast, motion/base, motion/slow, motion/ease):
+     three durations and one easing. Reduced motion is the default: they are 0ms here and get their length only in the
+     no-preference block at the end of this file, so anything timed with them stays still for people who ask for less motion.
+     fast: hover, press, focus; base: open, close, swap; slow: an element arriving on the page. */
+  --motion-fast: 0ms; --motion-base: 0ms; --motion-slow: 0ms;
+  --motion-ease: cubic-bezier(.2, .8, .2, 1);
+  /* motion, older names (spec v3 section 1e), still used by byp.css, the app and the admin. New work uses --motion-*;
+     the nearest matches are d1 and d2 to fast, d3 to base, d4 and d5 to slow, --ease-out to --motion-ease. */
   --d1: 120ms; --d2: 200ms; --d3: 320ms; --d4: 560ms; --d5: 900ms;
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
@@ -51,6 +58,9 @@
   --brand-glow: color-mix(in oklab, var(--brand) 55%, transparent);
   --brand-on-ink: var(--brand-on-ink-pin, color-mix(in oklab, var(--brand) 42%, #fff));
   --brand-ink: #FFFFFF;   /* text on the brand colour */
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root { --motion-fast: 110ms; --motion-base: 240ms; --motion-slow: 400ms; }
 }
 
 /* ── tokens/modes.css ── */
@@ -100,6 +110,10 @@
   --ink-panel: radial-gradient(520px 260px at 0% 0%, color-mix(in oklab, var(--brand) 30%, transparent), transparent 70%), linear-gradient(#12171D, #12171D);
   --ink-rim: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02));
   --orbs: 0;   /* the slow lights behind liquid glass, off */
+  /* chart colours (Design Brain Phase 5 A2, 23 Dec 2026; Figma chart/1 to chart/5): the same in every mode (test-tokens lets
+     --chart-* stay out of the dark and glass files). Series in this order, five at most; colour-blind safe against every brand (CIEDE2000 10.3 or more, protan, deutan, tritan); 3:1 or more
+     on the desk and white. No red, amber or green: status is in words. A single series keeps the brand ramp. */
+  --chart-1: var(--brand); --chart-2: #1F90E7; --chart-3: #512A50; --chart-4: #797979; --chart-5: #9B6198;
 }
 
 /* ── tokens/brand.css ── */
