@@ -2,7 +2,7 @@
  "_about": "Export of the Figma variables in the group file (PG Template), made by .design/figma-tokens-export.js (read only, use_figma). Never edited by hand. Shape v2 since S1 (23 Dec 2026): every token resolved in each Brand mode. node scripts/figma-tokens.cjs compares this site's mode with tokens/.",
  "figmaFile": "7YVrt8qdoW6C1K0arY6aXI",
  "exported": "2026-12-23",
- "figmaVersion": "after S1 token tiers, 23 Dec 2026",
+ "figmaVersion": "2436250428020735713 (line/field #858A82 on the six V5 field parts, 23 Dec 2026)",
  "brandMode": "Phillips.",
  "version": 2,
  "modes": {
@@ -93,7 +93,8 @@
    "--motion-fast": "110ms",
    "--motion-base": "240ms",
    "--motion-slow": "400ms",
-   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)"
+   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)",
+   "--field-line": "#858A82"
   },
   "The Director's Office": {
    "--brand": "#6B6256",
@@ -182,7 +183,8 @@
    "--motion-fast": "110ms",
    "--motion-base": "240ms",
    "--motion-slow": "400ms",
-   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)"
+   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)",
+   "--field-line": "#858A82"
   },
   "Phillips.": {
    "--brand": "#985830",
@@ -271,7 +273,8 @@
    "--motion-fast": "110ms",
    "--motion-base": "240ms",
    "--motion-slow": "400ms",
-   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)"
+   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)",
+   "--field-line": "#858A82"
   },
   "Before You Pay": {
    "--brand": "#0A7A55",
@@ -360,7 +363,8 @@
    "--motion-fast": "110ms",
    "--motion-base": "240ms",
    "--motion-slow": "400ms",
-   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)"
+   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)",
+   "--field-line": "#858A82"
   },
   "Index Point": {
    "--brand": "#1D6A72",
@@ -449,7 +453,8 @@
    "--motion-fast": "110ms",
    "--motion-base": "240ms",
    "--motion-slow": "400ms",
-   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)"
+   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)",
+   "--field-line": "#858A82"
   },
   "Search Desk": {
    "--brand": "#2A5185",
@@ -538,7 +543,8 @@
    "--motion-fast": "110ms",
    "--motion-base": "240ms",
    "--motion-slow": "400ms",
-   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)"
+   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)",
+   "--field-line": "#858A82"
   },
   "Search Desk · demo company theme": {
    "--brand": "#1F3A5F",
@@ -627,7 +633,8 @@
    "--motion-fast": "110ms",
    "--motion-base": "240ms",
    "--motion-slow": "400ms",
-   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)"
+   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)",
+   "--field-line": "#858A82"
   },
   "Wireframe": {
    "--brand": "#3A434E",
@@ -716,7 +723,8 @@
    "--motion-fast": "110ms",
    "--motion-base": "240ms",
    "--motion-slow": "400ms",
-   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)"
+   "--motion-ease": "cubic-bezier(.2, .8, .2, 1)",
+   "--field-line": "#858A82"
   }
  }
 }
