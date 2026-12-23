@@ -2,6 +2,10 @@
   "name": "phillips-portfolio",
   "version": "1.0.0",
   "private": true,
+  "scripts": {
+    "test": "node --import ./cloudflare/test/html-loader.mjs --test --test-concurrency=4 cloudflare/test/*.test.mjs cloudflare/src/*.test.mjs cloudflare/src/*/*.test.mjs",
+    "test:future": "sh scripts/test-future.sh"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.97.1",
     "@netlify/blobs": "^8.0.0",
