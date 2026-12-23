@@ -1,4 +1,4 @@
-// figma-a11y-audit.js (v1.1, 23 Dec 2026: mixed stroke weights, ring read as first spread shadow less its white gap, control-only rows and Pressed on text boxes left out, from the Phase 3 F1 session): the accessibility half of the Figma check (Design Brain action plan, Phase 2
+// figma-a11y-audit.js (v1.3, 23 Dec 2026: text clipped out of view is skipped, from Search Desk; v1.2: V5 Radio, Answer row and Error summary added from Phase 3 F2; v1.1: mixed stroke weights, ring read as first spread shadow less its white gap, control-only rows and Pressed on text boxes left out, from the Phase 3 F1 session): the accessibility half of the Figma check (Design Brain action plan, Phase 2
 // step K2; Lewis, 23 Dec 2026: "start Phase 2"). The code twin is scripts/lib/a11y-check.cjs, called by
 // scripts/check-v5-system.cjs: same rules, same thresholds, same words, so Figma and code report the same findings.
 // READ ONLY: it changes nothing in the file (no writes, no plugin data, no page or selection changes it keeps).
@@ -55,13 +55,15 @@ const PICTURE = /^(Picture|Screenshot|Illustration|Diagram|Chart|Screen|Sketch) 
 const inPicture = (n, stop) => { for (let x = n; x && x !== stop; x = x.parent) if (PICTURE.test(x.name) || PICTURE.test(kind(x))) return true; return false; };
 const label = n => { const t = n.type === 'TEXT' ? n : (n.findOne ? n.findOne(x => x.type === 'TEXT' && x.visible !== false) : null); const words = t ? `"${t.characters.replace(/\s+/g, ' ').trim().slice(0, 28)}"` : ''; return n.type === 'TEXT' ? `text ${words} in ${n.parent ? (kind(n.parent) || n.parent.name).slice(0, 30) : ''}` : `${kind(n) || n.name}${words ? ' ' + words : ''}`; };
 // ── interactive parts: the component names that are links, buttons or controls ──
-const INTERACTIVE = /^(V5 (Button|Show more|Link chip|Search field|Question row|Region row|Numbered step|Field|Select|Text area|Choice card|Checkbox row|Upload zone|Audience switch|Footer directory|Back to top|Tool fold|Listing row|Arrow link|Breadcrumb|Nearby card|Town card|Guide row|Case card|Job card|Google sign-in button)|Logo)$/;
+const INTERACTIVE = /^(V5 (Button|Show more|Link chip|Search field|Question row|Region row|Numbered step|Field|Select|Text area|Choice card|Checkbox row|Upload zone|Audience switch|Footer directory|Back to top|Tool fold|Listing row|Arrow link|Breadcrumb|Nearby card|Town card|Guide row|Case card|Job card|Google sign-in button|Radio|Answer row|Error summary)|Logo)$/;
 // Rows that only hold controls (V5 Report feedback, V5 Header · Phone audience row) are not targets themselves: their nested
 // V5 Button and V5 Audience switch are (Phase 3 F1 session, 23 Dec 2026). Text boxes have no Pressed state.
 const NO_PRESSED = /^V5 (Field|Select|Text area)$/;
+// The error summary takes focus on submit but is not pressed or hovered: it needs Default and Focus only (Phase 3 F2).
+const FOCUS_ONLY = /^V5 Error summary$/;
 // stroke weight, also when it is mixed (a bottom-only border)
 const SW = x => typeof x.strokeWeight === 'number' ? x.strokeWeight : Math.max(x.strokeTopWeight || 0, x.strokeBottomWeight || 0, x.strokeLeftWeight || 0, x.strokeRightWeight || 0);
-const CONTROL = /^V5 (Button|Search field|Field|Select|Text area|Choice card|Checkbox row|Question row|Show more|Footer directory|Upload zone|Google sign-in button|Region row|Numbered step|Tool fold)$/;
+const CONTROL = /^V5 (Radio|Button|Search field|Field|Select|Text area|Choice card|Checkbox row|Question row|Show more|Footer directory|Upload zone|Google sign-in button|Region row|Numbered step|Tool fold)$/;
 const FIELD = /^V5 (Field|Select|Text area|Search field)$/;
 
 const page = figma.root.children.find(p => p.name === OPTS.templatesPage);
@@ -90,6 +92,8 @@ for (const f of frames) {
     const b = t.absoluteBoundingBox; if (!b || !b.width) continue; let segs;
     try { segs = t.getStyledTextSegments(['fills', 'fontSize', 'fontWeight']); } catch (e) { continue; }
     const fs0 = segs[0].fontSize, x = b.x + Math.min(b.width / 2, 40), y = b.y + Math.min(b.height / 2, fs0 * 0.7);
+    // text clipped out of view (a swipe row's cards off to the side) is not on screen, as in code: skip it
+    if (clipped(t, x, y)) continue;
     const bd = backdrop(idx.get(t), x, y);
     if (!bd.c) { add(checks, name, `text over ${bd.why}: check its contrast by eye or put it on a solid plate`, label(t)); continue; }
     const done = new Set();
@@ -136,7 +140,7 @@ if (OPTS.parts.D) {
     const parts = pg.findAll(n => (n.type === 'COMPONENT_SET' || (n.type === 'COMPONENT' && n.parent.type !== 'COMPONENT_SET')) && INTERACTIVE.test(n.name));
     for (const c of parts) {
       const defs = c.type === 'COMPONENT_SET' ? c.componentPropertyDefinitions : {}, states = Object.entries(defs).filter(([k, d]) => d.type === 'VARIANT' && /^State$/i.test(k)).flatMap(([k, d]) => d.variantOptions);
-      const missing = ['Focus', 'Hover', 'Pressed'].filter(s => !states.includes(s) && !(s === 'Pressed' && NO_PRESSED.test(c.name)));
+      const missing = ['Focus', 'Hover', 'Pressed'].filter(s => !states.includes(s) && !(s === 'Pressed' && NO_PRESSED.test(c.name)) && !(s !== 'Focus' && FOCUS_ONLY.test(c.name)));
       if (missing.includes('Focus')) { components.push(`${c.name}: no Focus state (2.4.7)${states.length ? `; State has ${states.join(', ')}` : '; no State property'}; also missing ${missing.filter(s => s !== 'Focus').join(', ') || 'nothing else'}`); continue; }
       // a Focus variant: its ring is a stroke or a spread shadow, 2px or more, 3:1 against the page surfaces
       for (const v of c.children.filter(v => /State=Focus/.test(v.name))) {
