@@ -13,8 +13,14 @@ const ROOT = path.resolve(__dirname, '..');
 const fig = JSON.parse(fs.readFileSync(path.join(ROOT, '.design/figma-tokens.json'), 'utf8'));
 const mode = fig.brandMode;
 
+// Shape v2 (design action plan S1, 23 Dec 2026): fig.modes[<Brand mode>] holds every token resolved in that business's
+// mode, so a Colour variable that aliases a Brand variable (surface/desk, ink/*, chart/1) gets this site's value.
+// The old shape read Colour in its one mode, which can't see that.
 const want = {};
-for (const [col, modes] of Object.entries(fig.collections)) {
+if (fig.version === 2) {
+  if (!fig.modes || !fig.modes[mode]) { console.error(`Figma has no "${mode}" mode`); process.exit(2); }
+  Object.assign(want, fig.modes[mode]);
+} else for (const [col, modes] of Object.entries(fig.collections)) {
   const vals = col === 'Brand' ? modes[mode] : Object.values(modes)[0];
   if (!vals) { console.error(`Figma has no "${mode}" mode in ${col}`); process.exit(2); }
   Object.assign(want, vals);
