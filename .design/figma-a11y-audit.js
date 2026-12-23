@@ -1,4 +1,4 @@
-// figma-a11y-audit.js (v1.5, 23 Dec 2026: Phase 3 F4 Toggle, Skip link, Info button and Copy link (the skip link's Hidden is its Default, which part D does not ask for); v1.4: Phase 3 F3 booking and choice parts, with Open and Active as the combobox's focus states; v1.3: text clipped out of view is skipped, from Search Desk; v1.2: V5 Radio, Answer row and Error summary added from Phase 3 F2; v1.1: mixed stroke weights, ring read as first spread shadow less its white gap, control-only rows and Pressed on text boxes left out, from the Phase 3 F1 session): the accessibility half of the Figma check (Design Brain action plan, Phase 2
+// figma-a11y-audit.js (v1.9, 23 Dec 2026: part F also tests the chart colours, chart/1 to chart/5, in every brand (Phase 5 A2); v1.8: new part W, the wireframe gate (design action plan W2); v1.7: new part H, property links lost in a variant and sets cut off by their frame, from the Phase 3 F6 checks; v1.6: part D follows the K4 states table (every interactive part on every page it names, with the table's own missing states), new part G measures text in every component variant in each Brand mode; v1.5: Phase 3 F4 Toggle, Skip link, Info button and Copy link (the skip link's Hidden is its Default, which part D does not ask for); v1.4: Phase 3 F3 booking and choice parts, with Open and Active as the combobox's focus states; v1.3: text clipped out of view is skipped, from Search Desk; v1.2: V5 Radio, Answer row and Error summary added from Phase 3 F2; v1.1: mixed stroke weights, ring read as first spread shadow less its white gap, control-only rows and Pressed on text boxes left out, from the Phase 3 F1 session): the accessibility half of the Figma check (Design Brain action plan, Phase 2
 // step K2; Lewis, 23 Dec 2026: "start Phase 2"). The code twin is scripts/lib/a11y-check.cjs, called by
 // scripts/check-v5-system.cjs: same rules, same thresholds, same words, so Figma and code report the same findings.
 // READ ONLY: it changes nothing in the file (no writes, no plugin data, no page or selection changes it keeps).
@@ -16,21 +16,39 @@
 //      around it.
 //   C. Targets (2.5.8): every interactive instance and link at least 24 x 24, or spaced so a 24px circle on it touches no
 //      other target. On 375 frames, controls under 44px tall are listed to check (Apple).
-//   D. Focus states (2.4.7, 1.4.11): every interactive component (sets and single components) has a State property with a
-//      Focus value; a Focus variant's ring is at least 3:1 against the page surfaces and (house standard, note 19 s27) 2px.
+//   D. Focus states (2.4.7, 1.4.11): every interactive part named in the K4 states table (page 03 Components · States table,
+//      on every page the table names), plus INTERACTIVE, has a State property with a Focus value where its kind needs one
+//      (the table's Kinds line); a Focus variant's ring is at least 3:1 against the page surfaces and (house standard, note 19
+//      s27) 2px. The table's own missing states are passed on, less any the part now has.
+//   G. Text inside the parts (1.4.3): every variant of every component on the component, dashboard and admin pages, its
+//      text against what is painted under it inside the variant, once in each Brand mode. Inactive variants are exempt; a
+//      drawn picture part is listed to check by eye. Slow: run it in batches with gFrom and gTo (about 120 sets a call).
+//   H. Component build (not a WCAG rule): on the same pages as G, (1) a layer linked to a component property (text,
+//      shown, swap) in one variant and present at the same path in another variant without the link: on a page it shows
+//      the template's words or icon, not the page's own; (2) a component set that runs past a frame that clips it, so some
+//      variants can't be seen. Both are checks, not findings: a variant built differently on purpose (Selected=Yes,
+//      Open=Yes, a table's Type=Head) shows up too, so a person looks.
+//   W. Wireframe gate (v1.8, 23 Dec 2026, design action plan W2): a frame's mode is read from the Brand variable
+//      wireframe/show-placeholder. In any mode, a "WF · " annotation part (marker, note, flow arrow) inside a page frame
+//      fails: it belongs on the Notes layer beside the frame. In a business mode, any V5 Picture placeholder or V5 Text
+//      placeholder bar that still shows fails, a V5 Picture placeholder used on its own (not inside a picture part) fails,
+//      a V5 Text placeholder whose Text still starts with "<" fails, and any visible text still in angle brackets
+//      ("<What the page does>") fails. A frame in the Wireframe mode is listed as a check: a wireframe, not a final design.
 //   E. Detached instances: frames with detachedInfo, and frames named like a component ("V5 ...") that are not instances.
 //   F. Colour-blind simulation of the Brand tokens: Machado, Oliveira and Fernandes (2009) matrices at full severity for
 //      protan, deutan and tritan, applied to linear RGB; pairs that are told apart by colour (the businesses' brand colours
 //      side by side, status dots, admin label colours, brand words beside body text) and fall under a CIEDE2000 distance
 //      of 10 are listed as hard to tell apart.
 // Findings are words, never colours. "finding" fails the rule; "check" means a person looks.
-// Returns { checked, frames: { "name @width": { finds, checks } }, components, cvd, pairs }.
+// Returns { checked, frames: { "name @width": { finds, checks } }, components, parts (G), build (H), cvd, pairs }.
 const OPTS = {
-  templatesPage: '05 Templates · Phillips.',       // the site's draft frames (phillips-uk.com copy, 23 Dec 2026: only OPTS changed)
+  templatesPage: '05 Templates · Phillips.',       // the site's draft frames (phillips-uk.com copy, v1.9 23 Dec 2026: only OPTS changed)
   frame: /^PX .*\(draft\)$/,                       // the pattern .design/figma-audit.js uses (PREFIX 'PX')
   componentsPages: ['03 Components', '04 Sections'], // where the website's parts live (dashboards and admin: later, own run)
+  statesTable: '03 Components · States table',       // K4: its "interactive" rows are the parts part D checks (v1.6)
   from: 0, to: 999,                                  // run the frames in batches if a run times out
-  parts: { A: true, B: true, C: true, D: false, E: true, F: false }, // D and F: one set for the whole file, checked from Before You Pay
+  gFrom: 0, gTo: 9999,                               // part G: run the component sets in batches if a run times out
+  parts: { A: true, B: true, C: true, D: false, E: true, F: false, G: false, H: false, W: true }, // D, F, G, H: one set for the whole file, checked from Before You Pay
 };
 const finds = {}, checks = {}, pairs = {};
 const add = (bag, frame, key, item) => { const f = bag[frame] = bag[frame] || []; let g = f.find(x => x.key === key); if (!g) f.push(g = { key, items: [] }); g.items.push(item); };
@@ -49,6 +67,10 @@ const paintColour = (p, node) => { let c = p.color; const b = p.boundVariables &
   if (b && VARS[b.id]) { try { const r = VARS[b.id].resolveForConsumer(node); if (r && r.value && typeof r.value === 'object' && 'r' in r.value) c = r.value; } catch (e) {} }
   return [c.r, c.g, c.b, (c.a === undefined ? 1 : c.a) * (p.opacity === undefined ? 1 : p.opacity)]; };
 const opac = (n, stop) => { let o = 1; for (let x = n; x && x !== stop && x.type !== 'PAGE'; x = x.parent) o *= (x.opacity === undefined ? 1 : x.opacity); return o; };
+// does a layer paint at this point? Its box, less the hole of a ring (an ellipse with an inner radius, as in chart rings)
+const paintsAt = (n, x, y) => { const b = n.absoluteBoundingBox; if (!b || x < b.x || x > b.x + b.width || y < b.y || y > b.y + b.height) return false;
+  if (n.type === 'ELLIPSE' && n.arcData) { const d = Math.hypot((x - b.x - b.width / 2) / (b.width / 2), (y - b.y - b.height / 2) / (b.height / 2)); if (d > 1 || d < (n.arcData.innerRadius || 0)) return false; }
+  return true; };
 const visible = n => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if (x.visible === false) return false; return true; };
 const kind = n => n && n.type === 'INSTANCE' && n.mainComponent ? (n.mainComponent.parent && n.mainComponent.parent.type === 'COMPONENT_SET' ? n.mainComponent.parent.name : n.mainComponent.name) : (n ? n.name : '');
 const PICTURE = /^(Picture|Screenshot|Illustration|Diagram|Chart|Screen|Sketch) · |^Device( · |$)|^Sketch · /;
@@ -63,7 +85,9 @@ const NO_PRESSED = /^V5 (Field|Select|Text area|Date input|Combobox)$/;
 const FOCUS_ONLY = /^V5 Error summary$/;
 // Parts whose focus state has another name (Phase 3 F3): the combobox shows its ring when Open; an option is Active while
 // focus stays in the text box.
-const FOCUS_AS = { 'V5 Combobox': 'Open', 'V5 Combobox option': 'Active' };
+const FOCUS_AS = { 'V5 Combobox': 'Open', 'V5 Combobox option': 'Active', 'V5 Dash table row': 'Row focus' };
+// Rows whose states live on a Type axis (Type=Hover, Type=Selected, Type=Focus: admin and dashboard table rows) count too.
+const STATE_AXIS = /^(State|Type)$/i;
 // stroke weight, also when it is mixed (a bottom-only border)
 const SW = x => typeof x.strokeWeight === 'number' ? x.strokeWeight : Math.max(x.strokeTopWeight || 0, x.strokeBottomWeight || 0, x.strokeLeftWeight || 0, x.strokeRightWeight || 0);
 const CONTROL = /^V5 (Toggle|Info button|Copy link|Radio|Date input|Calendar day|Calendar nav|Time slot|Segment|Combobox|Combobox option|Button|Search field|Field|Select|Text area|Choice card|Checkbox row|Question row|Show more|Footer directory|Upload zone|Google sign-in button|Region row|Numbered step|Tool fold)$/;
@@ -82,7 +106,7 @@ for (const f of frames) {
   // the colour behind a point, from the layers painted before node i; null with a reason when a picture or gradient is there
   const backdrop = (i, x, y, self) => { let acc = [0, 0, 0, 0];
     for (let j = i - 1; j >= 0; j--) { const n = order[j]; if (n.type === 'TEXT' || (self && n !== self && self.parent && isDesc(n, self))) continue;
-      const b = n.absoluteBoundingBox; if (!b || x < b.x || x > b.x + b.width || y < b.y || y > b.y + b.height || clipped(n, x, y)) continue;
+      if (!paintsAt(n, x, y) || clipped(n, x, y)) continue;
       const fills = Array.isArray(n.fills) ? n.fills : []; const o = opac(n, f.parent);
       for (let k = fills.length - 1; k >= 0; k--) { const p = fills[k]; if (p.visible === false || (p.opacity === 0)) continue;
         if (p.type === 'IMAGE' || p.type === 'VIDEO') return { why: 'a photo' }; if (/^GRADIENT/.test(p.type)) return { why: 'a gradient' };
@@ -133,21 +157,67 @@ for (const f of frames) {
   if (OPTS.parts.E) for (const n of order) { if (n.type !== 'FRAME') continue;
     if (n.detachedInfo) { add(finds, name, 'detached instance: rebuild it from its component', `${n.name}${n.detachedInfo.type === 'local' ? '' : ' (library)'}`); detachedSeen.push(n.name); }
     else if (/^V5 /.test(n.name) && !inPicture(n, f)) add(checks, name, 'frame named like a component but not an instance: check it is not a detached copy', n.name); }
+
+  // ── W. wireframe gate ──
+  if (OPTS.parts.W) { const sp = Object.values(VARS).find(v => v.name === 'wireframe/show-placeholder');
+    let wf = false; if (sp) { try { wf = sp.resolveForConsumer(f).value === true; } catch (e) {} }
+    // hidden instance children count here (a placeholder hidden by its mode is still a placeholder); restored below
+    const skip = figma.skipInvisibleInstanceChildren; figma.skipInvisibleInstanceChildren = false;
+    const all = f.findAll(() => true);
+    for (const n of all) if (/^WF · /.test(kind(n)) || (n.type !== 'INSTANCE' && /^WF · /.test(n.name))) { let top = n; for (let x = n.parent; x && x !== f; x = x.parent) if (/^WF · /.test(kind(x)) || /^WF · /.test(x.name)) top = x; if (top === n) add(finds, name, 'wireframe annotation inside the page frame: move it to the Notes layer beside the frame', kind(n) || n.name); }
+    if (wf) add(checks, name, 'frame is in the Wireframe mode: a wireframe, not a final design', 'switch the frame to the business\'s Brand mode before it ships');
+    else {
+      for (const n of order) {
+        if (n.type === 'INSTANCE' && kind(n) === 'V5 Picture placeholder') add(finds, name, 'picture placeholder showing in a business mode: put the real picture in', label(n));
+        if (n.name === 'Bars' && n.parent && n.parent.type === 'INSTANCE' && kind(n.parent) === 'V5 Text placeholder') add(finds, name, 'text placeholder bars showing in a business mode', label(n.parent));
+        if (n.type === 'TEXT' && /^\s*<[^>]+>/.test(n.characters) && !inPicture(n, f)) add(finds, name, 'placeholder text left in a business mode: Copy Desk words go in', `"${n.characters.slice(0, 40)}"`); }
+      for (const n of all) if (n.type === 'INSTANCE' && kind(n) === 'V5 Picture placeholder' && !(n.parent && n.parent.type === 'INSTANCE' && /^V5 (Hero photo|Split picture|Panel screenshot|Card screenshot)$/.test(kind(n.parent)))) add(finds, name, 'picture placeholder used on its own in a business mode: it is hidden there and leaves a gap; use the picture part', n.name);
+    }
+    figma.skipInvisibleInstanceChildren = skip; }
 }
 
 // ── D. focus states on every interactive component ──
 const components = [];
+// The K4 states table: each row "Row · <part>" in a section named "... · interactive" is a part a person uses; its Meta line
+// names the page the part lives on and its "Missing list" says which of that kind's states are not drawn yet. Read it so
+// part D follows the table (every interactive part, on every page) instead of a hand-kept list. Composite and content-only
+// sections are left out. If the page is missing, part D falls back to INTERACTIVE on componentsPages. Inactive variants (disabled,
+// not available, locked) and a skip link's Hidden state are exempt from contrast in part G.
+// The table's "Kinds" line ("Button: default, hover, focus, ...") says which kinds need a Focus state: composites (states in
+// their parts), toasts, save lines, question groups and character counts do not.
+const TABLE = new Map(), KINDS = [];
+if ((OPTS.parts.D || OPTS.parts.G || OPTS.parts.H) && OPTS.statesTable) { const tp = figma.root.children.find(p => p.name === OPTS.statesTable);
+  if (tp) { await figma.setCurrentPageAsync(tp); const pageNames = figma.root.children.map(p => p.name);
+    const kt = tp.findOne(t => t.type === 'TEXT' && t.name === 'Kinds');
+    if (kt) for (const sen of kt.characters.split(/\.\s+/)) { const m = sen.match(/^([^:]+):\s*(.+)$/); if (m && !/^States each/.test(m[1])) KINDS.push([m[1].toLowerCase(), m[2].toLowerCase()]); }
+    for (const sec of tp.findAll(n => n.type === 'FRAME' && /^Section · .* · interactive$/.test(n.name)))
+      for (const row of sec.findAll(n => n.type === 'FRAME' && /^Row · /.test(n.name))) {
+        const meta = row.findOne(t => t.type === 'TEXT' && t.name === 'Meta'), miss = row.findOne(t => t.type === 'TEXT' && t.name === 'Missing list');
+        const bits = meta ? meta.characters.split(' · ') : [], kd = (bits[0] || '').toLowerCase(), k = KINDS.find(([n]) => n.startsWith(kd)) || KINDS.find(([n]) => n.split(/ \(/)[0] === kd.split(/ \(/)[0]);
+        TABLE.set(row.name.replace(/^Row · /, ''), { page: bits.find(x => pageNames.includes(x)) || null, missing: miss ? miss.characters.trim() : '',
+          // needs a Focus state: its kind's list says focus; a composite never; a kind the line does not name, only if INTERACTIVE does
+          focus: /^composite/.test(kd) ? false : k ? /\bfocus\b/.test(k[1]) : null }); } } }
 if (OPTS.parts.D) {
   const surfaces = ['surface/card', 'surface/desk'].map(nm => Object.values(VARS).find(v => v.name === nm)).filter(Boolean);
-  for (const pn of OPTS.componentsPages) { const pg = figma.root.children.find(p => p.name === pn); if (!pg) continue; await figma.setCurrentPageAsync(pg);
-    const parts = pg.findAll(n => (n.type === 'COMPONENT_SET' || (n.type === 'COMPONENT' && n.parent.type !== 'COMPONENT_SET')) && INTERACTIVE.test(n.name));
-    for (const c of parts) {
-      const defs = c.type === 'COMPONENT_SET' ? c.componentPropertyDefinitions : {}, states = Object.entries(defs).filter(([k, d]) => d.type === 'VARIANT' && /^State$/i.test(k)).flatMap(([k, d]) => d.variantOptions);
-      const fv = FOCUS_AS[c.name] || 'Focus', has = x => states.includes(x === 'Focus' ? fv : x);
-      const missing = ['Focus', 'Hover', 'Pressed'].filter(s => !has(s) && !(s === 'Pressed' && NO_PRESSED.test(c.name)) && !(s !== 'Focus' && FOCUS_ONLY.test(c.name)));
+  const isPart = n => INTERACTIVE.test(n.name) || TABLE.has(n.name);
+  const dPages = [...new Set([...OPTS.componentsPages, ...[...TABLE.values()].map(t => t.page).filter(Boolean)])], seen = new Set();
+  for (const pn of dPages) { const pg = figma.root.children.find(p => p.name === pn); if (!pg) continue; await figma.setCurrentPageAsync(pg);
+    const parts = pg.findAll(n => (n.type === 'COMPONENT_SET' || (n.type === 'COMPONENT' && n.parent.type !== 'COMPONENT_SET')) && isPart(n));
+    for (const c of parts) { seen.add(c.name);
+      const defs = c.type === 'COMPONENT_SET' ? c.componentPropertyDefinitions : {}, states = Object.entries(defs).filter(([k, d]) => d.type === 'VARIANT' && STATE_AXIS.test(k)).flatMap(([k, d]) => d.variantOptions);
+      const fv = FOCUS_AS[c.name] || 'Focus', has = x => states.includes(x === 'Focus' ? fv : x), row = TABLE.get(c.name);
+      // other states: the table's own list where the part has a row (it knows each kind's states), else Hover and Pressed
+      const missing = (row ? [] : ['Hover', 'Pressed'].filter(s => !has(s) && !(s === 'Pressed' && NO_PRESSED.test(c.name)) && !FOCUS_ONLY.test(c.name)));
+      const needsFocus = row && row.focus !== null ? row.focus : INTERACTIVE.test(c.name);
+      if (!needsFocus && !has('Focus')) { if (row && /^Missing/i.test(row.missing)) components.push(`${c.name}: no Focus state needed for its kind; states table: ${row.missing.replace(/^Missing:?\s*/i, '')}`); continue; }
+      if (!has('Focus')) missing.unshift('Focus');
+      // the table's missing states, less any the part now has (the table is rebuilt after each Phase 3 group, so it can lag)
+      const allOpts = new Set(Object.values(defs).filter(d => d.type === 'VARIANT').flatMap(d => d.variantOptions.map(o => o.toLowerCase())));
+      const tm = row && /^Missing/i.test(row.missing) ? row.missing.replace(/^Missing:?\s*/i, '').split(/,\s*/).filter(x => !allOpts.has(x.trim().toLowerCase()) && !(x.trim() === 'focus' && has('Focus'))) : [];
+      if (tm.length) missing.push(`states table: ${tm.join(', ')}`);
       if (missing.includes('Focus')) { components.push(`${c.name}: no Focus state (2.4.7)${states.length ? `; State has ${states.join(', ')}` : '; no State property'}; also missing ${missing.filter(s => s !== 'Focus').join(', ') || 'nothing else'}`); continue; }
       // a Focus variant: its ring is a stroke or a spread shadow, 2px or more, 3:1 against the page surfaces
-      for (const v of c.children.filter(v => new RegExp(`State=${fv}(,|$)`).test(v.name))) {
+      for (const v of c.children.filter(v => new RegExp(`(^|, )(State|Type)=${fv}(,|$)`).test(v.name))) {
         // the ring: the first spread shadow in a layer's effects (house focus ring, note 19 s27), else a stroke; a smaller
         // white spread shadow under it is the gap, so the ring's own width is its spread less the gap's
         const spreadOf = x => Array.isArray(x.effects) ? x.effects.filter(e => e.visible !== false && e.type === 'DROP_SHADOW' && e.spread > 0) : [];
@@ -166,8 +236,86 @@ if (OPTS.parts.D) {
       if (missing.length) components.push(`${c.name}: has Focus; also missing ${missing.join(', ')}`);
     }
   }
+  for (const [nm, t] of TABLE) if (!seen.has(nm)) components.push(`${nm}: in the states table but not found as a component on ${t.page || 'any page it names'}: check its name`);
   await figma.setCurrentPageAsync(page);
 }
+
+// ── G. text inside the parts, in every Brand mode (v1.6) ──
+// Part A measures the draft frames, which show each part in one state and one brand. G walks every variant of every component
+// on the component pages, and measures its text against what is painted under it inside the variant, once for each Brand mode
+// (demo left out): hover and pressed layers on brand-wash fills only show up here. A layer that pins its own Brand mode keeps
+// it. Where the variant is see-through, the text is measured over both page surfaces and the worse counts.
+const gfinds = {};
+if (OPTS.parts.G) {
+  const cols = await figma.variables.getLocalVariableCollectionsAsync(), COLL = {}; for (const c of cols) COLL[c.id] = c;
+  const brand = cols.find(c => c.name === 'Brand'), modes = brand ? brand.modes.filter(m => !/demo/i.test(m.name)) : [];
+  // a variable's colour with the given modes, aliases followed (into other collections, in their own mode)
+  const resolveIn = (id, mm, k = 0) => { const v = VARS[id]; if (!v || k > 8) return null; const coll = COLL[v.variableCollectionId];
+    const x = v.valuesByMode[mm[v.variableCollectionId] || (coll && coll.defaultModeId)] ?? v.valuesByMode[Object.keys(v.valuesByMode)[0]];
+    if (x && x.type === 'VARIABLE_ALIAS') return resolveIn(x.id, mm, k + 1); return x && typeof x === 'object' && 'r' in x ? x : null; };
+  const modesFor = (n, top, modeId) => { const mm = Object.assign({}, n.resolvedVariableModes || {});
+    let pinned = false; for (let x = n; x && x !== top.parent; x = x.parent) if (x.explicitVariableModes && brand && x.explicitVariableModes[brand.id] && x !== top) { pinned = true; break; }
+    if (brand && !pinned) mm[brand.id] = modeId; return mm; };
+  const colourIn = (p, n, top, modeId) => { let c = p.color; const b = p.boundVariables && p.boundVariables.color;
+    if (b) { const r = resolveIn(b.id, modesFor(n, top, modeId)); if (r) c = r; }
+    return [c.r, c.g, c.b, (c.a === undefined ? 1 : c.a) * (p.opacity === undefined ? 1 : p.opacity)]; };
+  const surf = ['surface/card', 'surface/desk'].map(nm => Object.values(VARS).find(v => v.name === nm)).filter(Boolean);
+  const gPages = [...new Set([...OPTS.componentsPages, ...[...TABLE.values()].map(t => t.page).filter(Boolean), '08 Dashboard parts', '15 Admin parts'])];
+  const sets = [];
+  for (const pn of gPages) { const pg = figma.root.children.find(p => p.name === pn); if (!pg) continue; await figma.setCurrentPageAsync(pg);
+    for (const c of pg.findAll(n => n.type === 'COMPONENT_SET' || (n.type === 'COMPONENT' && n.parent.type !== 'COMPONENT_SET'))) sets.push(c); }
+  for (const c of sets.slice(OPTS.gFrom, OPTS.gTo)) {
+    for (const v of c.type === 'COMPONENT_SET' ? c.children : [c]) { if (v.type !== 'COMPONENT') continue;
+      // inactive controls are exempt from 1.4.3 (disabled, a day or slot not available, a locked switch); a skip link's Hidden
+      // state is off screen until it is focused
+      if (/=[^,]*\b(Disabled|Not available|Locked|Hidden)(,|$)/i.test(v.name)) continue;
+      const order = []; (function walk(n) { if (n.visible === false) return; order.push(n); if ('children' in n) for (const k of n.children) walk(k); })(v);
+      const clippedG = (n, x, y) => { for (let q = n.parent; q && q !== v.parent; q = q.parent) if (q.clipsContent && q.absoluteBoundingBox) { const b = q.absoluteBoundingBox; if (x < b.x || x > b.x + b.width || y < b.y || y > b.y + b.height) return true; } return false; };
+      order.forEach((t, i) => { if (t.type !== 'TEXT' || !t.characters.trim() || inPicture(t, v)) return;
+        const b = t.absoluteBoundingBox; if (!b || !b.width) return; let segs; try { segs = t.getStyledTextSegments(['fills', 'fontSize', 'fontWeight']); } catch (e) { return; }
+        const x = b.x + Math.min(b.width / 2, 40), y = b.y + Math.min(b.height / 2, segs[0].fontSize * 0.7); if (clippedG(t, x, y)) return;
+        for (const m of modes.length ? modes : [{ name: 'default', modeId: null }]) {
+          let acc = [0, 0, 0, 0], why = null;
+          for (let j = i - 1; j >= 0 && acc[3] < 0.999 && !why; j--) { const n = order[j]; if (n.type === 'TEXT') continue;
+            if (!paintsAt(n, x, y) || clippedG(n, x, y)) continue;
+            const fills = Array.isArray(n.fills) ? n.fills : [], o = opac(n, v.parent);
+            for (let k = fills.length - 1; k >= 0 && acc[3] < 0.999; k--) { const p = fills[k]; if (p.visible === false || p.opacity === 0) continue;
+              if (p.type === 'IMAGE' || p.type === 'VIDEO' || /^GRADIENT/.test(p.type)) { why = 1; break; }
+              if (p.type === 'SOLID') { const cc = colourIn(p, n, v, m.modeId); acc = over(acc, cc.slice(0, 3).concat(cc[3] * o)); } } }
+          if (why) continue;
+          const bases = acc[3] >= 0.999 ? [acc] : surf.map(sv => { const sc = resolveIn(sv.id, modesFor(v, v, m.modeId)) || { r: 1, g: 1, b: 1 }; return over(acc, [sc.r, sc.g, sc.b, 1]); });
+          for (const sg of segs) { if (!sg.characters.trim()) continue; const p = (sg.fills || []).filter(p => p.visible !== false).slice(-1)[0]; if (!p || p.type !== 'SOLID') continue;
+            const fc = colourIn(p, t, v, m.modeId), fs = sg.fontSize, wt = sg.fontWeight || 400, large = fs >= 24 || (fs >= 18.66 && wt >= 700), need = large ? 3 : 4.5;
+            let worst = null; for (const bg of bases) { const fg = over(fc.slice(0, 3).concat(fc[3] * opac(t, v.parent)), bg), r = ratio(fg, bg); if (!worst || r < worst.r) worst = { r, fg, bg }; }
+            // a part that is itself a drawn picture ("V5 Tool picture") is listed to check by eye, as part A treats pictures
+            if (worst.r < need) { const key = /picture/i.test(c.name) ? `${c.name}: check by eye, text under ${need}:1 inside a drawn picture` : `${c.name}: text under ${need}:1 in a variant (1.4.3${large ? ', large text' : ''})`;
+              const g = gfinds[key] = gfinds[key] || {}; const item = `${hex(worst.fg)} on ${hex(worst.bg)} ${r2(worst.r)}:1, ${Math.round(fs)}px ${wt}, "${t.characters.replace(/\s+/g, ' ').trim().slice(0, 24)}" in ${v.name}`;
+              (g[item] = g[item] || new Set()).add(m.name); } } } }); } }
+  await figma.setCurrentPageAsync(page);
+}
+// ── H. component build: property links lost in a variant, sets cut off by their frame (Phase 3 F6, 23 Dec 2026) ──
+const build = { links: [], clipped: [] };
+if (OPTS.parts.H) {
+  const hPages = [...new Set([...OPTS.componentsPages, ...[...TABLE.values()].map(t => t.page).filter(Boolean), '08 Dashboard parts', '15 Admin parts'])];
+  const pathOf = (n, root) => { const a = []; for (let x = n; x && x !== root; x = x.parent) a.unshift(x.name); return a.join('/'); };
+  for (const pn of hPages) { const pg = figma.root.children.find(p => p.name === pn); if (!pg) continue; await figma.setCurrentPageAsync(pg);
+    for (const c of pg.findAll(n => n.type === 'COMPONENT_SET')) {
+      const byPath = new Map(), refs = new Set();
+      for (const v of c.children) { const m = new Map(); byPath.set(v, m);
+        for (const n of v.findAll(() => true)) { const k = pathOf(n, v); if (!m.has(k)) m.set(k, n);
+          if (n.componentPropertyReferences) for (const f of Object.keys(n.componentPropertyReferences)) refs.add(k + '|' + f); } }
+      let miss = 0; const ex = [];
+      for (const v of c.children) for (const r of refs) { const [k, f] = r.split('|'), n = byPath.get(v).get(k);
+        if (n && !(n.componentPropertyReferences && n.componentPropertyReferences[f])) { miss++; if (ex.length < 3) ex.push(`${v.name}: ${k} (${f})`); } }
+      if (miss) build.links.push(`${pn} · ${c.name}: check, ${miss} layer${miss > 1 ? 's' : ''} not linked to the property the other variants use; e.g. ${ex.join('; ')}`);
+      const b = c.absoluteBoundingBox;
+      for (let q = c.parent; b && q && q.type !== 'PAGE'; q = q.parent) if (q.clipsContent && q.absoluteBoundingBox) { const a = q.absoluteBoundingBox;
+        if (b.x < a.x - 1 || b.y < a.y - 1 || b.x + b.width > a.x + a.width + 1 || b.y + b.height > a.y + a.height + 1) { build.clipped.push(`${pn} · ${c.name}: check, runs past ${q.name}, which clips it`); break; } }
+    } }
+  await figma.setCurrentPageAsync(page);
+}
+
+const parts = Object.entries(gfinds).map(([k, items]) => `${k} (${Object.keys(items).length}×): ${Object.entries(items).slice(0, 4).map(([it, ms]) => `${it} [${[...ms].join(', ')}]`).join('; ')}${Object.keys(items).length > 4 ? '; ...' : ''}`);
 
 // ── F. colour-blind simulation of the Brand tokens ──
 const cvd = [];
@@ -199,6 +347,8 @@ if (OPTS.parts.F) {
   groups.push(['brand colours of the businesses, side by side', brand.modes.filter(m => !/demo/i.test(m.name)).map(m => [m.name, val(brand, 'brand/base', m.modeId)])]);
   groups.push(['status dots and status words', ['tone/ok/dot', 'tone/attention/dot', 'tone/party/dot', 'tone/neutral/dot', 'tone/info/text', 'tone/problem/text'].map(n => [n, val(colour, n)])]);
   groups.push(['admin label colours', Object.values(VARS).filter(v => /^mark\/[a-z]+\/bar$/.test(v.name)).map(v => [v.name, val(colour, v.name)])]);
+  // chart colours (Phase 5 A2, 23 Dec 2026): series 1 is the brand colour, so the set is tested once per brand
+  for (const m of brand.modes.filter(m => !/demo|wireframe/i.test(m.name))) groups.push([`${m.name}: chart colours, side by side`, [['chart/1 (brand/base)', val(brand, 'brand/base', m.modeId)], ...['chart/2', 'chart/3', 'chart/4', 'chart/5'].map(n => [n, val(colour, n)])]]);
   for (const m of brand.modes.filter(m => !/demo/i.test(m.name))) groups.push([`${m.name}: brand words beside body text`, [['brand/base', val(brand, 'brand/base', m.modeId)], ['brand/accent', val(brand, 'brand/accent', m.modeId)], ['text/primary', val(colour, 'text/primary')], ['text/secondary', val(colour, 'text/secondary')]], true]);
   for (const [g, list, textOnly] of groups) { const L = list.filter(x => x[1]);
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const [na, a] = L[i], [nb, b] = L[j];
@@ -208,4 +358,4 @@ if (OPTS.parts.F) {
 }
 
 const out = {}; for (const f of new Set([...Object.keys(finds), ...Object.keys(checks)])) out[f] = { finds: (finds[f] || []).map(say), checks: (checks[f] || []).map(say) };
-return { checked: frames.length, frames: out, components, cvd, pairs };
+return { checked: frames.length, frames: out, components, parts, build, cvd, pairs };
