@@ -36,7 +36,7 @@ const SYS = {
   section: { desk: 120, tab: 96, phone: 64 }, strip: { desk: 72, tab: 72, phone: 56 },
   hero: { desk: [88, 104], tab: [56, 72], phone: [36, 40] }, heroDeeper: { desk: [48, 88], tab: [48, 88], phone: [28, 56] },
   h1: { home: 60, other: 52, phone: 34 }, h2: { desk: 48, panel: 40, phone: 28 }, stripText: { desk: 32, tab: 28, phone: 24 },
-  button: 48, headerButton: 40, faq: { pad: 24, desk: 19, phone: 17 }, card: { desk: 32, phone: 24 }, minText: 12,
+  button: 48, headerButton: 40, headerButtonPhone: 44, faq: { pad: 24, desk: 19, phone: 17 }, card: { desk: 32, phone: 24 }, minText: 12,
   // B. type scale: the only sizes allowed (tablet frames inherit the desktop or phone scale)
   scale: { desk: [60, 52, 48, 40, 32, 22, 21, 19, 17, 15, 14, 13], phone: [34, 28, 24, 19, 18, 17, 16, 14, 13] },
   // C. V4 page rules
@@ -126,7 +126,7 @@ for (const f of page.children.filter(n => n.type === 'FRAME' && new RegExp('^' +
   for (const b of f.findAll(n => n.type === 'INSTANCE' && shown(n) && (n.name === 'V5 Button' || kind(n) === 'V5 Button'))) {
     const inHeader = !!(function up(n) { return n && n !== f && (/^(Header|V5 Header)/.test(KIND(n)) || up(n.parent)); })(b.parent);
     const small = /Size=Small/.test(b.mainComponent.name);   // a small button (e.g. "Choose a file" in an upload zone) is 40
-    const w = inHeader || small ? SYS.headerButton : SYS.button;
+    const w = inHeader ? (size === 'phone' ? SYS.headerButtonPhone : SYS.headerButton) : small ? SYS.headerButton : SYS.button;   // header button 44 on phones (23 Dec 2026)
     if (Math.round(b.height) !== w) out.push(`button "${(b.findOne(n => n.type === 'TEXT') || {}).characters}" ${Math.round(b.height)} tall, system says ${w}`);
   }
   for (const q of f.findAll(n => shown(n) && ((n.type === 'FRAME' && n.name.startsWith('Q · ')) || (n.type === 'INSTANCE' && kind(n) === 'V5 Question row')))) { const t = q.findOne(n => n.type === 'TEXT'); const w = size === 'phone' ? SYS.faq.phone : SYS.faq.desk; if (q.paddingTop !== SYS.faq.pad || (size !== 'tab' && t && t.fontSize !== w)) { out.push(`FAQ row ${q.paddingTop} padding, question ${t && t.fontSize}; system says ${SYS.faq.pad} and ${w}`); break; } }
