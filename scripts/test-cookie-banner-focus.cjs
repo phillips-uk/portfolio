@@ -18,6 +18,10 @@ const SIZES = [[1440, 900], [768, 1024], [375, 812], [320, 568], [812, 375], [32
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// The live contact form also has Cloudflare's spam check (Turnstile), which never loads here: a frame in a closed shadow root,
+// so the page only ever sees its outer <div> focused and :focus-visible doesn't match. This stands in for it.
+const STAND_IN = `<script>(() => { const f = document.querySelector('#contact form, form'); if (!f) return; const d = document.createElement('div'); d.id = 'spam-check-stand-in'; d.style.height = '70px'; f.append(d); d.attachShadow({ mode: 'closed' }).innerHTML = '<iframe srcdoc="<button>Check</button>" style="height:65px"></iframe>'; })()</script>`;
+
 const server = http.createServer((q, a) => {
   const p = decodeURIComponent(q.url.split('?')[0]);
   let f = path.join(ROOT, T[p] || p);
@@ -25,7 +29,7 @@ const server = http.createServer((q, a) => {
   fs.readFile(f, (e, b) => {
     const type = TYPES[path.extname(f)] || 'text/html';
     a.writeHead(e ? 404 : 200, { 'Content-Type': type });
-    a.end(!e && type === 'text/html' ? String(b).replace('</body>', '<script src="/consent.js" defer></script></body>') : b);
+    a.end(!e && type === 'text/html' ? String(b).replace('</body>', STAND_IN + '<script src="/consent.js" defer></script></body>') : b);
   });
 });
 
