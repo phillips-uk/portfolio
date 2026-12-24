@@ -1,4 +1,4 @@
-// figma-icon-audit.js (v1.2, 23 Dec 2026: part C, icon-like parts that are not Icon / <name> instances, since the K3 first run
+// figma-icon-audit.js (v1.3, 24 Dec 2026: part C skips icon containers such as V5 Icon card and parts over 48 px, a false positive Search Desk found; v1.2, 23 Dec 2026: part C, icon-like parts that are not Icon / <name> instances, since the K3 first run
 // found eight hand-drawn "Icon · Job · ..." pictograms this check could not see; v1.1, 23 Dec 2026: page 28 renamed on approval, old kit icons are deprecated and already drawn as Lucide; v1, Design Brain Phase 5 step A1): the Figma half of the icon rule. The code half is
 // scripts/check-icons.cjs. Both read the same list, .design/icons.json (paste its "groups" names into LIST below when the
 // list changes; the test in scripts/test-check-icons.cjs keeps the JSON itself honest).
@@ -79,7 +79,10 @@ for (const pn of OPTS.pages) {
 // ── C. other icon-like parts (v1.2) ──
 const ownerName = n => { const mc = n.type === 'INSTANCE' ? n.mainComponent : null; return mc ? (mc.parent && mc.parent.type === 'COMPONENT_SET' ? mc.parent.name : mc.name) : ''; };
 const BADGE = /Icon badge/i, LUCIDE = /^Icon \/ /;
-const iconLike = n => { const o = ownerName(n); return n.type === 'INSTANCE' && !LUCIDE.test(o) && !KIT.test(o) && !BADGE.test(o) && !BADGE.test(n.name) && (/icon/i.test(n.name) || /icon/i.test(o)); };
+// v1.3 (24 Dec 2026, from Search Desk): a part that holds an icon is not one. "Icon card", "Icon row" and the like are
+// containers, and anything over ICON_MAX px on a side is too big to be an icon, so neither is listed (V5 Icon card was).
+const CONTAINER = /icon[ -]?(card|row|list|tile|grid|block|button|link|cell|item|panel|section|strip)/i, ICON_MAX = 48;
+const iconLike = n => { const o = ownerName(n); return n.type === 'INSTANCE' && !LUCIDE.test(o) && !KIT.test(o) && !BADGE.test(o) && !BADGE.test(n.name) && !CONTAINER.test(o) && !CONTAINER.test(n.name) && Math.max(n.width, n.height) <= ICON_MAX && (/icon/i.test(n.name) || /icon/i.test(o)); };
 const others = {};
 for (const pn of OPTS.pages) {
   const pg = figma.root.children.find(p => p.name === pn); if (!pg) continue;
