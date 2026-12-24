@@ -160,7 +160,11 @@
   // followFocus finishes the job where the browser doesn't: Chrome only shows the first line of a message box, and Safari may not scroll to a field. On a
   // screen too short for the header, the banner and a part between them (a phone held sideways, a page zoomed in a lot),
   // the banner steps aside while the keyboard is in the page and comes back when the focus reaches it or leaves the page.
-  var banner, sizes, roomIn, tight;
+  // The spam check in the forms (Turnstile) is a frame that hides its own focus: :focus-visible never matches it, so the last
+  // thing used decides, a key or a pointer; and going into it sends no focusin, only the window's blur.
+  var banner, sizes, pageSize, roomIn, tight, byKey = false, movedAt = 0;
+  function onKeyUse() { byKey = true; }
+  function onPointerUse() { byKey = false; }
   function headerRoom() { return parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0; }
   function keepClear() {
     if (!banner) return;
@@ -174,7 +178,7 @@
   function followFocus() {
     if (!banner) return;
     var el = document.activeElement;
-    var inPage = !!el && el !== document.body && !banner.contains(el) && !(prefs && prefs.contains(el)) && el.matches(":focus-visible");
+    var inPage = !!el && el !== document.body && !banner.contains(el) && !(prefs && prefs.contains(el)) && (byKey || el.matches(":focus-visible"));
     banner.classList.toggle("is-aside", tight && inPage);
     if (!inPage) return;
     var r = el.getBoundingClientRect(), c = banner.firstChild.getBoundingClientRect(), over = r.bottom + 6 - (tight ? window.innerHeight : c.top);
@@ -182,12 +186,18 @@
     over = Math.min(over, r.top - headerRoom());   // a part taller than the room shows its top
     if (over > 0) window.scrollBy(0, over);
   }
-  function onFocus() { requestAnimationFrame(followFocus); }
+  function onFocus() { movedAt = Date.now(); requestAnimationFrame(followFocus); }
+  // something loading late can push a part just focused behind the banner; later than that, never move the page
+  function onPageSize() { if (Date.now() - movedAt < 1000) followFocus(); }
   function closeBanner() {
     if (!banner) return;
     banner.remove(); banner = null;
     if (sizes) { sizes.disconnect(); sizes = null; }
+    if (pageSize) { pageSize.disconnect(); pageSize = null; }
     window.removeEventListener("resize", keepClear);
+    document.removeEventListener("keydown", onKeyUse, true);
+    document.removeEventListener("pointerdown", onPointerUse, true);
+    window.removeEventListener("blur", onFocus);
     document.removeEventListener("focusin", onFocus);
     document.removeEventListener("focusout", onFocus);
     document.documentElement.classList.remove("ph-cc-on");
@@ -213,9 +223,15 @@
     document.documentElement.classList.add("ph-cc-on");
     keepClear();
     window.addEventListener("resize", keepClear);
+    document.addEventListener("keydown", onKeyUse, true);
+    document.addEventListener("pointerdown", onPointerUse, true);
+    window.addEventListener("blur", onFocus);
     document.addEventListener("focusin", onFocus);
     document.addEventListener("focusout", onFocus);
-    if (window.ResizeObserver) { sizes = new ResizeObserver(keepClear); sizes.observe(banner); }   // fonts loading, larger text
+    if (window.ResizeObserver) {
+      sizes = new ResizeObserver(keepClear); sizes.observe(banner);   // fonts loading, larger text
+      pageSize = new ResizeObserver(onPageSize); pageSize.observe(document.body);
+    }
   }
 
   // Preferences
