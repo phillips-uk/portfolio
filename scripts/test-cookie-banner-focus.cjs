@@ -6,7 +6,7 @@
 //      and the banner must be back on screen when the focus is in it;
 //   2. the last footer line can't scroll clear of the banner;
 //   3. scrolling away from a field and then a phone's own bar sliding in (a resize), leaving the tab or turning the screen pulls the page back to it,
-//      or a field the browser left above the screen isn't brought back into view (Safari going backwards);
+//      or turning it leaves a field in use behind a bar, or a field the browser left above the screen isn't brought back into view (Safari going backwards);
 //   4. any of the room is left behind once No thanks, Accept all or Save choices is pressed.
 // Local and free: nothing leaves this Mac but the pages' own font and tag requests, which are blocked.
 //   node scripts/test-cookie-banner-focus.cjs [--root <folder>] [/page ...]
@@ -97,7 +97,25 @@ async function size([W, H], port, fails) {
       await sleep(1100); await ev('scrollTo(0, 0)');
       await send('Emulation.setDeviceMetricsOverride', { width: H, height: W, deviceScaleFactor: 1, mobile: W < 768 }); await sleep(300);
       const y3 = await ev('scrollY'); if (y3) bad.push(`turning the screen pulled the page back by ${y3}px`);
-      await metrics(H);
+      await metrics(H); await sleep(1300);
+      // turning, from Phillips Group's test (main 8298ad1): a field on screen stays clear; one just off screen, above or below, isn't gone back
+      // to. A turn moves everything anyway, so for the second only scrolling our own code asks for counts.
+      const size = (w, h) => send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: W < 768 }), TH = W > 1000 ? H : W;   // a desktop window is made narrower instead
+      const field = `document.getElementById('f-name')`;
+      await ev(`document.activeElement.blur(); ${field}.focus(); 0`); await sleep(1300); await size(H, TH); await sleep(500);
+      const near = await ev(`(() => { const b = ${field}.getBoundingClientRect(), c = document.querySelector('.ph-cc'), low = c.matches('.is-aside') ? innerHeight : c.firstChild.getBoundingClientRect().top; return b.top >= document.querySelector('.vhd').getBoundingClientRect().bottom && b.bottom <= low; })()`);
+      if (!near) bad.push('turning the screen left the field in use behind a bar');
+      await ev(`window.__by = 0; { const by = window.scrollBy.bind(window); window.scrollBy = (x, y) => { __by += Math.abs(y); by(x, y); }; } 0`);
+      for (const [side, to] of [['above', 'b.bottom + 40'], ['below', 'b.top - innerHeight - 40']]) {
+        await size(W, H); await sleep(1300);
+        await ev(`document.activeElement.blur(); ${field}.focus(); 0`); await sleep(1300);
+        await ev(`{ const b = ${field}.getBoundingClientRect(); scrollTo({ top: scrollY + ${to}, behavior: 'instant' }); } 0`); await sleep(300);
+        const off = await ev(`(() => { const b = ${field}.getBoundingClientRect(); __by = 0; return document.activeElement === ${field} && (b.bottom < 0 || b.top > innerHeight); })()`);
+        await size(H, TH); await sleep(500);
+        const by = await ev('__by');
+        if (!off) bad.push(`the field was not just ${side} the screen, so that turn was not tested`); else if (by) bad.push(`turning the screen pulled the page ${Math.round(by)}px back to a field just ${side} it`);
+      }
+      await size(W, H);
       console.log(`${W}x${H} scrolled away from a field: ${bad.length ? bad.join('; ') : 'stays put'}`);
       if (bad.length) fails.push(`${W} scrolled away`);
       await send('Emulation.setFocusEmulationEnabled', { enabled: false });
