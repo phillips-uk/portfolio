@@ -208,6 +208,11 @@
 .ck-row .ck-c {padding: 0;}
 .ck-p::before, .ck-f::before {content: attr(data-l); display: block; font: 500 12px/1.4 var(--mono, monospace); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);}
 }
+@media (max-width: 359px) {
+/* 320 px reflow (WCAG 1.4.10, Lewis's yes 24 Dec 2026): the map goes to one column and the tip's link may wrap, so nothing pushes the page sideways; 360 px and up are unchanged */
+.ck-map {grid-template-columns: 1fr;}
+.sd-tip a {white-space: normal;}
+}
 </style>
 </head>
 <body class="v5" data-page="article">
