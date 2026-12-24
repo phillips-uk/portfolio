@@ -5,7 +5,9 @@
 //   1. a focused part, or its ring, is behind the banner (a part taller than the room left must show its top);
 //      and the banner must be back on screen when the focus is in it;
 //   2. the last footer line can't scroll clear of the banner;
-//   3. any of the room is left behind once No thanks, Accept all or Save choices is pressed.
+//   3. scrolling away from a field and then a phone's own bar sliding in (a resize), leaving the tab or turning the screen pulls the page back to it,
+//      or a field the browser left above the screen isn't brought back into view (Safari going backwards);
+//   4. any of the room is left behind once No thanks, Accept all or Save choices is pressed.
 // Local and free: nothing leaves this Mac but the pages' own font and tag requests, which are blocked.
 //   node scripts/test-cookie-banner-focus.cjs [--root <folder>] [/page ...]
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
@@ -79,6 +81,26 @@ async function size([W, H], port, fails) {
       if (end > 0) bad.push(`the last footer line stays ${end}px behind the banner`);
       console.log(`${W}x${H} ${p}: ${n} stops, ${bad.length} hidden${bad.length ? ': ' + bad.slice(0, 4).join('; ') : ''}`);
       if (bad.length) fails.push(`${W} ${p}`);
+    }
+    // from Phillips Group's test (phillips-group main e600050, 24 Dec 2026), which found both faults; leaving the tab added here
+    {
+      const bad = [], metrics = h => send('Emulation.setDeviceMetricsOverride', { width: W, height: h, deviceScaleFactor: 1, mobile: W < 768 });
+      await open('/'); await send('Emulation.setFocusEmulationEnabled', { enabled: true });   // or a fresh headless page sends no focus events
+      const seen = await ev(`(async () => { const f = document.getElementById('f-name'); scrollTo(0, 1e6); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' })); f.focus({ preventScroll: true }); await new Promise(r => setTimeout(r, 200)); const b = f.getBoundingClientRect(); return b.top >= document.querySelector('.vhd').getBoundingClientRect().bottom && b.bottom <= Math.min(innerHeight, document.querySelector('.ph-cc-card').getBoundingClientRect().top); })()`);
+      if (!seen) bad.push('a field left above the screen stays there');
+      await sleep(1100); await ev('scrollTo(0, 0)');
+      await metrics(H - 60); await sleep(300);
+      const y = await ev('scrollY'); if (y) bad.push(`the browser's own bar pulled the page back by ${y}px`);
+      await metrics(H); await sleep(1100); await ev('scrollTo(0, 0)');
+      await ev(`dispatchEvent(new Event('blur'))`); await sleep(200);
+      const y2 = await ev('scrollY'); if (y2) bad.push(`leaving the tab pulled the page back by ${y2}px`);
+      await sleep(1100); await ev('scrollTo(0, 0)');
+      await send('Emulation.setDeviceMetricsOverride', { width: H, height: W, deviceScaleFactor: 1, mobile: W < 768 }); await sleep(300);
+      const y3 = await ev('scrollY'); if (y3) bad.push(`turning the screen pulled the page back by ${y3}px`);
+      await metrics(H);
+      console.log(`${W}x${H} scrolled away from a field: ${bad.length ? bad.join('; ') : 'stays put'}`);
+      if (bad.length) fails.push(`${W} scrolled away`);
+      await send('Emulation.setFocusEmulationEnabled', { enabled: false });
     }
     for (const how of ['No thanks', 'Accept all', 'Save choices']) {
       await open(PAGES[0]);
