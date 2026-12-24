@@ -3,6 +3,7 @@
 // Stubbed R2 and a fake site Worker: no network, no credentials.
 // Run: node --import ./cloudflare/test/html-loader.mjs cloudflare/test/mounted-site.test.mjs
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { mountedKey, mountedSite, rateCard, PAGES, invitePages } from '../src/rate-card.js';
 
 const ORIGIN = 'https://www.phillips-uk.com';
@@ -270,6 +271,15 @@ for (const [inv, path] of [[EXPIRED, '?invite=clive-expired-1'], [REVOKED, '?inv
   await c.done();
   assert.equal(res.status, 200);
   assert.equal(env.EXPANSION_SITE.seen.length, 1);
+}
+
+// 13. Every site served by invite link can be chosen under New link in the admin, and is in the four lists that name it there
+{
+  const admin = readFileSync(new URL('../private/admin.html', import.meta.url), 'utf8');
+  for (const [key, page] of Object.entries(PAGES).filter(([, p]) => p.mount)) {
+    assert.ok(admin.includes(`<option value="${key}">`), `${key} (${page.path}) is missing from New link`);
+    assert.equal(admin.split(`'${key}': '`).length - 1, 4, `${key} needs its line in PAGE_NAME, PAGE_COPY, PAGES_PATH and the activity list`);
+  }
 }
 
 console.log('mounted-site: all passed');
