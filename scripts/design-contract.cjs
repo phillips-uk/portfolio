@@ -123,6 +123,7 @@ for (const [, f] of PAGES) keep(f,
   ['Powered by Phillips. in the footer', 'Powered by Phillips.']);
 keep('consent.js',
   ['The banner posts the choice to /api/consent', '/api/consent'],
+  ['The page keeps clear of the banner for keyboard focus', 'keepClear('],
   ['Any element with data-cookie-settings opens Cookie settings', 'data-cookie-settings']);
 keep('cloudflare/src/worker.js',
   ['withGtm: the container and the consent banner on every tagged page (Search Console is verified through GTM)', 'function withGtm(', "'GTM-WS5CP6NW'", 'CONSENT_TAG'],
