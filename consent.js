@@ -164,7 +164,7 @@
   // the banner steps aside while the keyboard is in the page and comes back when the focus reaches it or leaves the page.
   // The spam check in the forms (Turnstile) is a frame that hides its own focus: :focus-visible never matches it, so the last
   // thing used decides, a key or a pointer; and going into it sends no focusin, only the window's blur.
-  var banner, sizes, pageSize, roomIn, tight, byKey = false, movedAt = 0, lastAt = null, width = 0;
+  var banner, sizes, pageSize, roomIn, tight, byKey = false, movedAt = 0, lastAt = null, width = 0, inView = false;
   function onKeyUse() { byKey = true; }
   function onPointerUse() { byKey = false; }
   function headerRoom() { return parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0; }
@@ -176,12 +176,21 @@
     roomIn = document.getElementById("site-footer") || document.body;
     roomIn.style.paddingBottom = room + "px";
     var wide = document.documentElement.clientWidth;
-    if (wide !== width) {   // turned or zoomed: follow the focused part, unless the visitor had left it more than a screen away
+    if (wide !== width) {   // turned or zoomed: follow the focused part only if it was on screen just before (or is, as the banner arrives)
+      if (width ? inView : onScreen(window.innerHeight)) movedAt = Date.now();
       width = wide;
-      var r = document.activeElement.getBoundingClientRect(), h = window.innerHeight;
-      if (r.bottom > -h && r.top < 2 * h) movedAt = Date.now();
     }
     followFocus();
+    noteView();
+  }
+  function onScreen(low) {
+    var at = document.activeElement, r = at && at.getBoundingClientRect();
+    return !!r && r.bottom > headerRoom() && r.top < low;
+  }
+  // Is any of the focused part on screen, clear of the banner? Kept up to date as the page scrolls, because by the time a turn is
+  // announced every position is the new layout's. While the width differs nothing is noted, so keepClear still gets the old answer.
+  function noteView() {
+    if (banner && document.documentElement.clientWidth === width) inView = onScreen(window.innerHeight - (tight ? 0 : banner.offsetHeight));
   }
   function followFocus() {
     if (!banner) return;
@@ -201,7 +210,7 @@
   function onFocus() {
     var moved = document.activeElement !== lastAt;
     lastAt = document.activeElement;
-    requestAnimationFrame(function () { if (moved) movedAt = Date.now(); followFocus(); });   // from here, so a slow phone still gets its second
+    requestAnimationFrame(function () { if (moved) movedAt = Date.now(); followFocus(); noteView(); });   // from here, so a slow phone still gets its second
   }
   function closeBanner() {
     if (!banner) return;
@@ -209,6 +218,7 @@
     if (sizes) { sizes.disconnect(); sizes = null; }
     if (pageSize) { pageSize.disconnect(); pageSize = null; }
     window.removeEventListener("resize", keepClear);
+    window.removeEventListener("scroll", noteView);
     document.removeEventListener("keydown", onKeyUse, true);
     document.removeEventListener("pointerdown", onPointerUse, true);
     window.removeEventListener("blur", onFocus);
@@ -237,6 +247,7 @@
     document.documentElement.classList.add("ph-cc-on");
     keepClear();
     window.addEventListener("resize", keepClear);
+    window.addEventListener("scroll", noteView, { passive: true });
     document.addEventListener("keydown", onKeyUse, true);
     document.addEventListener("pointerdown", onPointerUse, true);
     window.addEventListener("blur", onFocus);
