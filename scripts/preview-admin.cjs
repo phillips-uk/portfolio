@@ -287,9 +287,10 @@ function server() {
     if (p === '/admin') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(fs.readFileSync(path.join(ROOT, 'cloudflare/private/admin.html'))); }
     // the Editor's script and styles, from the Site Platform's copy as the admin hands them on (site-editor.js editorAsset)
     if (p === '/admin/site/editor.js' || p === '/admin/site/editor.css') {
-      const f = path.join(EDITOR_DIR, p.endsWith('.js') ? 'editor.browser.js' : 'editor.css');
-      if (!fs.existsSync(f)) { res.writeHead(503); return res.end(); }
-      res.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : 'text/css', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(f));
+      // joined as src/editor/index.js joins them: the Editor, then bookings, then opening hours
+      const js = p.endsWith('.js'), f = (js ? ['editor.browser.js', '../bookings/admin.browser.js', '../hours.browser.js'] : ['editor.css', '../bookings/admin.css', '../hours.css']).map(x => path.join(EDITOR_DIR, x));
+      if (!f.every(x => fs.existsSync(x))) { res.writeHead(503); return res.end(); }
+      res.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : 'text/css', 'Cache-Control': 'no-cache' }); return res.end(f.map(x => fs.readFileSync(x, 'utf8')).join('\n'));
     }
     if (p === '/admin/api/me') return json(res, { email: 'you@example.com' });
     if (p === '/admin/api/logout') return json(res, { ok: true });
@@ -322,6 +323,8 @@ function server() {
       { path: '/example-old-page', name: 'An example old page', group: 'Services', status: 'Live', drafts: 0, changedAt: at(-4, 0), visits: Array(14).fill(0), visitsTotal: 0, down: '/web-design', next: null, links: 0 },
       { path: '/privacy', name: 'Privacy', group: 'Legal', status: 'Live', drafts: 0, changedAt: null, visits: [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0], visitsTotal: 2, down: '', next: null, links: 1 },
     ] });
+    // what waits, for Choose what goes live (the site's siteWaiting)
+    if (p === '/admin/api/site/waiting') return json(res, { rows: [{ unit: '/', at: at(0, 2), changes: { words: 1, picture: false, moved: 0, hidden: 0, added: [], secs: 1 }, you: true, name: 'you' }, { unit: 'footer', at: at(0, 3), changes: { words: 1, picture: false, moved: 0, hidden: 0, added: [], secs: 1 }, you: true, name: 'you' }], links: [] });
     // stage E4: make a page (about and example-taken are taken), change a new page's address, take a page down or put it back
     if (p === '/admin/api/site/newpage' || p === '/admin/api/site/address') {
       const b = await readBody(req), slug = String(b.slug || '');
