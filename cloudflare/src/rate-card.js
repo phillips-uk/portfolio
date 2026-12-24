@@ -28,6 +28,9 @@ export const PAGES = {
   // binding (its MountedSite entrypoint), here under this address, so the address bar stays on phillips-uk.com (Lewis,
   // 6 Dec 2026). Every path below it goes there too (mountedSite below) and opens with the same invite.
   'expansion-website': { path: '/expansion-website', mount: 'EXPANSION_SITE', cookie: 'ph_ex', title: 'The Expansion website demo' },
+  // Our own test site (Lewis, 24 Dec 2026): a made-up candle studio with every Editor feature on, the site platform's
+  // example-site Worker. Its data is put back from its own Settings.
+  'example-website': { path: '/example-website', mount: 'EXAMPLE_SITE', cookie: 'ph_eg', title: 'The example website and its Editor' },
 };
 const BY_PATH = Object.fromEntries(Object.entries(PAGES).map(([key, p]) => [p.path, key]));
 const MOUNTS = Object.entries(PAGES).filter(([, p]) => p.mount);

@@ -82,6 +82,11 @@ assert.equal(PAGES['expansion-website'].mount, 'EXPANSION_SITE');
 assert.equal(PAGES['expansion-website'].cookie, 'ph_ex');
 assert.deepEqual(invitePages(ACTIVE), ['expansion-website']);
 
+// Our own test site is offered the same way, with a cookie of its own
+assert.deepEqual([PAGES['example-website'].path, PAGES['example-website'].mount, PAGES['example-website'].cookie], ['/example-website', 'EXAMPLE_SITE', 'ph_eg']);
+assert.equal(mountedKey('/example-website/office/website'), 'example-website');
+assert.equal(new Set(Object.values(PAGES).filter(p => p.cookie).map(p => p.cookie)).size, Object.values(PAGES).filter(p => p.cookie).length, 'no two pages share a cookie');
+
 // Which addresses are the mounted site's
 assert.equal(mountedKey('/expansion-website'), 'expansion-website');
 assert.equal(mountedKey('/expansion-website/'), 'expansion-website');
