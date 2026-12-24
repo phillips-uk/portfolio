@@ -284,7 +284,7 @@ function noticePage({ title = 'Private page', heading, body, after = '', head = 
 <html lang="en-GB"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${title} | Phillips.</title><meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
-<link rel="stylesheet" href="/agency.css?v=28">
+<link rel="stylesheet" href="/agency.css?v=29">
 <style>
 /* Design Spec v3: the tokens and fonts come from agency.css; a choice is a centred card */
 body{background:var(--bg-art),var(--bg);min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}
@@ -298,6 +298,7 @@ a.btn{display:inline-flex;align-items:center;min-height:var(--control-h);padding
 a.btn:hover{background:linear-gradient(180deg,var(--brand),var(--brand-hover));transform:translateY(-1px)}
 a.btn.quiet{background:var(--surface);color:var(--text);border-color:var(--line-2);box-shadow:var(--e1)}
 a.btn.quiet:hover{border-color:var(--text-2);background:var(--surface)}
+a.btn:focus-visible{box-shadow:0 0 0 2px var(--focus-gap)}
 @media (max-width:480px){main{padding:32px 24px}h1{font-size:25px}}
 </style>${head}</head><body><main>
 <a href="/"><img src="/logo/phillips-lockup.svg" alt="Phillips." style="height:34px;width:auto;display:block"></a>

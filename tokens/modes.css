@@ -14,7 +14,10 @@
   /* the brand in this mode */
   --brand-text: var(--brand);
   --brand-wash: var(--brand-wash-pin, color-mix(in oklab, var(--brand) 9%, #fff));
-  --brand-ring: color-mix(in oklab, var(--brand) 32%, transparent);
+  --brand-ring: color-mix(in oklab, var(--brand) 32%, transparent);   /* a pale tint, about 1.6:1: never a focus ring (use the two below) */
+  /* keyboard focus (Figma State=Focus on every part, F1, 23 Dec 2026): a 2px ring in ink/base outside a 2px gap in surface/card.
+     Two tones, so one of them is 3:1 or more on white, the desk, the brand, ink and photos (WCAG 1.4.11) */
+  --focus-ring: var(--ink); --focus-gap: var(--surface);
   /* status tones (spec section 2): the same jobs in every mode. Source labels are named uses of these. */
   --ok: #0B7E58; --ok-wash: #E9F6F0; --ok-dot: #10A877; --ok-on-ink: #5FD0AA;
   --info: #4E6683; --info-wash: #ECF0F5; --info-dot: #4E6683; --info-on-ink: #A9BBD3;

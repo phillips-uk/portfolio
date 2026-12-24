@@ -7,7 +7,8 @@
 // What it measures, in a real browser, with the page loaded under prefers-reduced-motion: reduce:
 //   1. Reflow (WCAG 1.4.10): at 320px wide nothing scrolls sideways (tables and the named side-scrollers excepted).
 //   2. Focus (2.4.7, 1.4.11, 2.4.11): every focusable element shows a visible change when it takes keyboard focus; a ring
-//      is at least 3:1 against what is behind it (and, house standard, at least 2px: note 19 section 27); the focused
+//      is at least 3:1 against what is behind it (and, house standard, at least 2px: note 19 section 27), or two tones of
+//      2px each that are 9:1 against each other, which show on any surface (C40; Figma F1's ink ring and white gap); the focused
 //      element is not fully hidden under a sticky header or bar.
 //   3. Text contrast (1.4.3): the WCAG formula, 4.5:1, or 3:1 for large text (24px, or 18.67px at weight 700 or more).
 //      No rounding: 4.49 fails. Text over a photo or gradient is listed to check by eye, never guessed.
@@ -22,7 +23,8 @@
 // backgrounds, focus shown by colour only, small phone controls).
 // No packages, no network, no cost: it runs inside the page through the DevTools protocol, as the rest of the check does.
 
-// Runs inside the page. W: the width asked for. part: 'all' (1440, 768, 375) or 'narrow' (320: reflow and clipping only).
+// Runs inside the page. W: the width asked for. part: 'all' (1440, 768, 375), 'narrow' (320: reflow and clipping only)
+// or 'rings' (keyboard focus only, for scripts/check-focus-rings.cjs).
 const A11Y = async (W, part) => {
   const finds = [], checks = [], size = W < 761 ? 'phone' : W <= 960 ? 'tab' : 'desk';
   const add = (list, key, item) => { let g = list.find(x => x.key === key); if (!g) list.push(g = { key, items: [] }); if (g.items.length < 400) g.items.push(item); };
@@ -36,7 +38,7 @@ const A11Y = async (W, part) => {
     return true; };
   // drawn pictures: their words are part of the drawing (the system check skips them the same way)
   const PICTURE = '.vdev, .vdevs, [data-drawing], [data-picture], svg, figure.vfig-draw';
-  // phillips-uk.com copy (23 Dec 2026): the only change from Before You Pay main 74f0a16467. This site's drawn pictures use
+  // phillips-uk.com copy (23 Dec 2026): the only change from Before You Pay 4ee821c590 (the ring checks, 24 Dec 2026). This site's drawn pictures use
   // the v5 names above, but it has two side-scrollers of its own, added to both scroller lists below: .code-block (the code
   // samples in the guides) and .seg-wrap (the segment table in the Google Ads Check report).
   // ── colour: any CSS colour to [r, g, b, a] through a 1px canvas (handles oklch, color-mix and named colours) ──
@@ -82,7 +84,7 @@ const A11Y = async (W, part) => {
   // ── 2. focus ──
   const FOCUSABLE = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable=""], [contenteditable="true"]';
   const focusables = [...document.querySelectorAll(FOCUSABLE)].filter(el => !el.disabled && !hiddenForAll(el) && shown(el));
-  if (part === 'all') {
+  if (part === 'all' || part === 'rings') {
     const stop = document.createElement('style'); stop.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; document.head.appendChild(stop);
     const PROPS = ['outlineStyle', 'outlineWidth', 'outlineColor', 'boxShadow', 'borderTopColor', 'borderBottomColor', 'borderLeftColor', 'borderTopWidth', 'borderBottomWidth', 'backgroundColor', 'backgroundImage', 'color', 'textDecorationLine', 'textDecorationColor', 'textDecorationThickness', 'opacity'];
     const snap = el => { const o = {}; const up = [el.parentElement, el.parentElement && el.parentElement.parentElement, el.parentElement && el.parentElement.parentElement && el.parentElement.parentElement.parentElement];
@@ -90,7 +92,34 @@ const A11Y = async (W, part) => {
       parts.forEach(([x, ps], i) => { if (!x) return; const cs = getComputedStyle(x, ps); if (ps && cs.content === 'none') { o[i + 'content'] = 'none'; return; }
         for (const p of PROPS) o[i + p] = cs[p]; if (cs.outlineStyle === 'none' || parseFloat(cs.outlineWidth) === 0) { o[i + 'outlineColor'] = o[i + 'outlineWidth'] = ''; o[i + 'outlineStyle'] = 'none'; } });
       return o; };
+    // The bands a focus ring is made of, out from the edge: a box-shadow with no offset and no blur, and the outline. Passes when a
+    // band of 2px or more is 3:1 against what is behind it, or when two such bands side by side are 9:1 against each other: then
+    // one of the two is 3:1 or more on any colour, a photo or gradient included (WCAG technique C40).
+    const ringOf = (x, out, sh) => {
+      const cs = getComputedStyle(x), off = parseFloat(cs.outlineOffset) || 0, ow = parseFloat(cs.outlineWidth) || 0, bands = [];
+      const drawn = out && cs.outlineStyle !== 'none' && ow > 0, layers = cs.boxShadow === 'none' ? [] : cs.boxShadow.split(/,(?![^(]*\))/), inside = drawn ? off < 0 : sh && layers.length > 0 && layers.every(l => /inset/.test(l));
+      if (sh) { let from = 0;
+        for (const layer of layers) { if (/inset/.test(layer) !== inside) continue; const c = (layer.match(/[a-z]+\([^)]*\)|#[0-9a-f]+/i) || [])[0], n = [...layer.replace(c, '').matchAll(/(-?[\d.]+)px/g)].map(m => +m[1]);
+          if (n[0] || n[1] || n[2] || !(n[3] > from)) continue; bands.push({ c: rgba(c), from, to: n[3] }); from = n[3]; } }
+      if (drawn) { const from = inside ? Math.max(0, -off - ow) : off, to = from + ow;   // the outline is painted over the shadows
+        for (const b of bands) { if (b.from < from && b.to > from) b.to = from; else if (b.from >= from && b.from < to) b.from = Math.min(b.to, to); }
+        bands.push({ c: rgba(cs.outlineColor), from, to }); }
+      const o = opac(x), bg = behind(inside ? x : (x.parentElement || x)), list = bands.filter(b => b.to > b.from && b.c[3] * o > 0.02).sort((p, q) => p.from - q.from);
+      const solid = list.map(b => ({ ...b, w: b.to - b.from, c: over(b.c.slice(0, 3).concat(b.c[3] * o), bg || [255, 255, 255, 1]), a: b.c[3] * o }));
+      const pair = solid.some((b, i) => i && b.w >= 2 && solid[i - 1].w >= 2 && b.from - solid[i - 1].to < 0.5 && b.a > 0.99 && solid[i - 1].a > 0.99 && ratio(b.c, solid[i - 1].c) >= 9);
+      const scored = bg ? solid.map(b => ({ ...b, r: ratio(b.c, bg) })).sort((p, q) => (q.r >= 3) - (p.r >= 3) || q.w - p.w || q.r - p.r) : [];
+      const top = scored[0] || {}, good = scored.find(b => b.r >= 3 && b.w >= 2);
+      // cut off: sides of the outer band that fall outside a box hiding its overflow, though the element itself is inside it
+      const cut = [], reach = inside ? 0 : Math.max(0, ...solid.map(b => b.to)), q = x.getBoundingClientRect();
+      if (reach) for (let p = x.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) { const ps = getComputedStyle(p), scr = /auto|scroll/.test(ps.overflowX + ps.overflowY); if (!scr && !/hidden|clip/.test(ps.overflowX + ps.overflowY)) continue; const b = p.getBoundingClientRect();
+        if (q.top >= b.top - 1 && q.top - reach < b.top - 1) cut.push('top'); if (q.bottom <= b.bottom + 1 && q.bottom + reach > b.bottom + 1) cut.push('bottom');
+        if (scr) { if (cut.length) break; continue; }   // a scrolling row: a half-scrolled card at its side is no fault
+        if (q.left >= b.left - 1 && q.left - reach < b.left - 1) cut.push('left'); if (q.right <= b.right + 1 && q.right + reach > b.right + 1) cut.push('right'); if (cut.length) break; }
+      return { bands: solid, bg, pass: !!(good || pair), pair, c: top.c, r: top.r, w: top.w, cut };
+    };
     let untested = 0;
+    const probe = document.createElement('i'); probe.style.color = 'var(--focus-ring, transparent)'; document.body.appendChild(probe);
+    const ink = rgba(getComputedStyle(probe).color), ringInk = ink && ink[3] > 0.99 ? ink : null; probe.remove();
     for (const el of focusables) {
       if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       const before = snap(el);
@@ -101,17 +130,18 @@ const A11Y = async (W, part) => {
       const who = where(el);
       if (!changed.length) { add(finds, 'no visible focus style (2.4.7): the element looks the same when it has keyboard focus', who); }
       else {
-        // a ring: an outline on the element (or a box-shadow ring), measured against what is behind the element
-        const cs = getComputedStyle(el), ring = cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 && changed.some(k => k.startsWith('0outline'));
-        const shadow = !ring && changed.includes('0boxShadow') && cs.boxShadow !== 'none';
-        if (ring || shadow) {
-          const col = ring ? rgba(cs.outlineColor) : rgba((cs.boxShadow.match(/(rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)|#[0-9a-f]+)/i) || [])[0]);
-          const wpx = ring ? parseFloat(cs.outlineWidth) : Math.max(0, ...[...cs.boxShadow.matchAll(/(-?[\d.]+)px/g)].map(m => +m[1]).filter((v, i) => i % 4 === 3));
-          const bg = behind(ring && parseFloat(cs.outlineOffset) >= 0 ? (el.parentElement || el) : el);
-          if (bg && col) { const c = over(col.slice(0, 3).concat(col[3] * opac(el)), bg), r = ratio(c, bg);
-            if (r < 3) add(finds, 'focus ring under 3:1 against what is behind it (1.4.11)', `${who}: ${hex(c)} on ${hex(bg)}, ${r2(r)}:1`);
-            else if (wpx < 2) add(checks, 'focus ring thinner than the house standard of 2px (note 19 section 27)', `${who}: ${wpx}px`); }
-          else if (!bg) add(checks, 'focus ring over a photo or gradient: check by eye', who);
+        // the rings: every solid band that focus drew, on the element or on a wrapper round it (:focus-within on a search bar)
+        const own = [el, ...[1, 2, 3].map(n => { let x = el; for (let k = 0; k < n && x; k++) x = x.parentElement; return x; })];
+        const hosts = [0, 3, 4, 5].map((i, n) => ({ x: own[n], out: changed.some(k => k.startsWith(i + 'outline')), sh: changed.includes(i + 'boxShadow') })).filter(h => h.x && (h.out || h.sh));
+        const seen = hosts.map(h => ringOf(h.x, h.out, h.sh)).filter(r => r.bands.length);
+        if (seen.length) {
+          const ok = seen.find(r => r.pass), best = ok || seen.sort((p, q) => (q.r || 0) - (p.r || 0))[0];
+          if (!ok && best.bg === null) add(checks, 'focus ring over a photo or gradient: check by eye', who);
+          else if (!ok && best.r < 3) add(finds, 'focus ring under 3:1 against what is behind it (1.4.11)', `${who}: ${hex(best.c)} on ${hex(best.bg)}, ${r2(best.r)}:1`);
+          else if (!ok) add(finds, 'focus ring thinner than the house standard of 2px (note 19 section 27)', `${who}: ${best.w}px`);
+          // the house ring is two-tone (--focus-ring and --focus-gap): a part's own resting shadow can win and take the gap away
+          else if (!ok.pair && ringInk && ok.bands.some(b => b.c.slice(0, 3).every((v, i) => Math.abs(v - ringInk[i]) < 2))) add(finds, 'focus ring without its white gap: a box-shadow of its own outweighs the ring rule', who);
+          else if (ok.cut.length > 1) add(checks, 'focus ring cut off by a box that hides its overflow: draw it inside the element', `${who}: ${ok.cut.join(', ')}`);
         } else add(checks, 'focus shown only by a change of colour, fill or underline: check by eye that the change is 3:1 or more', `${who} (${[...new Set(changed.map(k => k.replace(/^\d/, '')))].slice(0, 3).join(', ')})`);
       }
       // 2.4.11: let the browser scroll the element into view as a Tab would, then see whether a fixed or sticky part covers all of it
@@ -123,6 +153,8 @@ const A11Y = async (W, part) => {
     stop.remove();
     if (untested) add(checks, 'focus could not be tested by script: check these by tabbing', `${untested} element(s)`);
   }
+
+  if (part === 'rings') return { finds: finds.map(g => `${g.key} (${g.items.length}×): ${[...new Set(g.items)].slice(0, 6).join('; ')}`), checks: checks.map(g => `${g.key} (${g.items.length}×): ${[...new Set(g.items)].slice(0, 6).join('; ')}`), raw: { finds, checks }, tested: focusables.length };
 
   // ── 3. text contrast and field edges ──
   if (part === 'all') {
