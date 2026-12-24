@@ -79,7 +79,10 @@
   /* the brand in this mode */
   --brand-text: var(--brand);
   --brand-wash: var(--brand-wash-pin, color-mix(in oklab, var(--brand) 9%, #fff));
-  --brand-ring: color-mix(in oklab, var(--brand) 32%, transparent);
+  --brand-ring: color-mix(in oklab, var(--brand) 32%, transparent);   /* a pale tint, about 1.6:1: never a focus ring (use the two below) */
+  /* keyboard focus (Figma State=Focus on every part, F1, 23 Dec 2026): a 2px ring in ink/base outside a 2px gap in surface/card.
+     Two tones, so one of them is 3:1 or more on white, the desk, the brand, ink and photos (WCAG 1.4.11) */
+  --focus-ring: var(--ink); --focus-gap: var(--surface);
   /* status tones (spec section 2): the same jobs in every mode. Source labels are named uses of these. */
   --ok: #0B7E58; --ok-wash: #E9F6F0; --ok-dot: #10A877; --ok-on-ink: #5FD0AA;
   --info: #4E6683; --info-wash: #ECF0F5; --info-dot: #4E6683; --info-on-ink: #A9BBD3;
@@ -160,7 +163,8 @@ body { font-family: var(--body); color: var(--text); background: var(--surface);
 ::selection { background: var(--brand); color: var(--brand-ink); }
 img { max-width: 100%; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--brand-ring); outline-offset: 2px; }
+/* keyboard focus: the group's one ring, 2px ink outside a 2px white gap (tokens/modes.css, 24 Dec 2026); never --brand-ring, about 1.6:1 */
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-gap); }
 h1, h2, h3, h4 { font-family: var(--display); }
 
 .page-w { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
@@ -427,7 +431,7 @@ a.card:hover { box-shadow: var(--e2); transform: translateY(-3px); }
 .enquiry input, .enquiry textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: #fff; background: rgba(255, 255, 255, .06); border: 1px solid var(--ink-line); border-radius: var(--r-sm); min-height: var(--control-h); padding: 11px 14px; transition: border-color var(--d2), background var(--d2), box-shadow var(--d2); }
 .enquiry input:hover, .enquiry textarea:hover { border-color: var(--ink-muted); }
 .enquiry textarea { resize: vertical; min-height: 128px; line-height: 1.5; }
-.enquiry input:focus, .enquiry textarea:focus { outline: none; border-color: var(--brand-on-ink); background: rgba(255, 255, 255, .09); box-shadow: 0 0 0 4px var(--brand-ring); }
+.enquiry input:focus, .enquiry textarea:focus { background: rgba(255, 255, 255, .09); outline: 2px solid var(--focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-gap); }
 .enquiry-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 /* Cloudflare Turnstile (contact-form.js): takes no space unless Cloudflare asks for a tick */
 .enquiry-ts.shown { margin-top: 20px; }
@@ -437,6 +441,8 @@ a.card:hover { box-shadow: var(--e2); transform: translateY(-3px); }
   transition: transform var(--d2) var(--ease-out), box-shadow var(--d2) var(--ease-out), background var(--d2); }
 .enquiry-btn:hover { background: linear-gradient(180deg, var(--brand), var(--brand-hover)); transform: translateY(-1px); }
 .enquiry-btn:active { transform: scale(.97); transition-duration: var(--d1); }
+/* these buttons and tabs have a resting shadow, which would take the focus ring's white gap away */
+:is(.nav-cta, .btn-filled, .btn-outline, .enquiry-btn, .showcase-tabs button, .aud.dark .btn-outline):focus-visible { box-shadow: 0 0 0 2px var(--focus-gap); }
 .enquiry-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
 .enquiry-note { margin: 0; font-size: 13px; color: var(--ink-muted); }
 .enquiry-status { margin: 14px 0 0; font-size: 14px; color: color-mix(in oklab, var(--bad-dot) 45%, #fff); min-height: 1em; }
@@ -656,7 +662,6 @@ a.card:hover { box-shadow: var(--e2); transform: translateY(-3px); }
 .info { width: 18px; height: 18px; padding: 0; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: 700 11px/1 var(--body); cursor: pointer; display: inline-grid; place-items: center; margin-left: 4px; transition: border-color var(--d2) var(--ease-out), color var(--d2) var(--ease-out); }
 .info::before { content: "i"; font-style: italic; }
 .info:hover, .info[aria-expanded="true"] { border-color: var(--brand); color: var(--brand-text); }
-.info:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .tip-pop { position: absolute; z-index: 20; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); width: min(280px, 80vw); padding: 12px 14px; border-radius: var(--r-sm); background: var(--ink-panel, var(--text)); color: var(--ink-text, var(--surface)); box-shadow: var(--e3); font-size: 13.5px; line-height: 1.5; text-align: left; font-weight: 400; letter-spacing: 0; }
 .tip-pop[hidden] { display: none; }
 
@@ -710,7 +715,7 @@ a.card:hover { box-shadow: var(--e2); transform: translateY(-3px); }
 .fold h3, .fold .t-org, .fold > b { cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .fold h3::after, .fold .t-org::after, .fold > b::after { content: "+"; color: var(--brand-text); font-size: 20px; font-weight: 500; line-height: 1; flex: none; }
 .fold.open h3::after, .fold.open .t-org::after, .fold.open > b::after { content: "\2212"; }
-.fold h3:focus-visible, .fold .t-org:focus-visible, .fold > b:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 4px; }
+.fold h3:focus-visible, .fold .t-org:focus-visible, .fold > b:focus-visible { border-radius: 4px; }
 .fold:not(.open) p:not(.work-role):not(blockquote p), .fold:not(.open) .flow-set, .fold:not(.open) .analysis-tags, .fold:not(.open) .stages-tags, .fold:not(.open) > span { display: none; }
 @media (max-width: 760px) {
   .svc-fold a.work-card > p:not(.work-role) { display: none; }

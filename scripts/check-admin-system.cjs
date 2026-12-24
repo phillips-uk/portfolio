@@ -37,11 +37,14 @@
 //   node scripts/check-admin-system.cjs              every screen below
 //   node scripts/check-admin-system.cjs prospects    the screens whose name contains "prospects"
 //   node scripts/check-admin-system.cjs --shots <folder>   also saves a picture of each screen it checks
+//   node scripts/check-admin-system.cjs --rings    only the keyboard focus rings, on the same screens (24 Dec 2026): every link,
+//      button and field shows a ring of 2px or more at 3:1, with its white gap (scripts/lib/a11y-check.cjs, part 'rings')
 // Exit code 1 on any finding, 2 when a screen did not open (nothing on it was checked).
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const { spawn } = require('child_process');
 const { server, SEEDS } = require('./preview-admin.cjs');
+const { A11Y } = require('./lib/a11y-check.cjs');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 // ── the kit, in one place (keep in step with dash-audit.js, Before You Pay's check-dash-system.cjs and admin.html) ──
@@ -365,7 +368,7 @@ const AUDIT = async (SYS) => {
 };
 
 (async () => {
-  const args = process.argv.slice(2), si = args.indexOf('--shots'), shots = si === -1 ? null : args.splice(si, 2)[1];
+  const rings = process.argv.includes('--rings'), args = process.argv.slice(2).filter(a => a !== '--rings'), si = args.indexOf('--shots'), shots = si === -1 ? null : args.splice(si, 2)[1];
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const want = args;
   const list = SCREENS.filter(s => !want.length || want.some(w => (s[0] + ' ' + (s[1] || '')).includes(w)));
@@ -375,7 +378,7 @@ const AUDIT = async (SYS) => {
   const short = seedsOk();
   if (short.length) { console.log(`STOP the preview's seeds\n  - ${short.join('\n  - ')}\n\n${STOPPED}`); srv.close(); process.exit(2); }
   const c = await chrome();
-  let total = 0, stopped = null;
+  let total = 0, parts = 0, stopped = null;
   // waits up to 6 seconds for the screen to show what it should; returns what is still missing
   const loaded = async (hash, want, w) => {
     // a page open in the Editor shows in the sitepage pane (#editor/<host>/page/<path>, #editor/<host>/footer)
@@ -409,6 +412,16 @@ const AUDIT = async (SYS) => {
         }
         if (!miss.length) miss = await loaded(hash, want, w);
         if (miss.length) { stopped = `STOP ${name}: the screen did not open, so nothing on it was checked\n  - ${miss.join('\n  - ')}`; break screens; }
+        if (rings) {
+          // one real Tab press, so the browser treats focus as keyboard focus
+          for (const type of ['keyDown', 'keyUp']) await c.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+          const r = await c.send('Runtime.evaluate', { expression: `(${A11Y.toString()})(${w}, 'rings')`, awaitPromise: true, returnByValue: true }), v = r.result && r.result.result && r.result.result.value;
+          const found = v ? v.finds.filter(f => /^(focus ring|no visible focus style)/.test(f)) : [`could not measure: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 300)}`];
+          if (v && !v.tested) found.push('nothing to focus: did the screen open?');
+          total += found.length; parts += v ? v.tested : 0;
+          console.log(`${found.length ? 'FAIL' : 'ok  '} ${name}, ${v ? v.tested : 0} parts${found.map(f => '\n  - ' + f).join('')}${v ? v.checks.map(f => '\n  ~ check: ' + f).join('') : ''}`);
+          continue;
+        }
         const r = await c.send('Runtime.evaluate', { expression: `(${AUDIT.toString()})(${JSON.stringify({ ...SYS, width: w })})`, awaitPromise: true, returnByValue: true });
         const found = (r.result && r.result.result && r.result.result.value) || [`could not measure: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 300)}`];
         total += found.length;
@@ -419,6 +432,7 @@ const AUDIT = async (SYS) => {
   } finally { c.close(); srv.close(); }
   if (stopped) { console.log(`${stopped}\n\n${STOPPED}`); process.exit(2); }
   if (!list.length) { console.log(`STOP: no screen's name contains "${want.join(' ')}", so nothing was checked\n\n${STOPPED}`); process.exit(2); }
+  if (rings) { console.log(total ? `\n${total} finding(s): focus rings under 2px or 3:1, or without their gap (${parts} parts)` : `\nevery focus ring passes: ${parts} parts on ${list.length} screen(s)`); process.exit(total ? 1 : 0); }
   console.log(total ? `\n${total} finding(s): off the Admin Kit` : `\nall ${list.length} screen(s) opened and on the Admin Kit at ${WIDTHS.join(', ')}`);
   process.exit(total ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -22,8 +22,9 @@
 // Accessibility (23 Dec 2026, Design Brain action plan Phase 2 step K1, copied from Before You Pay main 74f0a16467; Lewis:
 // "Copy the checks to the other repos"): after the system rules, each page is loaded again with prefers-reduced-motion:
 // reduce at 1440, 768, 375 and 320 and measured by scripts/lib/a11y-check.cjs (reflow at 320, visible focus, WCAG text
-// contrast, field edges, 24px targets, clipped text under WCAG text spacing, reduced motion). Its findings are listed by page
-// and element but do not change the exit code until Phase 3 fixes them (Lewis's yes needed); --a11y-strict makes them count.
+// contrast, field edges, 24px targets, clipped text under WCAG text spacing, reduced motion). A faint, thin or missing focus ring
+// fails the check (24 Dec 2026, once every page passed); its other findings are listed by page and element but do not change
+// the exit code until Phase 3 fixes them (Lewis's yes needed); --a11y-strict makes them all count.
 // --a11y-only skips the system rules, --no-a11y skips accessibility, --json <file> writes every finding for comparing with the
 // Figma twin (.design/figma-a11y-audit.js). This copy keeps its own closing block (rule 0 and the tool templates) and adds
 // Before You Pay's accessibility loop to it, so rule 0 still runs, at every accessibility width too.
@@ -295,7 +296,7 @@ const AUDIT = async (SYS) => {
   if (lost.length) { console.log(`STOP the tool templates: not found as v5 pages, so they would not be checked\n  - ${lost.map(([a, f]) => `${f} (served at ${a}) ${fs.existsSync(path.join(ROOT, f)) ? 'has no body.v5' : 'is not there'}`).join('\n  - ')}\n\n${STOPPED}`); process.exit(2); }
   const srv = await serve(), base = `http://127.0.0.1:${srv.address().port}/`;
   const c = await chrome();
-  let total = 0, stopped = null, a11yTotal = 0, a11yChecks = 0; const report = {};
+  let total = 0, ringTotal = 0, stopped = null, a11yTotal = 0, a11yChecks = 0; const report = {};
   const open = async (url, w) => {
     await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 768 });
     c.events.length = 0;
@@ -344,6 +345,9 @@ const AUDIT = async (SYS) => {
         const r = await c.send('Runtime.evaluate', { expression: `(${A11Y.toString()})(${w}, ${JSON.stringify(part)})`, awaitPromise: true, returnByValue: true });
         const v = r.result && r.result.result && r.result.result.value;
         const finds = v ? v.finds : [`could not measure: ${JSON.stringify(r.result && r.result.exceptionDetails || r.error).slice(0, 300)}`], checks = v ? v.checks : [];
+        // focus rings fail the check, the other accessibility findings are listed (24 Dec 2026, as Before You Pay)
+        const rings = finds.filter(f => /^(focus ring|no visible focus style)/.test(f)); ringTotal += rings.length;
+        if (rings.length) console.log(`FAIL ${p} @${w}: focus ring\n  - ${rings.join('\n  - ')}`);
         a11yTotal += finds.length; a11yChecks += checks.length; report[`${p} @${w}`] = v ? v.raw : { finds: [{ key: finds[0], items: [] }], checks: [] };
         if (finds.length || checks.length) console.log(`a11y ${p} @${w}: ${finds.length} finding(s), ${checks.length} to check${finds.length ? '\n  - ' + finds.join('\n  - ') : ''}${checks.length ? '\n  ~ check: ' + checks.join('\n  ~ check: ') : ''}`);
         else console.log(`a11y ${p} @${w}: nothing found`);
@@ -354,6 +358,6 @@ const AUDIT = async (SYS) => {
   if (stopped) { console.log(`${stopped}\n\n${STOPPED}`); process.exit(2); }
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(report, null, 1));
   if (!FLAGS.has('--a11y-only')) console.log(total ? `\n${total} finding(s): off the v5 system (note 146)` : `\nall ${list.length} page(s) opened and on the v5 system at ${WIDTHS.join(', ')}`);
-  if (!FLAGS.has('--no-a11y')) console.log(`accessibility: ${a11yTotal} finding(s) and ${a11yChecks} thing(s) to check across ${list.length} page(s) at ${A11Y_WIDTHS.map(x => x[0]).join(', ')}${FLAGS.has('--a11y-strict') ? '' : ' (listed only: they do not fail the check until Phase 3; --a11y-strict to count them)'}`);
-  process.exit(total || (FLAGS.has('--a11y-strict') && a11yTotal) ? 1 : 0);
+  if (!FLAGS.has('--no-a11y')) console.log(`accessibility: ${a11yTotal} finding(s) and ${a11yChecks} thing(s) to check across ${list.length} page(s) at ${A11Y_WIDTHS.map(x => x[0]).join(', ')}${FLAGS.has('--a11y-strict') ? '' : ' (listed only until Phase 3, but a faint, thin or missing focus ring fails; --a11y-strict to count them all)'}`);
+  process.exit(total || ringTotal || (FLAGS.has('--a11y-strict') && a11yTotal) ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -115,6 +115,7 @@
    (.v5 .brief-latest), which made it 19/15 with 24 padding here too until 5 Dec 2026 */
 .v5 .brief-body .brief-latest { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--e1); color: var(--text); text-decoration: none; transition: border-color var(--d2), box-shadow var(--d2); }
 .v5 .brief-body .brief-latest:hover { border-color: var(--brand); box-shadow: var(--e2); }
+.v5 .brief-body .brief-latest:focus-visible { box-shadow: 0 0 0 2px var(--focus-gap); }   /* its resting shadow would take the focus ring's white gap away */
 .v5 .brief-body .brief-latest b { font: 800 22px/28px var(--display); letter-spacing: -.01em; color: var(--text); }
 .v5 .brief-body .brief-latest .brief-date { font: 400 14px/20px var(--body); color: var(--text-2); }
 .v5 .brief-body .brief-latest .brief-sum { font: 400 17px/26px var(--body); color: var(--text-2); }
