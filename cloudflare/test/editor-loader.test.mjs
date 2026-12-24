@@ -135,7 +135,7 @@ console.log('editor-loader: all passed');
 {
   const nav = html.slice(html.indexOf('<p class="adm-grp">Publishing</p>'), html.indexOf('<p class="adm-grp">Group</p>'));
   assert.ok(/data-view="list"[^]*data-view="editor"[^]*data-view="site"/.test(nav), 'Editor sits under Publishing, before Site');
-  assert.ok(nav.includes('<span>Editor</span>'));
+  assert.ok(nav.includes('<span>Editor<small>Edit your website</small></span>'), 'T501 (tester fixes 5)');
   assert.ok(html.includes('<p class="adm-prod-line">Every website I build includes Editor: edit words, pictures and Google details, preview and publish.</p>'), 'X08');
   assert.ok(html.includes('<a class="btn" href="#editor">Open Editor</a>'), 'X09');
   // Site keeps Free checks and Audits; its Pages tab moved to the Editor
