@@ -157,7 +157,7 @@
   // Banner
   // keepClear: the browser stops scrolling a focused part short of the banner (scroll-padding), and the footer gets the same
   // room at its end, so its last links can scroll clear too. The room is behind the banner and goes when the banner does.
-  // followFocus finishes the job where the browser doesn't: it only brings the first line of a message box into view. On a
+  // followFocus finishes the job where the browser doesn't: Chrome only shows the first line of a message box, and Safari may not scroll to a field. On a
   // screen too short for the header, the banner and a part between them (a phone held sideways, a page zoomed in a lot),
   // the banner steps aside while the keyboard is in the page and comes back when the focus reaches it or leaves the page.
   var banner, sizes, roomIn, tight;
@@ -176,9 +176,9 @@
     var el = document.activeElement;
     var inPage = !!el && el !== document.body && !banner.contains(el) && !(prefs && prefs.contains(el)) && el.matches(":focus-visible");
     banner.classList.toggle("is-aside", tight && inPage);
-    if (tight || !inPage) return;
-    var r = el.getBoundingClientRect(), c = banner.firstChild.getBoundingClientRect(), over = r.bottom + 6 - c.top;
-    if (over <= 0 || r.right < c.left || r.left > c.right) return;
+    if (!inPage) return;
+    var r = el.getBoundingClientRect(), c = banner.firstChild.getBoundingClientRect(), over = r.bottom + 6 - (tight ? window.innerHeight : c.top);
+    if (over <= 0 || (!tight && (r.right < c.left || r.left > c.right))) return;
     over = Math.min(over, r.top - headerRoom());   // a part taller than the room shows its top
     if (over > 0) window.scrollBy(0, over);
   }
