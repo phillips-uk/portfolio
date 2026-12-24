@@ -157,12 +157,14 @@
   // Banner
   // keepClear: the browser stops scrolling a focused part short of the banner (scroll-padding), and the footer gets the same
   // room at its end, so its last links can scroll clear too. The room is behind the banner and goes when the banner does.
-  // followFocus finishes the job where the browser doesn't: Chrome only shows the first line of a message box, and Safari may not scroll to a field. On a
+  // followFocus finishes the job where the browser doesn't: Chrome only shows the first line of a message box, and Safari may
+  // not scroll to a field, down or up. It moves the page only within a second of the focus landing on another part: a visitor
+  // who has scrolled away from a field is never pulled back by a phone's own bar sliding in or by leaving the tab. On a
   // screen too short for the header, the banner and a part between them (a phone held sideways, a page zoomed in a lot),
   // the banner steps aside while the keyboard is in the page and comes back when the focus reaches it or leaves the page.
   // The spam check in the forms (Turnstile) is a frame that hides its own focus: :focus-visible never matches it, so the last
   // thing used decides, a key or a pointer; and going into it sends no focusin, only the window's blur.
-  var banner, sizes, pageSize, roomIn, tight, byKey = false, movedAt = 0;
+  var banner, sizes, pageSize, roomIn, tight, byKey = false, movedAt = 0, lastAt = null, width = 0;
   function onKeyUse() { byKey = true; }
   function onPointerUse() { byKey = false; }
   function headerRoom() { return parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0; }
@@ -173,6 +175,12 @@
     document.documentElement.style.scrollPaddingBottom = (tight ? 8 : room) + "px";
     roomIn = document.getElementById("site-footer") || document.body;
     roomIn.style.paddingBottom = room + "px";
+    var wide = document.documentElement.clientWidth;
+    if (wide !== width) {   // turned or zoomed: follow the focused part, unless the visitor had left it more than a screen away
+      width = wide;
+      var r = document.activeElement.getBoundingClientRect(), h = window.innerHeight;
+      if (r.bottom > -h && r.top < 2 * h) movedAt = Date.now();
+    }
     followFocus();
   }
   function followFocus() {
@@ -180,15 +188,20 @@
     var el = document.activeElement;
     var inPage = !!el && el !== document.body && !banner.contains(el) && !(prefs && prefs.contains(el)) && (byKey || el.matches(":focus-visible"));
     banner.classList.toggle("is-aside", tight && inPage);
-    if (!inPage) return;
+    if (!inPage || Date.now() - movedAt > 1000) return;
     var r = el.getBoundingClientRect(), c = banner.firstChild.getBoundingClientRect(), over = r.bottom + 6 - (tight ? window.innerHeight : c.top);
+    if (!el.closest(".vhd") && r.bottom - headerRoom() < Math.min(r.height, 80) - 1) {   // above the screen, or behind the header
+      window.scrollBy(0, r.top - headerRoom());
+      return;
+    }
     if (over <= 0 || (!tight && (r.right < c.left || r.left > c.right))) return;
     over = Math.min(over, r.top - headerRoom());   // a part taller than the room shows its top
     if (over > 0) window.scrollBy(0, over);
   }
-  function onFocus() { movedAt = Date.now(); requestAnimationFrame(followFocus); }
-  // something loading late can push a part just focused behind the banner; later than that, never move the page
-  function onPageSize() { if (Date.now() - movedAt < 1000) followFocus(); }
+  function onFocus() {
+    if (document.activeElement !== lastAt) { lastAt = document.activeElement; movedAt = Date.now(); }
+    requestAnimationFrame(followFocus);
+  }
   function closeBanner() {
     if (!banner) return;
     banner.remove(); banner = null;
@@ -230,7 +243,7 @@
     document.addEventListener("focusout", onFocus);
     if (window.ResizeObserver) {
       sizes = new ResizeObserver(keepClear); sizes.observe(banner);   // fonts loading, larger text
-      pageSize = new ResizeObserver(onPageSize); pageSize.observe(document.body);
+      pageSize = new ResizeObserver(followFocus); pageSize.observe(document.body);   // something loading late, just after the focus moved
     }
   }
 
