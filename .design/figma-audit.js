@@ -1,4 +1,5 @@
-// figma-audit.js (v2, 24 Nov 2026; phillips-uk.com copy of the Phillips Group copy, 25 Nov 2026): the Figma half of the design-rules check (code half:
+// figma-audit.js (v2.1, 24 Dec 2026: from Before You Pay v2.1 (main 9d32639775), it switches to OPTS.templatesPage itself, since use_figma
+// starts on the first page and figma.currentPage checked 0 frames there (K3 first run), and OPTS.frame picks the frames to check; v2, 24 Nov 2026; phillips-uk.com copy of the Phillips Group copy, 25 Nov 2026): the Figma half of the design-rules check (code half:
 // scripts/check-v5-system.cjs). Copied from Before You Pay (.design/figma-audit.js, main 6f444df041) by the Phillips Group
 // pilot; this copy changes only PREFIX ("PX") and the Phillips. colours: BRAND (amber #985830) and the palette's brand and
 // wash (#985830, #F5EBD9, the Phillips. Brand mode since 25 Nov 2026). The pilot's changes stay: the palette, the brand colour the inline-link rule looks for (BRAND), and
@@ -29,8 +30,14 @@
 // Form pages ("BYP Form · ...") are tasks: no hero photo, no word or picture budget, deeper-page heading and spacing.
 // Record pages ("BYP Profile · ...", "BYP Report · ...", batch 6, 24 Nov 2026): the record is the picture, so the hero
 //    shows a "V5 Record card" (or, on a claimed profile, the "V5 Contact card") in place of the hero photo.
-// Returns { frameName: [findings] } for frames with findings, plus a count of frames checked.
+// Returns { checked, frames: [names checked], findings: { frameName: [findings] } } for frames with findings.
+// Set OPTS.frame to a regex of the exact frame names under review (as in figma-a11y-audit.js); a count of 0 means the
+// page or the regex is wrong, never that the page is clean.
 const PREFIX = 'PX';              // the site's frame prefix on its "05 Templates · Phillips." page
+const OPTS = {
+  templatesPage: '05 Templates · Phillips.',   // the site's draft frames
+  frame: /^PX .*\(draft\)$/,
+};
 const BRAND = '985830';            // Phillips. amber, for the inline-link rule
 const SYS = {
   section: { desk: 120, tab: 96, phone: 64 }, strip: { desk: 72, tab: 72, phone: 56 },
@@ -75,10 +82,12 @@ const isPicture = n => ('fills' in n && Array.isArray(n.fills) && n.fills.some(p
   || ((n.type === 'FRAME' || n.type === 'INSTANCE') && /^(Picture|Screenshot|Illustration|Diagram|Chart) · /.test(n.name))   // an instance too: "Picture · Device" (Device showcase, 1 Dec 2026)
   || ((n.type === 'FRAME' || n.type === 'INSTANCE') && /^Section · Quote\b/.test(KIND(n)))
   || (n.type === 'INSTANCE' && /^V5 (Record card|Report part|Payment diagram|Bar chart|View card|Contact card)$/.test(kind(n)));   // a report part, a customer View card or a claimed profile's Contact card is a drawn record, like a Record card (batch 6)
-const page = figma.currentPage; // run it on page 05 Templates (and any page of drafts)
-const result = {}; let checked = 0;
-for (const f of page.children.filter(n => n.type === 'FRAME' && new RegExp('^' + PREFIX + ' .*\\(draft\\)$').test(n.name) && [1440, 768, 375].includes(Math.round(n.width)))) {
-  checked++;
+const page = figma.root.children.find(p => p.name === OPTS.templatesPage);
+if (!page) return { checked: 0, error: `page "${OPTS.templatesPage}" not found` };
+await figma.setCurrentPageAsync(page);
+const result = {}, names = []; let checked = 0;
+for (const f of page.children.filter(n => n.type === 'FRAME' && OPTS.frame.test(n.name) && [1440, 768, 375].includes(Math.round(n.width)))) {
+  checked++; names.push(f.name + ' @' + Math.round(f.width));
   const size = f.width < 500 ? 'phone' : f.width < 1000 ? 'tab' : 'desk', out = [];
   const legal = /Legal/.test(f.name);
   // a form page ("BYP Form · ...") is a task: no hero photo, exempt from the word and picture rules like a legal page,
@@ -174,4 +183,4 @@ for (const f of page.children.filter(n => n.type === 'FRAME' && new RegExp('^' +
   for (let i = 1; i < secs.length; i++) if (isPanel(secs[i]) && secs[i].paddingTop === 0 && fillKey(secs[i]) !== fillKey(secs[i - 1])) out.push(`${secs[i].name}: sits straight on ${secs[i - 1].name}, give it its space above (.vp-gap)`);
   if (out.length) result[f.name.replace(new RegExp('^' + PREFIX + ' '), '') + ' @' + Math.round(f.width)] = out;
 }
-return { checked, findings: result };
+return { checked, frames: names, findings: result };
