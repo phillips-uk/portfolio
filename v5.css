@@ -1597,7 +1597,7 @@ html:has(body.v5){scroll-padding-top:92px}
 .v5 .vway.bg-brand { border-color: transparent; background: var(--brand); }
 .v5 .vway.bg-brand .v-h3, .v5 .vway.bg-brand p { color: var(--brand-ink); }
 .v5 .vway-n { font: 700 48px/1 var(--display); letter-spacing: -.03em; color: var(--brand); }
-.v5 .vway.bg-brand .vway-n { color: var(--brand-ink); opacity: .55; }
+.v5 .vway.bg-brand .vway-n { color: var(--brand-ink); opacity: .7; }   /* 3.62:1 on brand, large text needs 3 (Figma 24 Dec 2026) */
 .v5 .vband { margin: 24px 0 0; }
 .v5 .vband img { display: block; width: 100%; aspect-ratio: 21 / 8; object-fit: cover; object-position: center 40%; border-radius: 20px; }
 .v5 .vband figcaption { margin-top: 10px; }
