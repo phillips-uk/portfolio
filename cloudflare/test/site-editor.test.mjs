@@ -210,3 +210,20 @@ console.log('site-editor: bookings ok');
   assert.equal((await call(env, '/admin/api/site/bankholidays?region=%3Cb%3E')).status, 404);
 }
 console.log('site-editor: opening hours ok');
+
+// Add-ons (Editor E11 on, 24 Dec 2026): one address for every module that names its own calls; only plain, small calls
+// go on, an address this Worker serves is named, and Stripe may only send the owner back to this admin
+{
+  const env = { PHILLIPS_SITE: { calls: [], async sitePages() { return {}; }, async siteAddon(...a) { this.calls.push(a); return { ok: true }; }, async siteAddonFrame(mod, id) { return mod === 'products' && id === 'a'.repeat(16) ? '<p>Product</p>' : null; }, async siteAddonPicture(mod, files, who) { this.calls.push(['picture', mod, files.length, who]); return { ref: 'abc' }; } } };
+  const post = (path, body) => call(env, path, { method: 'POST', body: JSON.stringify(body) });
+  assert.equal((await post('/admin/api/site/addon', { mod: 'products', call: 'product', args: { id: 'x' } })).status, 200);
+  assert.deepEqual(env.PHILLIPS_SITE.calls.pop(), ['products', 'product', { id: 'x' }, WHO, null]);
+  for (const bad of [{ call: 'state' }, { mod: '../x', call: 'state' }, { mod: 'products', call: 'a b' }, { mod: 'products', call: 'state', args: [] }, { mod: 'products', call: 'state', args: { x: 'y'.repeat(31000) } },
+    { mod: 'products', call: 'connect', args: { back: 'https://example.com/admin' } }, { mod: 'products', call: 'connect', args: { back: ORIGIN + '/admin.example.com' } }, { mod: 'products', call: 'connect', args: { back: 5 } }]) assert.equal((await post('/admin/api/site/addon', bad)).status, 400, JSON.stringify(bad).slice(0, 80));
+  assert.equal(env.PHILLIPS_SITE.calls.length, 0);
+  assert.equal((await post('/admin/api/site/addon', { mod: 'products', call: 'connect', args: { back: ORIGIN + '/admin#editor/phillips-uk.com/shop-settings' } })).status, 200);
+  assert.equal((await call(env, '/admin/site/addon-frame?mod=products&id=' + 'a'.repeat(16))).status, 200);
+  for (const q of ['mod=products&id=nope', 'mod=products', 'mod=orders&id=' + 'a'.repeat(16)]) assert.equal((await call(env, '/admin/site/addon-frame?' + q)).status, 404, q);
+  assert.equal((await call({ PHILLIPS_SITE: door() }, '/admin/api/site/addon', { method: 'POST', body: JSON.stringify({ mod: 'products', call: 'state' }) })).status, 503, 'an older platform');
+}
+console.log('site-editor: add-ons ok');

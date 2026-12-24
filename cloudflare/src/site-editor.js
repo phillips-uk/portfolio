@@ -81,7 +81,7 @@ export async function editorAsset(request, url, env) {
 const FORM_ID = v => (typeof v === 'string' && /^[a-f0-9]{12}$/.test(v) ? v : null);
 
 export function isSiteEditorPath(path) {
-  return path === '/admin/site/frame' || path === '/admin/site/article-frame' || path === '/admin/site/form-frame' || path.startsWith('/admin/api/site/');
+  return path === '/admin/site/frame' || path === '/admin/site/article-frame' || path === '/admin/site/form-frame' || path === '/admin/site/addon-frame' || path.startsWith('/admin/api/site/');
 }
 
 // Values typed in the editor: only short strings, keyed by field id. The platform checks each against its field.
@@ -119,6 +119,14 @@ async function editorCall(request, url, env, email) {
       if (every != null && !EVERY(every)) return new Response('Not found', { status: 404, headers: NO_INDEX });
       const html = every != null ? await site.sitePreview(p, at, every) : at != null ? await site.sitePreview(p, at) : await site.sitePreview(p);
       // Same origin only: the admin reaches into this frame to outline and select the parts of the page.
+      return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
+    }
+    // Add-ons (Editor E11 on, 24 Dec 2026): a module's own preview, such as a product as it would look. The platform checks
+    // the module and the id (site-platform src/platform.js, addonFrame).
+    if (path === '/admin/site/addon-frame' && method === 'GET') {
+      const mod = ADDON_ID(url.searchParams.get('mod')), id = ART_ID(url.searchParams.get('id'));
+      const html = mod && id && typeof site.siteAddonFrame === 'function' ? await site.siteAddonFrame(mod, id) : null;
+      if (!html) return new Response('Not found', { status: 404, headers: NO_INDEX });
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", ...NO_INDEX } });
     }
     // an article as it would look (Editor E10): its draft, or an earlier version (v)
@@ -160,6 +168,8 @@ async function editorCall(request, url, env, email) {
       return json(await site.siteArticleVersions(id, off));
     }
     if (path === '/admin/api/site/article/picture' && method === 'POST') return await articlePictureUpload(request, site, email);
+    // an add-on's picture (Editor E11 on), sent as an article's is
+    if (path === '/admin/api/site/addon/picture' && method === 'POST') return await articlePictureUpload(request, site, email, true);
     if (path === '/admin/api/site/pages' && method === 'GET') return json(await site.sitePages());
     // Choose what goes live (E9 design round): a site Worker from before it answers 404, and the Editor then publishes all
     if (path === '/admin/api/site/waiting' && method === 'GET') {
@@ -383,6 +393,19 @@ async function editorCall(request, url, env, email) {
         const owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(want) && await hostOwns('/' + want, env) ? HOST_NAME : null;
         return json(await site.siteArticlesPlace(name, slug, email, owned));
       }
+      // Add-ons (Editor E11 on): one address for every module that names its own calls (Products and Orders first), so a
+      // new one needs no change here. The platform checks the module, the call and the args. Two things only this Worker
+      // knows: which addresses it serves itself, and where Stripe may send the owner back to.
+      if (path === '/admin/api/site/addon') {
+        if (typeof site.siteAddon !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+        const mod = ADDON_ID(body.mod), call = typeof body.call === 'string' && /^[a-zA-Z]{1,40}$/.test(body.call) ? body.call : null;
+        const args = body.args == null ? {} : body.args;
+        if (!mod || !call || typeof args !== 'object' || Array.isArray(args) || JSON.stringify(args).length > 30000) return json({ error: 'Bad request' }, 400);
+        if (args.back != null && !(typeof args.back === 'string' && args.back.length <= 300 && (args.back === url.origin + '/admin' || args.back.startsWith(url.origin + '/admin#')))) return json({ error: 'Bad request' }, 400);
+        let owned = null;
+        if (call === 'place') { const want = SLUG(args.slug) || slugFrom(args.name); owned = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(want) && await hostOwns('/' + want, env) ? HOST_NAME : null; }
+        return json(await site.siteAddon(mod, call, args, email, owned));
+      }
       // Bookings (Editor E12): one call for every screen (the platform's src/bookings/door.js names them), and the
       // booking page's name and address (the Features tab)
       if (path === '/admin/api/site/bookings') {
@@ -455,6 +478,7 @@ async function editorCall(request, url, env, email) {
 export const ART_ID = v => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : null);
 // the Bookings calls the platform's door takes (site-platform src/bookings/door.js CALLS; keep the two lists the same)
 const BOOKING_CALLS = ['state', 'serviceSave', 'serviceTaking', 'rulesSave', 'hoursSave', 'personSave', 'personRemove', 'offSave', 'offRemove', 'day', 'list', 'booking', 'free', 'add', 'block', 'blockRemove', 'move', 'cancel', 'noshow', 'notes', 'resend', 'seen', 'reminders'];
+const ADDON_ID = v => (typeof v === 'string' && /^[a-z]{1,20}$/.test(v) ? v : null);
 const slugFrom = n => String(n || '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
 export function cleanArticle(a) {
   if (!a || typeof a !== 'object' || Array.isArray(a)) return undefined;
@@ -466,11 +490,12 @@ export function cleanArticle(a) {
   const share = a.share && typeof a.share === 'object' && typeof a.share.ref === 'string' ? pic(a.share) : null;
   return { title: str(a.title, 1000), summary: str(a.summary, 2000), pic: pic(a.pic), ...(share ? { share } : {}), body };
 }
-async function articlePictureUpload(request, site, email) {
-  if (typeof site.siteArticlePicture !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
+async function articlePictureUpload(request, site, email, addon = false) {
+  if (typeof (addon ? site.siteAddonPicture : site.siteArticlePicture) !== 'function') return json({ error: 'Something went wrong. Try again.' }, 503);
   let form;
   try { form = await request.formData(); } catch { return json({ error: 'Something went wrong. Try again.' }, 400); }
-  const spot = form.get('spot') === 'body' ? 'body' : 'main';
+  const spot = form.get('spot') === 'body' ? 'body' : 'main', mod = ADDON_ID(form.get('mod'));
+  if (addon && !mod) return json({ error: 'Bad request' }, 400);
   const files = form.getAll('file');
   if (!files.length || files.length > PIC_MAX_FILES) return json({ error: 'Something went wrong. Try again.' }, 400);
   const out = [];
@@ -482,7 +507,7 @@ async function articlePictureUpload(request, site, email) {
     if (!type || (type === 'image/webp') !== (m[3] === 'webp')) return json({ error: 'Something went wrong. Try again.' }, 400);
     out.push({ shape: m[1], width: Number(m[2]), type, data });
   }
-  return json(await site.siteArticlePicture(spot, out, email));
+  return json(addon ? await site.siteAddonPicture(mod, out, email) : await site.siteArticlePicture(spot, out, email));
 }
 
 // A new picture for a picture field. The browser has already fitted and resized it into every shape the spot needs;
