@@ -199,8 +199,9 @@
     if (over > 0) window.scrollBy(0, over);
   }
   function onFocus() {
-    if (document.activeElement !== lastAt) { lastAt = document.activeElement; movedAt = Date.now(); }
-    requestAnimationFrame(followFocus);
+    var moved = document.activeElement !== lastAt;
+    lastAt = document.activeElement;
+    requestAnimationFrame(function () { if (moved) movedAt = Date.now(); followFocus(); });   // from here, so a slow phone still gets its second
   }
   function closeBanner() {
     if (!banner) return;
