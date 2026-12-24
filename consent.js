@@ -12,6 +12,8 @@
 // - Any element with data-cookie-settings opens Cookie settings (the footer link on every page).
 // - Cloudflare Web Analytics (23 Dec 2026, group decision D10, cookieless statistics): this file loads the beacon
 //   itself, under armBeacon() below. Cloudflare's automatic setup is off, so nothing else adds it.
+// - While the banner shows, the page keeps its height clear at the bottom (keepClear, 24 Dec 2026, WCAG 2.4.11), so a link
+//   or field reached with Tab never sits behind it. Test: node scripts/test-cookie-banner-focus.cjs.
 (function () {
   if (window.__phConsentUi) return;
   window.__phConsentUi = true;
@@ -49,6 +51,9 @@
   var CSS =
     ".ph-cc,.ph-cc *,.ph-cp,.ph-cp *,.ph-ct{box-sizing:border-box;font-family:var(--body);letter-spacing:normal;text-transform:none}" +
     ".ph-cc{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;justify-content:center;padding:0 16px 16px;pointer-events:none}" +
+    ".ph-cc.is-aside{transform:translateY(110%)}" +
+    // Back to top sits behind the banner on narrow screens: out of the Tab order until the banner goes
+    "@media (max-width:800px){.ph-cc-on .to-top{visibility:hidden}}" +
     ".ph-cc-card{pointer-events:auto;width:100%;max-width:640px;color:var(--text);border:1px solid transparent;background:var(--card-fill) padding-box,var(--card-rim) border-box;border-radius:var(--r-md);padding:24px 24px 20px;text-align:center;box-shadow:var(--e3);animation:phCcUp var(--d4) var(--ease-out) both}" +
     ".ph-cc h2,.ph-cp h2{margin:0;font-size:19px;font-weight:800;line-height:1.25;letter-spacing:-.02em;color:var(--text)}" +
     ".ph-cc p,.ph-cp p{margin:0}" +
@@ -150,8 +155,45 @@
   }
 
   // Banner
-  var banner;
-  function closeBanner() { if (banner) { banner.remove(); banner = null; } }
+  // keepClear: the browser stops scrolling a focused part short of the banner (scroll-padding), and the footer gets the same
+  // room at its end, so its last links can scroll clear too. The room is behind the banner and goes when the banner does.
+  // followFocus finishes the job where the browser doesn't: it only brings the first line of a message box into view. On a
+  // screen too short for the header, the banner and a part between them (a phone held sideways, a page zoomed in a lot),
+  // the banner steps aside while the keyboard is in the page and comes back when the focus reaches it or leaves the page.
+  var banner, sizes, roomIn, tight;
+  function headerRoom() { return parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0; }
+  function keepClear() {
+    if (!banner) return;
+    var room = banner.offsetHeight + 12;   // 12: the focus ring (4px) and a little air
+    tight = window.innerHeight - headerRoom() - room < 80;
+    document.documentElement.style.scrollPaddingBottom = (tight ? 8 : room) + "px";
+    roomIn = document.getElementById("site-footer") || document.body;
+    roomIn.style.paddingBottom = room + "px";
+    followFocus();
+  }
+  function followFocus() {
+    if (!banner) return;
+    var el = document.activeElement;
+    var inPage = !!el && el !== document.body && !banner.contains(el) && !(prefs && prefs.contains(el)) && el.matches(":focus-visible");
+    banner.classList.toggle("is-aside", tight && inPage);
+    if (tight || !inPage) return;
+    var r = el.getBoundingClientRect(), c = banner.firstChild.getBoundingClientRect(), over = r.bottom + 6 - c.top;
+    if (over <= 0 || r.right < c.left || r.left > c.right) return;
+    over = Math.min(over, r.top - headerRoom());   // a part taller than the room shows its top
+    if (over > 0) window.scrollBy(0, over);
+  }
+  function onFocus() { requestAnimationFrame(followFocus); }
+  function closeBanner() {
+    if (!banner) return;
+    banner.remove(); banner = null;
+    if (sizes) { sizes.disconnect(); sizes = null; }
+    window.removeEventListener("resize", keepClear);
+    document.removeEventListener("focusin", onFocus);
+    document.removeEventListener("focusout", onFocus);
+    document.documentElement.classList.remove("ph-cc-on");
+    document.documentElement.style.scrollPaddingBottom = "";
+    if (roomIn) { roomIn.style.paddingBottom = ""; roomIn = null; }
+  }
   function showBanner() {
     style();
     banner = el("div", "ph-cc");
@@ -168,6 +210,12 @@
     card.appendChild(link("ph-cc-link", T.policy, "/privacy/#cookies"));
     banner.appendChild(card);
     document.body.appendChild(banner);
+    document.documentElement.classList.add("ph-cc-on");
+    keepClear();
+    window.addEventListener("resize", keepClear);
+    document.addEventListener("focusin", onFocus);
+    document.addEventListener("focusout", onFocus);
+    if (window.ResizeObserver) { sizes = new ResizeObserver(keepClear); sizes.observe(banner); }   // fonts loading, larger text
   }
 
   // Preferences
