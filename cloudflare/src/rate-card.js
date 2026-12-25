@@ -14,6 +14,7 @@ import theLoftHtml from '../private/the-loft.html';
 import { adminEmail } from './admin.js';
 import { openDeskDemo } from './desk-demo.js';
 import { CONSENT_HEAD, CONSENT_TAG } from './consent.js';
+import { offerHeader } from './offer.js';
 
 export const PAGES = {
   'rate-card': { path: '/rate-card', html: rateCardHtml, cookie: 'ph_rc', title: 'The rate card' },
@@ -31,6 +32,9 @@ export const PAGES = {
   // Our own test site (Lewis, 24 Dec 2026): a made-up candle studio with every Editor feature on, the site platform's
   // example-site Worker. Its data is put back from its own Settings.
   'example-website': { path: '/example-website', mount: 'EXAMPLE_SITE', cookie: 'ph_eg', title: 'The example website and its Editor' },
+  // The window cleaning demo (Lewis, 25 Dec 2026): the site platform's fresh-window-services-demo Worker. `offer`: its
+  // links carry an offer (offer.js), which the demo's own bar and buy page show.
+  'fresh-window-services': { path: '/fresh-window-services', mount: 'FRESH_WINDOWS_SITE', cookie: 'ph_fw', offer: true, title: 'The window cleaning demo' },
 };
 const BY_PATH = Object.fromEntries(Object.entries(PAGES).map(([key, p]) => [p.path, key]));
 const MOUNTS = Object.entries(PAGES).filter(([, p]) => p.mount);
@@ -430,6 +434,10 @@ export async function mountedSite(request, url, env, ctx, key) {
   else headers.delete('Cookie');
   headers.delete('x-ph-invite');
   headers.set('x-ph-invite', opens || isAdmin ? 'ok' : 'none');
+  // the link's offer, never one the browser sent
+  headers.delete('x-ph-offer');
+  const offer = opens && page.offer ? offerHeader(invite) : null;
+  if (offer) headers.set('x-ph-offer', offer);
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   const forward = new Request(to.href, {
     method: request.method, headers, body: hasBody ? request.body : null, redirect: 'manual', duplex: 'half', cf: request.cf,
@@ -445,9 +453,10 @@ export async function mountedSite(request, url, env, ctx, key) {
     if (!fromUrl && cameFromElsewhere(request)) return openAgain(url);
     return new Response(lockedPage(page, invite, state, key), { status: 403, headers: PRIVATE_HEADERS });
   }
-  if (!opens || isAdmin) return res;
+  // Lewis's own look at a link with an offer isn't counted, but its cookie is kept so the offer stays from page to page
+  if (!opens || (isAdmin && !(offer && fromUrl))) return res;
 
-  if (isPageOpen(request, res)) {
+  if (!isAdmin && isPageOpen(request, res)) {
     const viewId = randomId(9);
     ctx.waitUntil(recordView(env, token, null, request, key, viewId).catch(err => console.error(key + ' view log failed', err && err.message)));
   }

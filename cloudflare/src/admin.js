@@ -8,6 +8,7 @@ import { xeroSetup, PATH as XERO_SETUP_PATH } from './xero-setup.js';
 import { deskClients } from './desk-clients.js';
 import adminHtml from '../private/admin.html';
 import { getInvite, putInvite, updateInvite, listInvites, inviteState, invitePages, newToken, PAGES } from './rate-card.js';
+import { cleanOffer, dayOf } from './offer.js';
 import { deals } from './pipeline.js';
 import { getDeskDemo, deskDemoSummary, revokeDeskDemo } from './desk-demo.js';
 import { briefAdmin } from './brief.js';
@@ -98,6 +99,8 @@ function publicInvite(inv, origin) {
     lastViewedAt: inv.lastViewedAt || null,
     lastCountry: inv.lastCountry || '',
     pages: invitePages(inv),
+    offer: inv.offer || null,
+    offerFixed: !!(inv.offer && inv.views),
     pageViews: inv.pageViews || (inv.views ? { 'rate-card': inv.views } : {}),
     links: Object.fromEntries(invitePages(inv).map(k => [k, `${origin}${PAGES[k].path}?invite=${inv.token}`])),
     link: `${origin}${PAGES[invitePages(inv)[0]].path}?invite=${inv.token}`,
@@ -140,6 +143,13 @@ async function createInvite(request, env, origin) {
   const now = new Date();
   const win = liveWindow(body, now);
   if (win.error) return json({ error: win.error }, 400);
+  // a demo that shows an offer (rate-card.js, PAGES offer): its prices and dates are checked here, not only in the form
+  let offer = null;
+  if (body.offer && pages.some(k => PAGES[k].offer)) {
+    const got = offerFrom(body.offer, win, now);
+    if (got.errors) return json({ error: got.errors[0].text + '.', errors: got.errors }, 400);
+    offer = got.offer;
+  }
   const inv = {
     token: newToken(),
     name, note,
@@ -147,6 +157,7 @@ async function createInvite(request, env, origin) {
     startsAt: win.startsAt,
     expiresAt: win.expiresAt,
     pages,
+    ...(offer ? { offer } : {}),
     revoked: false, views: 0, pageViews: {}, visitors: [], recent: [],
   };
   await putInvite(env, inv);
@@ -158,9 +169,50 @@ async function setDates(request, env, token, origin) {
   try { body = await request.json(); } catch { /* empty body */ }
   const win = liveWindow({ from: body.from || '', until: body.until || '' }, new Date());
   if (win.error) return json({ error: win.error }, 400);
-  const inv = await updateInvite(env, token, i => { i.startsAt = win.startsAt; i.expiresAt = win.expiresAt; });
+  let late = null;
+  const inv = await updateInvite(env, token, i => {
+    late = closesTooSoon(i.offer, win);
+    if (late) return false;
+    i.startsAt = win.startsAt; i.expiresAt = win.expiresAt;
+  });
+  if (late) return json({ error: late }, 400);
   if (!inv) return json({ error: 'That link no longer exists.' }, 404);
   return json(publicInvite(inv, origin));
+}
+
+const offerFrom = (raw, win, now) => cleanOffer(raw, { closes: win.expiresAt ? dayOf(win.expiresAt) : '', from: win.startsAt ? dayOf(win.startsAt) : '', today: dayOf(now) });
+
+// A demo stays open at least until its offer ends
+function closesTooSoon(offer, win) {
+  if (!offer) return null;
+  if (!win.expiresAt) return 'Choose the day the demo closes.';
+  return offer.lastDay && dayOf(win.expiresAt) < offer.lastDay ? 'The demo has to stay open until the offer ends.' : null;
+}
+
+// Edit link: the name, note and dates of a demo link, and its offer until the client first opens it. The check is made
+// on the link as it is at the moment of saving, so an open in between still fixes the offer.
+async function editInvite(request, env, token, origin) {
+  let body = {};
+  try { body = await request.json(); } catch { /* empty body */ }
+  const name = String(body.name || '').trim().slice(0, 80);
+  if (!name) return json({ error: 'Add who the link is for.' }, 400);
+  const now = new Date(), win = liveWindow({ from: body.from || '', until: body.until || '' }, now);
+  if (win.error) return json({ error: win.error }, 400);
+  let no = null;
+  const inv = await updateInvite(env, token, i => {
+    no = null;
+    if (!i.offer && !invitePages(i).some(k => PAGES[k].offer)) no = { error: 'This link has no offer to edit.' };
+    else if (i.offer && i.views) { const late = closesTooSoon(i.offer, win); if (late) no = { error: late }; }
+    else {
+      const got = offerFrom(body.offer, win, now);
+      if (got.errors) no = { error: got.errors[0].text + '.', errors: got.errors };
+      else i.offer = got.offer;
+    }
+    if (no) return false;
+    i.name = name; i.note = String(body.note || '').trim().slice(0, 200); i.startsAt = win.startsAt; i.expiresAt = win.expiresAt;
+  });
+  if (!inv) return json({ error: 'That link no longer exists.' }, 404);
+  return no ? json(no, 400) : json(publicInvite(inv, origin));
 }
 
 // Archiving only tidies the admin list: the link keeps working until it is switched off or runs out.
@@ -373,6 +425,8 @@ export async function admin(request, url, env) {
   if (one && method === 'GET') return inviteDetail(env, one[1], url.origin);
   const dates = path.match(/^\/admin\/api\/invites\/([A-Za-z0-9._-]{8,80})\/dates$/);
   if (dates && method === 'POST') return setDates(request, env, dates[1], url.origin);
+  const edit = path.match(/^\/admin\/api\/invites\/([A-Za-z0-9._-]{8,80})\/edit$/);
+  if (edit && method === 'POST') return editInvite(request, env, edit[1], url.origin);
   if (path === '/admin/api/site') return json(await siteSummary(env));
   if (path === '/admin/api/clients') return json(await clientsSummary(env, url.origin));
   if (path === '/admin/api/deals' || path.startsWith('/admin/api/deals/')) {

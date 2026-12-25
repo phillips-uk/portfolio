@@ -816,6 +816,40 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .adm-g2 .wide { grid-column: 1 / -1; }
 @media (max-width: 619.98px) { .adm-g2 { grid-template-columns: minmax(0, 1fr); } .adm-sec > h3 { font-size: 17px; } }
 
+/* An offer on a demo link (New link and Edit link; Figma "Demo bar · Phillips.", section "set the offer on a link", 25 Dec 2026) */
+.of-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; align-items: start; }
+.of-g2:has(.bad), .of-g2.one { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 359.98px) { .of-g2 { grid-template-columns: minmax(0, 1fr); } }
+.of-sec { display: flex; flex-direction: column; gap: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.of-sec > h3 { font: 700 19px/1.3 var(--display); letter-spacing: -.01em; color: var(--text); }
+.of-sec .hint, .of-see .hint { font-size: 14px; line-height: 22px; color: var(--text-2); }
+.of-sec > .hint { margin-top: -12px; }
+.of-sec[hidden], .of-see[hidden], .of-see [hidden], .of-g2 [hidden], .of-sec > [hidden] { display: none; }
+.adm-dw .of-sec .fld :is(input, select):disabled { opacity: 1; background-color: var(--dash-stone); color: var(--text); -webkit-text-fill-color: var(--text); }
+.fld-err { display: flex; align-items: flex-start; gap: 8px; font: 600 15px/20px var(--body); color: var(--text); }
+.fld-err svg { flex: none; width: 20px; height: 20px; color: var(--brand); }
+.fld-err b { font-weight: 700; }
+.fld.bad { padding-left: 16px; box-shadow: inset 4px 0 0 var(--brand); }
+.adm-dw .fld.bad :is(input:not([type=checkbox]):not([type=radio]), select) { border: 2px solid var(--ink); }
+.err-sum { display: flex; flex-direction: column; gap: 16px; padding: 24px 24px 24px 28px; box-shadow: inset 6px 0 0 var(--brand); }
+.err-sum:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.err-sum[hidden] { display: none; }
+.err-sum h3 { display: flex; align-items: center; gap: 10px; font: 700 22px/28px var(--display); letter-spacing: -.01em; color: var(--text); }
+.err-sum h3 svg { flex: none; width: 24px; height: 24px; color: var(--brand); }
+.err-sum p { font: 400 17px/26px var(--body); color: var(--text); }
+.err-sum ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.err-sum button { padding: 2px 0; border: 0; background: none; color: var(--text); font: 500 15px/23px var(--body); text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.of-see { display: flex; flex-direction: column; gap: 8px; }
+.of-see > b { font: 600 15px/1 var(--body); color: var(--text); }
+.of-bar { display: flex; align-items: center; min-height: 57px; padding: 8px 10px 8px 20px; border-bottom: 1px solid var(--dash-brand-line); background: var(--brand-wash); }
+.of-bar b { flex: 1; min-width: 0; font: 600 14px/18px var(--body); color: var(--text); }
+.of-bar i { flex: none; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--r-pill); background: var(--brand); color: var(--brand-ink); font: 600 15px/1 var(--body); white-space: nowrap; }
+.of-bar svg { flex: none; box-sizing: content-box; width: 20px; height: 20px; padding: 10px; color: var(--text); }
+@media (max-width: 619.98px) {
+  .of-see > b, .of-bar i, .fld-err { font-size: 14px; }
+  .err-sum h3 { font-size: 19px; } .err-sum button { font-size: 16px; }
+}
+
 /* V5 Field and V5 Select: label above, a pill field; the select's chevron inset 20 from the right (Lewis, 19 Nov 2026) */
 .fld { display: flex; flex-direction: column; gap: 8px; min-width: 0; font: 600 15px/1.2 var(--body); color: var(--text); }
 .fld .req { color: var(--brand); }
@@ -1564,7 +1598,7 @@ body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: n
   <symbol id="i-cal" viewBox="-2.5 -2 20 20"><path d="M0.875 6.70833H14.2083M4.20833 0.875V4.20833M10.875 0.875V4.20833M0.875 3.375H14.2083V15.0417H0.875V3.375Z"/></symbol>
   <symbol id="i-keys" viewBox="0 0 24 24"><path d="M3 8C3 7.46957 3.21071 6.96086 3.58579 6.58579C3.96086 6.21071 4.46957 6 5 6H19C19.5304 6 20.0391 6.21071 20.4142 6.58579C20.7893 6.96086 21 7.46957 21 8V16C21 16.5304 20.7893 17.0391 20.4142 17.4142C20.0391 17.7893 19.5304 18 19 18H5C4.46957 18 3.96086 17.7893 3.58579 17.4142C3.21071 17.0391 3 16.5304 3 16V8Z"/><path d="M7 10H8M11 10H13M16 10H17M8 14H16"/></symbol>
   <symbol id="i-filter" viewBox="-2.5 -4.1 20 20"><path d="M0.875 0.875H14.2083M3.375 5.875H11.7083M5.875 10.875H9.20833"/></symbol>
-  <symbol id="i-info" viewBox="-1.6 -1.6 20 20"><path d="M8.375 7.54167V11.7083M8.375 5.04167V5.20833M8.375 0.875C12.5171 0.875 15.875 4.23286 15.875 8.375C15.875 12.5171 12.5171 15.875 8.375 15.875C4.23286 15.875 0.875 12.5171 0.875 8.375C0.875 4.23286 4.23286 0.875 8.375 0.875Z"/></symbol>
+  <symbol id="i-info" viewBox="-1.6 -1.6 20 20"><path d="M8.375 7.54167V11.7083M8.375 5.04167V5.20833M8.375 0.875C12.5171 0.875 15.875 4.23286 15.875 8.375C15.875 12.5171 12.5171 15.875 8.375 15.875C4.23286 15.875 0.875 12.5171 0.875 8.375C0.875 4.23286 4.23286 0.875 8.375 0.875Z"/></symbol><symbol id="i-alert" viewBox="-1.6 -1.6 20 20"><path d="M8.375 5.04167V9.20833M8.375 11.5417V11.7083M8.375 0.875C12.5171 0.875 15.875 4.23286 15.875 8.375C15.875 12.5171 12.5171 15.875 8.375 15.875C4.23286 15.875 0.875 12.5171 0.875 8.375C0.875 4.23286 4.23286 0.875 8.375 0.875Z"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5H20M9 12H20M9 17.5H20M4.5 6.5H4.51M4.5 12H4.51M4.5 17.5H4.51"/></symbol>
   <symbol id="i-clock" viewBox="0 0 16 16"><path d="M8 4.66667V8L10 9.33333M14 8C14 11.3137 11.3137 14 8 14C4.68629 14 2 11.3137 2 8C2 4.68629 4.68629 2 8 2C11.3137 2 14 4.68629 14 8Z"/></symbol>
 </defs></svg>
@@ -2071,12 +2105,39 @@ body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: n
 <div class="adm-dw-wrap" id="nl-dw" hidden>
   <div class="adm-dw-scrim" data-nlclose></div>
   <aside class="adm-dw" role="dialog" aria-modal="true" aria-labelledby="nl-dw-t">
-    <header class="adm-dw-head"><div><div><h2 id="nl-dw-t">New link</h2><p>The link is copied when you make it.</p></div><button type="button" class="dash-ib" data-nlclose aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div></header>
-    <form class="adm-dw-body" id="create" autocomplete="off">
+    <header class="adm-dw-head"><div><div><h2 id="nl-dw-t">New link</h2><p id="nl-dw-s">The link is copied when you make it.</p></div><button type="button" class="dash-ib" data-nlclose aria-label="Close"><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></button></div></header>
+    <form class="adm-dw-body" id="create" autocomplete="off" novalidate>
+      <div class="err-sum" id="nl-errs" tabindex="-1" role="alert" hidden></div>
       <label class="fld" for="f-name">Who it’s for<input type="text" id="f-name" maxlength="80" placeholder="Company or person" required></label>
       <label class="fld" for="f-note">Private note<input type="text" id="f-note" maxlength="200" placeholder="Who introduced them, what they asked for"></label>
-      <label class="fld" for="f-pages">Opens<select id="f-pages"><option value="rate-card" selected>Rate card</option><option value="search-desk">Search Desk demo</option><option value="rate-card,search-desk">Rate card and Search Desk</option><option value="the-loft">The Loft prototype</option><option value="expansion-website">Expansion website demo</option><option value="example-website">Example website demo</option></select></label>
-      <div class="adm-g2"><label class="fld" for="f-from">Live from<input type="date" id="f-from"></label><label class="fld" for="f-until">Live until<input type="date" id="f-until" title="Leave empty to keep it live"></label></div>
+      <label class="fld" for="f-pages" id="f-pages-f">Opens<select id="f-pages"><option value="rate-card" selected>Rate card</option><option value="search-desk">Search Desk demo</option><option value="rate-card,search-desk">Rate card and Search Desk</option><option value="the-loft">The Loft prototype</option><option value="expansion-website">Expansion website demo</option><option value="example-website">Example website demo</option><option value="fresh-window-services">Window cleaning demo</option></select></label>
+      <div class="of-g2"><label class="fld" for="f-from">Live from<input type="date" id="f-from"></label><label class="fld" for="f-until"><span id="f-until-l">Live until</span><input type="date" id="f-until" title="Leave empty to keep it live"></label></div>
+      <div class="of-sec" id="of-sec" hidden>
+        <h3>Offer</h3>
+        <label class="fld" for="of-kind">Offer to show<select id="of-kind"><option value="none">No offer</option><option value="features">All features included</option><option value="build">Free website design and build</option><option value="custom">Custom offer</option></select></label>
+        <label class="fld" for="of-wording" data-of="custom">Offer wording<input type="text" id="of-wording" maxlength="60"></label>
+        <div class="of-g2" data-of="custom">
+          <label class="fld" for="of-offerBuild">Offer build (£)<input type="text" inputmode="decimal" id="of-offerBuild"></label>
+          <label class="fld" for="of-offerMonthly">Offer monthly (£)<input type="text" inputmode="decimal" id="of-offerMonthly"></label>
+        </div>
+        <label class="fld" for="of-offerMonths" data-of="custom">Months at the offer price<input type="text" inputmode="numeric" id="of-offerMonths"></label>
+        <div class="of-g2" id="of-prices">
+          <label class="fld" for="of-build" id="of-build-f"><span id="of-build-l">Normal build price (£)</span><input type="text" inputmode="decimal" id="of-build"></label>
+          <label class="fld" for="of-monthly" id="of-monthly-f"><span id="of-monthly-l">Monthly price (£)</span><input type="text" inputmode="decimal" id="of-monthly"></label>
+          <label class="fld" for="of-extras" id="of-extras-f">Normal extras (£)<input type="text" inputmode="decimal" id="of-extras"></label>
+        </div>
+        <label class="fld" for="of-lastDay" id="of-last-f">Last day of the offer<input type="date" id="of-lastDay"></label>
+        <p class="hint" id="of-hint"></p>
+        <div class="of-see" id="of-see">
+          <b>What they’ll see</b>
+          <p class="hint" id="of-now-l">Now</p>
+          <div class="of-bar"><b id="of-now-t"></b><i id="of-now-b"></i><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></div>
+          <p class="hint" id="of-now-p"></p>
+          <p class="hint" id="of-then-l">After the offer</p>
+          <div class="of-bar" id="of-then"><b id="of-then-t"></b><i>See the price</i><svg class="dash-i" aria-hidden="true"><use href="#i-close"/></svg></div>
+          <p class="hint" id="of-then-p"></p>
+        </div>
+      </div>
       <p class="msg" id="create-msg"></p>
     </form>
     <footer class="adm-dw-foot"><span class="grow"></span><button type="button" class="btn" data-nlclose>Cancel</button><button class="btn primary" type="submit" form="create" id="f-go">Create link</button></footer>
@@ -2315,7 +2376,7 @@ body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: n
     return fetch(path, init).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
         if (r.status === 401) { showSignin(); throw new Error('Signed out'); }
-        if (!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+        if (!r.ok) { var bad = new Error(data.error || 'Something went wrong. Try again.'); bad.errors = data.errors; throw bad; }
         return data;
       });
     });
@@ -3182,7 +3243,7 @@ body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: n
     // Latest activity: V5 Admin change rows
     var events = [];
     state.clients.forEach(function (c) { (c.sections || []).forEach(function (s) { (s.items || []).slice(0, 1).forEach(function (it) { events.push({ at: it.date, who: c.name, text: c.name + ': ' + it.title, href: it.doc ? docLink(it.doc, c.slug) : it.link }); }); }); });
-    state.invites.forEach(function (i) { if (i.lastViewedAt) events.push({ at: i.lastViewedAt, who: i.name, text: i.name + ' opened ' + (i.pages.length > 1 ? 'an invite link' : ({ 'search-desk': 'the Search Desk demo', 'the-loft': 'The Loft prototype', 'monument': 'the Monument website draft', 'expansion-website': 'the Expansion website demo', 'example-website': 'the example website demo' })[i.pages[0]] || 'the rate card'), href: '#links' }); });
+    state.invites.forEach(function (i) { if (i.lastViewedAt) events.push({ at: i.lastViewedAt, who: i.name, text: i.name + ' opened ' + (i.pages.length > 1 ? 'an invite link' : ({ 'search-desk': 'the Search Desk demo', 'the-loft': 'The Loft prototype', 'monument': 'the Monument website draft', 'expansion-website': 'the Expansion website demo', 'example-website': 'the example website demo', 'fresh-window-services': 'the window cleaning demo' })[i.pages[0]] || 'the rate card'), href: '#links' }); });
     state.prospects.forEach(function (p) {
       var noteAt = p.note && p.note.updated || '', cardAt = p.updatedAt || '', last = (p.history || [])[(p.history || []).length - 1];
       var moveAt = last && last.from && last.at ? last.at : '';
@@ -5568,8 +5629,8 @@ body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: n
   }
 
   /* ---------- rate card links ---------- */
-  var PAGE_NAME = { 'rate-card': 'Rate card', 'search-desk': 'Search Desk demo', 'the-loft': 'The Loft', 'monument': 'Monument website draft', 'monument-calculators': 'Monument calculators', 'expansion-website': 'Expansion website demo', 'example-website': 'Example website demo' };
-  var PAGE_COPY = { 'rate-card': 'rate card', 'search-desk': 'Search Desk', 'the-loft': 'The Loft', 'monument': 'Monument', 'monument-calculators': 'Monument calculators', 'expansion-website': 'Expansion website demo', 'example-website': 'Example website demo' };
+  var PAGE_NAME = { 'rate-card': 'Rate card', 'search-desk': 'Search Desk demo', 'the-loft': 'The Loft', 'monument': 'Monument website draft', 'monument-calculators': 'Monument calculators', 'expansion-website': 'Expansion website demo', 'example-website': 'Example website demo', 'fresh-window-services': 'Window cleaning demo' };
+  var PAGE_COPY = { 'rate-card': 'rate card', 'search-desk': 'Search Desk', 'the-loft': 'The Loft', 'monument': 'Monument', 'monument-calculators': 'Monument calculators', 'expansion-website': 'Expansion website demo', 'example-website': 'Example website demo', 'fresh-window-services': 'Window cleaning demo' };
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function isoDay(s) { return s ? ymd(new Date(s)) : ''; }
   function liveText(inv) {
@@ -5596,7 +5657,7 @@ body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: n
     return moreMenu([
       { label: inv.pages.length > 1 ? 'Copy the ' + PAGE_COPY[inv.pages[0]] + ' link' : 'Copy link', fn: function (x) { copy(inv.links[inv.pages[0]], x); } },
       { label: 'Who opened it', fn: function () { openLink(inv.token); } },
-      { label: 'Change the dates', fn: function () { openLink(inv.token, true); } },
+      hasOffer(inv.pages) ? { label: 'Edit link', fn: function () { openNew(inv); } } : { label: 'Change the dates', fn: function () { openLink(inv.token, true); } },
       inv.state !== 'expired' ? { label: inv.state === 'revoked' ? 'Switch on' : 'Switch off', fn: function () { switchLink(inv); } } : null,
       { label: inv.archived ? 'Restore' : 'Archive', fn: function () { setArchived(inv, !inv.archived); } }
     ], 'More for ' + inv.name);
@@ -5719,12 +5780,15 @@ body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: n
       var c = el('button', 'btn sm', inv.pages.length > 1 ? 'Copy ' + PAGE_COPY[k] + ' link' : 'Copy link'); c.type = 'button';
       c.addEventListener('click', function () { copy(inv.links[k], c); }); links.appendChild(c);
     });
-    links.appendChild(link((PAGES_PATH[inv.pages[0]] || '/rate-card'), 'Preview', 'btn sm'));
+    // a demo with an offer is looked at through its own link, so the offer shows; Lewis's own visits are never counted
+    links.appendChild(link(inv.offer ? inv.links[inv.pages[0]] : (PAGES_PATH[inv.pages[0]] || '/rate-card'), 'Preview', 'btn sm'));
+    if (hasOffer(inv.pages)) { var ed = el('button', 'btn sm', 'Edit link'); ed.type = 'button'; ed.addEventListener('click', function () { closeLink(); openNew(inv); }); links.appendChild(ed); }
+    $('lk-dates-sec').hidden = hasOffer(inv.pages);
     $('lk-from').value = isoDay(inv.startsAt); $('lk-until').value = isoDay(inv.expiresAt);
     var ab = $('lk-archive'); ab.textContent = inv.archived ? 'Restore' : 'Archive'; ab.disabled = false;
     var sw = $('lk-switch'); sw.hidden = inv.state === 'expired'; sw.textContent = inv.state === 'revoked' ? 'Switch on' : 'Switch off'; sw.disabled = false;
   }
-  var PAGES_PATH = { 'rate-card': '/rate-card', 'search-desk': '/search-desk', 'the-loft': '/the-loft', 'monument': '/monument', 'monument-calculators': '/monument/calculators', 'expansion-website': '/expansion-website', 'example-website': '/example-website' };
+  var PAGES_PATH = { 'rate-card': '/rate-card', 'search-desk': '/search-desk', 'the-loft': '/the-loft', 'monument': '/monument', 'monument-calculators': '/monument/calculators', 'expansion-website': '/expansion-website', 'example-website': '/example-website', 'fresh-window-services': '/fresh-window-services' };
   // The link's side drawer: its dates (dates=true puts the cursor there, for "Extend"), then who opened it
   function openLink(token, dates) {
     var inv = state.invites.filter(function (i) { return i.token === token; })[0];
@@ -5863,21 +5927,130 @@ body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: n
       ls.appendChild(ll);
     }
   }
-  // New link: a side drawer; once made, the link is copied and shown at the top of the list
-  function openNew() { $('create-msg').textContent = ''; $('nl-dw').hidden = false; document.body.style.overflow = 'hidden'; setTimeout(function () { $('f-name').focus(); }, 60); }
+  // New link: a side drawer; once made, the link is copied and shown at the top of the list. The same drawer edits a
+  // demo link that carries an offer (openNew(inv)).
+  var OFFER_PAGES = ['fresh-window-services'], nlEdit = null, nlDates = false;
+  function hasOffer(pages) { return pages.some(function (k) { return OFFER_PAGES.indexOf(k) > -1; }); }
+  function addDays(day, n) { return new Date(Date.parse(day + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+  function londonDay(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
+  /* offer-lines:start (the buy page says the same sentence; cloudflare/test/offer.test.mjs reads this block) */
+  function offerMoney(n) { n = Math.round(n * 100) / 100; var t = n % 1 ? n.toFixed(2) : String(n); return '£' + t.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function offerLine(o, ended) {
+    var m = offerMoney, a = m(o.monthly) + ' a month.', paid = o.build ? ' Plus ' + m(o.build) + ' for design and build, paid once.' : ' No set-up fee.';
+    if (o.kind === 'features') return a + (ended ? ' Extras ' + m(o.extras) + ' a month.' : ' Normally ' + m(o.monthly + o.extras) + '.') + ' No set-up fee.';
+    if (o.kind === 'none' || ended) return a + paid;
+    if (o.kind === 'build') return a + ' Free design and build, normally ' + m(o.build) + '.';
+    return m(o.offerMonthly) + ' a month for ' + o.offerMonths + (o.offerMonths === 1 ? ' month' : ' months') + ', then ' + m(o.monthly) + '.' +
+      (!o.build ? ' No set-up fee.' : o.offerBuild === o.build ? paid : (o.offerBuild ? ' Plus ' + m(o.offerBuild) + ' for' : ' Free') + ' design and build, normally ' + m(o.build) + '.');
+  }
+  function daysLeft(what, n) { return what + (n === 0 ? ' today' : ' in ' + n + (n === 1 ? ' day' : ' days')); }
+  /* offer-lines:end */
+  function unsplit(t) { return t.replace(/ in (\d+) (days?)$/, ' in\u00a0$1\u00a0$2').replace(/set-up/g, 'set\u2011up'); }
+  function offerForm() {
+    var o = { kind: $('of-kind').value, lastDay: $('of-lastDay').value };
+    ['wording', 'offerBuild', 'offerMonthly', 'offerMonths', 'build', 'monthly', 'extras'].forEach(function (k) { o[k] = $('of-' + k).value.trim(); });
+    return o;
+  }
+  // The prices each kind starts from; anything typed is kept when the kind changes
+  var OFFER_START = { build: '995', monthly: '45', extras: '15' };
+  function drawOffer() {
+    var on = nlEdit ? hasOffer(nlEdit.pages) : hasOffer($('f-pages').value.split(',')), k = $('of-kind').value, fixed = !!(nlEdit && nlEdit.offerFixed);
+    $('of-sec').hidden = !on; $('f-until-l').textContent = on ? 'Demo closes' : 'Live until';
+    $('f-until').title = on ? '' : 'Leave empty to keep it live';
+    if (!on) return;
+    document.querySelectorAll('#of-sec [data-of]').forEach(function (n) { n.hidden = n.getAttribute('data-of') !== k; });
+    $('of-build-f').hidden = k === 'features'; $('of-extras-f').hidden = k !== 'features'; $('of-last-f').hidden = k === 'none';
+    $('of-build-l').textContent = k === 'none' ? 'Build price (£)' : k === 'custom' ? 'Normal build (£)' : 'Normal build price (£)';
+    $('of-monthly-l').textContent = k === 'custom' ? 'Normal monthly (£)' : 'Monthly price (£)';
+    // no offer: the monthly price first, one under the other, as drawn
+    $('of-prices').classList.toggle('one', k === 'none');
+    if (k === 'none') $('of-prices').insertBefore($('of-monthly-f'), $('of-build-f')); else $('of-prices').insertBefore($('of-build-f'), $('of-monthly-f'));
+    $('of-sec').querySelectorAll('input, select').forEach(function (n) { n.disabled = fixed; });
+    $('of-hint').textContent = fixed ? 'They’ve opened this link, so the offer and prices are fixed. To change them, make a new link.'
+      : k === 'none' ? 'At £0, the buy page says “No set-up fee”.' : k === 'custom' ? '' : 'After this day, the buy page shows the normal price.';
+    $('of-hint').hidden = !$('of-hint').textContent;
+    // What they'll see: only with numbers and dates that make sense
+    var f = offerForm(), o = { kind: k }, ok = true, closes = $('f-until').value;
+    var today = londonDay(new Date()), from = $('f-from').value > today ? $('f-from').value : today;
+    (k === 'features' ? ['monthly', 'extras'] : k === 'custom' ? ['build', 'monthly', 'offerBuild', 'offerMonthly', 'offerMonths'] : ['build', 'monthly']).forEach(function (p) {
+      var t = f[p].replace(/[£,\s]/g, ''); o[p] = Number(t); if (!t || !/^\d+(\.\d{1,2})?$/.test(t)) ok = false;
+    });
+    var gap = function (a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); };
+    var open = k !== 'none' && f.lastDay >= from;
+    if (!closes || closes < from || (k !== 'none' && (!f.lastDay || f.lastDay > closes))) ok = false;
+    $('of-see').hidden = !ok; if (!ok) return;
+    var after = open && f.lastDay < closes;
+    $('of-now-l').hidden = !after; $('of-then-l').hidden = $('of-then').hidden = $('of-then-p').hidden = !after;
+    $('of-now-t').textContent = unsplit(open ? daysLeft('Offer ends', gap(from, f.lastDay)) : daysLeft('Demo closes', gap(from, closes)));
+    $('of-now-b').textContent = open ? 'See your offer' : 'See the price';
+    $('of-now-p').textContent = unsplit('Buy page: ' + offerLine(o, !open));
+    if (after) { $('of-then-t').textContent = unsplit(daysLeft('Demo closes', gap(addDays(f.lastDay, 1), closes))); $('of-then-p').textContent = unsplit('Buy page: ' + offerLine(o, true)); }
+  }
+  // Errors in ink and brand, never red: a summary at the top that takes the focus, and each message by its field
+  var NL_FIELD = { name: 'f-name', from: 'f-from', until: 'f-until' };
+  function nlErrors(list) {
+    $('create').querySelectorAll('.fld-err').forEach(function (n) { n.remove(); });
+    $('create').querySelectorAll('.bad').forEach(function (n) { n.classList.remove('bad'); var i = n.querySelector('input, select'); i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); });
+    var box = $('nl-errs'); box.innerHTML = ''; box.hidden = !list.length; if (!list.length) return;
+    function icon() { var t = document.createElement('template'); t.innerHTML = '<svg class="dash-i" aria-hidden="true"><use href="#i-alert"/></svg>'; return t.content.firstChild; }
+    var h = el('h3', null, 'There is a problem'); h.insertBefore(icon(), h.firstChild); box.appendChild(h);
+    box.appendChild(el('p', null, 'Correct ' + list.length + (list.length === 1 ? ' answer' : ' answers') + ' before ' + (nlEdit ? 'saving the link.' : 'making the link.')));
+    var ul = el('ul'); box.appendChild(ul);
+    list.forEach(function (e) {
+      var id = NL_FIELD[e.field] || 'of-' + e.field, input = $(id), li = el('li'), b = el('button', null, e.text); b.type = 'button';
+      b.addEventListener('click', function () { input.focus(); input.scrollIntoView({ block: 'center' }); }); li.appendChild(b); ul.appendChild(li);
+      var m = el('span', 'fld-err'), t = el('span'); m.id = id + '-err'; t.appendChild(el('b', null, 'Error: ')); t.appendChild(document.createTextNode(e.text + '.')); m.appendChild(icon()); m.appendChild(t);
+      input.parentNode.insertBefore(m, input); input.parentNode.classList.add('bad'); input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', m.id);
+    });
+    box.focus(); $('create').scrollTop = 0;
+  }
+  function openNew(inv) {
+    nlEdit = inv && inv.token ? inv : null; nlDates = false;
+    $('create-msg').textContent = ''; nlErrors([]);
+    var o = (nlEdit && nlEdit.offer) || {}, today = londonDay(new Date());
+    $('nl-dw-t').textContent = nlEdit ? 'Edit link' : 'New link'; $('nl-dw-s').textContent = nlEdit ? '' : 'The link is copied when you make it.';
+    $('f-go').textContent = nlEdit ? 'Save changes' : 'Create link'; $('f-pages-f').hidden = !!nlEdit;
+    if (nlEdit) { $('f-name').value = inv.name; $('f-note').value = inv.note || ''; $('f-from').value = isoDay(inv.startsAt); $('f-until').value = isoDay(inv.expiresAt); }
+    else if (openNew.edited) { $('f-name').value = ''; $('f-note').value = ''; $('f-from').value = today; $('f-until').value = addDays(today, 30); }
+    openNew.edited = !!nlEdit;
+    $('of-kind').value = o.kind || 'none';
+    ['wording', 'offerBuild', 'offerMonthly', 'offerMonths', 'build', 'monthly', 'extras'].forEach(function (k) { $('of-' + k).value = o[k] != null && !(k === 'build' && o.kind === 'features') ? (o[k] % 1 ? Number(o[k]).toFixed(2) : String(o[k])) : (OFFER_START[k] || ''); });
+    $('of-lastDay').value = o.lastDay || addDays($('f-from').value > today ? $('f-from').value : today, 14);
+    if (!nlEdit) demoDates();
+    drawOffer();
+    $('nl-dw').hidden = false; document.body.style.overflow = 'hidden'; $('create').scrollTop = 0; setTimeout(function () { $('f-name').focus(); }, 60);
+  }
+  // A new demo link: the offer runs 14 days and the demo 28, until a date is changed by hand
+  function demoDates() {
+    if (nlDates || nlEdit) return;
+    var today = londonDay(new Date()), from = $('f-from').value > today ? $('f-from').value : today;
+    if (hasOffer($('f-pages').value.split(','))) { $('f-until').value = addDays(from, 28); $('of-lastDay').value = addDays(from, 14); }
+    else $('f-until').value = addDays(from, 30);
+  }
   function closeNew() { $('nl-dw').hidden = true; document.body.style.overflow = ''; }
-  $('lk-new').addEventListener('click', openNew);
+  $('lk-new').addEventListener('click', function () { openNew(); });
+  $('f-pages').addEventListener('change', function () { nlErrors([]); demoDates(); drawOffer(); });
+  $('f-from').addEventListener('change', demoDates);
+  ['f-until', 'of-lastDay'].forEach(function (id) { $(id).addEventListener('change', function () { nlDates = true; }); });
+  $('of-kind').addEventListener('change', function () { nlErrors([]); });
+  $('create').addEventListener('input', drawOffer); $('create').addEventListener('change', drawOffer);
   $('nl-dw').addEventListener('click', function (e) { if (e.target.closest('[data-nlclose]')) closeNew(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('nl-dw').hidden && $('cf').hidden) closeNew(); });
   $('create').addEventListener('submit', function (e) {
     e.preventDefault();
-    var name = $('f-name').value.trim();
-    $('create-msg').textContent = '';
-    if (!name) { $('create-msg').textContent = 'Add who the link is for.'; $('f-name').focus(); return; }
+    var editing = nlEdit, pages = editing ? editing.pages : $('f-pages').value.split(','), name = $('f-name').value.trim();
+    var body = { name: name, note: $('f-note').value.trim(), from: $('f-from').value, until: $('f-until').value, pages: pages };
+    if (hasOffer(pages)) body.offer = offerForm();
+    $('create-msg').textContent = ''; nlErrors([]);
+    if (!name) { nlErrors([{ field: 'name', text: 'Add who the link is for' }]); return; }
     $('f-go').disabled = true;
-    api('/admin/api/invites', { method: 'POST', body: { name: name, note: $('f-note').value.trim(), from: $('f-from').value, until: $('f-until').value, pages: $('f-pages').value.split(',') } })
-      .then(function (inv) { $('made-link').textContent = inv.pages.map(function (k) { return inv.links[k]; }).join('\n'); $('made').hidden = false; $('f-name').value = ''; $('f-note').value = ''; closeNew(); copy($('made-link').textContent, $('made-copy')); return reloadInvites(); })
-      .catch(function (err) { $('create-msg').textContent = err.message; })
+    api(editing ? '/admin/api/invites/' + encodeURIComponent(editing.token) + '/edit' : '/admin/api/invites', { method: 'POST', body: body })
+      .then(function (inv) {
+        closeNew();
+        if (editing) { toast('Link saved'); return reloadInvites(); }
+        $('made-link').textContent = inv.pages.map(function (k) { return inv.links[k]; }).join('\n'); $('made').hidden = false; $('f-name').value = ''; $('f-note').value = ''; copy($('made-link').textContent, $('made-copy')); return reloadInvites();
+      })
+      .catch(function (err) { if (err.errors && err.errors.length) nlErrors(err.errors); else $('create-msg').textContent = err.message; })
       .then(function () { $('f-go').disabled = false; });
   });
   $('made-copy').addEventListener('click', function () { copy($('made-link').textContent, $('made-copy')); });

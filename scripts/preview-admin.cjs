@@ -27,6 +27,9 @@ const SITE_PICS = [
   { id: 'lib:0123456789abcdef0123456789abcd01.jpg', src: '/images/notion-hq-cover.jpg', alt: '', width: 1500, height: 600, added: '2026-12-17T10:00:00Z', built: false, uses: [], pages: 0, removable: true },
   { id: 'lib:0123456789abcdef0123456789abcd02.jpg', src: '/images/notion-clients-cover.jpg', alt: 'An example picture added in the Editor', width: 1500, height: 600, added: '2026-12-16T10:00:00Z', built: false, uses: [], pages: 0, removable: true },
 ];
+// a demo link's offer, checked by the Worker's own rules (cloudflare/src/offer.js)
+const offerOf = async b => (b.pages || []).includes('fresh-window-services') && b.offer
+  ? (await import('../cloudflare/src/offer.js')).cleanOffer(b.offer, { closes: b.until, from: b.from, today: new Date().toISOString().slice(0, 10) }) : {};
 const SITE_GONE = [];
 const SITE_DET = { name: 'Example Business.', phone: '', address: 'Example Town, Example County', areas: 'Example Town, Another Town and Example County', social: [{ site: 'LinkedIn', url: 'https://www.linkedin.com/in/example' }, { site: 'Google Business Profile', url: 'https://www.google.com/maps?cid=1234567890' }], coName: 'EXAMPLE COMPANY LIMITED', coNumber: '01234567', coOffice: '1 Example Street, Example Town, EX1 1EX' };
 let SITE_DET_WAIT = false;
@@ -150,6 +153,9 @@ function fixtures() {
     inv(2, 'Example Brewery Ltd', ['rate-card', 'search-desk'], { views: 9, browsers: 2, lastViewedAt: at(-3, 15, 2), lastCountry: 'GB', pageViews: { 'rate-card': 5, 'search-desk': 4 } }),
     inv(3, 'Example Florist', ['rate-card'], { views: 2, browsers: 1, lastViewedAt: at(-5), lastCountry: 'GB', expiresAt: at(1, 23, 59) }),
     inv(4, 'Example Opticians', ['search-desk'], {}),
+    // a demo link with an offer, not opened yet, and one the client has opened (its offer is fixed)
+    inv(8, 'Example Window Cleaning', ['fresh-window-services'], { startsAt: at(0, 0), expiresAt: at(28, 23, 0), offer: { kind: 'features', monthly: 40, extras: 15, build: 0, lastDay: day(14) }, offerFixed: false }),
+    inv(9, 'Example Gutter Clearing', ['fresh-window-services'], { views: 2, browsers: 1, lastViewedAt: at(-1), lastCountry: 'GB', startsAt: at(-2), expiresAt: at(26, 23, 0), offer: { kind: 'build', monthly: 45, build: 995, lastDay: day(12) }, offerFixed: true }),
     inv(7, LONG_CHOICE, ['rate-card'], {}),
     inv(5, 'Example Hotel Ltd', ['monument'], { state: 'scheduled', startsAt: at(3), expiresAt: at(40) }),
     inv(6, 'Example Old Lead', ['rate-card'], { archived: true, archivedAt: at(-30), state: 'expired', views: 3, browsers: 1 }),
@@ -296,12 +302,17 @@ function server() {
     if (p === '/admin/api/logout') return json(res, { ok: true });
     if (p === '/admin/api/clients') return json(res, { syncedAt: at(0, 6), metricsAt: at(0, 6), metricsPeriod: { fullWeek: true }, clients: F.clients });
     if (p === '/admin/api/invites' && !post) return json(res, { invites: F.invites, deskDemo: {} });
-    if (p === '/admin/api/invites' && post) { const b = await readBody(req); const n = { ...F.invites[0], token: 'tok' + Date.now().toString(16), name: b.name, note: b.note || '', views: 0, browsers: 0, lastViewedAt: null, pages: b.pages, createdAt: new Date().toISOString(), archived: false, state: 'active' }; n.links = Object.fromEntries(b.pages.map(k => [k, 'http://127.0.0.1:8791/' + k + '?invite=' + n.token])); n.link = n.links[b.pages[0]]; F.invites.unshift(n); return json(res, n, 201); }
-    let m = p.match(/^\/admin\/api\/invites\/([^/]+)(?:\/(revoke|restore|archive|unarchive|dates))?$/);
+    if (p === '/admin/api/invites' && post) { const b = await readBody(req); const of = await offerOf(b); if (of.errors) return json(res, { error: of.errors[0].text + '.', errors: of.errors }, 400); const n = { ...F.invites[0], token: 'tok' + Date.now().toString(16), name: b.name, note: b.note || '', views: 0, browsers: 0, lastViewedAt: null, startsAt: b.from ? b.from + 'T00:00:00Z' : null, expiresAt: b.until ? b.until + 'T23:00:00Z' : null, offer: of.offer || null, offerFixed: false, pages: b.pages, createdAt: new Date().toISOString(), archived: false, state: 'active' }; n.links = Object.fromEntries(b.pages.map(k => [k, 'http://127.0.0.1:8791/' + k + '?invite=' + n.token])); n.link = n.links[b.pages[0]]; F.invites.unshift(n); return json(res, n, 201); }
+    let m = p.match(/^\/admin\/api\/invites\/([^/]+)(?:\/(revoke|restore|archive|unarchive|dates|edit))?$/);
     if (m) {
       const i = F.invites.find(x => x.token === m[1]); if (!i) return json(res, { error: 'That link no longer exists.' }, 404);
       if (!m[2]) return json(res, { ...i, visits: i.views ? [{ at: i.lastViewedAt, page: i.pages[0], device: 'Computer', os: 'Mac', browser: 'Safari', city: 'Ely', region: 'England', country: 'GB', secs: 140, scroll: 80, from: 'mail.google.com' }] : [], recent: [] });
       if (m[2] === 'revoke') i.state = 'revoked'; if (m[2] === 'restore') i.state = 'active'; if (m[2] === 'archive') i.archived = true; if (m[2] === 'unarchive') i.archived = false;
+      if (m[2] === 'edit') {
+        const b = await readBody(req);
+        if (!i.offerFixed) { const of = await offerOf({ ...b, pages: i.pages }); if (of.errors) return json(res, { error: of.errors[0].text + '.', errors: of.errors }, 400); i.offer = of.offer; }
+        i.name = b.name; i.note = b.note || ''; i.startsAt = b.from ? b.from + 'T00:00:00Z' : null; i.expiresAt = b.until ? b.until + 'T23:00:00Z' : null;
+      }
       if (m[2] === 'dates') { const b = await readBody(req); i.startsAt = b.from ? b.from + 'T00:00:00Z' : null; i.expiresAt = b.until ? b.until + 'T23:59:59Z' : null; }
       return json(res, i);
     }

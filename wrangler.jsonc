@@ -35,6 +35,8 @@
     { "binding": "EXPANSION_SITE", "service": "expansion-demo", "entrypoint": "MountedSite" },
     // our own test site (site-platform, sites/example); deploy example-site first, or this deploy is refused
     { "binding": "EXAMPLE_SITE", "service": "example-site", "entrypoint": "MountedSite" },
+    // the window cleaning demo (site-platform, sites/fresh-window-services); deploy fresh-window-services-demo first
+    { "binding": "FRESH_WINDOWS_SITE", "service": "fresh-window-services-demo", "entrypoint": "MountedSite" },
     // phillips-uk.com's 27 word pages, /office and /_p/ (cloudflare/src/front-door.js, 10 Dec 2026): the Site Platform's
     // phillips-site Worker (~/Developer/site-platform, sites/phillips), entrypoint FrontSite, reachable only through this
     // binding. phillips-site must be deployed before this Worker is. Off switch: FRONT_DOOR in front-door.js.
