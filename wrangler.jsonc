@@ -8,6 +8,8 @@
   "main": "cloudflare/src/worker.js",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
+  // The release lock (Lewis, 25 Dec 2026): refuses a release that is not exactly origin/main. Never take it out.
+  "build": { "command": "node \"$(git rev-parse --show-toplevel)/scripts/release-lock.mjs\"" },
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },

@@ -26,6 +26,9 @@ Pushing to GitHub does **not** deploy. After pushing `main`, deploy from the rep
 CLOUDFLARE_ACCOUNT_ID=9cd423eee8986ecc6f22f6fa3a17878b npx wrangler deploy
 ```
 
+**Release lock (Lewis, 25 Dec 2026):** a release is refused unless this checkout is exactly the newest `origin/main` (`scripts/release-lock.mjs`, run by the `build` command in `wrangler.jsonc`; it does nothing under `wrangler dev`).
+Nobody takes the lock out to get a release through: commit, merge into `main`, push, then release.
+
 Then check `https://www.phillips-uk.com/` returns 200 and `/audit` 301s to `/google-ads-audit` (the free tools are public again since 16 Nov 2026).
 
 - `wrangler.jsonc`: Worker config. `run_worker_first: true`, R2 binding `BLOBS` (bucket `phillips-blobs`), queue `phillips-jobs`, custom domains `www.phillips-uk.com` and `phillips-uk.com`.
