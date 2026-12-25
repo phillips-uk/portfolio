@@ -282,4 +282,27 @@ for (const [inv, path] of [[EXPIRED, '?invite=clive-expired-1'], [REVOKED, '?inv
   }
 }
 
+// 14. Sent here from another website with no invite (back from Stripe, where the browser leaves the Strict admin cookie
+//     off): the same address opens once more from our own page. Never twice, and never for anything but a page open.
+{
+  const env = await setup([ACTIVE]);
+  const from = (path, extra = {}, init = {}) => open(env, path, { ...init, headers: { 'Sec-Fetch-Dest': 'document', 'Sec-Fetch-Site': 'cross-site', 'User-Agent': BROWSER, ...extra } });
+  const back = '/expansion-website/office/features?offer=bookings&back=paid&buy=ab12';
+  const res = await from(back);
+  assert.equal(res.status, 403);
+  assert.match(res.headers.get('X-Robots-Tag'), /noindex/);
+  assert.match(res.headers.get('Cache-Control'), /no-store/);
+  const html = await res.text();
+  assert.ok(html.includes('content="0;url=/expansion-website/office/features?offer=bookings&amp;back=paid&amp;buy=ab12"'), html);
+  assert.ok(!/by invitation/.test(html));
+  const locked = async r => /This page is by invitation\./.test(await r.text());
+  assert.ok(await locked(await from(back, { 'Sec-Fetch-Site': 'same-origin' })), 'the second request shows the invite page');
+  assert.ok(await locked(await from(back, { 'Sec-Fetch-Dest': 'image' })), 'only a page open');
+  assert.ok(await locked(await from(back, {}, { method: 'POST', body: 'a=1' })), 'never a form post');
+  assert.match(await (await from(back, { Cookie: 'ph_ex=clive-expired-1' })).text(), /http-equiv="refresh"/, 'an old invite left in the browser does not stop it');
+  assert.ok(await locked(await from('/expansion-website?invite=made-up-token')), 'a link that has stopped working says so at once');
+  assert.ok(!/<script|"><b/.test(await (await from('/expansion-website/x?a="><b>1</b><script>')).text()), 'the address is escaped');
+  assert.match(await (await from(back, { Cookie: 'ph_ex=clive-active-1' })).text(), /Welcome/, 'an invite opens it straight away');
+}
+
 console.log('mounted-site: all passed');

@@ -393,6 +393,18 @@ function isPageOpen(request, res) {
     && (res.headers.get('Content-Type') || '').includes('text/html');
 }
 
+// Someone sent here from another website (back from Stripe's payment page, say). Lewis's admin cookie is SameSite=Strict,
+// so the browser leaves it off that first request and the site looks closed to him. This opens the same address once
+// more from our own page, which carries the cookie. That second request is same-origin, so it can never go round again.
+function cameFromElsewhere(request) {
+  return request.method === 'GET' && request.headers.get('Sec-Fetch-Dest') === 'document' && request.headers.get('Sec-Fetch-Site') === 'cross-site';
+}
+function openAgain(url) {
+  const to = url.pathname + url.search;
+  const html = `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Private page | Phillips.</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${attr(to)}"></head><body></body></html>`;
+  return new Response(html, { status: 403, headers: PRIVATE_HEADERS });
+}
+
 // Every request under a mounted page's address goes to its Worker through the service binding, with the address
 // unchanged apart from the invite token. The site gets only its own cookies (names starting sp_), never the admin's or
 // the invite's, and x-ph-invite says whether this visitor may see it: "ok" with an invite that is live and opens this
@@ -430,6 +442,7 @@ export async function mountedSite(request, url, env, ctx, key) {
   if (!res) return new Response(lockedPage(page, invite, state, key), { status: 503, headers: PRIVATE_HEADERS });
   if (res.status === 403 && res.headers.get('x-sp-gate') === 'closed') {
     if (res.body) res.body.cancel().catch(() => {});
+    if (!fromUrl && cameFromElsewhere(request)) return openAgain(url);
     return new Response(lockedPage(page, invite, state, key), { status: 403, headers: PRIVATE_HEADERS });
   }
   if (!opens || isAdmin) return res;
