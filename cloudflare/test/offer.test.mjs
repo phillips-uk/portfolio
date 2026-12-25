@@ -30,7 +30,7 @@ assert.deepEqual(no({ kind: 'features', monthly: '40', extras: '15', lastDay: '2
 assert.deepEqual(no({ kind: 'features', monthly: '40', extras: '15', lastDay: '2026-12-24' }), ['lastDay: Choose 25 December or later']);
 assert.deepEqual(no({ kind: 'none', monthly: '40', build: '0' }, { ...at, closes: '' }), ['until: Choose the day the demo closes']);
 assert.equal(no({ ...custom, offerBuild: '1000' }).length, 1); assert.equal(no({ ...custom, offerBuild: '995', offerMonthly: '45' }).length, 1);
-assert.equal(no({ ...custom, offerMonths: '2.5' }).length, 1); assert.equal(no({ kind: 'free' }).length, 1); assert.equal(no(null).length, 1);
+assert.equal(no({ ...custom, offerMonths: '2.5' }).length, 1); assert.equal(no({ ...custom, offerMonthly: '0' }).length, 1); assert.equal(no({ ...custom, build: '100001' }).length, 1); assert.equal(no({ kind: 'free' }).length, 1); assert.equal(no(null).length, 1);
 
 // the header: one plain line whatever Lewis types
 const head = offerHeader({ offer: { kind: 'custom', wording: 'Caf\u00e9: \u00a350 off\u2019' }, expiresAt: '2027-06-30T22:59:59Z' });
@@ -41,11 +41,11 @@ assert.equal(offerHeader({ name: 'old link' }), null); assert.equal(offerHeader(
 const block = readFileSync(new URL('../private/admin.html', import.meta.url), 'utf8').match(/offer-lines:start[^\n]*\n([\s\S]*?)\/\* offer-lines:end/)[1];
 const { offerLine, daysLeft } = new Function(block + 'return { offerLine: offerLine, daysLeft: daysLeft };')();
 const f = ok({ kind: 'features', monthly: '40', extras: '15', lastDay: '2027-01-08' }), b = ok({ kind: 'build', monthly: '45', build: '1995', lastDay: '2027-01-08' }), c = ok(custom);
-assert.deepEqual([offerLine(f), offerLine(f, true), offerLine(b), offerLine(b, true), offerLine(c), offerLine({ ...c, offerBuild: 200, offerMonths: 1 }), offerLine({ ...c, offerBuild: 995 }), offerLine(c, true), offerLine({ kind: 'none', monthly: 40, build: 0 }, true), offerLine({ kind: 'none', monthly: 40, build: 995 }, true)], [
+assert.deepEqual([offerLine(f), offerLine(f, true), offerLine(b), offerLine(b, true), offerLine(c), offerLine({ ...c, offerBuild: 200, offerMonths: 1 }), offerLine({ ...c, offerBuild: 995 }), offerLine({ ...c, offerMonthly: 45 }), offerLine(c, true), offerLine({ kind: 'none', monthly: 40, build: 0 }, true), offerLine({ kind: 'none', monthly: 40, build: 995 }, true)], [
   '£40 a month. Normally £55. No set-up fee.', '£40 a month. Extras £15 a month. No set-up fee.',
   '£45 a month. Free design and build, normally £1,995.', '£45 a month. Plus £1,995 for design and build, paid once.',
   '£22.50 a month for 3 months, then £45. Free design and build, normally £995.', '£22.50 a month for 1 month, then £45. Plus £200 for design and build, normally £995.',
-  '£22.50 a month for 3 months, then £45. Plus £995 for design and build, paid once.', '£45 a month. Plus £995 for design and build, paid once.',
+  '£22.50 a month for 3 months, then £45. Plus £995 for design and build, paid once.', '£45 a month. Free design and build, normally £995.', '£45 a month. Plus £995 for design and build, paid once.',
   '£40 a month. No set-up fee.', '£40 a month. Plus £995 for design and build, paid once.']);
 assert.deepEqual([0, 1, 14].map(n => daysLeft('Offer ends', n)), ['Offer ends today', 'Offer ends in 1 day', 'Offer ends in 14 days']);
 

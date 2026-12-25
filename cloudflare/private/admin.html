@@ -5940,7 +5940,7 @@ body.se-full #adm-side, body.se-full #adm-top, body.se-full #tabbar { display: n
     if (o.kind === 'features') return a + (ended ? ' Extras ' + m(o.extras) + ' a month.' : ' Normally ' + m(o.monthly + o.extras) + '.') + ' No set-up fee.';
     if (o.kind === 'none' || ended) return a + paid;
     if (o.kind === 'build') return a + ' Free design and build, normally ' + m(o.build) + '.';
-    return m(o.offerMonthly) + ' a month for ' + o.offerMonths + (o.offerMonths === 1 ? ' month' : ' months') + ', then ' + m(o.monthly) + '.' +
+    return (o.offerMonthly === o.monthly ? a : m(o.offerMonthly) + ' a month for ' + o.offerMonths + (o.offerMonths === 1 ? ' month' : ' months') + ', then ' + m(o.monthly) + '.') +
       (!o.build ? ' No set-up fee.' : o.offerBuild === o.build ? paid : (o.offerBuild ? ' Plus ' + m(o.offerBuild) + ' for' : ' Free') + ' design and build, normally ' + m(o.build) + '.');
   }
   function daysLeft(what, n) { return what + (n === 0 ? ' today' : ' in ' + n + (n === 1 ? ' day' : ' days')); }

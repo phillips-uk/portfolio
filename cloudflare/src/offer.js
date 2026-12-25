@@ -3,6 +3,7 @@
 // bar, buy page and payment all work from it. Once a client has opened the link the offer and its prices never change,
 // so a countdown can't be restarted. Days are UK calendar days (YYYY-MM-DD), money is a number of pounds.
 export const KINDS = ['none', 'features', 'build', 'custom'];
+const MOST = 100000;   // the most the demo takes for any one price
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export const dayOf = iso => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
@@ -25,12 +26,12 @@ export function cleanOffer(raw, { closes, from, today }) {
   const kind = KINDS.includes(o.kind) ? o.kind : null;
   if (!kind) return { errors: [{ field: 'kind', text: 'Choose the offer to show' }] };
   const out = { kind };
-  const price = (field, text, min) => { const n = pounds(o[field]); if (n == null || n < min) bad(field, text); else out[field] = n; };
+  const price = (field, text, min) => { const n = pounds(o[field]); if (n == null || n < min || n > MOST) bad(field, text); else out[field] = n; };
   if (kind === 'custom') {
     const words = String(o.wording || '').replace(/\s*\u2014\s*/g, ', ').replace(/\s+/g, ' ').trim().slice(0, 60);
     if (words) out.wording = words; else bad('wording', 'Enter the offer wording');
     price('offerBuild', 'Enter the offer build price', 0);
-    price('offerMonthly', 'Enter the offer monthly price', 0);
+    price('offerMonthly', 'Enter the offer monthly price', 0.01);
     const m = Number(o.offerMonths);
     if (Number.isInteger(m) && m >= 1 && m <= 36) out.offerMonths = m; else bad('offerMonths', 'Enter a number of months between 1 and 36');
   }
